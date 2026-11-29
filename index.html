@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Outils interactifs pour apprentis automaticiens CFC : électrotechnique, commande électrique et NIBT.">
+<meta name="description" content="Outils interactifs pour apprentis automaticiens CFC : Ã©lectrotechnique, commande Ã©lectrique et NIBT.">
 <style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -438,7 +438,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       </div>
       <div class="fields" id="aa-fields"></div>
       <div class="exo">
-        <label class="check"><input type="checkbox" id="aa-exo"> Mode exercice (cacher les résultats)</label>
+        <label class="check"><input type="checkbox" id="aa-exo"> Mode exercice</label>
         <div class="row"><button class="btn" id="aa-rand" type="button">Valeurs au hasard</button></div>
       </div>
       <p class="hint">Saisie rapide : <code>20m</code> = 20 ms · <code>1k</code> = 1 kHz</p>
@@ -540,7 +540,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="fields" id="dd-fields"></div>
       <p class="msg" id="dd-msg"></p>
       <div class="exo">
-        <label class="check"><input type="checkbox" id="dd-exo"> Mode exercice (cacher les résultats)</label>
+        <label class="check"><input type="checkbox" id="dd-exo"> Mode exercice</label>
         <div class="row"><button class="btn" id="dd-rand" type="button">Valeurs au hasard</button></div>
       </div>
       <p class="hint">En triphasé, U est la tension entre phases (400 V) et I le courant de ligne.</p>
@@ -578,7 +578,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <h3 class="ph">Données</h3>
       <div class="fields" id="te-fields"></div>
       <div class="exo">
-        <label class="check"><input type="checkbox" id="te-exo"> Mode exercice (cacher les résultats)</label>
+        <label class="check"><input type="checkbox" id="te-exo"> Mode exercice</label>
         <div class="row"><button class="btn" id="te-rand" type="button">Valeurs au hasard</button></div>
       </div>
       <p class="hint">U est la tension entre deux phases (tension composée). Z et cos φ décrivent une phase de la charge, les trois phases étant identiques (charge équilibrée).</p>
@@ -603,7 +603,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <h3 class="ph">Données</h3>
       <div class="fields" id="tf-fields"></div>
       <div class="exo">
-        <label class="check"><input type="checkbox" id="tf-exo"> Mode exercice (cacher les résultats)</label>
+        <label class="check"><input type="checkbox" id="tf-exo"> Mode exercice</label>
         <div class="row"><button class="btn" id="tf-rand" type="button">Valeurs au hasard</button></div>
       </div>
       <p class="hint">Transformateur idéal : on néglige les pertes et le courant à vide.</p>
@@ -641,7 +641,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <p class="hint">On choisit la valeur normalisée <strong>inférieure</strong> pour R<sub>B</sub> : le courant de base est un peu plus grand et la saturation reste garantie.</p>
       </div>
       <div class="exo">
-        <label class="check"><input type="checkbox" id="tr-exo"> Mode exercice (cacher les résultats)</label>
+        <label class="check"><input type="checkbox" id="tr-exo"> Mode exercice</label>
         <div class="row"><button class="btn" id="tr-rand" type="button">Valeurs au hasard</button></div>
       </div>
     </div>
@@ -889,7 +889,7 @@ function fmt(v,unit='',digits=3){
 const MULT={k:1e3,K:1e3,M:1e6,G:1e9,m:1e-3,u:1e-6,'µ':1e-6,n:1e-9};
 function parseVal(s){
   if(s==null) return NaN;
-  s=String(s).trim().replace(/\s+/g,'').replace(',','.').replace(/^±/,'').replace(/(ohms?|Ω|hz|%|[vawfhs])$/i,'');
+  s=String(s).trim().replace(/\s+/g,'').replace(',','.').replace(/^±/,'').replace(/(ohms?|Ω|hz|%|°|[vawfhs])$/i,'');
   if(s==='') return NaN;
   let m=s.match(/^(\d+)([kKMGmuµn])(\d+)$/);
   if(m) return parseFloat(m[1]+'.'+m[3])*MULT[m[2]];
@@ -947,7 +947,8 @@ const mathInline=t=>T(t,false);
 
 /* ---------- moteur d'exercice commun : énoncé, réponses, vérification, indices, score ---------- */
 function makeExo(o){
-  const id=o.key, SERIE=10, near=(a,b,t)=>isFinite(a)&&isFinite(b)&&b!==0&&Math.abs(a-b)/Math.abs(b)<=t;
+  const FX=(x,u)=>(u&&u!=='°'&&u!=='%')?fmt(x,u):String(Number(Number(x).toPrecision(3))).replace('.',',')+(u?' '+u:'');
+  const id=o.key, SERIE=10, near=(a,b,t)=>isFinite(a)&&isFinite(b)&&(b===0?Math.abs(a)<1e-9:Math.abs(a-b)/Math.abs(b)<=t);
   o.host.insertAdjacentHTML('beforebegin',`<div class="simbox" id="${id}-xc" hidden>
     <div class="top"><strong>Exercice <span data-x="n"></span></strong><span class="pill sat" data-x="score"></span></div>
     <p class="enonce" data-x="en"></p>
@@ -985,7 +986,7 @@ function makeExo(o){
         if(!msg) for(const [v,m] of (a.errs||[])) if(near(x,v,0.02)&&!near(v,a.v,a.tol??0.02)){msg=m; break;}
         if(!msg) msg='ce n’est pas le bon résultat. Vérifie la formule et le calcul, ou demande un indice.';
       }
-      out.push(`<li class="${ok?'ok':'ko'}">${ok?'✓':'✗'} ${a.short} = ${fmt(x,a.unit||'')}${ok?'':' : '+msg}</li>`);
+      out.push(`<li class="${ok?'ok':'ko'}">${ok?'✓':'✗'} ${a.short} = ${FX(x,a.unit)}${ok?'':' : '+msg}</li>`);
     });
     let head='';
     if(all){ if(!E.counted&&!E.revealed){E.series.done++; E.series.ok++; E.counted=true; save();} E.revealed=true; o.mask(false); head='<p class="fb-ok">Bravo, c’est juste ! La solution détaillée est affichée dans l’outil.</p>'; }
@@ -996,7 +997,7 @@ function makeExo(o){
   function hint(){ if(!E.task) return; const keep=X('fb').innerHTML.replace(/<p class="fb-hint">[\s\S]*?<\/p>/,''); X('fb').innerHTML=`<p class="fb-hint">Indice : ${E.task.hint}</p>`+keep; }
   function reveal(){
     if(!E.task) return; if(!E.counted){E.series.done++; E.counted=true; save();} E.revealed=true; o.mask(false);
-    X('fb').innerHTML=`<p class="fb-hint">Solution : ${E.task.asks.map(a=>`${a.short} = <b>${a.type==='select'?a.v:fmt(a.v,a.unit||'')}</b>`).join(' · ')}. Le détail est affiché dans l’outil.</p>`+(E.series.done>=SERIE?`<p class="fb-end">Série terminée : ${E.series.ok} / ${SERIE} réussis.</p>`:'');
+    X('fb').innerHTML=`<p class="fb-hint">Solution : ${E.task.asks.map(a=>`${a.short} = <b>${a.type==='select'?a.v:FX(a.v,a.unit)}</b>`).join(' · ')}. Le détail est affiché dans l’outil.</p>`+(E.series.done>=SERIE?`<p class="fb-end">Série terminée : ${E.series.ok} / ${SERIE} réussis.</p>`:'');
     score();
   }
   X('chk').addEventListener('click',check); X('hint').addEventListener('click',hint); X('sol').addEventListener('click',reveal); X('new').addEventListener('click',next);
@@ -1785,7 +1786,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
 
   /* ---------- A : grandeurs périodiques ---------- */
   (function(){
-    const st={form:'sin',tf:'f',masked:false};
+    const st={form:'sin',tf:'f',masked:false}; let exo=null, last=null;
     $('#aa-fields').innerHTML=fieldHTML('aa-u','Valeur de crête Û','V','10')+fieldHTML('aa-f','Fréquence f','Hz','50')+fieldHTML('aa-T','Période T','s','20m');
     const FORMS={
       sin:{n:'sinus',fn:th=>Math.sin(th),moy:0,eff:1/Math.SQRT2,uni:false},
@@ -1794,17 +1795,17 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       carre:{n:'carré',fn:th=>((th%(2*Math.PI))+2*Math.PI)%(2*Math.PI)<Math.PI-1e-9?1:-1,moy:0,eff:1,uni:false},
       tri:{n:'triangle',fn:th=>2/Math.PI*Math.asin(Math.sin(th)),moy:0,eff:1/Math.sqrt(3),uni:false}
     };
-    segBind('aa-form',v=>{st.form=v; st.masked=$('#aa-exo').checked; render();});
-    segBind('aa-tf',v=>{st.tf=v; render();});
+    segBind('aa-form',v=>{st.form=v; if(exo&&exo.on) exo.next(); else {st.masked=false; render();}});
+    segBind('aa-tf',v=>{st.tf=v; if(exo&&exo.on) exo.next(); else render();});
     function render(){
       const F=FORMS[st.form], M=st.masked, sinus=['sin','simple','double'].includes(st.form);
       $('#aa-f').closest('.field').hidden=st.tf!=='f'; $('#aa-T').closest('.field').hidden=st.tf!=='T';
-      $('#aa-reveal').hidden=!M;
+      $('#aa-reveal').hidden=!M||!!(exo&&exo.on);
       const U=readField('aa-u'); let f,T;
       if(st.tf==='f'){f=readField('aa-f'); T=1/f;} else {T=readField('aa-T'); f=1/T;}
       if(!(U>0)||!(f>0)){$('#aa-steps').innerHTML=NOTE_BAD; return;}
       const moy=F.moy*U, eff=F.eff*U, ucc=F.uni?U:2*U, w=2*Math.PI*f;
-      const t=parseFloat($('#aa-t').value)*2*T, ut=U*F.fn(2*Math.PI*f*t), a=360*t/T;
+      const t=parseFloat($('#aa-t').value)*2*T, ut=U*F.fn(2*Math.PI*f*t), a=360*t/T; last={U,f,T,t,ut,a,moy,eff,ucc,sinus};
       const pts=[]; for(let k=0;k<=720;k++){const tt=2*T*k/720; pts.push([tt,U*F.fn(2*Math.PI*f*tt)]);}
       const y=F.uni?[-0.2*U,1.3*U]:[-1.3*U,1.3*U];
       const hl=[{y:U,color:'var(--muted)',label:'Û = '+fmt(U,'V'),pos:'start'}];
@@ -1844,15 +1845,33 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     }
     $('#aa-fields').addEventListener('input',render);
     $('#aa-t').addEventListener('input',render);
-    $('#aa-exo').addEventListener('change',e=>{st.masked=e.target.checked; render();});
     $('#aa-show').addEventListener('click',()=>{st.masked=false; render();});
-    $('#aa-rand').addEventListener('click',()=>{
+    function randomize(){
       const fr=pick([50,60,100,200,400,1000]);
       $('#aa-u').value=String(pick([5,10,12,15,24,100,325]));
       if(st.tf==='f') $('#aa-f').value=String(fr); else $('#aa-T').value=rStr(1/fr);
       $('#aa-t').value=String(pick([0.05,0.1,0.125,0.2,0.3,0.375,0.6]));
-      st.masked=$('#aa-exo').checked; render();
-    });
+      render();
+    }
+    $('#aa-rand').addEventListener('click',randomize);
+    function task(){
+      const L=last, fm=st.form, U=L.U;
+      const NOM={sin:'sinusoïdal',simple:'sinusoïdal redressé simple alternance',double:'sinusoïdal redressé double alternance',carre:'carré',tri:'triangulaire'}[fm];
+      const EFF={sin:'Û / √2',simple:'Û / 2',double:'Û / √2',carre:'Û',tri:'Û / √3'}[fm], MOY={sin:'0 (sur une période)',simple:'Û / π',double:'2 · Û / π',carre:'0',tri:'0'}[fm];
+      const effErr=[[U,'la valeur efficace n’est pas la valeur de crête.'],[U*Math.SQRT2,'tu as multiplié par √2 au lieu de diviser.'],[U/Math.SQRT2,`Û / √2 ne vaut que pour un sinus. Pour un signal ${NOM} : U<sub>eff</sub> = ${EFF}.`],[U/2,`pour un signal ${NOM} : U<sub>eff</sub> = ${EFF}.`],[U/Math.sqrt(3),`pour un signal ${NOM} : U<sub>eff</sub> = ${EFF}.`]];
+      const moyErr=[[2*U/Math.PI,fm==='sin'?'sur une période complète, la moyenne d’un sinus est nulle. 2Û/π est la moyenne d’une seule alternance.':`pour un signal ${NOM}, la valeur moyenne vaut ${MOY}.`],[U/Math.PI,`pour un signal ${NOM}, la valeur moyenne vaut ${MOY}.`],[L.eff,'tu as donné la valeur efficace : la valeur moyenne est différente.']];
+      const asks=[st.tf==='f'?{short:'T',label:'la période T',unit:'s',v:L.T,errs:[[L.f,'la période est l’inverse de la fréquence : T = 1 / f.']]}:{short:'f',label:'la fréquence f',unit:'Hz',v:L.f,errs:[[L.T,'la fréquence est l’inverse de la période : f = 1 / T.']]},
+        {short:'U<sub>eff</sub>',label:'la valeur efficace U<sub>eff</sub>',unit:'V',v:L.eff,errs:effErr},
+        {short:'valeur moyenne',label:'la valeur moyenne',unit:'V',v:L.moy,errs:moyErr}];
+      asks.push(L.sinus?{short:'u(t)',label:`la valeur instantanée u à t = ${fmt(L.t,'s')}`,unit:'V',v:L.ut,errs:[[U*Math.sin(L.a),'ta calculatrice est en radians : passe-la en degrés (ωt = 360° · t / T).'],[U*Math.sin(2*Math.PI*L.t/L.T*180/Math.PI),'ta calculatrice est en degrés : avec ωt en radians, utilise le mode radians.']]}
+                       :{short:'U<sub>cc</sub>',label:'la valeur crête à crête U<sub>cc</sub>',unit:'V',v:L.ucc,errs:[[U,'la valeur crête à crête va du sommet positif au sommet négatif : U<sub>cc</sub> = 2 · Û.']]});
+      return {enonce:`Un signal ${NOM} a une valeur de crête Û = ${fmt(U,'V')} et ${st.tf==='f'?'une fréquence f = '+fmt(L.f,'Hz'):'une période T = '+fmt(L.T,'s')}. Calcule ${st.tf==='f'?'la période T':'la fréquence f'}, la valeur efficace, la valeur moyenne et ${L.sinus?`la valeur instantanée u(t) à t = ${fmt(L.t,'s')} (marqué sur la courbe)`:'la valeur crête à crête'}.`,
+        hint:`${st.tf==='f'?'T = 1 / f':'f = 1 / T'}. Pour un signal ${NOM} : U<sub>eff</sub> = ${EFF} et valeur moyenne = ${MOY}.`+(L.sinus?' La valeur instantanée vaut u(t) = Û · sin(ωt), avec ωt = 360° · t / T (calculatrice en degrés).':' U<sub>cc</sub> = 2 · Û.'),
+        asks};
+    }
+    exo=makeExo({key:'aa',host:$('#aa-chart'),randomize,mask:m=>{st.masked=m; render();},task,
+      onToggle:on=>{$('#aa-rand').closest('.row').hidden=on; $$('#aa-fields input').forEach(i=>{i.disabled=on;}); $('#aa-t').disabled=on;}});
+    $('#aa-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
     render();
   })();
 
@@ -2014,11 +2033,11 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
 
   /* ---------- D : puissance et cos φ ---------- */
   (function(){
-    const st={net:'mono',known:'P',nat:'ind',masked:false};
+    const st={net:'mono',known:'P',nat:'ind',masked:false}; let exo=null, last=null;
     $('#dd-fields').innerHTML=fieldHTML('dd-u','Tension mesurée U','V','230')+fieldHTML('dd-i','Courant mesuré I','A','5')+fieldHTML('dd-p','Puissance active mesurée P (wattmètre)','W','920')+fieldHTML('dd-cos','Facteur de puissance cos φ','','0,8');
-    segBind('dd-net',v=>{st.net=v; const U=v==='tri'?400:230; $('#dd-u').value=String(U); const I=readField('dd-i'); if(I>0) $('#dd-p').value=String(Math.round((v==='tri'?Math.sqrt(3):1)*U*I*0.8)); st.masked=$('#dd-exo').checked; render();});
-    segBind('dd-known',v=>{st.known=v; render();});
-    segBind('dd-nat',v=>{st.nat=v; render();});
+    segBind('dd-net',v=>{st.net=v; const U=v==='tri'?400:230; $('#dd-u').value=String(U); const I=readField('dd-i'); if(I>0) $('#dd-p').value=String(Math.round((v==='tri'?Math.sqrt(3):1)*U*I*0.8)); if(exo&&exo.on) exo.next(); else {st.masked=false; render();}});
+    segBind('dd-known',v=>{st.known=v; if(exo&&exo.on) exo.next(); else render();});
+    segBind('dd-nat',v=>{st.nat=v; if(exo&&exo.on) exo.next(); else render();});
     function schema(U,I,P,M,knownP){
       let s='';
       if(st.net==='mono'){
@@ -2045,7 +2064,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       $('#dd-u').closest('.field').querySelector('.flabel').textContent=tri?'Tension mesurée U (entre phases)':'Tension mesurée U';
       $('#dd-i').closest('.field').querySelector('.flabel').textContent=tri?'Courant de ligne mesuré I':'Courant mesuré I';
       $('#dd-p').closest('.field').querySelector('.flabel').textContent=tri?'Puissance active mesurée P (wattmètre triphasé)':'Puissance active mesurée P (wattmètre)';
-      $('#dd-reveal').hidden=!M; const msg=$('#dd-msg'); msg.textContent='';
+      $('#dd-reveal').hidden=!M||!!(exo&&exo.on); const msg=$('#dd-msg'); msg.textContent='';
       const U=readField('dd-u'), I=readField('dd-i');
       let P,cos;
       if(knownP){P=readField('dd-p');} else {cos=readField('dd-cos');}
@@ -2060,7 +2079,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
         return;
       }
       $('#dd-box').hidden=M; $('#dd-figs').hidden=M; $('#dd-chart-p').hidden=M;
-      const phi=Math.acos(Math.min(1,cos)), Qv=S0*Math.sin(phi), sg=st.nat==='ind'?1:-1, ang=phi*180/Math.PI;
+      const phi=Math.acos(Math.min(1,cos)), Qv=S0*Math.sin(phi), sg=st.nat==='ind'?1:-1, ang=phi*180/Math.PI; last={tri,knownP,U,I,P,cos,S0,Qv,ang,phi};
       const pill=$('#dd-state'); pill.className='pill '+(cos>=0.9?'sat':'lin'); pill.textContent='cos φ = '+n3(cos);
       $('#dd-txt').innerHTML=`Le réseau fournit S = ${fmt(S0,'VA')} pour P = ${fmt(P,'W')} réellement utilisés. `+(st.nat==='ind'?'Charge inductive : le courant est en retard sur la tension.':'Charge capacitive : le courant est en avance sur la tension.')+' Plus cos φ est petit, plus le courant est grand pour la même puissance utile.'+(tri?' En triphasé équilibré, la puissance totale instantanée est constante.':'');
       if(!M){
@@ -2091,14 +2110,28 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       $('#dd-steps').innerHTML=s.join('');
     }
     $('#dd-fields').addEventListener('input',render);
-    $('#dd-exo').addEventListener('change',e=>{st.masked=e.target.checked; render();});
     $('#dd-show').addEventListener('click',()=>{st.masked=false; render();});
-    $('#dd-rand').addEventListener('click',()=>{
+    function randomize(){
       const tri=st.net==='tri', U=tri?400:230, I=pick([2,3,5,8,10,16,25]), c=pick([0.6,0.7,0.75,0.8,0.85,0.9,0.95]);
       $('#dd-u').value=String(U); $('#dd-i').value=String(I); $('#dd-cos').value=String(c).replace('.',',');
       $('#dd-p').value=String(Math.round((tri?Math.sqrt(3):1)*U*I*c));
-      st.masked=$('#dd-exo').checked; render();
-    });
+      render();
+    }
+    $('#dd-rand').addEventListener('click',randomize);
+    function task(){
+      const L=last, k=L.tri?Math.sqrt(3):1, kT=L.tri?'√3 · ':'';
+      const asks=[{short:'S',label:'la puissance apparente S',unit:'VA',v:L.S0,errs:[[L.U*L.I,'en triphasé : S = √3 · U · I.'],[L.S0*L.cos,'c’est P. S se calcule sans cos φ : S = '+kT+'U · I.']]}];
+      if(L.knownP) asks.push({short:'cos φ',label:'le facteur de puissance cos φ',unit:'',v:L.cos,errs:[[1/L.cos,'tu as inversé la fraction : cos φ = P / S.'],[L.P/(L.U*L.I),'en triphasé, S = √3 · U · I : cos φ = P / S.']]});
+      else asks.push({short:'P',label:'la puissance active P',unit:'W',v:L.P,errs:[[L.U*L.I*L.cos,'en triphasé : P = √3 · U · I · cos φ.'],[L.S0,'c’est S. P = S · cos φ.']]});
+      asks.push({short:'φ',label:'l’angle de déphasage φ (en degrés)',unit:'°',v:L.ang,errs:[[L.phi,'ta calculatrice est en radians : passe-la en degrés.']]});
+      asks.push({short:'Q',label:'la puissance réactive Q',unit:'var',v:L.Qv,errs:[[L.S0*L.cos,'c’est P. Q = S · sin φ.'],[L.S0-L.P,'les puissances ne se soustraient pas directement : Q = √(S² − P²) = S · sin φ.']]});
+      return {enonce:`Sur un réseau ${L.tri?'triphasé':'monophasé'}, on mesure U = ${fmt(L.U,'V')}${L.tri?' (entre phases)':''} et I = ${fmt(L.I,'A')}${L.knownP?`. Le wattmètre indique P = ${fmt(L.P,'W')}`:`. La charge a un facteur de puissance cos φ = ${n3(L.cos)}`}. La charge est ${st.nat==='ind'?'inductive (moteur)':'capacitive'}. Calcule S, ${L.knownP?'cos φ':'P'}, l’angle φ et Q.`,
+        hint:`S = ${kT}U · I. Ensuite ${L.knownP?'cos φ = P / S':'P = S · cos φ'}, φ = arccos(cos φ) (calculatrice en degrés) et Q = S · sin φ, ou Q = √(S² − P²).`,
+        asks};
+    }
+    exo=makeExo({key:'dd',host:$('#dd-svg'),randomize,mask:m=>{st.masked=m; render();},task,
+      onToggle:on=>{$('#dd-rand').closest('.row').hidden=on; $$('#dd-fields input').forEach(i=>{i.disabled=on;});}});
+    $('#dd-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
     render();
   })();
 
@@ -2113,9 +2146,9 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
 
   /* ---------- E : étoile et triangle ---------- */
   (function(){
-    const st={c:'Y',masked:false};
+    const st={c:'Y',masked:false}; let exo=null, last=null;
     $('#te-fields').innerHTML=fieldHTML('te-u','Tension entre phases U','V','400')+fieldHTML('te-f','Fréquence f','Hz','50')+fieldHTML('te-z','Impédance d’une phase Z','Ω','100')+fieldHTML('te-cos','cos φ de la charge (1 = résistive)','','1');
-    segBind('te-coup',v=>{st.c=v; st.masked=$('#te-exo').checked; render();});
+    segBind('te-coup',v=>{st.c=v; if(exo&&exo.on) exo.next(); else {st.masked=false; render();}});
     function rotRes(x1,y1,x2,y2){const cx=(x1+x2)/2,cy=(y1+y2)/2,a=Math.atan2(y2-y1,x2-x1)*180/Math.PI; return `<g transform="translate(${cx} ${cy}) rotate(${a.toFixed(1)})"><rect class="res" x="-24" y="-8" width="48" height="16"/></g>`;}
     function schema(U,Z,r,M){
       const H=(x,u)=>M?'?':fmt(x,u), Y=st.c==='Y', ys=[40,70,100]; let s='';
@@ -2151,11 +2184,11 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       return S.wrap(W,H,s,'Diagramme de Fresnel des tensions triphasées');
     }
     function render(){
-      const Y=st.c==='Y', M=st.masked; $('#te-reveal').hidden=!M; $('#te-box').hidden=M; $('#te-figs').hidden=M;
+      const Y=st.c==='Y', M=st.masked; $('#te-reveal').hidden=!M||!!(exo&&exo.on); $('#te-box').hidden=M; $('#te-figs').hidden=M;
       const U=readField('te-u'), f=readField('te-f'), Z=readField('te-z'), cos=readField('te-cos');
       if(![U,f,Z,cos].every(x=>x>0)||cos>1){$('#te-steps').innerHTML=cos>1?'<li><span class="note">cos φ est compris entre 0 et 1.</span></li>':NOTE_BAD; return;}
       const Uph=Y?U/k3:U, Iph=Uph/Z, I=Y?Iph:k3*Iph, S0=k3*U*I, P=S0*cos, Qv=S0*Math.sin(Math.acos(cos)), Palt=Y?3*P:P/3;
-      const r={Uph,Iph,I};
+      const r={Uph,Iph,I}; last={Y,U,Z,cos,Uph,Iph,I,P,S0};
       $('#te-svg').innerHTML=schema(U,Z,r,M);
       if(!M){
         $('#te-star').innerHTML=star(U,M);
@@ -2189,19 +2222,31 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     }
     $('#te-fields').addEventListener('input',render);
     $('#te-t').addEventListener('input',render);
-    $('#te-exo').addEventListener('change',e=>{st.masked=e.target.checked; render();});
     $('#te-show').addEventListener('click',()=>{st.masked=false; render();});
-    $('#te-rand').addEventListener('click',()=>{
+    function randomize(){
       $('#te-u').value=String(pick([400,400,230])); $('#te-z').value=rStr(pick([22,33,47,68,100,150,220]));
       $('#te-cos').value=String(pick([1,1,0.9,0.85,0.8])).replace('.',',');
-      st.masked=$('#te-exo').checked; render();
-    });
+      render();
+    }
+    $('#te-rand').addEventListener('click',randomize);
+    function task(){
+      const L=last, Y=L.Y;
+      return {enonce:`Trois impédances identiques Z = ${fmt(L.Z,'Ω')} (${L.cos===1?'charge résistive, cos φ = 1':'cos φ = '+n3(L.cos)}) sont couplées en ${Y?'étoile':'triangle'} sur un réseau triphasé de ${fmt(L.U,'V')} (tension entre phases). Calcule la tension de phase U<sub>ph</sub>, le courant de phase I<sub>ph</sub>, le courant de ligne I et la puissance active P.`,
+        hint:Y?'en étoile : U<sub>ph</sub> = U / √3 et I = I<sub>ph</sub>. Ensuite I<sub>ph</sub> = U<sub>ph</sub> / Z et P = √3 · U · I · cos φ.':'en triangle : U<sub>ph</sub> = U et I = √3 · I<sub>ph</sub>. Ensuite I<sub>ph</sub> = U<sub>ph</sub> / Z et P = √3 · U · I · cos φ.',
+        asks:[{short:'U<sub>ph</sub>',label:'la tension de phase U<sub>ph</sub>',unit:'V',v:L.Uph,errs:Y?[[L.U,'en étoile, une phase ne reçoit pas U : U<sub>ph</sub> = U / √3.'],[L.U*k3,'divise par √3 : U<sub>ph</sub> = U / √3.']]:[[L.U/k3,'en triangle, chaque phase est branchée entre deux conducteurs : U<sub>ph</sub> = U.']]},
+          {short:'I<sub>ph</sub>',label:'le courant de phase I<sub>ph</sub>',unit:'A',v:L.Iph,errs:Y?[[L.U/L.Z,'utilise U<sub>ph</sub> et non U : I<sub>ph</sub> = U<sub>ph</sub> / Z.']]:[[L.U/k3/L.Z,'en triangle, U<sub>ph</sub> = U : I<sub>ph</sub> = U / Z.']]},
+          {short:'I',label:'le courant de ligne I',unit:'A',v:L.I,errs:Y?[[k3*L.Iph,'en étoile, le courant de ligne est égal au courant de phase : I = I<sub>ph</sub>.']]:[[L.Iph,'en triangle, I = √3 · I<sub>ph</sub>.'],[3*L.Iph,'le facteur est √3, pas 3 : I = √3 · I<sub>ph</sub>.']]},
+          {short:'P',label:'la puissance active P',unit:'W',v:L.P,errs:[[3*L.U*L.I*L.cos,'avec U entre phases, le facteur est √3 : P = √3 · U · I · cos φ.'],[L.U*L.I*L.cos,'n’oublie pas √3 : P = √3 · U · I · cos φ.'],[k3*L.U*L.I,'n’oublie pas cos φ : P = √3 · U · I · cos φ.']]}]};
+    }
+    exo=makeExo({key:'te',host:$('#te-svg'),randomize,mask:m=>{st.masked=m; render();},task,
+      onToggle:on=>{$('#te-rand').closest('.row').hidden=on; $$('#te-fields input').forEach(i=>{i.disabled=on;});}});
+    $('#te-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
     render();
   })();
 
   /* ---------- F : transformateur ---------- */
   (function(){
-    const st={masked:false};
+    const st={masked:false}; let exo=null, last=null;
     $('#tf-fields').innerHTML=fieldHTML('tf-u1','Tension primaire U<sub>1</sub>','V','230')+fieldHTML('tf-n1','Spires au primaire N<sub>1</sub>','','1000')+fieldHTML('tf-n2','Spires au secondaire N<sub>2</sub>','','100')+
       fieldHTML('tf-rl','Charge au secondaire R<sub>L</sub>','Ω','10')+fieldHTML('tf-sn','Puissance nominale S<sub>N</sub>','VA','100')+fieldHTML('tf-f','Fréquence f','Hz','50')+fieldHTML('tf-b','Induction maximale du noyau B̂','T','1,2');
     const coilVL=(x,cy)=>`<rect x="${x-3}" y="${cy-25}" width="6" height="50" fill="var(--surface)"/><path class="w" d="M${x} ${cy-24} a6 6 0 0 0 0 12 a6 6 0 0 0 0 12 a6 6 0 0 0 0 12 a6 6 0 0 0 0 12"/>`;
@@ -2229,11 +2274,11 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       return S.wrap(W,H,s,'Comparaison de la taille du noyau selon la fréquence');
     }
     function render(){
-      const M=st.masked; $('#tf-reveal').hidden=!M; $('#tf-box').hidden=M; $('#tf-core').hidden=M;
+      const M=st.masked; $('#tf-reveal').hidden=!M||!!(exo&&exo.on); $('#tf-box').hidden=M; $('#tf-core').hidden=M;
       const U1=readField('tf-u1'),N1=readField('tf-n1'),N2=readField('tf-n2'),RL=readField('tf-rl'),SN=readField('tf-sn'),f=readField('tf-f'),B=readField('tf-b');
       if(![U1,N1,N2,RL,SN,f,B].every(x=>x>0)){$('#tf-steps').innerHTML=NOTE_BAD; return;}
       const u=N1/N2, U2=U1/u, I2=U2/RL, I1=I2/u, S0=U2*I2, I1N=SN/U1, I2N=SN/U2, load=S0/SN*100, AFe=U1/(4.44*f*N1*B);
-      const r={u,U2,I1,I2};
+      const r={u,U2,I1,I2}; last={U1,N1,N2,RL,u,U2,I2,I1};
       $('#tf-svg').innerHTML=schema(U1,N1,N2,RL,r,M);
       if(!M){
         const ok=load<=100+1e-9, pill=$('#tf-state'); pill.className='pill '+(ok?'sat':'bad'); pill.textContent=n3(load)+' % de S'+'ₙ';
@@ -2256,14 +2301,26 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       $('#tf-steps').innerHTML=s.join('');
     }
     $('#tf-fields').addEventListener('input',render);
-    $('#tf-exo').addEventListener('change',e=>{st.masked=e.target.checked; render();});
     $('#tf-show').addEventListener('click',()=>{st.masked=false; render();});
-    $('#tf-rand').addEventListener('click',()=>{
+    function randomize(){
       const N1=pick([500,800,1000,1200,2000]), u=pick([2,4,5,10,20]);
       $('#tf-u1').value=String(pick([230,230,400])); $('#tf-n1').value=String(N1); $('#tf-n2').value=String(Math.round(N1/u));
       $('#tf-rl').value=rStr(pick([4.7,10,22,47,100])); $('#tf-sn').value=String(pick([50,100,160,250,400]));
-      st.masked=$('#tf-exo').checked; render();
-    });
+      render();
+    }
+    $('#tf-rand').addEventListener('click',randomize);
+    function task(){
+      const L=last;
+      return {enonce:`Un transformateur de ${Math.round(L.N1)} spires au primaire et ${Math.round(L.N2)} spires au secondaire est alimenté sous U<sub>1</sub> = ${fmt(L.U1,'V')}. Son secondaire alimente une charge R<sub>L</sub> = ${fmt(L.RL,'Ω')}. Calcule le rapport de transformation ü, la tension U<sub>2</sub>, le courant I<sub>2</sub> et le courant I<sub>1</sub>.`,
+        hint:'ü = N<sub>1</sub> / N<sub>2</sub>. Ensuite U<sub>2</sub> = U<sub>1</sub> / ü, I<sub>2</sub> = U<sub>2</sub> / R<sub>L</sub>, puis I<sub>1</sub> = I<sub>2</sub> / ü : les courants sont dans le rapport inverse des tensions.',
+        asks:[{short:'ü',label:'le rapport de transformation ü',unit:'',v:L.u,errs:[[1/L.u,'ü = N<sub>1</sub> / N<sub>2</sub> (primaire divisé par secondaire).']]},
+          {short:'U<sub>2</sub>',label:'la tension secondaire U<sub>2</sub>',unit:'V',v:L.U2,errs:[[L.U1*L.u,'tu as multiplié : U<sub>2</sub> = U<sub>1</sub> / ü.']]},
+          {short:'I<sub>2</sub>',label:'le courant secondaire I<sub>2</sub>',unit:'A',v:L.I2,errs:[[L.U1/L.RL,'utilise la tension du secondaire : I<sub>2</sub> = U<sub>2</sub> / R<sub>L</sub>.']]},
+          {short:'I<sub>1</sub>',label:'le courant primaire I<sub>1</sub>',unit:'A',v:L.I1,errs:[[L.I2*L.u,'les courants sont dans le rapport inverse : I<sub>1</sub> = I<sub>2</sub> / ü.'],[L.U1/L.RL,'R<sub>L</sub> est au secondaire : calcule d’abord I<sub>2</sub>, puis I<sub>1</sub> = I<sub>2</sub> / ü.']]}]};
+    }
+    exo=makeExo({key:'tf',host:$('#tf-svg'),randomize,mask:m=>{st.masked=m; render();},task,
+      onToggle:on=>{$('#tf-rand').closest('.row').hidden=on; $$('#tf-fields input').forEach(i=>{i.disabled=on;});}});
+    $('#tf-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
     render();
   })();
   showTri('E');
@@ -2545,7 +2602,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     ['tr-k','ü · facteur de sursaturation','','3']];
   $('#tr-fields').innerHTML=F.map(f=>fieldHTML(f[0],f[1],f[2],f[3])).join('');
   $('#tr-rb-field').innerHTML=fieldHTML('tr-rb',sub('R','B')+' · montée sur la carte','Ω','');
-  let rbTouched=false, lastUe=null, masked=false;
+  let rbTouched=false, lastUe=null, masked=false, exo=null, last=null;
   const p={};
   function sim(ue){
     if(ue<=p.ube) return {ib:0,ic:0,uce:p.ucc,state:'off'};
@@ -2616,9 +2673,9 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     if(!rbTouched) rbEl.value=rStr(rbE12);
     let rb=readField('tr-rb'); if(!(rb>0)) rb=rbE12;
     p.rb=rb;
-    const ibReal=(p.ue-p.ube)/rb, kReal=ibReal/ibmin;
+    const ibReal=(p.ue-p.ube)/rb, kReal=ibReal/ibmin; last={ucc:p.ucc,rc:p.rc,ue:p.ue,B:p.B,ube:p.ube,ucesat:p.ucesat,k:p.k,icSat:p.icSat,ibmin,ib,rbCalc,rbE12};
     const M=masked, Q=(x,u)=>M?'<span class="q">?</span>':fmt(x,u);
-    $('#tr-reveal').hidden=!M; $('#tr-rb-wrap').hidden=M; $('#tr-sim').closest('.simbox').hidden=M; $('#tr-chart').hidden=M;
+    $('#tr-reveal').hidden=!M||!!(exo&&exo.on); $('#tr-rb-wrap').hidden=M; $('#tr-sim').closest('.simbox').hidden=M; $('#tr-chart').hidden=M;
     $('#tr-sum').innerHTML=
       `<div class="stat i"><div class="k">I<sub>C</sub> saturé</div><div class="v">${Q(p.icSat,'A')}</div></div>`+
       `<div class="stat i"><div class="k">I<sub>B</sub> minimal</div><div class="v">${Q(ibmin,'A')}</div></div>`+
@@ -2638,15 +2695,27 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     simUpdate();
   }
   $('#tr-fields').addEventListener('input',render);
-  $('#tr-exo').addEventListener('change',e=>{masked=e.target.checked;render();});
   $('#tr-show').addEventListener('click',()=>{masked=false;render();});
-  $('#tr-rand').addEventListener('click',()=>{
+  function randomize(){
     const ucc=pick([12,24,24]); const ic=pick([0.02,0.03,0.05,0.08,0.1,0.15,0.2]);
     $('#tr-ucc').value=String(ucc); $('#tr-rc').value=rStr(eSerie(ucc/ic,'near'));
     $('#tr-ue').value=String(pick([5,5,10,12,24])); $('#tr-b').value=String(pick([50,80,100,150,200,250]));
     $('#tr-k').value=String(pick([2,3,3,4,5])); $('#tr-ube').value='0,7'; $('#tr-ucesat').value='0,2';
-    rbTouched=false; masked=$('#tr-exo').checked; render();
-  });
+    rbTouched=false; render();
+  }
+  $('#tr-rand').addEventListener('click',randomize);
+  function task(){
+    const L=last;
+    return {enonce:`Un transistor NPN (gain B = ${L.B}) commande une charge R<sub>C</sub> = ${fmt(L.rc,'Ω')} alimentée sous U<sub>CC</sub> = ${fmt(L.ucc,'V')}. La tension de commande vaut U<sub>e</sub> = ${fmt(L.ue,'V')}. On prend U<sub>BE</sub> = ${fmt(L.ube,'V')}, U<sub>CEsat</sub> = ${fmt(L.ucesat,'V')} et un facteur de sursaturation ü = ${L.k}. Calcule I<sub>C</sub>, le courant de base I<sub>B</sub>, la résistance R<sub>B</sub> et sa valeur E12.`,
+      hint:'I<sub>C</sub> = (U<sub>CC</sub> − U<sub>CEsat</sub>) / R<sub>C</sub>, puis I<sub>Bmin</sub> = I<sub>C</sub> / B et I<sub>B</sub> = ü · I<sub>Bmin</sub>. Enfin R<sub>B</sub> = (U<sub>e</sub> − U<sub>BE</sub>) / I<sub>B</sub>, arrondie à la valeur E12 inférieure.',
+      asks:[{short:'I<sub>C</sub>',label:'le courant de collecteur I<sub>C</sub>',unit:'A',v:L.icSat,errs:[[L.ucc/L.rc,'n’oublie pas U<sub>CEsat</sub> : I<sub>C</sub> = (U<sub>CC</sub> − U<sub>CEsat</sub>) / R<sub>C</sub>.']]},
+        {short:'I<sub>B</sub>',label:'le courant de base I<sub>B</sub> (avec la sursaturation)',unit:'A',v:L.ib,errs:[[L.ibmin,'c’est I<sub>Bmin</sub>. Multiplie par le facteur de sursaturation ü.'],[L.icSat*L.B,'divise par B : I<sub>Bmin</sub> = I<sub>C</sub> / B.'],[L.icSat/L.B/L.k,'multiplie par ü (ne divise pas) : I<sub>B</sub> = ü · I<sub>Bmin</sub>.']]},
+        {short:'R<sub>B</sub>',label:'la résistance de base R<sub>B</sub> calculée',unit:'Ω',v:L.rbCalc,errs:[[L.ue/L.ib,'n’oublie pas U<sub>BE</sub> : R<sub>B</sub> = (U<sub>e</sub> − U<sub>BE</sub>) / I<sub>B</sub>.'],[(L.ue-L.ube)/L.ibmin,'utilise I<sub>B</sub> (avec la sursaturation), pas I<sub>Bmin</sub>.']]},
+        {short:'R<sub>B</sub> E12',label:'la valeur E12 de R<sub>B</sub>',unit:'Ω',v:L.rbE12,tol:0.005,errs:[[eSerie(L.rbCalc,'up'),'prends la valeur E12 inférieure : I<sub>B</sub> augmente un peu et la saturation reste garantie.'],[eSerie(L.rbCalc,'near'),'prends la valeur E12 inférieure, pas la plus proche.']]}]};
+  }
+  exo=makeExo({key:'tr',host:$('#tr-svg'),randomize,mask:m=>{masked=m; render();},task,
+    onToggle:on=>{$('#tr-rand').closest('.row').hidden=on; $$('#tr-fields input').forEach(i=>{i.disabled=on;});}});
+  $('#tr-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
   $('#tr-rb').addEventListener('input',()=>{rbTouched=true;render();});
   $('#tr-rb-reset').addEventListener('click',()=>{rbTouched=false;render();});
   $('#tr-sim').addEventListener('input',simUpdate);
