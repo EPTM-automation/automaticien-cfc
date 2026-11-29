@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Outils interactifs pour apprentis automaticiens CFC : électrotechnique, commande électrique et NIBT.">
+<meta name="description" content="Outils interactifs pour apprentis automaticiens CFC : Ã©lectrotechnique, commande Ã©lectrique et NIBT.">
 <style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -1531,7 +1531,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   const ORDER=Object.keys(TOPOS);
   const st={topo:'A',masked:false,data:{}};
   ORDER.forEach(k=>{st.data[k]={U:TOPOS[k].U,vals:TOPOS[k].vals.slice()};});
-  $('#mx-topo').innerHTML=ORDER.map(k=>`<button class="btn" type="button" data-topo="${k}" aria-pressed="false">${TOPOS[k].label}</button>`).join('');
+  $('#mx-topo').innerHTML=ORDER.map((k,i)=>`<button class="btn" type="button" data-topo="${k}" aria-pressed="false">Montage ${i+1}</button>`).join('');
   $('#mx-src').innerHTML=fieldHTML('mx-u','Tension de la source U','V','24');
   function build(){
     const T=TOPOS[st.topo], d=st.data[st.topo];
@@ -1566,7 +1566,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     const T=TOPOS[st.topo], {U,R,r}=st.last, rows=r.rows, k=Math.floor(Math.random()*rows.length), j=k+1, askU=Math.random()<0.5, AB=st.topo==='D';
     const rt=T.rt||'R<sub>tot</sub>', sum=R.reduce((a,b)=>a+b,0), par=1/R.reduce((a,b)=>a+1/b,0);
     const vals=R.map((x,i)=>`R<sub>${i+1}</sub> = ${fmt(x,'Ω')}`).join(', ');
-    return {enonce:`Montage « ${T.label} » (schéma ci-dessous) : ${AB?'U<sub>AB</sub>':'U'} = ${fmt(U,'V')}, ${vals}. Calcule ${AB?'la résistance R<sub>AB</sub>':'la résistance totale R<sub>tot</sub>'}, le courant total I et ${askU?`la tension U<sub>${j}</sub>`:`le courant I<sub>${j}</sub>`}.`,
+    return {enonce:`Montage ${ORDER.indexOf(st.topo)+1} (schéma ci-dessous) : ${AB?'U<sub>AB</sub>':'U'} = ${fmt(U,'V')}, ${vals}. Calcule ${AB?'la résistance R<sub>AB</sub>':'la résistance totale R<sub>tot</sub>'}, le courant total I et ${askU?`la tension U<sub>${j}</sub>`:`le courant I<sub>${j}</sub>`}.`,
       hint:T.hint+' Remplace chaque groupe par sa résistance équivalente jusqu’à n’en avoir plus qu’une, calcule I, puis remonte le circuit pour trouver les tensions et les courants partiels.',
       asks:[{short:rt,label:AB?'la résistance R<sub>AB</sub>':'la résistance totale R<sub>tot</sub>',unit:'Ω',v:r.Rt,errs:[[sum,'tu as tout additionné comme en série. Repère d’abord les groupes en parallèle et remplace-les.'],[par,'tu as tout mis en parallèle. Repère d’abord les résistances en série.']]},
         {short:'I',label:'le courant total I',unit:'A',v:r.I,errs:[[U/sum,`ce courant correspond à toutes les résistances en série. Utilise ${rt}.`]]},
