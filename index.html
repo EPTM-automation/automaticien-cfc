@@ -3234,11 +3234,11 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     s+=`<circle cx="${x}" cy="${y1}" r="2.4" fill="${st.top?LIVE:DEAD}"/><circle cx="${x}" cy="${y2}" r="2.4" fill="${st.bot?LIVE:DEAD}"/>`;
     const mx=(x+bx)/2, my=(y2+by)/2;
     if(d.type==='btn') s+=`<line x1="${mx}" y1="${my}" x2="${x-26}" y2="${my}" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="3 2"/><path d="M${x-26} ${my-6} h-5 v12 h5" fill="none" stroke="var(--muted)" stroke-width="1.6"/>`;
-    if(d.type==='trip') s+=`<line x1="${mx}" y1="${my}" x2="${x-24}" y2="${my}" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="3 2"/><rect x="${x-34}" y="${my-6}" width="10" height="12" fill="none" stroke="var(--muted)" stroke-width="1.4"/>`;
-    if(it.timed) s+=`<path d="M${mx-12} ${my+1} a6 6 0 0 1 12 0" fill="none" stroke="var(--muted)" stroke-width="1.6"/><line x1="${mx-6}" y1="${my+1}" x2="${mx}" y2="${my+1}" stroke="var(--muted)" stroke-width="1.6"/>`;
+    if(d.type==='trip') s+=`<line x1="${mx}" y1="${my}" x2="${x-18}" y2="${my}" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="3 2"/><path d="M${x-18} ${my} h-3 v-7 h-7 v7 h-3" fill="none" stroke="var(--muted)" stroke-width="1.6"/>`;
+    if(it.timed){const ax=mx+(nf?12:-12); s+=`<line x1="${mx}" y1="${my-2.5}" x2="${ax}" y2="${my-2.5}" stroke="var(--wire)" stroke-width="1.4"/><line x1="${mx}" y1="${my+2.5}" x2="${ax}" y2="${my+2.5}" stroke="var(--wire)" stroke-width="1.4"/><path d="M${ax} ${my-7} A7 7 0 0 ${nf?1:0} ${ax} ${my+7}" fill="none" stroke="var(--wire)" stroke-width="1.6"/>`;}
     const [t1,t2]=it.term.split('-');
     s+=S.t(x+13,y1+4,t1,'tm','start')+S.t(x+13,y2+4,t2,'tm','start');
-    s+=S.t(x-(d.type==='btn'||d.type==='trip'?38:16),cy+4,'-'+it.dev,'tn','end');
+    s+=S.t(x-(d.type==='btn'||d.type==='trip'?38:(it.timed&&!nf?32:16)),cy+4,'-'+it.dev,'tn','end');
     if(d.type==='btn'||d.type==='trip') s=`<g class="cm-act" data-dev="${it.dev}" style="cursor:pointer"><rect x="${x-70}" y="${cy-22}" width="96" height="44" fill="transparent"/>${s}</g>`;
     return s;
   }
@@ -3251,10 +3251,10 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       s+=S.t(x-18,cy+4,'-'+it.dev,'tn','end')+S.t(x+15,cy-3,'X1','tm','start')+S.t(x+15,cy+11,'X2','tm','start');
     } else {
       s+=`<rect x="${x-14}" y="${cy-11}" width="28" height="22" fill="${on?'var(--accent)':'var(--surface)'}" stroke="var(--wire)" stroke-width="2"/>`;
-      if(d.type==='timer') s+=`<rect x="${x-14}" y="${cy-11}" width="8" height="22" fill="var(--wire)"/>`;
+      if(d.type==='timer') s+=`<rect x="${x-28}" y="${cy-11}" width="14" height="22" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/><line x1="${x-28}" y1="${cy-11}" x2="${x-14}" y2="${cy+11}" stroke="var(--wire)" stroke-width="1.4"/><line x1="${x-14}" y1="${cy-11}" x2="${x-28}" y2="${cy+11}" stroke="var(--wire)" stroke-width="1.4"/>`;
       if(d.type==='imp') s+=`<line x1="${x-14}" y1="${cy+11}" x2="${x+14}" y2="${cy-11}" stroke="var(--wire)" stroke-width="1.6"/>`;
-      s+=S.t(x-20,cy+4,'-'+it.dev,'tn','end')+S.t(x+18,cy-3,'A1','tm','start')+S.t(x+18,cy+11,'A2','tm','start');
-      if(d.type==='timer'){const el=Math.min(d.t,ST.el[it.dev]||0); s+=S.t(x-20,cy+20,(ST.done[it.dev]?'t écoulé':n1(el)+' / '+n1(d.t)+' s'),'tm','end');}
+      s+=S.t(x-(d.type==='timer'?34:20),cy+4,'-'+it.dev,'tn','end')+S.t(x+18,cy-3,'A1','tm','start')+S.t(x+18,cy+11,'A2','tm','start');
+      if(d.type==='timer'){const el=Math.min(d.t,ST.el[it.dev]||0); s+=S.t(x-34,cy+20,(ST.done[it.dev]?'t écoulé':n1(el)+' / '+n1(d.t)+' s'),'tm','end');}
     }
     loads.push(x);
     return s;
@@ -3289,7 +3289,6 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     let x=MX;
     cur.rungs.forEach(r=>{s+=vline(x,RAIL_T,rowTop(0),true)+`<circle cx="${x}" cy="${RAIL_T}" r="3" fill="${LIVE}"/>`+drawSeries(r,x,0,true,railB); x+=colsOf(r)*COLW;});
     loads.sort((a,b)=>a-b).forEach((lx,i)=>{s+=`<circle cx="${lx}" cy="${railB}" r="3" fill="${DEAD}"/>`+S.t(lx,railB+20,String(i+1),'tm');});
-    s+=S.t(W-14,railB+20,'chemins de courant','tm','end');
     return S.wrap(W,railB+30,s,'Schéma développé : '+cur.name);
   }
 
