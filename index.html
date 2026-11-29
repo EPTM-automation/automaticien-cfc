@@ -3979,33 +3979,37 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   let ci=0, sel='K1|23-24', masked=false, task0=null, exo=null;
   $('#rp-ref').innerHTML=TABLES;
   function render(){
-    const sch=task0&&task0.kind==='schema', c=sch?CIRC[task0.ci]:CIRC[ci];
+    const sch=task0&&task0.kind==='schema', c=task0&&task0.ci!=null?CIRC[task0.ci]:CIRC[ci], hs=task0?task0.sel:sel;
     if(masked&&!sch) $('#rp-svg').innerHTML='<p class="lg-ph">Le schéma d’exemple s’affiche après la vérification.</p>';
-    else $('#rp-svg').innerHTML=draw(c,masked?{blanks:task0.blanks}:{act:true,sel,mark:sch?task0.mark:null});
+    else $('#rp-svg').innerHTML=draw(c,masked?{blanks:task0.blanks}:{act:true,sel:hs,mark:sch?task0.mark:null});
     $('#rp-legend').innerHTML=masked&&!sch?'':Object.entries(c.dev).map(([d,l])=>`<span>-${d} ${l}</span>`).join(' · ');
-    $('#rp-read').hidden=masked; if(!masked){ const ks=keysOf(c); if(!ks.includes(sel)) sel=ks.includes('K1|23-24')?'K1|23-24':ks[0]; $('#rp-read').innerHTML=explain(c,sel); }
+    $('#rp-read').hidden=masked;
+    if(!masked){
+      if(task0) $('#rp-read').innerHTML=task0.read||(task0.sel?explain(c,task0.sel):'');
+      else { const ks=keysOf(c); if(!ks.includes(sel)) sel=ks.includes('K1|23-24')?'K1|23-24':ks[0]; $('#rp-read').innerHTML=explain(c,sel); }
+    }
     $('#rp-ref').hidden=masked; $('#rp-refph').hidden=!masked;
     $('#rp-desc').textContent=task0?'Exercice en cours. Choisis un schéma pour revenir au mode libre.':c.desc;
   }
   function setCirc(i){ ci=i; $$('#rp-circ .btn').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===i))); render(); }
   $('#rp-circ').innerHTML=CIRC.map((c,i)=>`<button class="btn" type="button" data-i="${i}" aria-pressed="${i===0}">${c.name}<span class="rp-sub"> · ${c.sub}</span></button>`).join('');
   $('#rp-circ').addEventListener('click',e=>{const b=e.target.closest('[data-i]'); if(!b) return; if(exo&&exo.on){ $('#rp-exo').checked=false; exo.stop(); } setCirc(+b.dataset.i);});
-  $('#rp-svg').addEventListener('click',e=>{const g=e.target.closest('.rp-act'); if(!g||masked) return; sel=g.dataset.k; render();});
+  $('#rp-svg').addEventListener('click',e=>{const g=e.target.closest('.rp-act'); if(!g||masked) return; if(task0){task0.sel=g.dataset.k; task0.read=null;} else sel=g.dataset.k; render();});
 
   /* ---------- mode exercice ---------- */
-  const DEVQ=[['un contacteur','K'],['un relais auxiliaire','K'],['un relais temporisé','K'],['un télérupteur','K'],['un bouton-poussoir','S'],['un commutateur (sélecteur)','S'],['un bouton d’arrêt d’urgence','S'],['un voyant lumineux','H'],['un avertisseur sonore','H'],['un fusible','F'],['un relais thermique','F'],['un moteur','M'],['un sectionneur','Q'],['un disjoncteur-moteur','Q'],['un transformateur de commande','T'],['un bornier','X'],['un détecteur de proximité','B'],['une électrovanne','Y'],['un frein électromagnétique','Y'],['une lampe d’éclairage','E'],['un ampèremètre','P'],['une diode','V']];
+  const DEVQ=[['un contacteur','K',[0,'K1|A1-A2']],['un relais auxiliaire','K',[2,'K1|A1-A2']],['un relais temporisé','K',[2,'K2|A1-A2']],['un télérupteur','K'],['un bouton-poussoir','S',[0,'S2|13-14']],['un commutateur (sélecteur)','S'],['un bouton d’arrêt d’urgence','S'],['un voyant lumineux','H',[0,'H1|X1-X2']],['un avertisseur sonore','H'],['un fusible','F'],['un relais thermique','F',[0,'F2|95-96']],['un moteur','M'],['un sectionneur','Q'],['un disjoncteur-moteur','Q'],['un transformateur de commande','T'],['un bornier','X'],['un détecteur de proximité','B'],['une électrovanne','Y'],['un frein électromagnétique','Y'],['une lampe d’éclairage','E'],['un ampèremètre','P'],['une diode','V']];
   const TYPES=['contact à fermeture (NO)','contact à ouverture (NF)','contact temporisé à fermeture','contact temporisé à ouverture'];
   const FIXE=[
-    {q:'Quels repères portent les bornes de la bobine d’un contacteur ?',o:['A1-A2','X1-X2','1-2','13-14'],why:{'X1-X2':'X1-X2 sont les bornes d’un voyant ou d’une lampe.','1-2':'1-2 est un contact principal (puissance) du contacteur.','13-14':'13-14 est un contact auxiliaire à fermeture.'}},
-    {q:'Quels repères portent les bornes d’un voyant lumineux ?',o:['X1-X2','A1-A2','11-12','U1-U2'],why:{'A1-A2':'A1-A2 sont les bornes d’une bobine.','11-12':'11-12 est un contact à ouverture.','U1-U2':'U1-U2 est un enroulement de moteur.'}},
-    {q:'Quels repères portent les bornes du contact à ouverture d’un relais thermique ?',o:['95-96','97-98','11-12','55-56'],why:{'97-98':'97-98 est le contact à fermeture du relais thermique (unités 7-8).','11-12':'le relais thermique utilise le numéro d’ordre 9, réservé aux relais de protection.','55-56':'55-56 est un contact temporisé à ouverture.'}},
-    {q:'Quels repères portent les bornes du contact à fermeture d’un relais thermique ?',o:['97-98','95-96','13-14','67-68'],why:{'95-96':'95-96 est le contact à ouverture du relais thermique (unités 5-6).','13-14':'le relais thermique utilise le numéro d’ordre 9, réservé aux relais de protection.','67-68':'67-68 est un contact temporisé à fermeture.'}},
-    {q:'Quels repères marquent le début des enroulements d’un moteur triphasé ?',o:['U1, V1, W1','U2, V2, W2','L1, L2, L3','T1, T2, T3'],why:{'U2, V2, W2':'U2, V2, W2 marquent la fin des enroulements.','L1, L2, L3':'L1, L2, L3 sont les phases du réseau.','T1, T2, T3':'T1, T2, T3 sont les bornes de sortie des contacts principaux du contacteur.'}},
-    {q:'Côté réseau, la borne du 1er contact principal d’un contacteur porte le repère…',o:['1/L1','2/T1','13','A1'],why:{'2/T1':'2/T1 est la borne côté moteur (T = sortie vers le récepteur).','13':'13 est une borne de contact auxiliaire.','A1':'A1 est une borne de la bobine.'}},
-    {q:'Côté moteur, les contacts principaux d’un contacteur portent les repères…',o:['2/T1, 4/T2, 6/T3','1/L1, 3/L2, 5/L3','U1, V1, W1','14, 24, 34'],why:{'1/L1, 3/L2, 5/L3':'ce sont les bornes côté réseau (L = ligne).','U1, V1, W1':'ce sont les bornes du moteur lui-même, pas celles du contacteur.','14, 24, 34':'ce sont des bornes de contacts auxiliaires.'}},
-    {q:'Comment repère-t-on les conducteurs d’un réseau triphasé avec neutre et conducteur de protection ?',o:['L1, L2, L3, N, PE','U, V, W, N, PE','T1, T2, T3, N, PE','R, S, T, N, PE'],why:{'U, V, W, N, PE':'U, V, W servent au moteur, pas au réseau.','T1, T2, T3, N, PE':'T1, T2, T3 sont les bornes de sortie du contacteur.','R, S, T, N, PE':'R, S, T est l’ancienne désignation des phases, remplacée par L1, L2, L3.'}},
-    {q:'Dans un contact inverseur repéré 11-12-14, quelle borne est le commun ?',o:['11','12','14'],why:{'12':'12 (unité 2) est le côté ouverture de l’inverseur.','14':'14 (unité 4) est le côté fermeture de l’inverseur.'}},
-    {q:'Que sont les contacts 55-56 et 67-68 d’un bloc temporisé ?',o:['des contacts temporisés','des contacts instantanés','des contacts de puissance','des contacts de relais thermique'],why:{'des contacts instantanés':'les unités 5-6 et 7-8 désignent des contacts à fonction spéciale, ici temporisés.','des contacts de puissance':'les contacts de puissance portent 1-2, 3-4 et 5-6 (un seul chiffre).','des contacts de relais thermique':'le relais thermique utilise le numéro d’ordre 9 : 95-96 et 97-98.'}}
+    {q:'Quels repères portent les bornes de la bobine d’un contacteur ?',o:['A1-A2','X1-X2','1-2','13-14'],focus:[0,'K1|A1-A2'],why:{'X1-X2':'X1-X2 sont les bornes d’un voyant ou d’une lampe.','1-2':'1-2 est un contact principal (puissance) du contacteur.','13-14':'13-14 est un contact auxiliaire à fermeture.'}},
+    {q:'Quels repères portent les bornes d’un voyant lumineux ?',o:['X1-X2','A1-A2','11-12','U1-U2'],focus:[0,'H1|X1-X2'],why:{'A1-A2':'A1-A2 sont les bornes d’une bobine.','11-12':'11-12 est un contact à ouverture.','U1-U2':'U1-U2 est un enroulement de moteur.'}},
+    {q:'Quels repères portent les bornes du contact à ouverture d’un relais thermique ?',o:['95-96','97-98','11-12','55-56'],focus:[0,'F2|95-96'],why:{'97-98':'97-98 est le contact à fermeture du relais thermique (unités 7-8).','11-12':'le relais thermique utilise le numéro d’ordre 9, réservé aux relais de protection.','55-56':'55-56 est un contact temporisé à ouverture.'}},
+    {q:'Quels repères portent les bornes du contact à fermeture d’un relais thermique ?',o:['97-98','95-96','13-14','67-68'],focus:[1,'F2|97-98'],why:{'95-96':'95-96 est le contact à ouverture du relais thermique (unités 5-6).','13-14':'le relais thermique utilise le numéro d’ordre 9, réservé aux relais de protection.','67-68':'67-68 est un contact temporisé à fermeture.'}},
+    {q:'Quels repères marquent le début des enroulements d’un moteur triphasé ?',o:['U1, V1, W1','U2, V2, W2','L1, L2, L3','T1, T2, T3'],note:'U1, V1, W1 marquent le début des trois enroulements du moteur, U2, V2, W2 leur fin. On relie ces bornes en étoile ou en triangle.',why:{'U2, V2, W2':'U2, V2, W2 marquent la fin des enroulements.','L1, L2, L3':'L1, L2, L3 sont les phases du réseau.','T1, T2, T3':'T1, T2, T3 sont les bornes de sortie des contacts principaux du contacteur.'}},
+    {q:'Côté réseau, la borne du 1er contact principal d’un contacteur porte le repère…',o:['1/L1','2/T1','13','A1'],note:'Contacts principaux d’un contacteur : 1/L1, 3/L2, 5/L3 côté réseau (L = ligne), 2/T1, 4/T2, 6/T3 côté moteur (T = sortie vers le récepteur).',why:{'2/T1':'2/T1 est la borne côté moteur (T = sortie vers le récepteur).','13':'13 est une borne de contact auxiliaire.','A1':'A1 est une borne de la bobine.'}},
+    {q:'Côté moteur, les contacts principaux d’un contacteur portent les repères…',o:['2/T1, 4/T2, 6/T3','1/L1, 3/L2, 5/L3','U1, V1, W1','14, 24, 34'],note:'Contacts principaux d’un contacteur : 1/L1, 3/L2, 5/L3 côté réseau (L = ligne), 2/T1, 4/T2, 6/T3 côté moteur (T = sortie vers le récepteur).',why:{'1/L1, 3/L2, 5/L3':'ce sont les bornes côté réseau (L = ligne).','U1, V1, W1':'ce sont les bornes du moteur lui-même, pas celles du contacteur.','14, 24, 34':'ce sont des bornes de contacts auxiliaires.'}},
+    {q:'Comment repère-t-on les conducteurs d’un réseau triphasé avec neutre et conducteur de protection ?',o:['L1, L2, L3, N, PE','U, V, W, N, PE','T1, T2, T3, N, PE','R, S, T, N, PE'],note:'Réseau triphasé : phases L1, L2, L3, neutre N et conducteur de protection PE.',why:{'U, V, W, N, PE':'U, V, W servent au moteur, pas au réseau.','T1, T2, T3, N, PE':'T1, T2, T3 sont les bornes de sortie du contacteur.','R, S, T, N, PE':'R, S, T est l’ancienne désignation des phases, remplacée par L1, L2, L3.'}},
+    {q:'Dans un contact inverseur repéré 11-12-14, quelle borne est le commun ?',o:['11','12','14'],note:'Inverseur 11-12-14 : 11 est le commun, 12 le côté ouverture (unité 2), 14 le côté fermeture (unité 4).',why:{'12':'12 (unité 2) est le côté ouverture de l’inverseur.','14':'14 (unité 4) est le côté fermeture de l’inverseur.'}},
+    {q:'Que sont les contacts 55-56 et 67-68 d’un bloc temporisé ?',o:['des contacts temporisés','des contacts instantanés','des contacts de puissance','des contacts de relais thermique'],focus:[2,'K2|67-68'],why:{'des contacts instantanés':'les unités 5-6 et 7-8 désignent des contacts à fonction spéciale, ici temporisés.','des contacts de puissance':'les contacts de puissance portent 1-2, 3-4 et 5-6 (un seul chiffre).','des contacts de relais thermique':'le relais thermique utilise le numéro d’ordre 9 : 95-96 et 97-98.'}}
   ];
   const fnMsg=t=>t?'le chiffre des unités ne correspond pas : 5-6 = temporisé à ouverture, 7-8 = temporisé à fermeture.':'le chiffre des unités ne correspond pas : 1-2 = contact à ouverture, 3-4 = contact à fermeture.';
   const swapMsg='tu as inversé les deux bornes : celle du haut porte le plus petit chiffre.';
@@ -4030,15 +4034,23 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       const i=rnd(CIRC.length), cs=contactsOf(CIRC[i]).filter(x=>x.act!=='timed'), seen=new Set(), uniq=cs.filter(x=>{const k=x.dev+'|'+x.term; if(seen.has(k)) return false; seen.add(k); return true;});
       const two=shuffle(uniq).slice(0,2), SYM=['①','②','③','④'], blanks={}, mark={};
       two.forEach((x,j)=>{blanks[x.dev+'|'+x.term]=[SYM[2*j],SYM[2*j+1]]; mark[x.dev+'|'+x.term]=true;});
-      Object.assign(task0,{ci:i,two,blanks,mark});
+      Object.assign(task0,{ci:i,two,blanks,mark,sel:two[0].dev+'|'+two[0].term,read:null});
     }
-    render();
   }
   function mask(m){ masked=m; render(); }
+  const letterCard=(L,name)=>`<div class="k">Lettre d’identification · ${name}</div><div class="rp-code"><span class="rp-s s1">-</span><span class="rp-s s2">${L}</span><span class="rp-s s3">1</span></div><ul class="rp-legend"><li><span class="rp-dot s2"></span>${L} : ${LET[L]} (exemples : ${LETEX[L]})</li><li><span class="rp-dot s3"></span>1 : numéro d’ordre de l’appareil (-${L}1, -${L}2…)</li></ul><p class="hint" style="margin:0">Cet appareil ne figure pas dans les schémas d’exemple.</p>`;
+  const noteCard=t=>`<div class="k">Explication</div><p style="margin:0">${t}</p>`;
+  // élément à montrer dans le schéma après la vérification : [schéma, repère] connu, sinon recherche, sinon carte explicative
+  function focusOn(f,card){
+    if(Array.isArray(f)){ task0.ci=f[0]; task0.sel=f[1]; task0.read=null; return; }
+    const i=f?CIRC.findIndex(c=>keysOf(c).includes(f)):-1;
+    if(i>=0){ task0.ci=i; task0.sel=f; task0.read=null; }
+    else { task0.ci=0; task0.sel=null; task0.read=card||(f?explain(CIRC[0],f):''); }
+  }
   function task(){
     const k=task0.kind;
     if(k==='lettre'){
-      const [name,L]=pick(DEVQ), opts=shuffle([L,...shuffle(['K','S','H','F','M','Q','T','X','B','Y','E','P'].filter(x=>x!==L)).slice(0,3)]);
+      const [name,L,foc]=pick(DEVQ); focusOn(foc||null,foc?null:letterCard(L,name)); const opts=shuffle([L,...shuffle(['K','S','H','F','M','Q','T','X','B','Y','E','P'].filter(x=>x!==L)).slice(0,3)]);
       return {enonce:`En repérage classique, quelle lettre d’identification donne-t-on à ${name} ?`,hint:HINT.lettre,
         asks:[{type:'select',short:'Lettre',label:'Lettre d’identification',options:opts,v:L,why:raw=>`${raw} désigne : ${LET[raw]}. Réfléchis à la fonction principale de cet appareil.`}]};
     }
@@ -4046,6 +4058,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       const L=Math.random()<0.7?'K':'S', n=1+rnd(4); let sq, f;
       if(L==='K'&&Math.random()<0.3){ sq=5+rnd(2); f=pick([5,7]); } else { sq=1+rnd(L==='K'?4:2); f=pick([1,3]); }
       const term=`${sq*10+f}-${sq*10+f+1}`, type=FUNC(String(f),String(sq)), dev=L==='K'?'contacteur ou relais':'bouton ou interrupteur';
+      focusOn(`${L}${n}|${term}`);
       const ap=[`le ${ORD(n)} contacteur ou relais`,`le ${ORD(n)} bouton ou interrupteur`,`le ${ORD(n)} voyant`,`le ${ORD(n)} dispositif de protection`];
       return {enonce:`Sur un schéma, tu lis le repère <b>-${L}${n}</b> sur un contact dont les bornes sont <b>${term}</b>. Que signifie ce repère ?`,hint:HINT.decode,
         asks:[{type:'select',short:'Appareil',label:`-${L}${n} désigne…`,options:shuffle(ap),v:`le ${ORD(n)} ${dev}`,why:()=>`la lettre ${L} désigne : ${LET[L]}.`},
@@ -4054,13 +4067,13 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     }
     if(k==='bornes'){
       const n=1+rnd(3);
-      if(Math.random()<0.25){ const sq=5+rnd(2), f=pick([5,7]);
+      if(Math.random()<0.25){ const sq=5+rnd(2), f=pick([5,7]); focusOn(`K${n}|${sq*10+f}-${sq*10+f+1}`);
         return {enonce:`Le relais temporisé -K${n} possède un contact temporisé à ${f===7?'fermeture':'ouverture'} en position ${sq}. Quels repères portent ses deux bornes ?`,hint:HINT.bornes,asks:termAsks(sq,f,['borne du haut','borne du bas'])}; }
-      const L=Math.random()<0.7?'K':'S', sq=1+rnd(L==='K'?4:2), f=pick([1,3]);
+      const L=Math.random()<0.7?'K':'S', sq=1+rnd(L==='K'?4:2), f=pick([1,3]); focusOn(`${L}${n}|${sq*10+f}-${sq*10+f+1}`);
       return {enonce:`Le ${ORD(sq)} contact de -${L}${n} est un contact à ${f===3?'fermeture':'ouverture'}. Quels repères portent ses deux bornes ?`,hint:HINT.bornes,asks:termAsks(sq,f,['borne du haut','borne du bas'])};
     }
     if(k==='fixe'){
-      const F=pick(FIXE);
+      const F=pick(FIXE); focusOn(F.focus||null,F.focus?null:noteCard(F.note));
       return {enonce:F.q,hint:HINT.fixe,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:shuffle(F.o),v:F.o[0],why:raw=>F.why[raw]||'ce n’est pas le bon repère.'}]};
     }
     // schéma à repérer
