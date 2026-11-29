@@ -302,6 +302,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <div class="wrap sections">
   <a class="sec" href="#ohm" data-sec="electro">Électrotechnique</a>
   <a class="sec" href="#logique" data-sec="commande">Commande électrique</a>
+  <a class="sec" href="#pneumatique" data-sec="pneu">Pneumatique</a>
   <a class="sec" href="#nibt" data-sec="nibt">NIBT</a>
 </div>
 <div class="wrap themes" data-sec-tools="electro">
@@ -1051,6 +1052,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
 </section>
 
+<!-- ============ PNEUMATIQUE ============ -->
+<section class="tool" data-tool="pneumatique" hidden>
+  <div class="soon">
+    <h2>Pneumatique</h2>
+    <p>Les outils de cette section sont en préparation.</p>
+  </div>
+</section>
+
 <!-- ============ NIBT ============ -->
 <section class="tool" data-tool="nibt" hidden>
   <div class="soon">
@@ -1276,6 +1285,7 @@ const ALIAS={ac:'periodique',tri:'etoile'};
 const SECTIONS={
   electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:themeTools('electro')},
   commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:themeTools('commande')},
+  pneu:{title:'Pneumatique',sub:'Pneumatique et électropneumatique. Section en préparation : les outils arrivent bientôt.',tools:['pneumatique']},
   nibt:{title:'NIBT',sub:'Norme sur les installations électriques à basse tension. Section en préparation : les outils arrivent bientôt.',tools:['nibt']}
 };
 const TOOLS=Object.values(SECTIONS).flatMap(x=>x.tools);
