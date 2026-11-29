@@ -258,6 +258,14 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .rp-tab td{font-family:var(--f-body);white-space:normal;text-align:left;vertical-align:top}
 .rp-tab td:first-child{font-family:var(--f-mono);font-weight:700;white-space:nowrap}
 .rp-note{padding:0 12px 10px}
+#tp-fn .btn{text-align:left}
+.tp-act{cursor:pointer}
+.tp-act:hover rect:first-child{fill:var(--accent-soft);fill-opacity:.35}
+.tp-t{fill:var(--accent);font-style:italic;font-weight:700}
+#tp-chr svg{min-width:520px!important}
+.bits-h th,.bits-h td{padding:3px 3px;font-size:12.5px;text-align:center}
+.bits-h th:first-child{text-align:left;white-space:nowrap}
+.bits-h .bit{min-width:1.9em;padding:2px 1px}
 .acrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
 .tool>.seg{margin-top:-4px}
 .meter{position:relative;height:14px;border-radius:7px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
@@ -328,6 +336,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <a class="tab" href="#commande"><svg viewBox="0 0 26 14"><path d="M0 7H8M18 7H26M8 7L17 2M18 4V7"/></svg>Simulateur de schémas de commande</a>
   <a class="tab" href="#logique"><svg viewBox="0 0 26 14"><path d="M0 4H7M0 10H7M7 1H18V13H7ZM18 7H26"/></svg>Logique à contacts</a>
   <a class="tab" href="#reperage"><svg viewBox="0 0 26 14"><path d="M2 2H17L24 7L17 12H2Z"/><circle cx="17" cy="7" r="1.6"/></svg>Repérage normalisé</a>
+  <a class="tab" href="#tempo"><svg viewBox="0 0 26 14"><path d="M1 12H6V3H16V12H25"/><path d="M6 1V3M16 1V3" stroke-dasharray="1.5 1.5"/></svg>Temporisations</a>
 </div></nav>
 
 <main class="wrap main">
@@ -1004,6 +1013,34 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
 </section>
 
+<section class="tool" data-tool="tempo" hidden>
+  <div class="tool-head">
+    <h2>Relais temporisés et chronogrammes</h2>
+    <p class="lead">Retard à l’enclenchement, retard au déclenchement et clignoteur. Règle le temps t, actionne -S1 et observe le chronogramme se tracer en même temps que le schéma.</p>
+  </div>
+  <div class="tool-grid">
+    <div class="panel">
+      <h3 class="ph">Fonction</h3>
+      <div class="seg" id="tp-fn" role="group" aria-label="Choix de la fonction de temporisation"></div>
+      <p class="hint" id="tp-desc"></p>
+      <h3 class="ph">Réglage et commande</h3>
+      <div class="fields">
+        <label class="field" for="tp-t"><span class="flabel">Temps réglé t : <b id="tp-tv">3 s</b></span><input type="range" id="tp-t" min="1" max="8" step="0.5" value="3"></label>
+        <button class="btn lg-sw" id="tp-s1" type="button" aria-pressed="false"><span>-S1 · commande</span><span class="bitv">0</span></button>
+      </div>
+      <div class="row"><button class="btn" id="tp-clear" type="button">Effacer le chronogramme</button></div>
+      <div class="exo"><label class="check"><input type="checkbox" id="tp-exo"> Mode exercice</label></div>
+      <p class="hint">-S1 est un interrupteur à position maintenue : un clic l’actionne, un second clic le relâche. Tu peux aussi cliquer sur -S1 dans le schéma.</p>
+    </div>
+    <div class="out">
+      <figure class="schema" id="tp-svg"></figure>
+      <div class="summary" id="tp-state"></div>
+      <figure class="schema" id="tp-chr"></figure>
+      <details class="steps" open><summary>Comment ça marche</summary><ol id="tp-steps"></ol></details>
+    </div>
+  </div>
+</section>
+
 <!-- ============ NIBT ============ -->
 <section class="tool" data-tool="nibt" hidden>
   <div class="soon">
@@ -1134,6 +1171,8 @@ function makeExo(o){
       ?`<label class="field" for="${id}-a${i}"><span class="flabel">${a.label}</span><span class="finput"><select id="${id}-a${i}"><option value="">— choisir —</option>${a.options.map(op=>`<option value="${op}">${op}</option>`).join('')}</select></span></label>`
       :a.type==='pick'
       ?`<div class="field pickf"><span class="flabel">${a.label}</span><div class="picks${a.wide?' wide':''}" role="radiogroup" aria-label="${a.short}">${a.options.map(op=>`<label class="pick"><input type="radio" name="${id}-p${i}" value="${op.v}" data-h="${id}-a${i}"><span class="pk-c"><b class="pk-l">${op.v}</b>${op.html}</span></label>`).join('')}</div><input type="hidden" id="${id}-a${i}" value=""></div>`
+      :a.type==='bits'&&a.horiz
+      ?`<div class="field bitsf"><span class="flabel">${a.label}</span><div class="tbl-wrap" style="max-width:100%"><table class="bits-tt bits-h"><tbody><tr><th>t (s)</th>${a.cols.map(c=>`<th>${c}</th>`).join('')}</tr><tr><th>${a.refLab}</th>${a.ref.map(v=>`<td>${v}</td>`).join('')}</tr><tr><th>${a.out}</th>${a.cols.map((c,j)=>`<td><button type="button" class="bit" data-h="${id}-a${i}" aria-label="${a.out}, ${c} s">?</button></td>`).join('')}</tr></tbody></table></div><input type="hidden" id="${id}-a${i}" value=""></div>`
       :a.type==='bits'
       ?`<div class="field bitsf"><span class="flabel">${a.label}</span><div class="tbl-wrap bits-wrap"><table class="bits-tt"><thead><tr>${a.cols.map(c=>`<th>${c}</th>`).join('')}<th class="hc">${a.out}</th></tr></thead><tbody>${a.rows.map((r,j)=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}<td class="hc"><button type="button" class="bit" data-h="${id}-a${i}" aria-label="${a.out}, ligne ${j+1}">?</button></td></tr>`).join('')}</tbody></table></div><input type="hidden" id="${id}-a${i}" value=""></div>`
       :fieldHTML(`${id}-a${i}`,'Ta réponse : '+a.label,a.unit||'','')).join('');
@@ -1221,7 +1260,7 @@ const MODS={
 const ALIAS={ac:'periodique',tri:'etoile'};
 const SECTIONS={
   electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:Object.values(THEMES).flat()},
-  commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:['commande','logique','reperage']},
+  commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:['commande','logique','reperage','tempo']},
   nibt:{title:'NIBT',sub:'Norme sur les installations électriques à basse tension. Section en préparation : les outils arrivent bientôt.',tools:['nibt']}
 };
 const TOOLS=Object.values(SECTIONS).flatMap(x=>x.tools);
@@ -4033,6 +4072,260 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   $('#rp-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
 
   setCirc(0);
+})();
+
+/* =====================================================================
+   COMMANDE ÉLECTRIQUE : RELAIS TEMPORISÉS ET CHRONOGRAMMES
+   ===================================================================== */
+(function(){
+  const nb=x=>String(Math.round(x*10)/10).replace('.',',');
+  const shuffle=arr=>arr.map(x=>[Math.random(),x]).sort((p,r)=>p[0]-r[0]).map(x=>x[1]);
+  const rnd=n=>Math.floor(Math.random()*n);
+  const FN=[
+    {id:'ton',name:'Retard à l’enclenchement',sub:'temporisé au travail',lab:'relais temporisé au travail',
+      desc:'Les contacts basculent t secondes après l’alimentation de la bobine, et reviennent au repos dès qu’elle est coupée.',
+      how:['Quand on actionne -S1, la bobine -K1 est alimentée et la temporisation démarre.','Après le temps réglé t, les contacts temporisés basculent : 67-68 se ferme (-H1 s’allume), 55-56 s’ouvre (-H2 s’éteint).','Dès qu’on relâche -S1, les contacts reviennent immédiatement au repos. Si on relâche avant la fin de t, rien ne bascule.','Symboles CEI 60617 : bobine avec une case à croix (S00312), contacts avec le « parachute » ouvert vers la lame (S00243 et S00245).']},
+    {id:'tof',name:'Retard au déclenchement',sub:'temporisé au repos',lab:'relais temporisé au repos',
+      desc:'Les contacts basculent dès que la bobine est alimentée, et reviennent au repos t secondes après la coupure.',
+      how:['Quand on actionne -S1, les contacts basculent immédiatement : 67-68 se ferme (-H1 s’allume), 55-56 s’ouvre (-H2 s’éteint).','Quand on relâche -S1, la temporisation démarre : les contacts restent actionnés pendant t, puis reviennent au repos.','Si on actionne de nouveau -S1 pendant la temporisation, elle repart de zéro.','Symboles CEI 60617 : bobine avec une case noire (S00311), contacts avec le « parachute » tourné dans l’autre sens (S00244 et S00246).']},
+    {id:'cli',name:'Clignoteur',sub:'impulsion en premier',lab:'relais clignoteur',
+      desc:'Tant que la bobine est alimentée, les contacts basculent alternativement : t actionnés, t au repos.',
+      how:['Tant que -S1 est actionné, le clignoteur fait basculer ses contacts à intervalles réguliers : t actionnés, puis t au repos (ici, impulsion en premier).','-H1 (contact 67-68) et -H2 (contact 55-56) clignotent en alternance.','Quand on relâche -S1, les contacts reviennent au repos.','La norme CEI 60617 ne prévoit pas de symbole de bobine particulier pour le clignoteur : on dessine une bobine normale (S00305) et on précise la fonction dans la légende.']}
+  ];
+
+  /* ---------- logique du relais (une même fonction pour la simulation et les exercices) ---------- */
+  const EPS=1e-9;
+  function upd(z,fn,s1,dt){ // z = {s1,q,el,run}
+    const rise=s1&&!z.s1, fall=!s1&&z.s1;
+    if(fn==='ton'){ if(!s1){z.q=0; z.el=0; z.run=false;} else { if(rise){z.el=0; z.run=true;} else if(z.run) z.el+=dt; if(z.run&&z.el>=+T(z)-EPS){z.q=1; z.run=false;} } }
+    else if(fn==='tof'){ if(s1){z.q=1; z.el=0; z.run=false;} else if(z.q){ if(fall){z.el=0; z.run=true;} else z.el+=dt; if(z.el>=T(z)-EPS){z.q=0; z.run=false; z.el=0;} } }
+    else { if(rise){z.q=1; z.el=0; z.run=true;} else if(s1){ z.el+=dt; while(z.el>=T(z)-EPS){ z.el-=T(z); z.q=z.q?0:1; } } else {z.q=0; z.el=0; z.run=false;} }
+    z.s1=s1?1:0;
+  }
+  const T=z=>z.T;
+  function simulate(fn,Tv,on,tEnd,dt=0.05){ // on(t) → 0/1
+    const z={s1:0,q:0,el:0,run:false,T:Tv}, out=[];
+    for(let i=0;i<=Math.round(tEnd/dt);i++){ const t=i*dt; upd(z,fn,on(t)?1:0,dt); out.push({t,s1:z.s1,q:z.q}); }
+    return out;
+  }
+  // repères de cotation « t » : début et fin de chaque temporisation achevée
+  function marks(fn,Tv,smp){
+    const m=[]; let lastRise=null, lastFall=null;
+    for(let i=1;i<smp.length;i++){ const p=smp[i-1], c=smp[i];
+      if(c.s1&&!p.s1) lastRise=c.t; if(!c.s1&&p.s1) lastFall=c.t;
+      if(fn==='ton'&&c.q&&!p.q&&lastRise!=null) m.push([lastRise,c.t]);
+      if(fn==='tof'&&!c.q&&p.q&&lastFall!=null) m.push([lastFall,c.t]);
+      if(fn==='cli'&&c.q!==p.q&&c.s1&&p.s1) m.push([c.t-Tv,c.t]);
+    }
+    return fn==='cli'?m.slice(0,2):m;
+  }
+
+  /* ---------- chronogramme ---------- */
+  const LIVE='var(--volt)', DEAD='var(--wire)';
+  function chrono(smp,t0,t1,opt={}){
+    const W=640, LBL=124, PR=16, RH=50, TOP=14, rows=[['-S1 commande','s1',false],['67-68 · -H1','q',false],['55-56 · -H2','q',true]];
+    const H=TOP+rows.length*RH+30, x=t=>LBL+(t-t0)/(t1-t0)*(W-LBL-PR);
+    let s='';
+    // grille et axe
+    const yAx=TOP+rows.length*RH+4;
+    for(let k=Math.ceil(t0);k<=Math.floor(t1+EPS);k++){ const X=x(k); s+=`<line x1="${X}" y1="${TOP}" x2="${X}" y2="${yAx}" stroke="var(--line)" stroke-width="1"/>`; if(k%2===0||t1-t0<=12) s+=S.t(X,yAx+16,String(k),'tm'); }
+    s+=`<line x1="${LBL}" y1="${yAx}" x2="${W-PR}" y2="${yAx}" stroke="var(--muted)" stroke-width="1.2"/>`+S.t(LBL-10,yAx+16,'t (s)','tm','end');
+    rows.forEach(([lab,k,inv],i)=>{
+      const yb=TOP+i*RH+RH-12, yh=yb-24, hide=opt.only&&i>0;
+      s+=S.t(LBL-10,yb-8,lab,'tn','end');
+      s+=`<line x1="${LBL}" y1="${yb}" x2="${W-PR}" y2="${yb}" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 3"/>`;
+      if(hide){ s+=S.t((LBL+W-PR)/2,yb-6,'?','tn q'); return; }
+      const pts=[], val=p=>inv?(p[k]?0:1):p[k];
+      let prev=null, fill='';
+      const vis=smp.filter(p=>p.t>=t0-EPS&&p.t<=t1+EPS); if(!vis.length) return;
+      vis.forEach((p,j)=>{ const v=val(p); if(j===0){pts.push([x(p.t),v?yh:yb]); prev=v; return;} if(v!==prev){ pts.push([x(p.t),prev?yh:yb],[x(p.t),v?yh:yb]); prev=v; } });
+      pts.push([x(vis[vis.length-1].t),prev?yh:yb]);
+      // zones à 1 colorées
+      let start=null; vis.forEach((p,j)=>{ const v=val(p); if(v&&start==null) start=p.t; if((!v||j===vis.length-1)&&start!=null){ const e=v?p.t:p.t; fill+=`<rect x="${x(start)}" y="${yh}" width="${Math.max(0,x(e)-x(start))}" height="${yb-yh}" fill="${LIVE}" opacity=".14"/>`; start=null; } });
+      s+=fill+`<polyline points="${pts.map(q=>q.map(n=>n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${LIVE}" stroke-width="2.4" stroke-linejoin="round"/>`;
+      if(i===1&&opt.marks) opt.marks.forEach(([a,b])=>{ if(b<t0||a>t1) return; const xa=Math.max(LBL,x(a)), xb=x(b), y=yh-7;
+        s+=`<line x1="${xa}" y1="${y}" x2="${xb}" y2="${y}" stroke="var(--accent)" stroke-width="1.4"/><path d="M${xa+6} ${y-4} L${xa} ${y} L${xa+6} ${y+4} M${xb-6} ${y-4} L${xb} ${y} L${xb-6} ${y+4}" fill="none" stroke="var(--accent)" stroke-width="1.4"/>`+S.t((xa+xb)/2,y-4,'t','tn tp-t'); });
+    });
+    return S.wrap(W,H,s,'Chronogramme');
+  }
+
+  /* ---------- schéma développé ---------- */
+  const COLW=104, ROWH=58, MX=74, RAIL_T=34, Y0=50;
+  const rowTop=r=>Y0+r*ROWH;
+  const vl=(x,y1,y2,l)=>y2>y1?`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${l?LIVE:DEAD}" stroke-width="${l?2.6:2}"/>`:'';
+  function schema(fn,z,opt={}){
+    const W=MX*2+3*COLW-COLW/2, railB=rowTop(2)+12, live=!opt.plain;
+    const L=v=>live&&v;
+    let s=`<line x1="24" y1="${RAIL_T}" x2="${W-14}" y2="${RAIL_T}" stroke="${live?LIVE:DEAD}" stroke-width="${live?2.6:2}"/><line x1="24" y1="${railB}" x2="${W-14}" y2="${railB}" stroke="${DEAD}" stroke-width="2"/>`;
+    s+=S.t(16,RAIL_T+4,'L','tn','end')+S.t(16,railB+4,'N','tn','end');
+    function contact(x,closed,nf,top,act,term,dev){
+      const cy=rowTop(0)+ROWH/2, y1=cy-15, y2=cy+15, bot=top&&closed;
+      let g=vl(x,RAIL_T,y1,L(top))+`<circle cx="${x}" cy="${RAIL_T}" r="3" fill="${live?LIVE:DEAD}"/>`;
+      if(nf) g+=`<line x1="${x}" y1="${y1}" x2="${x+9}" y2="${y1}" stroke="${L(top)?LIVE:DEAD}" stroke-width="2"/>`;
+      const bx=closed?(nf?x+9:x):(nf?x-9:x-11), by=closed?y1:y1+4, mx=(x+bx)/2, my=(y2+by)/2;
+      g+=`<line x1="${x}" y1="${y2}" x2="${bx}" y2="${by}" stroke="${L(bot)?LIVE:DEAD}" stroke-width="2.6" stroke-linecap="round"/><circle cx="${x}" cy="${y1}" r="2.4" fill="${L(top)?LIVE:DEAD}"/><circle cx="${x}" cy="${y2}" r="2.4" fill="${L(bot)?LIVE:DEAD}"/>`;
+      if(act==='rot') g+=`<line x1="${mx}" y1="${my}" x2="${x-24}" y2="${my}" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="3 2"/><path d="M${x-24} ${my} h-5 v7 h-5" fill="none" stroke="var(--muted)" stroke-width="1.6"/>`;
+      if(act==='ton'||act==='tof'){ // parachute à gauche : CEI S00243/S00245 (travail) ou S00244/S00246 (repos)
+        const ax=act==='ton'?mx-12:mx-12.5, xc=act==='ton'?mx-12:mx-19;
+        g+=`<line x1="${mx}" y1="${my-2.5}" x2="${ax}" y2="${my-2.5}" stroke="${DEAD}" stroke-width="1.4"/><line x1="${mx}" y1="${my+2.5}" x2="${ax}" y2="${my+2.5}" stroke="${DEAD}" stroke-width="1.4"/><path d="M${xc} ${my-7} A7 7 0 0 ${act==='ton'?0:1} ${xc} ${my+7}" fill="none" stroke="${DEAD}" stroke-width="1.6"/>`;
+      }
+      const [t1,t2]=term.split('-');
+      g+=S.t(x+13,y1+4,t1,'tm','start')+S.t(x+13,y2+4,t2,'tm','start')+S.t(x-(act==='rot'?38:act==='cli'?16:32),cy+4,'-'+dev,'tn','end');
+      g+=vl(x,y2,rowTop(1),L(bot));
+      return {g,bot};
+    }
+    // chemin 1 : -S1 → bobine -K1
+    const x0=MX, c0=contact(x0,!!z.s1,false,true,'rot','13-14','S1');
+    s+=opt.act?`<g class="tp-act"><rect x="${x0-70}" y="${rowTop(0)+ROWH/2-22}" width="96" height="44" fill="transparent"/>${c0.g}</g>`:c0.g;
+    const cy=rowTop(1)+ROWH/2, on=!!z.s1;
+    s+=vl(x0,rowTop(1),cy-11,L(on))+vl(x0,cy+11,railB,false);
+    s+=`<rect x="${x0-14}" y="${cy-11}" width="28" height="22" fill="${L(on)?'var(--accent)':'var(--surface)'}" stroke="${DEAD}" stroke-width="2"/>`;
+    if(fn==='ton') s+=`<rect x="${x0-28}" y="${cy-11}" width="14" height="22" fill="var(--surface)" stroke="${DEAD}" stroke-width="2"/><line x1="${x0-28}" y1="${cy-11}" x2="${x0-14}" y2="${cy+11}" stroke="${DEAD}" stroke-width="1.4"/><line x1="${x0-14}" y1="${cy-11}" x2="${x0-28}" y2="${cy+11}" stroke="${DEAD}" stroke-width="1.4"/>`;
+    if(fn==='tof') s+=`<rect x="${x0-28}" y="${cy-11}" width="14" height="22" fill="${DEAD}" stroke="${DEAD}" stroke-width="2"/>`;
+    s+=S.t(x0-(fn==='cli'?20:34),cy+4,'-K1','tn','end')+S.t(x0+18,cy-3,'A1','tm','start')+S.t(x0+18,cy+11,'A2','tm','start');
+    if(opt.timer) s+=S.t(x0+18,cy+27,opt.timer,'tm tp-t','start');
+    s+=`<circle cx="${x0}" cy="${railB}" r="3" fill="${DEAD}"/>`;
+    // chemins 2 et 3 : contacts temporisés → voyants
+    [[1,'67-68',false,'H1'],[2,'55-56',true,'H2']].forEach(([col,term,nf,h])=>{
+      const x=MX+col*COLW, closed=nf?!z.q:!!z.q, c=contact(x,closed,nf,true,fn,term,'K1');
+      s+=c.g; const lo=L(c.bot), ly=rowTop(1)+ROWH/2;
+      s+=vl(x,rowTop(1),ly-11,lo)+vl(x,ly+11,railB,false);
+      if(lo) s+=`<circle cx="${x}" cy="${ly}" r="24" fill="#ffc21a" opacity=".35"/>`;
+      s+=`<circle cx="${x}" cy="${ly}" r="11" fill="${lo?'#ffc21a':'var(--surface)'}" stroke="${DEAD}" stroke-width="2"/><line class="w" x1="${x-7.5}" y1="${ly-7.5}" x2="${x+7.5}" y2="${ly+7.5}"/><line class="w" x1="${x+7.5}" y1="${ly-7.5}" x2="${x-7.5}" y2="${ly+7.5}"/>`;
+      s+=S.t(x-18,ly+4,'-'+h,'tn','end')+S.t(x+15,ly-3,'X1','tm','start')+S.t(x+15,ly+11,'X2','tm','start')+`<circle cx="${x}" cy="${railB}" r="3" fill="${DEAD}"/>`;
+    });
+    return S.wrap(W,railB+14,s,'Schéma du relais temporisé').replace('style="',`style="max-width:${Math.round(W*1.45)}px;margin-inline:auto;`);
+  }
+
+  /* ---------- simulation en temps réel ---------- */
+  const WIN=20;
+  let lastKey='', fi=0, Tset=3, z={s1:0,q:0,el:0,run:false,T:3}, now=0, hist=[{t:0,s1:0,q:0}], last=null, masked=false, task0=null, exo=null;
+  const sec=$('[data-tool="tempo"]');
+  function clear(){ z={s1:0,q:0,el:0,run:false,T:Tset}; now=0; hist=[{t:0,s1:0,q:0}]; lastKey=''; render(); }
+  function tick(){
+    const p=performance.now(); const dt=last==null?0:Math.min(0.25,(p-last)/1000); last=p;
+    if(sec.hidden||document.hidden||task0) return;
+    now+=dt; upd(z,FN[fi].id,z.s1,dt); hist.push({t:now,s1:z.s1,q:z.q});
+    while(hist.length>2&&hist[1].t<now-WIN-1) hist.shift();
+    render();
+  }
+  setInterval(tick,50);
+  function stats(fn,zz,M){
+    const q='<span class="q">?</span>', pill=(on,a,b)=>`<span class="pill ${on?'sat':'off'}">${on?a:b}</span>`;
+    const timing=zz.run&&(fn!=='cli');
+    return [`<div class="stat"><div class="k">-S1 · commande</div><div class="v" style="font-size:17px">${pill(zz.s1,'actionné','au repos')}</div></div>`,
+      `<div class="stat"><div class="k">-K1 · bobine</div><div class="v" style="font-size:17px">${pill(zz.s1,'alimentée','au repos')}</div></div>`,
+      `<div class="stat"><div class="k">Temporisation</div><div class="v" style="font-size:17px">${timing?nb(zz.el)+' / '+nb(zz.T)+' s':fn==='cli'&&zz.s1?'clignote':'—'}</div></div>`,
+      `<div class="stat"><div class="k">-H1 · contact 67-68</div><div class="v" style="font-size:17px">${M?q:pill(zz.q,'allumé','éteint')}</div></div>`,
+      `<div class="stat"><div class="k">-H2 · contact 55-56</div><div class="v" style="font-size:17px">${M?q:pill(!zz.q,'allumé','éteint')}</div></div>`].join('');
+  }
+  function render(){
+    if(task0){ renderTask(); return; }
+    const fn=FN[fi].id;
+    const tm=z.run&&fn!=='cli'?nb(z.el)+' / '+nb(Tset)+' s':'', key=[fn,z.s1,z.q,tm].join('|');
+    if(key!==lastKey){ lastKey=key; $('#tp-svg').innerHTML=schema(fn,z,{act:true,timer:tm}); $('#tp-state').innerHTML=stats(fn,z,false); }
+    const t1=Math.max(WIN,now), t0=t1-WIN;
+    $('#tp-chr').innerHTML=chrono(hist,t0,t1,{marks:marks(fn,Tset,hist)});
+    $('#tp-s1').setAttribute('aria-pressed',String(!!z.s1)); $('#tp-s1 .bitv').textContent=z.s1;
+  }
+  function setFn(i){ fi=i; $$('#tp-fn .btn').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===i))); $('#tp-desc').textContent=FN[i].desc; $('#tp-steps').innerHTML=FN[i].how.map(h=>`<li><span class="note" style="color:var(--ink);font-size:14px">${h}</span></li>`).join(''); clear(); }
+  const toggleS1=()=>{ if(task0) return; upd(z,FN[fi].id,z.s1?0:1,0); hist.push({t:now,s1:z.s1,q:z.q}); render(); };
+  $('#tp-fn').innerHTML=FN.map((f,i)=>`<button class="btn" type="button" data-i="${i}" aria-pressed="${i===0}">${f.name}<span class="lg-sub"> · ${f.sub}</span></button>`).join('');
+  $('#tp-fn').addEventListener('click',e=>{const b=e.target.closest('[data-i]'); if(!b) return; if(exo&&exo.on){ $('#tp-exo').checked=false; exo.stop(); } setFn(+b.dataset.i);});
+  $('#tp-s1').addEventListener('click',toggleS1);
+  $('#tp-svg').addEventListener('pointerdown',e=>{ if(e.target.closest('.tp-act')){ e.preventDefault(); toggleS1(); } });
+  $('#tp-t').addEventListener('input',e=>{ Tset=+e.target.value; z.T=Tset; $('#tp-tv').textContent=nb(Tset)+' s'; render(); });
+  $('#tp-clear').addEventListener('click',clear);
+
+  /* ---------- mode exercice ---------- */
+  const TYPE={ton:'Relais temporisé au travail (retard à l’enclenchement)',tof:'Relais temporisé au repos (retard au déclenchement)',cli:'Relais clignoteur (impulsion en premier)'};
+  function onFrom(iv){ return t=>iv.some(([a,b])=>t>=a-EPS&&t<b-EPS); }
+  function renderTask(){
+    lastKey='';
+    const k=task0.kind, fn=task0.fn;
+    $('#tp-svg').innerHTML=schema(fn,{s1:0,q:0},{plain:masked});
+    if(k==='symbole'&&masked){ $('#tp-chr').innerHTML='<p class="lg-ph">Le chronogramme s’affiche après la vérification.</p>'; $('#tp-state').innerHTML=''; }
+    else {
+      const tEnd=task0.tEnd, smp=simulate(fn,task0.T,onFrom(task0.iv),tEnd);
+      $('#tp-chr').innerHTML=chrono(smp,0,tEnd,masked?{only:true}:{marks:marks(fn,task0.T,smp)});
+      $('#tp-state').innerHTML='';
+    }
+    $('#tp-steps').innerHTML=(masked?['La solution s’affiche après la vérification.']:FN.find(f=>f.id===fn).how).map(h=>`<li><span class="note" style="color:var(--ink);font-size:14px">${h}</span></li>`).join('');
+    $('#tp-desc').textContent='Exercice en cours. Choisis une fonction pour revenir au mode libre.';
+    $$('#tp-fn .btn').forEach(b=>b.setAttribute('aria-pressed','false'));
+    $('#tp-s1').disabled=true; $('#tp-t').disabled=true; $('#tp-clear').disabled=true;
+  }
+  let bag=[];
+  function randomize(){
+    if(!bag.length) bag=shuffle(['instant','instant','instant','instant','chrono','chrono','chrono','chrono','symbole','symbole']);
+    const kind=bag.pop(); let fn, Tv, iv, tEnd;
+    if(kind==='symbole'){ fn=Math.random()<0.5?'ton':'tof'; Tv=3; iv=[]; tEnd=12; }
+    else if(kind==='instant'){
+      fn=['ton','ton','tof','tof','cli'][rnd(5)]; Tv=2+rnd(4); const a=1+rnd(3);
+      if(fn==='ton'){ const short=Math.random()<0.3; iv=[[a,short?a+1+rnd(Tv-1):a+Tv+1+rnd(3)]]; }
+      else if(fn==='tof') iv=[[a,a+1+rnd(3)]];
+      else { Tv=1+rnd(2); iv=[[a,a+3+rnd(5)]]; }
+      tEnd=Math.max(12,Math.ceil(iv[0][1]+(fn==='tof'?Tv:0)+2));
+    } else {
+      fn=['ton','tof','cli'][rnd(3)]; tEnd=12;
+      if(fn==='ton'){ Tv=2+rnd(2); const a=1+rnd(2), b=a+Tv+1+rnd(2), c=b+1+rnd(2); iv=[[a,b],[c,Math.min(12,c+1+rnd(Tv-1))]]; }
+      else if(fn==='tof'){ Tv=2+rnd(2); const a=1+rnd(2), b=a+1+rnd(2), c=b+Tv+1, d=c+1; iv=c<11?[[a,b],[c,Math.min(11,d)]]:[[a,b]]; }
+      else { Tv=1+rnd(2); const a=1+rnd(2); iv=[[a,Math.min(12,a+4*Tv+rnd(2))]]; }
+    }
+    task0={kind,fn,T:Tv,iv,tEnd};
+  }
+  function mask(m){ masked=m; if(task0) renderTask(); }
+  const at=x=>`à ${nb(x)} s`;
+  const HINT={
+    ton:'Au travail : le contact bascule t secondes après l’alimentation de la bobine, et revient au repos dès la coupure. Si la bobine est coupée avant la fin de t, rien ne bascule.',
+    tof:'Au repos : le contact bascule dès l’alimentation de la bobine ; après la coupure, il reste actionné pendant t, puis revient au repos.',
+    cli:'Clignoteur (impulsion en premier) : dès l’alimentation, le contact est actionné pendant t, puis au repos pendant t, et ainsi de suite tant que la bobine est alimentée.',
+    symbole:'Bobine : case à croix = retard à l’enclenchement (au travail), case noire = retard au déclenchement (au repos). Contacts : le mouvement est retardé dans le sens qui va de l’arc vers son centre (effet parachute).'
+  };
+  function task(){
+    const {kind,fn,T:Tv,iv}=task0, typ=TYPE[fn];
+    if(kind==='symbole'){
+      const opts=[TYPE.ton,TYPE.tof,TYPE.cli];
+      return {enonce:'Observe le schéma ci-dessous : bobine -K1 et contacts temporisés 67-68 et 55-56. De quel relais s’agit-il, et comment se comporte le voyant -H1 ?',hint:HINT.symbole,
+        asks:[{type:'select',short:'Relais',label:'Type de relais',options:opts,v:TYPE[fn],why:raw=>raw===TYPE.cli?'le clignoteur n’a pas de symbole de bobine particulier ni de parachute sur ses contacts.':'regarde la case accolée à la bobine : croix = au travail, case noire = au repos.'},
+          {type:'select',short:'-H1 s’allume',label:'-H1 s’allume…',options:['dès qu’on actionne -S1','t secondes après avoir actionné -S1'],v:fn==='ton'?'t secondes après avoir actionné -S1':'dès qu’on actionne -S1',why:()=>fn==='ton'?'au travail, le retard agit à l’enclenchement.':'au repos, le basculement à l’enclenchement est immédiat.'},
+          {type:'select',short:'-H1 s’éteint',label:'-H1 s’éteint…',options:['dès qu’on relâche -S1','t secondes après avoir relâché -S1'],v:fn==='tof'?'t secondes après avoir relâché -S1':'dès qu’on relâche -S1',why:()=>fn==='tof'?'au repos, le retard agit au déclenchement.':'au travail, le retour au repos est immédiat.'}]};
+    }
+    const smp=simulate(fn,Tv,onFrom(iv),task0.tEnd), [a,b]=iv[0];
+    const qAt=t=>{const p=smp.find(s=>s.t>=t-EPS); return p?p.q:0;};
+    if(kind==='instant'){
+      const intro=`${typ}, t = ${Tv} s. On actionne -S1 à ${a} s et on le relâche à ${b} s.`;
+      if(fn==='cli'){
+        const n=Math.ceil((b-a)/(2*Tv)-EPS), tx=a+Tv*rnd(Math.max(1,Math.floor((b-a)/Tv)))+Tv/2, st=qAt(tx)?'allumé':'éteint';
+        return {enonce:`${intro} Le voyant -H1 est branché sur le contact 67-68.`,hint:HINT.cli,
+          asks:[{short:'Allumages',label:'nombre d’allumages de -H1',unit:'',v:n,tol:1e-6,errs:[[Math.round((b-a)/Tv),'tu as compté les changements d’état : un allumage dure t, puis il y a une pause de t.'],[n+1,'à l’instant où l’on relâche -S1, le clignotement s’arrête : ne compte pas d’allumage après.']]},
+            {type:'select',short:`À ${nb(tx)} s`,label:`À ${nb(tx)} s, -H1 est…`,options:['allumé','éteint'],v:st,why:()=>'découpe le temps depuis l’actionnement de -S1 en tranches de t : allumé, éteint, allumé…'}]};
+      }
+      const useH2=Math.random()<0.35, lamp=useH2?'-H2':'-H1', ct=useH2?'55-56':'67-68';
+      let onT, offT;
+      if(fn==='ton'){ const ok=b-a>=Tv; onT=ok?a+Tv:null; offT=ok?b:null; }
+      else { onT=a; offT=b+Tv; }
+      // pour -H2 (contact à ouverture) : il s'éteint quand le contact bascule et se rallume au retour
+      const v1=onT==null?'jamais':at(onT), v2=offT==null?'jamais':at(offT);
+      const cand=t=>[at(a),at(a+Tv),at(b),at(b+Tv),'jamais'].filter((x,i,arr)=>arr.indexOf(x)===i);
+      const pickOpts=v=>shuffle([v,...shuffle(cand().filter(x=>x!==v)).slice(0,3)]);
+      const why1=raw=>raw==='jamais'?'-S1 reste actionné plus longtemps que t : le contact a le temps de basculer.':fn==='ton'?(raw===at(a)?`à ${a} s, la bobine est alimentée, mais le contact ne bascule qu’après t.`:onT==null?'-S1 est relâché avant la fin de t : la temporisation est interrompue, rien ne bascule.':'au travail, le contact bascule t secondes après l’actionnement de -S1.'):(raw===at(a+Tv)?'au repos, le basculement à l’enclenchement est immédiat : le retard agit au déclenchement.':'au repos, le contact bascule dès qu’on actionne -S1.');
+      const why2=raw=>fn==='ton'?(raw===at(b+Tv)?'au travail, le retour au repos est immédiat quand on relâche -S1.':'au travail, le contact revient au repos dès qu’on relâche -S1.'):(raw===at(b)?'au repos, le contact reste actionné pendant t après le relâchement de -S1.':'au repos, le contact revient t secondes après le relâchement de -S1.');
+      const L1=useH2?`${lamp} s’éteint…`:`${lamp} s’allume…`, L2=useH2?`${lamp} se rallume…`:`${lamp} s’éteint…`;
+      const asks=[{type:'select',short:useH2?'s’éteint':'s’allume',label:L1,options:pickOpts(v1),v:v1,why:why1}];
+      if(v2!=='jamais') asks.push({type:'select',short:useH2?'se rallume':'s’éteint',label:L2,options:pickOpts(v2),v:v2,why:why2});
+      return {enonce:`${intro} Le voyant ${lamp} est branché sur le contact ${ct}${useH2?' (contact à ouverture : il est allumé au repos)':''}.`,hint:HINT[fn],asks};
+    }
+    // chronogramme à compléter
+    const n=task0.tEnd, sol=Array.from({length:n},(_,i)=>qAt(i+0.5)).join(''), s1=Array.from({length:n},(_,i)=>onFrom(iv)(i+0.5)?1:0);
+    return {enonce:`${typ}, t = ${Tv} s. Le chronogramme de -S1 est donné ci-dessous. Complète l’état du contact 67-68 (voyant -H1) pour chaque seconde : 1 = fermé (allumé), 0 = ouvert (éteint).`,hint:HINT[fn],
+      asks:[{type:'bits',horiz:true,short:'Chronogramme',label:'Chaque colonne est une seconde, de t à t + 1 s. Clique sur chaque ? pour choisir 1 ou 0.',cols:Array.from({length:n},(_,i)=>String(i)),ref:s1,refLab:'-S1',out:'67-68',rows:s1.map(v=>[v]),v:sol,
+        why:raw=>{const bad=[...raw].map((c,i)=>c!==sol[i]?`${i}–${i+1} s`:'').filter(Boolean); return (bad.length>1?`les intervalles ${bad.slice(0,-1).join(', ')} et ${bad[bad.length-1]} sont faux`:`l’intervalle ${bad[0]} est faux`)+' (en rouge). '+HINT[fn];}}]};
+  }
+  exo=makeExo({key:'tp',host:$('#tp-svg'),randomize,mask,task,onToggle:on=>{if(!on){masked=false; task0=null; $('#tp-s1').disabled=false; $('#tp-t').disabled=false; $('#tp-clear').disabled=false; setFn(fi);}}});
+  $('#tp-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
+
+  setFn(0);
 })();
 
 route();
