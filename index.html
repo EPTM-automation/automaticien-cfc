@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Outils interactifs pour apprentis automaticiens CFC : Ã©lectrotechnique, commande Ã©lectrique et NIBT.">
+<meta name="description" content="Outils interactifs pour apprentis automaticiens CFC : électrotechnique, commande électrique et NIBT.">
 <style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -180,7 +180,7 @@ code.tex{font-family:var(--f-mono);font-size:13px}
 .fb-ok{margin:0;color:var(--ok);font-weight:600} .fb-ko{margin:0;color:var(--bad);font-weight:600}
 .fb-hint{margin:0;color:var(--ink);background:var(--accent-soft);border-radius:8px;padding:8px 12px}
 .fb-end{margin:6px 0 0;font-weight:600}
-#oh-fb:empty{display:none}
+#oh-fb:empty,.xfb:empty{display:none}
 .acrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
 .tool>.seg{margin-top:-4px}
 .meter{position:relative;height:14px;border-radius:7px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
@@ -304,7 +304,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="rlist" id="se-list"></div>
       <div class="row"><button class="btn" id="se-add" type="button">+ Résistance</button><button class="btn" id="se-del" type="button">− Résistance</button></div>
       <div class="exo">
-        <label class="check"><input type="checkbox" id="se-exo"> Mode exercice (cacher les résultats)</label>
+        <label class="check"><input type="checkbox" id="se-exo"> Mode exercice</label>
         <div class="row"><button class="btn" id="se-rand" type="button">Valeurs au hasard</button></div>
       </div>
       <p class="hint">Saisie rapide : <code>4k7</code> = 4,7 kΩ · <code>1M</code> = 1 MΩ</p>
@@ -332,7 +332,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="rlist" id="pa-list"></div>
       <div class="row"><button class="btn" id="pa-add" type="button">+ Résistance</button><button class="btn" id="pa-del" type="button">− Résistance</button></div>
       <div class="exo">
-        <label class="check"><input type="checkbox" id="pa-exo"> Mode exercice (cacher les résultats)</label>
+        <label class="check"><input type="checkbox" id="pa-exo"> Mode exercice</label>
         <div class="row"><button class="btn" id="pa-rand" type="button">Valeurs au hasard</button></div>
       </div>
       <p class="hint">Saisie rapide : <code>4k7</code> = 4,7 kΩ · <code>1M</code> = 1 MΩ</p>
@@ -362,7 +362,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="fields" id="mx-src"></div>
       <div class="rlist" id="mx-list"></div>
       <div class="exo">
-        <label class="check"><input type="checkbox" id="mx-exo"> Mode exercice (cacher les résultats)</label>
+        <label class="check"><input type="checkbox" id="mx-exo"> Mode exercice</label>
         <div class="row"><button class="btn" id="mx-rand" type="button">Valeurs au hasard</button></div>
       </div>
     </div>
@@ -394,7 +394,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="fields" id="li-fields"></div>
       <p class="hint">La longueur l est la longueur <strong>simple</strong> de la ligne (distance entre le tableau et le récepteur), pas la longueur totale de fil.</p>
       <div class="exo">
-        <label class="check"><input type="checkbox" id="li-exo"> Mode exercice (cacher les résultats)</label>
+        <label class="check"><input type="checkbox" id="li-exo"> Mode exercice</label>
         <div class="row"><button class="btn" id="li-rand" type="button">Valeurs au hasard</button></div>
       </div>
     </div>
@@ -672,7 +672,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="fields" id="led-fields"></div>
       <p class="hint">On prend la valeur E12 <strong>supérieure</strong> : le courant reste un peu sous I<sub>F</sub>, la LED est protégée.</p>
       <div class="exo">
-        <label class="check"><input type="checkbox" id="led-exo"> Mode exercice (cacher les résultats)</label>
+        <label class="check"><input type="checkbox" id="led-exo"> Mode exercice</label>
         <div class="row"><button class="btn" id="led-rand" type="button">Valeurs au hasard</button></div>
       </div>
     </div>
@@ -827,6 +827,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="fields" id="cc-rev"></div>
       <div class="row"><button class="btn primary" id="cc-go" type="button">Trouver les anneaux</button></div>
       <p class="msg" id="cc-msg"></p>
+      <div class="exo">
+        <label class="check"><input type="checkbox" id="cc-exo"> Mode exercice</label>
+        <div class="seg" id="cc-kind" role="group" aria-label="Type d’exercice" hidden>
+          <button class="btn" type="button" data-v="mix" aria-pressed="true">Les deux au hasard</button>
+          <button class="btn" type="button" data-v="lire" aria-pressed="false">Lire la valeur</button>
+          <button class="btn" type="button" data-v="ecrire" aria-pressed="false">Trouver les anneaux</button>
+        </div>
+      </div>
     </div>
     <div class="out">
       <figure class="schema" id="cc-svg"></figure>
@@ -881,7 +889,7 @@ function fmt(v,unit='',digits=3){
 const MULT={k:1e3,K:1e3,M:1e6,G:1e9,m:1e-3,u:1e-6,'µ':1e-6,n:1e-9};
 function parseVal(s){
   if(s==null) return NaN;
-  s=String(s).trim().replace(/\s+/g,'').replace(',','.').replace(/(ohms?|Ω|hz|[vawfhs])$/i,'');
+  s=String(s).trim().replace(/\s+/g,'').replace(',','.').replace(/^±/,'').replace(/(ohms?|Ω|hz|%|[vawfhs])$/i,'');
   if(s==='') return NaN;
   let m=s.match(/^(\d+)([kKMGmuµn])(\d+)$/);
   if(m) return parseFloat(m[1]+'.'+m[3])*MULT[m[2]];
@@ -936,6 +944,73 @@ const tn=x=>String(x).replace('.','{,}');
 function step(tex,note){ const a=Array.isArray(tex)?tex:[tex]; return `<li>${a.map(t=>`<div class="f">${T(t)}</div>`).join('')}${note?`<span class="note">${note}</span>`:''}</li>`; }
 const OK='<span class="ok">✓</span>';
 const mathInline=t=>T(t,false);
+
+/* ---------- moteur d'exercice commun : énoncé, réponses, vérification, indices, score ---------- */
+function makeExo(o){
+  const id=o.key, SERIE=10, near=(a,b,t)=>isFinite(a)&&isFinite(b)&&b!==0&&Math.abs(a-b)/Math.abs(b)<=t;
+  o.host.insertAdjacentHTML('beforebegin',`<div class="simbox" id="${id}-xc" hidden>
+    <div class="top"><strong>Exercice <span data-x="n"></span></strong><span class="pill sat" data-x="score"></span></div>
+    <p class="enonce" data-x="en"></p>
+    <div class="fields ansgrid" data-x="ans"></div>
+    <div class="row"><button class="btn primary" type="button" data-x="chk">Vérifier</button><button class="btn" type="button" data-x="hint">Indice</button><button class="btn" type="button" data-x="sol">Afficher la solution</button><button class="btn" type="button" data-x="new">Nouvel exercice</button><button class="btn" type="button" data-x="reset">Recommencer la série</button></div>
+    <div class="xfb" data-x="fb" aria-live="polite"></div></div>`);
+  const card=document.getElementById(id+'-xc'), X=n=>card.querySelector(`[data-x="${n}"]`);
+  const E={on:false,task:null,revealed:false,counted:false,series:{done:0,ok:0}};
+  try{const s=JSON.parse(localStorage.getItem('exo-'+id)||'null'); if(s&&typeof s.done==='number'&&typeof s.ok==='number') E.series=s;}catch(e){}
+  const save=()=>{try{localStorage.setItem('exo-'+id,JSON.stringify(E.series));}catch(e){}};
+  function score(){const s=E.series; X('n').textContent=`${Math.min(SERIE,s.done+(E.counted?0:1))} / ${SERIE}`; X('score').textContent=`${s.ok} réussi${s.ok>1?'s':''} sur ${s.done}`;}
+  function next(){
+    if(E.series.done>=SERIE) E.series={done:0,ok:0};
+    o.randomize(); o.mask(true);
+    E.task=o.task(); E.revealed=false; E.counted=false;
+    X('en').innerHTML=E.task.enonce;
+    X('ans').innerHTML=E.task.asks.map((a,i)=>a.type==='select'
+      ?`<label class="field" for="${id}-a${i}"><span class="flabel">${a.label}</span><span class="finput"><select id="${id}-a${i}"><option value="">— choisir —</option>${a.options.map(op=>`<option value="${op}">${op}</option>`).join('')}</select></span></label>`
+      :fieldHTML(`${id}-a${i}`,'Ta réponse : '+a.label,a.unit||'',''));
+    X('fb').innerHTML=''; score();
+  }
+  function check(){
+    if(!E.task) return; let all=true, empty=false; const out=[];
+    E.task.asks.forEach((a,i)=>{
+      const el=document.getElementById(`${id}-a${i}`), fld=el.closest('.field'), raw=el.value.trim();
+      fld.classList.remove('ans-ok','ans-ko','bad');
+      if(raw===''){all=false; empty=true; fld.classList.add('ans-ko'); out.push(`<li class="ko">${a.short} : réponse manquante.</li>`); return;}
+      if(a.type==='select'){const ok=raw===a.v; fld.classList.add(ok?'ans-ok':'ans-ko'); if(!ok) all=false; out.push(`<li class="${ok?'ok':'ko'}">${ok?'✓':'✗'} ${a.short} : ${raw}${ok?'':' : '+(a.why?a.why(raw):'ce n’est pas la bonne couleur.')}</li>`); return;}
+      const x=parseVal(raw);
+      if(!isFinite(x)){all=false; empty=true; fld.classList.add('ans-ko'); out.push(`<li class="ko">${a.short} : valeur illisible (exemples : 0,25 · 250m · 4k7).</li>`); return;}
+      const ok=near(x,a.v,a.tol??0.02); fld.classList.add(ok?'ans-ok':'ans-ko'); if(!ok) all=false;
+      let msg='';
+      if(!ok){
+        for(const f of [1e3,1e-3,1e6,1e-6]) if(near(x,a.v*f,0.02)){msg=`ta valeur est ${(f===1e3||f===1e-3)?'1 000':'1 000 000'} fois trop ${f>1?'grande':'petite'}. Vérifie les préfixes (m, k, M) et les conversions.`; break;}
+        if(!msg) for(const [v,m] of (a.errs||[])) if(near(x,v,0.02)&&!near(v,a.v,a.tol??0.02)){msg=m; break;}
+        if(!msg) msg='ce n’est pas le bon résultat. Vérifie la formule et le calcul, ou demande un indice.';
+      }
+      out.push(`<li class="${ok?'ok':'ko'}">${ok?'✓':'✗'} ${a.short} = ${fmt(x,a.unit||'')}${ok?'':' : '+msg}</li>`);
+    });
+    let head='';
+    if(all){ if(!E.counted&&!E.revealed){E.series.done++; E.series.ok++; E.counted=true; save();} E.revealed=true; o.mask(false); head='<p class="fb-ok">Bravo, c’est juste ! La solution détaillée est affichée dans l’outil.</p>'; }
+    else if(!empty) head='<p class="fb-ko">Pas encore. Corrige et vérifie à nouveau.</p>';
+    if(E.counted&&E.series.done>=SERIE) head+=`<p class="fb-end">Série terminée : ${E.series.ok} / ${SERIE} réussis. « Nouvel exercice » commence une nouvelle série.</p>`;
+    X('fb').innerHTML=head+`<ul class="fb">${out.join('')}</ul>`; score();
+  }
+  function hint(){ if(!E.task) return; const keep=X('fb').innerHTML.replace(/<p class="fb-hint">[\s\S]*?<\/p>/,''); X('fb').innerHTML=`<p class="fb-hint">Indice : ${E.task.hint}</p>`+keep; }
+  function reveal(){
+    if(!E.task) return; if(!E.counted){E.series.done++; E.counted=true; save();} E.revealed=true; o.mask(false);
+    X('fb').innerHTML=`<p class="fb-hint">Solution : ${E.task.asks.map(a=>`${a.short} = <b>${a.type==='select'?a.v:fmt(a.v,a.unit||'')}</b>`).join(' · ')}. Le détail est affiché dans l’outil.</p>`+(E.series.done>=SERIE?`<p class="fb-end">Série terminée : ${E.series.ok} / ${SERIE} réussis.</p>`:'');
+    score();
+  }
+  X('chk').addEventListener('click',check); X('hint').addEventListener('click',hint); X('sol').addEventListener('click',reveal); X('new').addEventListener('click',next);
+  X('reset').addEventListener('click',()=>{E.series={done:0,ok:0}; save(); next();});
+  X('ans').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); check();}});
+  return {
+    get on(){return E.on;},
+    start(){E.on=true; card.hidden=false; if(o.onToggle) o.onToggle(true); next();},
+    stop(){E.on=false; card.hidden=true; E.task=null; if(o.onToggle) o.onToggle(false); o.mask(false);},
+    next
+  };
+}
+const NB=['zéro','une','deux','trois','quatre','cinq','six'];
+const listRs=Rs=>{const a=Rs.map((R,i)=>`R<sub>${i+1}</sub> = ${fmt(R,'Ω')}`); return a.slice(0,-1).join(', ')+' et '+a[a.length-1];};
 
 /* ---------- SVG ---------- */
 const S={
@@ -1180,35 +1255,34 @@ window.addEventListener('hashchange',route);
    SÉRIE / PARALLÈLE
    ===================================================================== */
 function netTool(cfg){
-  const p=cfg.p; const st={vals:cfg.vals.slice(),masked:false};
+  const p=cfg.p; const st={vals:cfg.vals.slice(),masked:false,last:null};
   $('#'+p+'-src').innerHTML=fieldHTML(p+'-u','Tension de la source U','V',cfg.U);
   const list=$('#'+p+'-list');
   function build(){
     list.innerHTML=st.vals.map((v,i)=>fieldHTML(`${p}-r${i}`,sub('R',i+1),'Ω',v)).join('');
     $('#'+p+'-add').disabled=st.vals.length>=cfg.max;
     $('#'+p+'-del').disabled=st.vals.length<=2;
+    lockFields();
   }
+  function lockFields(){const on=!!(exo&&exo.on); $$('#'+p+'-src input,#'+p+'-list input').forEach(i=>{i.readOnly=on;}); if(on){$('#'+p+'-add').disabled=true; $('#'+p+'-del').disabled=true;}}
   list.addEventListener('input',e=>{const m=e.target.id.match(/-r(\d+)$/); if(m){st.vals[+m[1]]=e.target.value; render();}});
   $('#'+p+'-u').addEventListener('input',render);
   $('#'+p+'-add').addEventListener('click',()=>{if(st.vals.length<cfg.max){st.vals.push(rStr(randR()));build();render();}});
   $('#'+p+'-del').addEventListener('click',()=>{if(st.vals.length>2){st.vals.pop();build();render();}});
-  $('#'+p+'-exo').addEventListener('change',e=>{st.masked=e.target.checked;render();});
+  let exo=null;
+  function randomize(){st.vals=Array.from({length:pick([2,3,3,4])},()=>rStr(randR())); $('#'+p+'-u').value=String(pick([5,9,12,24,48])); build(); render();}
   $('#'+p+'-show').addEventListener('click',()=>{st.masked=false;render();});
-  $('#'+p+'-rand').addEventListener('click',()=>{
-    st.vals=st.vals.map(()=>rStr(randR()));
-    $('#'+p+'-u').value=String(pick([5,9,12,24,48]));
-    st.masked=$('#'+p+'-exo').checked; build(); render();
-  });
+  $('#'+p+'-rand').addEventListener('click',randomize);
   function render(){
     const U=readField(p+'-u'); const Rs=st.vals.map((_,i)=>readField(`${p}-r${i}`));
     const M=st.masked;
-    $('#'+p+'-reveal').hidden=!M;
+    $('#'+p+'-reveal').hidden=!M||!!(exo&&exo.on);
     if(!(U>0)||Rs.some(r=>!(r>0))){
       $('#'+p+'-sum').innerHTML='<div class="stat"><div class="k">Données</div><div class="v q">à corriger</div></div>';
       $('#'+p+'-tbl').innerHTML=''; $('#'+p+'-steps').innerHTML='<li><span class="note">Une valeur est vide ou illisible. Exemples : 470 · 4k7 · 2,2k</span></li>';
       return;
     }
-    const r=cfg.calc(U,Rs);
+    const r=cfg.calc(U,Rs); st.last={U,Rs,r};
     const q='<span class="q">?</span>';
     const V=(x,u)=>M?q:fmt(x,u);
     $('#'+p+'-svg').innerHTML=cfg.svg(U,Rs,r,M);
@@ -1223,9 +1297,20 @@ function netTool(cfg){
     $('#'+p+'-steps').innerHTML=M?'<li><span class="note">Les étapes s’affichent avec la solution.</span></li>':cfg.steps(U,Rs,r).join('');
   }
   build(); render();
+  exo=makeExo({key:p,host:$('#'+p+'-svg'),randomize,mask:m=>{st.masked=m; render();},task:()=>cfg.task(st.last),
+    onToggle:on=>{$('#'+p+'-rand').closest('.row').hidden=on; if(on) lockFields(); else build();}});
+  $('#'+p+'-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
 }
 const plus=(arr)=>arr.join(' + ');
 netTool({p:'se',kind:'serie',max:6,U:'24',vals:['220','470','1k'],
+  task({U,Rs,r}){
+    const n=Rs.length, k=Math.floor(Math.random()*n), j=k+1, sum=Rs.reduce((a,b)=>a+b,0), inv=1/Rs.reduce((a,b)=>a+1/b,0);
+    return {enonce:`${NB[n][0].toUpperCase()+NB[n].slice(1)} résistances ${listRs(Rs)} sont branchées en série sur une source de ${fmt(U,'V')}. Calcule la résistance totale R<sub>tot</sub>, le courant I et la tension U<sub>${j}</sub>.`,
+      hint:'en série, les résistances s’additionnent : R<sub>tot</sub> = R<sub>1</sub> + R<sub>2</sub> + … Ensuite I = U / R<sub>tot</sub> (le même courant partout), puis U<sub>'+j+'</sub> = R<sub>'+j+'</sub> · I.',
+      asks:[{short:'R<sub>tot</sub>',label:'la résistance totale R<sub>tot</sub>',unit:'Ω',v:r.Rt,errs:[[inv,'tu as utilisé la formule du parallèle. En série, les résistances s’additionnent.']]},
+        {short:'I',label:'le courant I',unit:'A',v:r.I,errs:[[U*r.Rt,'tu as multiplié. Ici, I = U / R<sub>tot</sub>.'],[r.Rt/U,'tu as inversé la fraction. Ici, I = U / R<sub>tot</sub>.'],[U/Rs[k],'tu as utilisé une seule résistance. Il faut R<sub>tot</sub> : I = U / R<sub>tot</sub>.']]},
+        {short:`U<sub>${j}</sub>`,label:`la tension U<sub>${j}</sub>`,unit:'V',v:r.rows[k].U,errs:[[U/n,`la tension ne se partage pas en parts égales : U<sub>${j}</sub> = R<sub>${j}</sub> · I.`],[U,`U<sub>${j}</sub> n’est pas la tension de la source. Calcule U<sub>${j}</sub> = R<sub>${j}</sub> · I.`],[U*Rs[k]/inv,'utilise R<sub>tot</sub> (la somme) pour calculer I.']]}]};
+  },
   calc(U,Rs){const Rt=Rs.reduce((a,b)=>a+b,0);const I=U/Rt;return{Rt,I,P:U*I,rows:Rs.map((R,i)=>({n:i+1,R,U:R*I,I,P:R*I*I}))};},
   steps(U,Rs,r){
     const s=[]; const idx=Rs.map((_,i)=>i+1);
@@ -1247,6 +1332,14 @@ netTool({p:'se',kind:'serie',max:6,U:'24',vals:['220','470','1k'],
   }
 });
 netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
+  task({U,Rs,r}){
+    const n=Rs.length, k=Math.floor(Math.random()*n), j=k+1, sum=Rs.reduce((a,b)=>a+b,0), g=Rs.reduce((a,b)=>a+1/b,0);
+    return {enonce:`${NB[n][0].toUpperCase()+NB[n].slice(1)} résistances ${listRs(Rs)} sont branchées en parallèle sur une source de ${fmt(U,'V')}. Calcule la résistance équivalente R<sub>éq</sub>, le courant I<sub>${j}</sub> dans R<sub>${j}</sub> et le courant total I.`,
+      hint:'en parallèle, chaque branche reçoit toute la tension U : I<sub>'+j+'</sub> = U / R<sub>'+j+'</sub>. Le courant total est la somme des courants de branche. Pour R<sub>éq</sub>, on additionne les inverses : 1/R<sub>éq</sub> = 1/R<sub>1</sub> + 1/R<sub>2</sub> + …',
+      asks:[{short:'R<sub>éq</sub>',label:'la résistance équivalente R<sub>éq</sub>',unit:'Ω',v:r.Rt,errs:[[sum,'tu as additionné les résistances. En parallèle, on additionne les inverses : 1/R<sub>éq</sub> = 1/R<sub>1</sub> + 1/R<sub>2</sub> + …'],[g,'tu as oublié d’inverser le résultat : R<sub>éq</sub> = 1 / (1/R<sub>1</sub> + 1/R<sub>2</sub> + …).']]},
+        {short:`I<sub>${j}</sub>`,label:`le courant I<sub>${j}</sub>`,unit:'A',v:r.rows[k].I,errs:[[r.I/n,`le courant ne se partage pas en parts égales : I<sub>${j}</sub> = U / R<sub>${j}</sub>.`],[U*Rs[k],`tu as multiplié. Ici, I<sub>${j}</sub> = U / R<sub>${j}</sub>.`],[Rs[k]/U,`tu as inversé la fraction. Ici, I<sub>${j}</sub> = U / R<sub>${j}</sub>.`]]},
+        {short:'I',label:'le courant total I',unit:'A',v:r.I,errs:[[U/sum,'tu as utilisé la somme des résistances. Il faut R<sub>éq</sub>, ou additionner les courants de branche.'],[U*r.Rt,'tu as multiplié. Ici, I = U / R<sub>éq</sub>.']]}]};
+  },
   calc(U,Rs){const G=Rs.reduce((a,b)=>a+1/b,0);const Rt=1/G;const I=U/Rt;return{Rt,I,P:U*I,rows:Rs.map((R,i)=>({n:i+1,R,U,I:U/R,P:U*U/R}))};},
   steps(U,Rs,r){
     const s=[]; const idx=Rs.map((_,i)=>i+1);
@@ -1447,18 +1540,20 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     $('#mx-list').innerHTML=d.vals.map((v,i)=>fieldHTML(`mx-r${i}`,sub('R',i+1),'Ω',v)).join('');
     $$('#mx-topo .btn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.topo===st.topo?'true':'false'));
     $('#mx-topo-hint').textContent=T.hint;
+    if(exo&&exo.on) $$('#mx-src input,#mx-list input').forEach(i=>{i.readOnly=true;});
   }
-  $('#mx-topo').addEventListener('click',e=>{const b=e.target.closest('[data-topo]'); if(!b) return; st.topo=b.dataset.topo; st.masked=$('#mx-exo').checked; build(); render();});
+  $('#mx-topo').addEventListener('click',e=>{const b=e.target.closest('[data-topo]'); if(!b) return; st.topo=b.dataset.topo; if(exo&&exo.on){build(); exo.next();} else {st.masked=false; build(); render();}});
   $('#mx-list').addEventListener('input',e=>{const m=e.target.id.match(/-r(\d+)$/); if(m){st.data[st.topo].vals[+m[1]]=e.target.value; render();}});
   $('#mx-u').addEventListener('input',e=>{st.data[st.topo].U=e.target.value; render();});
-  $('#mx-exo').addEventListener('change',e=>{st.masked=e.target.checked;render();});
+  let exo=null;
   $('#mx-show').addEventListener('click',()=>{st.masked=false;render();});
-  $('#mx-rand').addEventListener('click',()=>{const d=st.data[st.topo]; d.vals=d.vals.map(()=>rStr(randR())); d.U=String(pick([5,9,12,15,24,48])); st.masked=$('#mx-exo').checked; build(); render();});
+  function randomize(){const d=st.data[st.topo]; d.vals=d.vals.map(()=>rStr(randR())); d.U=String(pick([5,9,12,15,24,48])); build(); render();}
+  $('#mx-rand').addEventListener('click',randomize);
   function render(){
     const T=TOPOS[st.topo], d=st.data[st.topo]; const U=readField('mx-u'); const R=d.vals.map((_,i)=>readField('mx-r'+i));
-    const M=st.masked; $('#mx-reveal').hidden=!M;
+    const M=st.masked; $('#mx-reveal').hidden=!M||!!(exo&&exo.on);
     if(!(U>0)||R.some(x=>!(x>0))){ $('#mx-sum').innerHTML='<div class="stat"><div class="k">Données</div><div class="v q">à corriger</div></div>'; $('#mx-tbl').innerHTML=''; $('#mx-steps').innerHTML='<li><span class="note">Une valeur est vide ou illisible.</span></li>'; return; }
-    const r=T.calc(U,R); r.rows.forEach(x=>{x.P=x.U*x.I;}); r.P=U*r.I;
+    const r=T.calc(U,R); r.rows.forEach(x=>{x.P=x.U*x.I;}); r.P=U*r.I; st.last={U,R,r};
     const q='<span class="q">?</span>'; const V=(x,u)=>M?q:fmt(x,u);
     $('#mx-svg').innerHTML=T.svg(U,R,r,(x,u)=>M?'?':fmt(x,u));
     $('#mx-sum').innerHTML=`<div class="stat"><div class="k">${T.rt||'R<sub>tot</sub>'}</div><div class="v">${V(r.Rt,'Ω')}</div></div><div class="stat i"><div class="k">Courant total I</div><div class="v">${V(r.I,'A')}</div></div><div class="stat"><div class="k">Puissance totale P</div><div class="v">${V(r.P,'W')}</div></div>`;
@@ -1467,6 +1562,20 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     $('#mx-steps').innerHTML=M?'<li><span class="note">Les étapes s’affichent avec la solution.</span></li>':r.steps.join('');
   }
   build(); render();
+  function task(){
+    const T=TOPOS[st.topo], {U,R,r}=st.last, rows=r.rows, k=Math.floor(Math.random()*rows.length), j=k+1, askU=Math.random()<0.5, AB=st.topo==='D';
+    const rt=T.rt||'R<sub>tot</sub>', sum=R.reduce((a,b)=>a+b,0), par=1/R.reduce((a,b)=>a+1/b,0);
+    const vals=R.map((x,i)=>`R<sub>${i+1}</sub> = ${fmt(x,'Ω')}`).join(', ');
+    return {enonce:`Montage « ${T.label} » (schéma ci-dessous) : ${AB?'U<sub>AB</sub>':'U'} = ${fmt(U,'V')}, ${vals}. Calcule ${AB?'la résistance R<sub>AB</sub>':'la résistance totale R<sub>tot</sub>'}, le courant total I et ${askU?`la tension U<sub>${j}</sub>`:`le courant I<sub>${j}</sub>`}.`,
+      hint:T.hint+' Remplace chaque groupe par sa résistance équivalente jusqu’à n’en avoir plus qu’une, calcule I, puis remonte le circuit pour trouver les tensions et les courants partiels.',
+      asks:[{short:rt,label:AB?'la résistance R<sub>AB</sub>':'la résistance totale R<sub>tot</sub>',unit:'Ω',v:r.Rt,errs:[[sum,'tu as tout additionné comme en série. Repère d’abord les groupes en parallèle et remplace-les.'],[par,'tu as tout mis en parallèle. Repère d’abord les résistances en série.']]},
+        {short:'I',label:'le courant total I',unit:'A',v:r.I,errs:[[U/sum,`ce courant correspond à toutes les résistances en série. Utilise ${rt}.`]]},
+        askU?{short:`U<sub>${j}</sub>`,label:`la tension U<sub>${j}</sub>`,unit:'V',v:rows[k].U,errs:[[U,`U<sub>${j}</sub> n’est égale à U que si R<sub>${j}</sub> est seule sur la source.`],[R[k]*r.I,`tu as utilisé le courant total. Le courant dans R<sub>${j}</sub> n’est pas forcément I.`]]}
+            :{short:`I<sub>${j}</sub>`,label:`le courant I<sub>${j}</sub>`,unit:'A',v:rows[k].I,errs:[[U/R[k],`R<sub>${j}</sub> ne reçoit pas toute la tension U. Calcule d’abord la tension à ses bornes.`],[r.I,`le courant total se partage : I<sub>${j}</sub> n’est pas égal à I.`]]}]};
+  }
+  exo=makeExo({key:'mx',host:$('#mx-svg'),randomize,mask:m=>{st.masked=m; render();},task,
+    onToggle:on=>{$('#mx-rand').closest('.row').hidden=on; $$('#mx-src input,#mx-list input').forEach(i=>{i.readOnly=on;});}});
+  $('#mx-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
 })();
 
 /* =====================================================================
@@ -1533,8 +1642,8 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     const Rc=rho*l/A, tri=type==='tri', k=tri?Math.sqrt(3):2, kTxt=tri?'√3':'2';
     const dU=k*Rc*I*cos, pct=dU/U*100, Ur=U-dU, Pv=(tri?3:2)*Rc*I*I;
     const dUadm=U*lim/100, Amin=k*rho*l*I*cos/dUadm, An=SECT.find(x=>x>=Amin*0.9999);
-    const okDrop=pct<=lim+1e-9;
-    const M=masked; $('#li-reveal').hidden=!M;
+    const okDrop=pct<=lim+1e-9; last={type,U,I,l,A,rho,cos,lim,Rc,dU,pct,Ur};
+    const M=masked; $('#li-reveal').hidden=!M||!!(exo&&exo.on);
     const V=(x,u)=>M?'?':fu(x,u), Q=(x,u)=>M?'<span class="q">?</span>':fu(x,u);
     $('#li-svg').innerHTML=svg(U,I,l,Rc,dU,Ur,V);
     const pill=$('#li-state'); pill.className='pill '+(okDrop?'sat':'bad'); pill.textContent=(okDrop?'Acceptable : ':'Trop élevée : ')+num(pct.toFixed(2))+' %';
@@ -1571,22 +1680,37 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       'Ce calcul ne vérifie que la chute de tension : la section doit aussi respecter le courant admissible du câble et la protection (tableaux de la NIBT).'));
     $('#li-steps').innerHTML=M?'<li><span class="note">Les étapes s’affichent avec la solution.</span></li>':s.join('');
   }
-  $('#li-type').addEventListener('click',e=>{const b=e.target.closest('[data-type]'); if(!b||b.dataset.type===type) return; type=b.dataset.type; $('#li-u').value=UDEF[type]; masked=$('#li-exo').checked; render();});
+  $('#li-type').addEventListener('click',e=>{const b=e.target.closest('[data-type]'); if(!b||b.dataset.type===type) return; type=b.dataset.type; $('#li-u').value=UDEF[type]; if(exo&&exo.on) exo.next(); else render();});
   $('#li-mat').addEventListener('change',()=>{$('#li-rho').value=num(MAT[+$('#li-mat').value][1]); render();});
   $('#li-fields').addEventListener('input',e=>{if(e.target.tagName!=='SELECT') render();});
   $('#li-a').addEventListener('change',render);
-  let masked=false;
-  $('#li-exo').addEventListener('change',e=>{masked=e.target.checked;render();});
+  let masked=false, last=null, exo=null;
   $('#li-show').addEventListener('click',()=>{masked=false;render();});
-  $('#li-rand').addEventListener('click',()=>{
+  $('#li-rand').addEventListener('click',()=>randomize());
+  function randomize(){
     $('#li-u').value=UDEF[type];
     $('#li-i').value=String(pick([6,10,13,16,20,25,32,40]));
     $('#li-l').value=String(pick([12,15,18,20,25,30,35,40,45,50,60,75,80,100]));
     $('#li-a').value=String(pick([1,1.5,2.5,4,6,10]));
     $('#li-mat').value='0'; $('#li-rho').value=num(MAT[0][1]);
     if(type!=='dc') $('#li-cos').value=num(pick([1,1,0.9,0.85,0.8]));
-    masked=$('#li-exo').checked; render();
-  });
+    render();
+  }
+  function task(){
+    const L=last, tri=L.type==='tri', dc=L.type==='dc', mat=$('#li-mat').selectedOptions[0].text.split(' ·')[0].toLowerCase();
+    const net={dc:'en courant continu',mono:'monophasée',tri:'triphasée'}[L.type];
+    const RL=2*L.Rc;
+    return {enonce:`Une ligne ${net} en ${mat} (ρ = ${num(L.rho)} Ω·mm²/m) de ${num(L.l)} m alimente un récepteur qui absorbe ${fmt(L.I,'A')} sous ${fmt(L.U,'V')}${tri?' entre phases':''}. Section des conducteurs : ${num(L.A)} mm²${dc?'':`, cos φ = ${num(L.cos)}`}. Calcule ${tri?'la résistance d’un conducteur R<sub>c</sub>':'la résistance de la ligne R<sub>L</sub> (aller et retour)'}, la chute de tension ΔU et ΔU en %.`,
+      hint:tri?'R<sub>c</sub> = ρ · l / A pour un conducteur, puis ΔU = √3 · R<sub>c</sub> · I · cos φ et ΔU % = ΔU / U · 100.':`R<sub>L</sub> = 2 · ρ · l / A (aller et retour), puis ΔU = R<sub>L</sub> · I${dc?'':' · cos φ'} et ΔU % = ΔU / U · 100.`,
+      asks:[tri?{short:'R<sub>c</sub>',label:'la résistance d’un conducteur R<sub>c</sub>',unit:'Ω',v:L.Rc,errs:[[L.rho*L.l*L.A,'la section est au dénominateur : R<sub>c</sub> = ρ · l / A.'],[RL,'en triphasé, on calcule la résistance d’un seul conducteur.']]}
+               :{short:'R<sub>L</sub>',label:'la résistance de la ligne R<sub>L</sub>',unit:'Ω',v:RL,errs:[[L.Rc,'n’oublie pas l’aller et le retour : R<sub>L</sub> = 2 · ρ · l / A.'],[2*L.rho*L.l*L.A,'la section est au dénominateur : R<sub>L</sub> = 2 · ρ · l / A.']]},
+        {short:'ΔU',label:'la chute de tension ΔU',unit:'V',v:L.dU,errs:tri?[[L.Rc*L.I*L.cos,'en triphasé, multiplie par √3 : ΔU = √3 · R<sub>c</sub> · I · cos φ.'],[RL*L.I*L.cos,'en triphasé, le facteur est √3 et non 2.'],[Math.sqrt(3)*L.Rc*L.I,'n’oublie pas cos φ.']]
+                                                                     :[[L.Rc*L.I*L.cos,'n’oublie pas l’aller et le retour : ΔU = R<sub>L</sub> · I'+(dc?'':' · cos φ')+', avec R<sub>L</sub> = 2 · R<sub>c</sub>.'],[RL*L.I,'n’oublie pas cos φ : ΔU = R<sub>L</sub> · I · cos φ.']]},
+        {short:'ΔU %',label:'la chute de tension en %',unit:'%',v:L.pct,tol:0.03,errs:[[L.pct/100,'multiplie par 100 pour obtenir un pourcentage.'],[L.dU,'c’est ΔU en volts. En %, ΔU % = ΔU / U · 100.']]}]};
+  }
+  exo=makeExo({key:'li',host:$('#li-svg'),randomize,mask:m=>{masked=m; render();},task,
+    onToggle:on=>{$('#li-rand').closest('.row').hidden=on; $$('#li-fields input,#li-fields select').forEach(i=>{i.disabled=on;});}});
+  $('#li-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
   render();
 })();
 
@@ -2533,7 +2657,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
    LED
    ===================================================================== */
 (function(){
-  let masked=false;
+  let masked=false, last=null, exo=null;
   const COL=[['rouge',2.0,'#ff3b30'],['orange',2.1,'#ff8a00'],['jaune',2.1,'#ffd400'],['verte',2.2,'#2fd158'],['bleue',3.1,'#2f7bff'],['blanche',3.2,'#f2f6ff']];
   $('#led-fields').innerHTML=fieldHTML('led-u','Tension d’alimentation U','V','24')+
     `<label class="field" for="led-col"><span class="flabel">Couleur de la LED</span><span class="finput"><select id="led-col">${COL.map((c,i)=>`<option value="${i}">${c[0]} · ≈ ${String(c[1]).replace('.',',')} V</option>`).join('')}</select></span></label>`+
@@ -2544,11 +2668,11 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     if(!(U>0&&UF>0&&IF>0)){msg.textContent='Une valeur est vide ou illisible.';return;}
     if(U<=UF){msg.textContent='La tension d’alimentation doit être plus grande que la tension de seuil de la LED.';return;}
     if(IF>0.05) msg.textContent='Attention : une LED standard (5 mm) supporte en général 20 mA au plus. Vérifie la fiche technique.';
-    const R=(U-UF)/IF, Rn=eSerie(R,'up'), I=(U-UF)/Rn, PR=Rn*I*I, PL=UF*I;
+    const R=(U-UF)/IF, Rn=eSerie(R,'up'), I=(U-UF)/Rn, PR=Rn*I*I, PL=UF*I; last={U,UF,IF,R,Rn,I,col:col[0]};
     const rating=[0.125,0.25,0.5,1,2,5,10].find(x=>x>=2*PR)||NaN;
     const rTxt={0.125:'1/8 W',0.25:'1/4 W',0.5:'1/2 W'}[rating]||fmt(rating,'W');
     const M=masked, q='<span class="q">?</span>', Q=(x,u)=>M?q:fmt(x,u), H=(x,u)=>M?'?':fmt(x,u);
-    $('#led-reveal').hidden=!M;
+    $('#led-reveal').hidden=!M||!!(exo&&exo.on);
     $('#led-sum').innerHTML=`<div class="stat"><div class="k">R calculée</div><div class="v">${Q(R,'Ω')}</div></div><div class="stat"><div class="k">R en E12</div><div class="v">${Q(Rn,'Ω')}</div></div><div class="stat i"><div class="k">Courant réel</div><div class="v">${Q(I,'A')}</div></div><div class="stat"><div class="k">Résistance à choisir</div><div class="v">${M?q:rTxt}</div></div>`;
     $('#led-steps').innerHTML=M?'<li><span class="note">Les étapes s’affichent avec la solution.</span></li>':[
       step(`U_R=U-U_F=${tv(U,'V')}-${tv(UF,'V')}=${tr(U-UF,'V')}`,'Tension que la résistance doit absorber.'),
@@ -2571,14 +2695,25 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   }
   $('#led-col').addEventListener('change',()=>{$('#led-uf').value=String(COL[+$('#led-col').value][1]).replace('.',',');render();});
   $('#led-fields').addEventListener('input',e=>{if(e.target.id!=='led-col') render();});
-  $('#led-exo').addEventListener('change',e=>{masked=e.target.checked;render();});
   $('#led-show').addEventListener('click',()=>{masked=false;render();});
-  $('#led-rand').addEventListener('click',()=>{
+  function randomize(){
     const ci=Math.floor(Math.random()*COL.length);
     $('#led-u').value=String(pick([5,9,12,24])); $('#led-col').value=String(ci);
     $('#led-uf').value=String(COL[ci][1]).replace('.',','); $('#led-if').value=pick(['10m','15m','20m']);
-    masked=$('#led-exo').checked; render();
-  });
+    render();
+  }
+  $('#led-rand').addEventListener('click',randomize);
+  function task(){
+    const L=last;
+    return {enonce:`Une LED ${L.col} (U<sub>F</sub> = ${fmt(L.UF,'V')}, I<sub>F</sub> = ${fmt(L.IF,'A')}) doit être alimentée sous ${fmt(L.U,'V')}. Calcule la résistance série R, choisis sa valeur dans la série E12, puis calcule le courant réel I.`,
+      hint:'la résistance absorbe la tension en trop : U − U<sub>F</sub>. Donc R = (U − U<sub>F</sub>) / I<sub>F</sub>. On prend ensuite la valeur E12 supérieure, puis I = (U − U<sub>F</sub>) / R<sub>E12</sub>.',
+      asks:[{short:'R',label:'la résistance calculée R',unit:'Ω',v:L.R,errs:[[L.U/L.IF,'n’oublie pas de soustraire U<sub>F</sub> : R = (U − U<sub>F</sub>) / I<sub>F</sub>.'],[L.UF/L.IF,'R se calcule avec la tension aux bornes de la résistance : U − U<sub>F</sub>.']]},
+        {short:'R<sub>E12</sub>',label:'la valeur E12 choisie',unit:'Ω',v:L.Rn,tol:0.005,errs:[[eSerie(L.R,'down'),'prends la valeur E12 supérieure : le courant reste un peu sous I<sub>F</sub> et la LED est protégée.'],[eSerie(L.R,'near'),'prends la valeur E12 supérieure, pas la plus proche.']]},
+        {short:'I',label:'le courant réel I',unit:'A',v:L.I,errs:[[L.IF,'recalcule le courant avec la valeur E12 choisie : I = (U − U<sub>F</sub>) / R<sub>E12</sub>.'],[L.U/L.Rn,'n’oublie pas U<sub>F</sub> : I = (U − U<sub>F</sub>) / R<sub>E12</sub>.']]}]};
+  }
+  exo=makeExo({key:'led',host:$('#led-svg'),randomize,mask:m=>{masked=m; render();},task,
+    onToggle:on=>{$('#led-rand').closest('.row').hidden=on; $$('#led-fields input,#led-fields select').forEach(i=>{i.disabled=on;});}});
+  $('#led-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
   render();
 })();
 
@@ -2766,7 +2901,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     {k:'orange',c:'#f57c00',d:3,m:1e3},{k:'jaune',c:'#f2cf1d',d:4,m:1e4},{k:'vert',c:'#2e9d48',d:5,m:1e5,t:0.5},
     {k:'bleu',c:'#1e63d0',d:6,m:1e6,t:0.25},{k:'violet',c:'#8a3fc7',d:7,m:1e7,t:0.1},{k:'gris',c:'#8d8d8d',d:8,m:1e8,t:0.05},
     {k:'blanc',c:'#f4f4f4',d:9,m:1e9},{k:'or',c:'#c9a227',m:0.1,t:5},{k:'argent',c:'#bfc5ca',m:0.01,t:10}];
-  const st={n:4,b4:[4,7,2,10],b5:[1,0,0,1,1]};
+  const st={n:4,b4:[4,7,2,10],b5:[1,0,0,1,1],masked:false,kind:'lire',pref:'mix'}; let exo=null;
   $('#cc-rev').innerHTML=fieldHTML('cc-val','Valeur de la résistance','Ω','4k7');
   const roles=n=>n===4?['d1','d','m','t']:['d1','d','d','m','t'];
   const roleName={d1:'chiffre',d:'chiffre',m:'multiplicateur',t:'tolérance'};
@@ -2779,7 +2914,8 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     return {v:parseInt(digits,10)*C[b[mi]].m, tol:C[b[ti]].t};
   }
   function render(){
-    const b=bands(), R=roles(st.n), {v,tol}=value();
+    const b=bands(), R=roles(st.n), {v,tol}=value(), M=st.masked;
+    $('#cc-svg').hidden=M&&st.kind==='ecrire'; $('#cc-bands').hidden=M&&st.kind==='ecrire'; $('#cc-sum').hidden=M&&st.kind==='ecrire';
     $$('#cc-mode .btn').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.n===st.n?'true':'false'));
     // bandes
     let k=0;
@@ -2787,7 +2923,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       if(r==='d1'||r==='d') k++;
       const label=r==='m'?'Multiplicateur':r==='t'?'Tolérance':`${k}<sup>e</sup> chiffre`;
       const cur=C[b[i]]; const info=r==='m'?'× '+fmt(cur.m,'').trim():r==='t'?'± '+String(cur.t).replace('.',',')+' %':cur.d;
-      return `<div class="band"><div class="bl">Anneau ${i+1} · ${label} <span>· ${cur.k} (${info})</span></div><div class="chips">${allowed(r).map(ci=>`<button type="button" class="chip" style="background:${C[ci].c}" data-band="${i}" data-c="${ci}" aria-pressed="${ci===b[i]}" aria-label="${C[ci].k}" title="${C[ci].k}"></button>`).join('')}</div></div>`;
+      return `<div class="band"><div class="bl">Anneau ${i+1} · ${label} <span>· ${cur.k}${M?'':` (${info})`}</span></div><div class="chips">${allowed(r).map(ci=>`<button type="button" class="chip" style="background:${C[ci].c}" data-band="${i}" data-c="${ci}" aria-pressed="${ci===b[i]}" aria-label="${C[ci].k}" title="${C[ci].k}"></button>`).join('')}</div></div>`;
     }).join('');
     // dessin
     const body=st.n===4?'#dcc49a':'#9fc4d6'; const pos=st.n===4?[205,240,275,370]:[195,225,255,285,370];
@@ -2798,10 +2934,11 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     $('#cc-svg').innerHTML=S.wrap(560,165,s,'Dessin de la résistance avec ses anneaux');
     const lo=v*(1-tol/100), hi=v*(1+tol/100);
     const ser=inSerie(v,E12)?'Série E12':inSerie(v,E24)?'Série E24':'Hors E12/E24';
-    $('#cc-sum').innerHTML=`<div class="stat"><div class="k">Valeur nominale</div><div class="v bigval">${fmt(v,'Ω')}</div></div><div class="stat"><div class="k">Tolérance</div><div class="v">± ${String(tol).replace('.',',')} %</div></div><div class="stat"><div class="k">Plage réelle</div><div class="v" style="font-size:16px">${fmt(lo,'Ω')} … ${fmt(hi,'Ω')}</div></div><div class="stat"><div class="k">Série normalisée</div><div class="v" style="font-size:16px">${ser}</div></div>`;
+    const qq='<span class="q">?</span>';
+    $('#cc-sum').innerHTML=`<div class="stat"><div class="k">Valeur nominale</div><div class="v bigval">${M?qq:fmt(v,'Ω')}</div></div><div class="stat"><div class="k">Tolérance</div><div class="v">${M?qq:'± '+String(tol).replace('.',',')+' %'}</div></div><div class="stat"><div class="k">Plage réelle</div><div class="v" style="font-size:16px">${M?qq:fmt(lo,'Ω')+' … '+fmt(hi,'Ω')}</div></div><div class="stat"><div class="k">Série normalisée</div><div class="v" style="font-size:16px">${M?qq:ser}</div></div>`;
   }
-  $('#cc-bands').addEventListener('click',e=>{const c=e.target.closest('.chip'); if(!c) return; bands()[+c.dataset.band]=+c.dataset.c; $('#cc-msg').textContent=''; render(); const again=document.querySelector(`.chip[data-band="${c.dataset.band}"][data-c="${c.dataset.c}"]`); if(again) again.focus();});
-  $('#cc-mode').addEventListener('click',e=>{const b=e.target.closest('[data-n]'); if(!b) return; st.n=+b.dataset.n; $('#cc-msg').textContent=''; render();});
+  $('#cc-bands').addEventListener('click',e=>{const c=e.target.closest('.chip'); if(!c||st.masked) return; bands()[+c.dataset.band]=+c.dataset.c; $('#cc-msg').textContent=''; render(); const again=document.querySelector(`.chip[data-band="${c.dataset.band}"][data-c="${c.dataset.c}"]`); if(again) again.focus();});
+  $('#cc-mode').addEventListener('click',e=>{const b=e.target.closest('[data-n]'); if(!b) return; st.n=+b.dataset.n; $('#cc-msg').textContent=''; if(exo&&exo.on) exo.next(); else render();});
   function toBands(){
     const v=readField('cc-val'); const msg=$('#cc-msg');
     if(!(v>0)){msg.textContent='Valeur illisible. Exemples : 4k7 · 220 · 1M';return;}
@@ -2819,6 +2956,41 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   }
   $('#cc-go').addEventListener('click',toBands);
   $('#cc-val').addEventListener('keydown',e=>{if(e.key==='Enter') toBands();});
+  function setBandsFor(val,n){
+    const digits=n===4?2:3; let e=Math.floor(Math.log10(val)+1e-9)-(digits-1); let mant=Math.round(val/Math.pow(10,e));
+    if(mant>=Math.pow(10,digits)){mant=Math.round(mant/10); e++;}
+    const b=n===4?st.b4:st.b5, ds=String(mant).padStart(digits,'0').split('').map(Number);
+    ds.forEach((d,i)=>{b[i]=d;}); b[digits]=e>=0?e:(e===-1?10:11);
+  }
+  function randomize(){
+    st.kind=st.pref==='mix'?pick(['lire','ecrire']):st.pref;
+    const b=bands(), n=st.n;
+    if(st.kind==='lire'){
+      const nd=n===4?2:3; b[0]=1+Math.floor(Math.random()*9); for(let i=1;i<nd;i++) b[i]=Math.floor(Math.random()*10);
+      b[nd]=pick(n===4?[0,1,2,2,3,3,4,5,10]:[0,1,1,2,2,3,4]); b[nd+1]=pick(n===4?[10,10,11,1,2]:[1,1,2,5,6]);
+    } else {
+      const mant=pick(E12), e=n===4?pick([1,2,3,4,5]):pick([2,3,4,5]);
+      setBandsFor(Number((mant*Math.pow(10,e)).toPrecision(3)),n); b[n===4?3:4]=n===4?10:1;
+    }
+    render();
+  }
+  function task(){
+    const b=bands(), R=roles(st.n), {v,tol}=value(), n=st.n, nd=n===4?2:3;
+    const hintTxt=n===4?'les deux premiers anneaux donnent les chiffres, le troisième le multiplicateur (le nombre de zéros à ajouter), le dernier, un peu séparé, la tolérance. Exemple : jaune, violet, rouge = 4, 7 et 2 zéros = 4700 Ω = 4,7 kΩ.'
+                       :'les trois premiers anneaux donnent les chiffres, le quatrième le multiplicateur (le nombre de zéros à ajouter), le dernier la tolérance. Exemple : brun, noir, noir, brun = 1, 0, 0 et 1 zéro = 1000 Ω = 1 kΩ.';
+    if(st.kind==='lire') return {enonce:`Lis la résistance dessinée ci-dessous (${n} anneaux) : donne sa valeur et sa tolérance.`,hint:hintTxt,
+      asks:[{short:'R',label:'la valeur de la résistance',unit:'Ω',v,tol:0.005,errs:[[v*10,'il y a un zéro de trop : l’anneau du multiplicateur indique combien de zéros ajouter.'],[v/10,'il manque un zéro : vérifie l’anneau du multiplicateur.'],[v*100,'deux zéros de trop : vérifie l’anneau du multiplicateur.'],[v/100,'il manque deux zéros : vérifie l’anneau du multiplicateur.']]},
+        {short:'Tolérance',label:'la tolérance (en %)',unit:'%',v:tol,tol:0.001}]};
+    const lbl=r=>r==='m'?'multiplicateur':r==='t'?'tolérance':'chiffre';
+    return {enonce:`Trouve les ${n} anneaux d’une résistance de ${fmt(v,'Ω')} ± ${String(tol).replace('.',',')} %.`,
+      hint:hintTxt+` Écris d’abord la valeur avec ${nd} chiffres suivis de zéros.`,
+      asks:R.map((r,i)=>({type:'select',short:`Anneau ${i+1}`,label:`Anneau ${i+1} · ${lbl(r)}`,options:allowed(r).map(ci=>C[ci].k),v:C[b[i]].k,
+        why:raw=>r==='m'?'le multiplicateur indique le nombre de zéros à ajouter après les chiffres.':r==='t'?`la tolérance demandée est de ± ${String(tol).replace('.',',')} %.`:'ce n’est pas le bon chiffre.'}))};
+  }
+  $('#cc-kind').addEventListener('click',e=>{const k=e.target.closest('[data-v]'); if(!k) return; $$('#cc-kind .btn').forEach(x=>x.setAttribute('aria-pressed',String(x===k))); st.pref=k.dataset.v; if(exo&&exo.on) exo.next();});
+  exo=makeExo({key:'cc',host:$('#cc-svg'),randomize,mask:m=>{st.masked=m; render();},task,
+    onToggle:on=>{$('#cc-kind').hidden=!on; $('#cc-rev').hidden=on; $('#cc-rev').previousElementSibling.hidden=on; $('#cc-go').closest('.row').hidden=on; $('#cc-msg').textContent=''; if(!on){st.kind='lire';}}});
+  $('#cc-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
   render();
 })();
 
