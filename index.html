@@ -301,7 +301,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <nav class="tabs" aria-label="Sections et outils">
 <div class="wrap sections">
   <a class="sec" href="#ohm" data-sec="electro">Électrotechnique</a>
-  <a class="sec" href="#commande" data-sec="commande">Commande électrique</a>
+  <a class="sec" href="#logique" data-sec="commande">Commande électrique</a>
   <a class="sec" href="#nibt" data-sec="nibt">NIBT</a>
 </div>
 <div class="wrap themes" data-sec-tools="electro">
@@ -335,10 +335,17 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <a class="tab" href="#thyristor"><svg viewBox="0 0 26 14"><path d="M2 7H9M17 7H24M9 2V12L17 7Z M17 2V12M17 12L21 13.5"/></svg>Thyristor</a>
   <a class="tab" href="#triac"><svg viewBox="0 0 26 14"><path d="M2 7H8M18 7H24M8 1V13M18 1V13M8 1.5L13 7L8 12.5M18 1.5L13 7L18 12.5"/></svg>TRIAC et DIAC</a>
 </div>
-<div class="wrap toolrow" data-sec-tools="commande">
-  <a class="tab" href="#commande"><svg viewBox="0 0 26 14"><path d="M0 7H8M18 7H26M8 7L17 2M18 4V7"/></svg>Simulateur de schémas de commande</a>
+<div class="wrap themes" data-sec-tools="commande">
+  <a class="theme" href="#logique" data-theme="bases">Bases</a>
+  <a class="theme" href="#commande" data-theme="schemas">Schémas de commande</a>
+  <!-- thèmes à venir, affichés dès leur premier outil : Moteurs, Automatisme -->
+</div>
+<div class="wrap toolrow" data-theme-tools="bases">
   <a class="tab" href="#logique"><svg viewBox="0 0 26 14"><path d="M0 4H7M0 10H7M7 1H18V13H7ZM18 7H26"/></svg>Logique à contacts</a>
   <a class="tab" href="#reperage"><svg viewBox="0 0 26 14"><path d="M2 2H17L24 7L17 12H2Z"/><circle cx="17" cy="7" r="1.6"/></svg>Repérage normalisé</a>
+</div>
+<div class="wrap toolrow" data-theme-tools="schemas">
+  <a class="tab" href="#commande"><svg viewBox="0 0 26 14"><path d="M0 7H8M18 7H26M8 7L17 2M18 4V7"/></svg>Simulateur de schémas</a>
   <a class="tab" href="#tempo"><svg viewBox="0 0 26 14"><path d="M1 12H6V3H16V12H25"/><path d="M6 1V3M16 1V3" stroke-dasharray="1.5 1.5"/></svg>Temporisations</a>
 </div></nav>
 
@@ -1250,8 +1257,13 @@ const THEMES={
   cc:['ohm','serie','parallele','mixte','ligne','couleurs'],
   ac:['periodique','condensateur','oscillants','puissance'],
   tri:['etoile','transformateur'],
-  semi:['diode','led','transistor','thyristor','triac']
+  semi:['diode','led','transistor','thyristor','triac'],
+  // Commande électrique (thèmes à venir : moteurs, automatisme)
+  bases:['logique','reperage'],
+  schemas:['commande','tempo']
 };
+const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas']};
+const themeTools=sec=>SEC_THEMES[sec].flatMap(k=>THEMES[k]);
 const MODS={
   periodique:['ac','A','Grandeurs périodiques','Période, fréquence, valeurs crête, moyenne, efficace et instantanée d’un signal périodique.'],
   condensateur:['ac','B','Condensateur : charge et décharge','Constante de temps τ, courbes de charge et de décharge, charge, énergie et réactance en alternatif.'],
@@ -1262,8 +1274,8 @@ const MODS={
 };
 const ALIAS={ac:'periodique',tri:'etoile'};
 const SECTIONS={
-  electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:Object.values(THEMES).flat()},
-  commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:['commande','logique','reperage','tempo']},
+  electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:themeTools('electro')},
+  commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:themeTools('commande')},
   nibt:{title:'NIBT',sub:'Norme sur les installations électriques à basse tension. Section en préparation : les outils arrivent bientôt.',tools:['nibt']}
 };
 const TOOLS=Object.values(SECTIONS).flatMap(x=>x.tools);
@@ -1271,14 +1283,14 @@ const lastTool={};
 function route(){
   let h=(location.hash||'').slice(1); if(ALIAS[h]) h=ALIAS[h]; if(!TOOLS.includes(h)) h='ohm';
   const sec=Object.keys(SECTIONS).find(k=>SECTIONS[k].tools.includes(h)), info=SECTIONS[sec];
-  const theme=sec==='electro'?Object.keys(THEMES).find(k=>THEMES[k].includes(h)):null;
+  const theme=Object.keys(THEMES).find(k=>THEMES[k].includes(h))||null;
   const mod=MODS[h], target=mod?mod[0]:h;
   $$('.tool').forEach(s=>{s.hidden=s.dataset.tool!==target;});
   if(mod){
     $$(`section[data-tool="${mod[0]}"] .tool-grid[data-m]`).forEach(g=>{g.hidden=g.dataset.m!==mod[1];});
     $('#'+mod[0]+'-title').textContent=mod[2]; $('#'+mod[0]+'-lead').textContent=mod[3];
   }
-  if(theme) lastTool[theme]=h; else lastTool['§'+sec]=h;
+  if(theme) lastTool[theme]=h; lastTool['§'+sec]=h;
   $$('.tab').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+h?'page':'false'));
   $$('.sec').forEach(a=>{a.setAttribute('aria-current',a.dataset.sec===sec?'page':'false'); const lt=lastTool['§'+a.dataset.sec]; if(lt) a.setAttribute('href','#'+lt);});
   $$('.theme').forEach(a=>{a.setAttribute('aria-current',a.dataset.theme===theme?'page':'false'); const lt=lastTool[a.dataset.theme]; if(lt) a.setAttribute('href','#'+lt);});
