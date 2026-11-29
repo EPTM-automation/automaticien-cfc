@@ -188,6 +188,54 @@ code.tex{font-family:var(--f-mono);font-size:13px}
 .cm-push[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .cm-trip[aria-pressed="true"]{border-color:var(--bad);color:var(--bad)}
 .cm-act:hover rect:first-child{fill:var(--accent-soft);fill-opacity:.35}
+.lg-sub{font-weight:400;color:var(--muted)}
+#lg-fn .btn{text-align:left}
+#lg-ctrl{display:grid;gap:8px}
+.lg-sw{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
+.lg-sw .bitv{font-family:var(--f-mono);font-weight:700;min-width:2em;text-align:center;border-radius:6px;padding:1px 6px;background:var(--surface);border:1px solid var(--line)}
+.lg-sw[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.lg-sw[aria-pressed="true"] .bitv{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.lg-act{cursor:pointer}
+.lg-act:hover rect:first-child{fill:var(--accent-soft);fill-opacity:.35}
+.lg-lit{fill:var(--accent);font-style:italic}
+.lg-duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:start}
+@media (max-width:720px){.lg-duo{grid-template-columns:1fr}}
+.lg-tt th,.lg-tt td{text-align:center;padding:6px 10px}
+.lg-tt th{text-transform:none;font-family:var(--f-mono);font-size:14px;color:var(--ink)}
+.lg-tt .hc{border-left:1px solid var(--line)}
+.lg-tt tbody tr{cursor:pointer}
+.lg-tt tbody tr:hover td{background:var(--surface-2)}
+.lg-tt tbody tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.lg-tt tr.cur td{background:var(--accent-soft)}
+.lg-tt td.h1{color:var(--ok);font-weight:700}
+.lg-side{display:grid;gap:14px;min-width:0}
+.lg-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:grid;gap:6px;min-width:0}
+.lg-card .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.lg-eq{overflow-x:auto;overflow-y:hidden;padding-block:2px}
+.lg-eq math,.pick math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",math;font-size:1.3em}
+.lg-gate{margin:0;overflow-x:auto}
+.lg-gate svg{display:block;width:100%;max-width:340px;height:auto;min-width:0!important}
+.lg-ph{margin:0;padding:36px 12px;text-align:center;color:var(--muted)}
+.lg-ph.small{padding:14px 0;font-size:20px}
+.pickf,.bitsf{grid-column:1/-1}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.picks.wide{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.pick{display:flex;align-items:flex-start;gap:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);padding:8px 10px;cursor:pointer;min-width:0}
+.pick input{accent-color:var(--accent);margin:3px 0 0;flex:none}
+.pick:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.field.ans-ok .pick:has(input:checked){border-color:var(--ok)}
+.field.ans-ko .pick:has(input:checked){border-color:var(--bad)}
+.pk-c{display:grid;gap:4px;min-width:0;flex:1;overflow-x:auto;overflow-y:hidden;padding-block:3px}
+.pk-l{font-family:var(--f-mono)}
+.pk-c svg{display:block;width:100%;height:auto;max-height:260px;min-width:0!important}
+.bits-wrap{width:max-content;max-width:100%}
+.bits-tt th,.bits-tt td{text-align:center;padding:4px 14px}
+.bits-tt th{text-transform:none;font-family:var(--f-mono);font-size:14px;color:var(--ink)}
+.bits-tt .hc{border-left:1px solid var(--line)}
+.bit{font:inherit;font-family:var(--f-mono);font-weight:700;min-width:2.6em;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--ink);padding:2px 8px;cursor:pointer}
+.bit:hover{border-color:var(--accent)}
+.bit.wrong{border-color:var(--bad);color:var(--bad)}
+.field.ans-ok .bit{border-color:var(--ok)}
 .acrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
 .tool>.seg{margin-top:-4px}
 .meter{position:relative;height:14px;border-radius:7px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
@@ -253,6 +301,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <a class="tab" href="#transistor"><svg viewBox="0 0 26 14"><circle cx="14" cy="7" r="6"/><path d="M2 7H11M11 3V11M11 5L17 1M11 9L17 13"/></svg>Transistor</a>
   <a class="tab" href="#thyristor"><svg viewBox="0 0 26 14"><path d="M2 7H9M17 7H24M9 2V12L17 7Z M17 2V12M17 12L21 13.5"/></svg>Thyristor</a>
   <a class="tab" href="#triac"><svg viewBox="0 0 26 14"><path d="M2 7H8M18 7H24M8 1V13M18 1V13M8 1.5L13 7L8 12.5M18 1.5L13 7L18 12.5"/></svg>TRIAC et DIAC</a>
+</div>
+<div class="wrap toolrow" data-sec-tools="commande">
+  <a class="tab" href="#commande"><svg viewBox="0 0 26 14"><path d="M0 7H8M18 7H26M8 7L17 2M18 4V7"/></svg>Simulateur de schémas de commande</a>
+  <a class="tab" href="#logique"><svg viewBox="0 0 26 14"><path d="M0 4H7M0 10H7M7 1H18V13H7ZM18 7H26"/></svg>Logique à contacts</a>
 </div></nav>
 
 <main class="wrap main">
@@ -876,6 +928,36 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
 </section>
 
+<section class="tool" data-tool="logique" hidden>
+  <div class="tool-head">
+    <h2>Logique à contacts</h2>
+    <p class="lead">Les fonctions logiques réalisées avec des contacts : en série pour le ET, en parallèle pour le OU, contact à ouverture pour le NON. Actionne les interrupteurs et compare le schéma, la table de vérité, l’équation et le symbole logique.</p>
+  </div>
+  <div class="tool-grid">
+    <div class="panel">
+      <h3 class="ph">Fonction</h3>
+      <div class="seg" id="lg-fn" role="group" aria-label="Choix de la fonction logique"></div>
+      <p class="hint" id="lg-desc"></p>
+      <h3 class="ph">Interrupteurs</h3>
+      <div class="fields" id="lg-ctrl"></div>
+      <div class="row"><button class="btn" id="lg-reset" type="button">Tout remettre à 0</button></div>
+      <div class="exo"><label class="check"><input type="checkbox" id="lg-exo"> Mode exercice</label></div>
+      <p class="hint">Interrupteurs à position maintenue : 1 = actionné, 0 = au repos. Clique sur un interrupteur, sur un contact du schéma ou sur une ligne de la table de vérité.</p>
+    </div>
+    <div class="out">
+      <figure class="schema" id="lg-svg"></figure>
+      <div class="lg-duo">
+        <div class="tbl-wrap"><table class="lg-tt" id="lg-tt" aria-label="Table de vérité"></table></div>
+        <div class="lg-side">
+          <div class="lg-card"><div class="k">Équation</div><div class="lg-eq" id="lg-eq"></div></div>
+          <div class="lg-card"><div class="k">Symbole logique (CEI 60617-12)</div><figure class="lg-gate" id="lg-gate"></figure></div>
+        </div>
+      </div>
+      <details class="steps" open><summary>Comment ça marche</summary><ol id="lg-steps"></ol></details>
+    </div>
+  </div>
+</section>
+
 <!-- ============ NIBT ============ -->
 <section class="tool" data-tool="nibt" hidden>
   <div class="soon">
@@ -995,6 +1077,10 @@ function makeExo(o){
     X('en').innerHTML=E.task.enonce;
     X('ans').innerHTML=E.task.asks.map((a,i)=>a.type==='select'
       ?`<label class="field" for="${id}-a${i}"><span class="flabel">${a.label}</span><span class="finput"><select id="${id}-a${i}"><option value="">— choisir —</option>${a.options.map(op=>`<option value="${op}">${op}</option>`).join('')}</select></span></label>`
+      :a.type==='pick'
+      ?`<div class="field pickf"><span class="flabel">${a.label}</span><div class="picks${a.wide?' wide':''}" role="radiogroup" aria-label="${a.short}">${a.options.map(op=>`<label class="pick"><input type="radio" name="${id}-p${i}" value="${op.v}" data-h="${id}-a${i}"><span class="pk-c"><b class="pk-l">${op.v}</b>${op.html}</span></label>`).join('')}</div><input type="hidden" id="${id}-a${i}" value=""></div>`
+      :a.type==='bits'
+      ?`<div class="field bitsf"><span class="flabel">${a.label}</span><div class="tbl-wrap bits-wrap"><table class="bits-tt"><thead><tr>${a.cols.map(c=>`<th>${c}</th>`).join('')}<th class="hc">${a.out}</th></tr></thead><tbody>${a.rows.map((r,j)=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}<td class="hc"><button type="button" class="bit" data-h="${id}-a${i}" aria-label="${a.out}, ligne ${j+1}">?</button></td></tr>`).join('')}</tbody></table></div><input type="hidden" id="${id}-a${i}" value=""></div>`
       :fieldHTML(`${id}-a${i}`,'Ta réponse : '+a.label,a.unit||'','')).join('');
     X('fb').innerHTML=''; score();
   }
@@ -1004,7 +1090,9 @@ function makeExo(o){
       const el=document.getElementById(`${id}-a${i}`), fld=el.closest('.field'), raw=el.value.trim();
       fld.classList.remove('ans-ok','ans-ko','bad');
       if(raw===''){all=false; empty=true; fld.classList.add('ans-ko'); out.push(`<li class="ko">${a.short} : réponse manquante.</li>`); return;}
-      if(a.type==='select'){const ok=raw===a.v; fld.classList.add(ok?'ans-ok':'ans-ko'); if(!ok) all=false; out.push(`<li class="${ok?'ok':'ko'}">${ok?'✓':'✗'} ${a.short} : ${raw}${ok?'':' : '+(a.why?a.why(raw):'ce n’est pas la bonne couleur.')}</li>`); return;}
+      if(a.type==='select'||a.type==='pick'||a.type==='bits'){const ok=raw===a.v; fld.classList.add(ok?'ans-ok':'ans-ko'); if(!ok) all=false;
+        if(a.type==='bits') fld.querySelectorAll('.bit').forEach((b,j)=>b.classList.toggle('wrong',b.textContent!==a.v[j]));
+        out.push(`<li class="${ok?'ok':'ko'}">${ok?'✓':'✗'} ${a.short}${a.type==='bits'?'':' : '+raw}${ok?'':' : '+(a.why?a.why(raw):'ce n’est pas la bonne couleur.')}</li>`); return;}
       const x=parseVal(raw);
       if(!isFinite(x)){all=false; empty=true; fld.classList.add('ans-ko'); out.push(`<li class="ko">${a.short} : valeur illisible (exemples : 0,25 · 250m · 4k7).</li>`); return;}
       const ok=near(x,a.v,a.tol??0.02); fld.classList.add(ok?'ans-ok':'ans-ko'); if(!ok) all=false;
@@ -1025,12 +1113,18 @@ function makeExo(o){
   function hint(){ if(!E.task) return; const keep=X('fb').innerHTML.replace(/<p class="fb-hint">[\s\S]*?<\/p>/,''); X('fb').innerHTML=`<p class="fb-hint">Indice : ${E.task.hint}</p>`+keep; }
   function reveal(){
     if(!E.task) return; if(!E.counted){E.series.done++; E.counted=true; save();} E.revealed=true; o.mask(false);
-    X('fb').innerHTML=`<p class="fb-hint">Solution : ${E.task.asks.map(a=>`${a.short} = <b>${a.type==='select'?a.v:FX(a.v,a.unit)}</b>`).join(' · ')}. Le détail est affiché dans l’outil.</p>`+(E.series.done>=SERIE?`<p class="fb-end">Série terminée : ${E.series.ok} / ${SERIE} réussis.</p>`:'');
+    E.task.asks.forEach((a,i)=>{const h=document.getElementById(`${id}-a${i}`);
+      if(a.type==='pick'){const r=card.querySelector(`input[name="${id}-p${i}"][value="${a.v}"]`); if(r){r.checked=true; h.value=a.v;}}
+      if(a.type==='bits'){h.value=a.v; card.querySelectorAll(`.bit[data-h="${id}-a${i}"]`).forEach((b,j)=>{b.textContent=a.v[j]; b.classList.remove('wrong');});}});
+    X('fb').innerHTML=`<p class="fb-hint">Solution : ${E.task.asks.map(a=>a.type==='bits'?`${a.short} : <b>colonne ${a.out} complétée ci-dessus</b>`:`${a.short} = <b>${a.type==='select'||a.type==='pick'?a.v:FX(a.v,a.unit)}</b>`).join(' · ')}. Le détail est affiché dans l’outil.</p>`+(E.series.done>=SERIE?`<p class="fb-end">Série terminée : ${E.series.ok} / ${SERIE} réussis.</p>`:'');
     score();
   }
   X('chk').addEventListener('click',check); X('hint').addEventListener('click',hint); X('sol').addEventListener('click',reveal); X('new').addEventListener('click',next);
   X('reset').addEventListener('click',()=>{E.series={done:0,ok:0}; save(); next();});
   X('ans').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); check();}});
+  X('ans').addEventListener('change',e=>{const r=e.target.closest('input[type="radio"][data-h]'); if(r) document.getElementById(r.dataset.h).value=r.value;});
+  X('ans').addEventListener('click',e=>{const b=e.target.closest('.bit'); if(!b) return; b.textContent=b.textContent==='1'?'0':'1'; b.classList.remove('wrong');
+    const all=[...X('ans').querySelectorAll(`.bit[data-h="${b.dataset.h}"]`)]; document.getElementById(b.dataset.h).value=all.every(x=>x.textContent!=='?')?all.map(x=>x.textContent).join(''):'';});
   return {
     get on(){return E.on;},
     start(){E.on=true; card.hidden=false; if(o.onToggle) o.onToggle(true); next();},
@@ -1072,7 +1166,7 @@ const MODS={
 const ALIAS={ac:'periodique',tri:'etoile'};
 const SECTIONS={
   electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:Object.values(THEMES).flat()},
-  commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, contacts, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:['commande']},
+  commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:['commande','logique']},
   nibt:{title:'NIBT',sub:'Norme sur les installations électriques à basse tension. Section en préparation : les outils arrivent bientôt.',tools:['nibt']}
 };
 const TOOLS=Object.values(SECTIONS).flatMap(x=>x.tools);
@@ -1087,9 +1181,9 @@ function route(){
     $$(`section[data-tool="${mod[0]}"] .tool-grid[data-m]`).forEach(g=>{g.hidden=g.dataset.m!==mod[1];});
     $('#'+mod[0]+'-title').textContent=mod[2]; $('#'+mod[0]+'-lead').textContent=mod[3];
   }
-  if(theme) lastTool[theme]=h;
+  if(theme) lastTool[theme]=h; else lastTool['§'+sec]=h;
   $$('.tab').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+h?'page':'false'));
-  $$('.sec').forEach(a=>a.setAttribute('aria-current',a.dataset.sec===sec?'page':'false'));
+  $$('.sec').forEach(a=>{a.setAttribute('aria-current',a.dataset.sec===sec?'page':'false'); const lt=lastTool['§'+a.dataset.sec]; if(lt) a.setAttribute('href','#'+lt);});
   $$('.theme').forEach(a=>{a.setAttribute('aria-current',a.dataset.theme===theme?'page':'false'); const lt=lastTool[a.dataset.theme]; if(lt) a.setAttribute('href','#'+lt);});
   $$('[data-sec-tools]').forEach(r=>{r.hidden=r.dataset.secTools!==sec;});
   $$('[data-theme-tools]').forEach(r=>{r.hidden=r.dataset.themeTools!==theme;});
@@ -3379,6 +3473,286 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   setCirc(0);
 })();
 
+
+/* =====================================================================
+   COMMANDE ÉLECTRIQUE : LOGIQUE À CONTACTS
+   ===================================================================== */
+(function(){
+  /* ---------- expressions logiques ----------
+     variable : {t:'v',n:'a',neg}  ·  ET : {t:'and',k:[…]}  ·  OU : {t:'or',k:[…]}
+     porte (symbole CEI 60617-12) : {t:'g',g:'and'|'or'|'xor'|'buf',k:[…],neg} */
+  const DEV={a:'S1',b:'S2',c:'S3'};
+  const Lv=(n,neg=false)=>({t:'v',n,neg});
+  const AND=(...k)=>({t:'and',k}), OR=(...k)=>({t:'or',k});
+  const GATE=(g,k,neg=false)=>({t:'g',g,k,neg});
+  const a=Lv('a'), b=Lv('b'), c=Lv('c'), na=Lv('a',true), nb=Lv('b',true);
+  const ev=(e,s)=>e.t==='v'?(!!s[e.n])!==e.neg:e.t==='and'?e.k.every(x=>ev(x,s)):e.t==='or'?e.k.some(x=>ev(x,s)):evg(e,s);
+  function evg(e,s){const r=e.k.map(x=>ev(x,s)); const o=e.g==='and'?r.every(Boolean):e.g==='or'?r.some(Boolean):e.g==='xor'?r.filter(Boolean).length%2===1:r[0]; return o!==e.neg;}
+  const ALLV=['a','b','c'];
+  const varsOf=e=>{const j=JSON.stringify(e); return ALLV.filter(n=>j.includes(`"n":"${n}"`));};
+  const rowsFor=vs=>Array.from({length:1<<vs.length},(_,i)=>Object.fromEntries(vs.map((n,j)=>[n,(i>>(vs.length-1-j))&1])));
+  const tt=(e,vs)=>rowsFor(vs).map(r=>ev(e,r)?1:0).join('');
+  const tt3=e=>tt(e,ALLV);
+  const toGate=e=>e.t==='v'?e:GATE(e.t,e.k.map(toGate));
+  const texL=x=>x.neg?`\\overline{${x.n}}`:x.n;
+  function tex(e,par){ if(e.t==='v') return texL(e); const s=e.k.map(x=>tex(x,e.t==='and'&&x.t==='or')).join(e.t==='and'?'\\cdot ':'+'); return par?`(${s})`:s; }
+  function txt(e,par){ if(e.t==='v') return e.neg?e.n+'̄':e.n; const s=e.k.map(x=>txt(x,e.t==='and'&&x.t==='or')).join(e.t==='and'?' · ':' + '); return par?`(${s})`:s; }
+  const M=t=>mathInline(t);
+
+  /* ---------- fonctions proposées ---------- */
+  const FN=[
+    {name:'ET',sub:'AND',e:AND(a,b),g:GATE('and',[a,b]),
+      desc:'Deux contacts à fermeture en série : la lampe s’allume seulement si -S1 ET -S2 sont actionnés.',
+      how:['Contacts en série : le courant doit traverser -S1 puis -S2. Les deux doivent être fermés.','Un seul interrupteur au repos suffit pour couper le courant.',`Une seule ligne de la table donne H = 1 : a = 1 et b = 1. Équation : ${M('H=a\\cdot b')}.`]},
+    {name:'OU',sub:'OR',e:OR(a,b),g:GATE('or',[a,b]),
+      desc:'Deux contacts à fermeture en parallèle : la lampe s’allume si -S1 OU -S2 est actionné (ou les deux).',
+      how:['Contacts en parallèle : le courant a deux chemins possibles.','Un seul contact fermé suffit pour allumer la lampe.',`Seule la ligne a = 0, b = 0 donne H = 0. Équation : ${M('H=a+b')}.`]},
+    {name:'NON',sub:'NOT',e:na,g:GATE('buf',[a],true),
+      desc:'Un contact à ouverture : la lampe est allumée au repos et s’éteint quand -S1 est actionné.',
+      how:['Au repos (a = 0), le contact à ouverture est fermé : la lampe est allumée.','Quand on actionne -S1 (a = 1), le contact s’ouvre : la lampe s’éteint.',`La sortie est toujours l’inverse de l’entrée : ${M('H=\\overline{a}')}.`]},
+    {name:'NON-ET',sub:'NAND',e:OR(na,nb),g:GATE('and',[a,b],true),tex:'H=\\overline{a\\cdot b}=\\overline{a}+\\overline{b}',
+      desc:'L’inverse du ET : la lampe s’éteint seulement si -S1 ET -S2 sont actionnés.',
+      how:['Inverse du ET : H = 0 seulement pour a = 1 et b = 1.',`Théorème de De Morgan : ${M('\\overline{a\\cdot b}=\\overline{a}+\\overline{b}')}. On réalise donc le NON-ET avec deux contacts à ouverture en parallèle.`,'Tant qu’un des deux contacts à ouverture reste fermé, la lampe est allumée.']},
+    {name:'NON-OU',sub:'NOR',e:AND(na,nb),g:GATE('or',[a,b],true),tex:'H=\\overline{a+b}=\\overline{a}\\cdot\\overline{b}',
+      desc:'L’inverse du OU : la lampe n’est allumée que si aucun interrupteur n’est actionné.',
+      how:['Inverse du OU : H = 1 seulement pour a = 0 et b = 0.',`Théorème de De Morgan : ${M('\\overline{a+b}=\\overline{a}\\cdot\\overline{b}')}. On réalise donc le NON-OU avec deux contacts à ouverture en série.`,'Dès qu’un interrupteur est actionné, son contact s’ouvre et la lampe s’éteint.']},
+    {name:'OU exclusif',sub:'XOR',e:OR(AND(a,nb),AND(na,b)),g:GATE('xor',[a,b]),tex:'H=a\\oplus b=a\\cdot\\overline{b}+\\overline{a}\\cdot b',
+      desc:'La lampe s’allume si un seul des deux interrupteurs est actionné, mais pas les deux.',
+      how:['H = 1 quand a et b sont différents.',`Deux branches en parallèle : ${M('a\\cdot\\overline{b}')} (-S1 actionné, -S2 au repos) et ${M('\\overline{a}\\cdot b')} (-S1 au repos, -S2 actionné).`,'Chaque interrupteur a deux contacts, un à fermeture et un à ouverture, actionnés ensemble : ils portent le même repère (-S1 ou -S2).','Application : commande d’une lampe depuis deux endroits (va-et-vient).']},
+    {name:'Combinaison 1',e:AND(OR(a,b),c),g:GATE('and',[GATE('or',[a,b]),c]),
+      desc:'Un OU (-S1 et -S2 en parallèle) en série avec -S3 : ET.',
+      how:[`-S1 et -S2 en parallèle donnent ${M('a+b')}.`,`Ce groupe est en série avec -S3 : on multiplie par c.`,`${M('H=(a+b)\\cdot c')} : il faut -S3 ET au moins un des deux autres.`]},
+    {name:'Combinaison 2',e:OR(AND(a,b),c),g:GATE('or',[GATE('and',[a,b]),c]),
+      desc:'Un ET (-S1 et -S2 en série) en parallèle avec -S3 : OU.',
+      how:[`-S1 et -S2 en série donnent ${M('a\\cdot b')}.`,`-S3 est en parallèle avec ce groupe : on ajoute c.`,`${M('H=a\\cdot b+c')} : la lampe s’allume avec -S1 ET -S2, ou avec -S3 seul.`]},
+    {name:'Combinaison 3',e:OR(AND(a,nb),c),g:GATE('or',[GATE('and',[a,nb]),c]),
+      desc:'-S1 (à fermeture) en série avec -S2 (à ouverture), le tout en parallèle avec -S3.',
+      how:[`-S1 (contact à fermeture) en série avec -S2 (contact à ouverture) donne ${M('a\\cdot\\overline{b}')}.`,`-S3 en parallèle ajoute c : ${M('H=a\\cdot\\overline{b}+c')}.`,'Avec -S1 seul actionné, la lampe s’allume ; si on actionne aussi -S2, elle s’éteint, sauf si -S3 est actionné.']}
+  ];
+  FN.forEach(f=>{ if(!f.sub) f.sub=txt(f.e); if(tt3(f.e)!==tt3(f.g)) console.warn('logique : schéma et symbole différents pour',f.name); });
+
+  /* ---------- schéma à contacts (schéma développé) ---------- */
+  const COLW=104, ROWH=58, MX=74, RAIL_T=34, Y0=50;
+  const LIVE='var(--volt)', DEAD='var(--wire)';
+  const rowsOf=e=>e.t==='v'?1:e.t==='and'?e.k.reduce((s,x)=>s+rowsOf(x),0):Math.max(...e.k.map(rowsOf));
+  const colsOf=e=>e.t==='v'?1:e.t==='and'?Math.max(...e.k.map(colsOf)):e.k.reduce((s,x)=>s+colsOf(x),0);
+  const vline=(x,y1,y2,l)=>y2>y1?`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${l?LIVE:DEAD}" stroke-width="${l?2.6:2}"/>`:'';
+  const hline=(x1,x2,y,l)=>x2>x1?`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${l?LIVE:DEAD}" stroke-width="${l?2.6:2}"/>`:'';
+  const litSvg=x=>x.neg?`<tspan style="text-decoration:overline">${x.n}</tspan>`:x.n;
+  function schema(e,s,opt={}){
+    const par=[], wires=[], cts=[], seq={};
+    const node=()=>{par.push(par.length); return par.length-1;};
+    const find=x=>par[x]===x?x:(par[x]=find(par[x]));
+    const uni=(x,y)=>{par[find(x)]=find(y);};
+    const X=col=>MX+col*COLW, Yr=r=>Y0+r*ROWH;
+    function place(e,col,r,top){
+      if(e.t==='v'){
+        const bot=node(), d=DEV[e.n], k=seq[d]=(seq[d]||0)+1, closed=(!!s[e.n])!==e.neg;
+        cts.push({x:X(col),r,top,bot,e,dev:d,term:e.neg?`${k}1-${k}2`:`${k}3-${k}4`,closed});
+        if(closed) uni(top,bot);
+        return bot;
+      }
+      if(e.t==='and'){ let cur=top; for(const x of e.k){ cur=place(x,col,r,cur); r+=rowsOf(x); } return cur; }
+      const h=rowsOf(e), bot=node(); let cc=col, last=col;
+      for(const x of e.k){
+        last=cc; const bj=place(x,cc,r,top), rj=rowsOf(x);
+        if(rj<h) wires.push([X(cc),Yr(r+rj),X(cc),Yr(r+h),bj]);
+        uni(bj,bot); cc+=colsOf(x);
+      }
+      wires.push([X(col),Yr(r),X(last),Yr(r),top],[X(col),Yr(r+h),X(last),Yr(r+h),bot]);
+      return bot;
+    }
+    const Ln=node(), out=place(e,0,0,Ln), R=rowsOf(e), cols=colsOf(e);
+    const live=n=>!opt.plain&&find(n)===find(Ln);
+    const W=MX*2+cols*COLW-COLW/2, railB=Yr(R+1)+12, x0=X(0), rl=!opt.plain;
+    let svg=`<line x1="24" y1="${RAIL_T}" x2="${W-14}" y2="${RAIL_T}" stroke="${rl?LIVE:DEAD}" stroke-width="${rl?2.6:2}"/><line x1="24" y1="${railB}" x2="${W-14}" y2="${railB}" stroke="${DEAD}" stroke-width="2"/>`;
+    svg+=S.t(16,RAIL_T+4,'L','tn','end')+S.t(16,railB+4,'N','tn','end');
+    svg+=vline(x0,RAIL_T,Yr(0),rl)+`<circle cx="${x0}" cy="${RAIL_T}" r="3" fill="${rl?LIVE:DEAD}"/>`;
+    wires.forEach(([x1,y1,x2,y2,n])=>{svg+=x1===x2?vline(x1,y1,y2,live(n)):hline(x1,x2,y1,live(n));});
+    cts.forEach(ct=>{
+      const {x,r,closed}=ct, nf=ct.e.neg, cy=Yr(r)+ROWH/2, y1=cy-15, y2=cy+15, lt=live(ct.top), lb=live(ct.bot);
+      let g=vline(x,Yr(r),y1,lt)+vline(x,y2,Yr(r+1),lb);
+      if(nf) g+=`<line x1="${x}" y1="${y1}" x2="${x+9}" y2="${y1}" stroke="${lt?LIVE:DEAD}" stroke-width="2"/>`;
+      const bx=closed?(nf?x+9:x):(nf?x-9:x-11), by=closed?y1:y1+4;
+      g+=`<line x1="${x}" y1="${y2}" x2="${bx}" y2="${by}" stroke="${lb?LIVE:DEAD}" stroke-width="2.6" stroke-linecap="round"/>`;
+      g+=`<circle cx="${x}" cy="${y1}" r="2.4" fill="${lt?LIVE:DEAD}"/><circle cx="${x}" cy="${y2}" r="2.4" fill="${lb?LIVE:DEAD}"/>`;
+      const mx=(x+bx)/2, my=(y2+by)/2;
+      // commande manuelle rotative à position maintenue (CEI 60617 S00170 / S00256)
+      g+=`<line x1="${mx}" y1="${my}" x2="${x-24}" y2="${my}" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="3 2"/><path d="M${x-24} ${my} h-5 v7 h-5" fill="none" stroke="var(--muted)" stroke-width="1.6"/>`;
+      const [t1,t2]=ct.term.split('-');
+      g+=S.t(x+13,y1+4,t1,'tm','start')+S.t(x+13,y2+4,t2,'tm','start')+S.t(x-38,cy+2,'-'+ct.dev,'tn','end');
+      if(opt.lits) g+=S.t(x-38,cy+20,litSvg(ct.e),'tm lg-lit','end');
+      svg+=opt.act?`<g class="lg-act" data-v="${ct.e.n}"><rect x="${x-70}" y="${cy-22}" width="96" height="44" fill="transparent"/>${g}</g>`:g;
+    });
+    const lo=live(out), cy=Yr(R)+ROWH/2;
+    svg+=vline(x0,Yr(R),cy-11,lo)+vline(x0,cy+11,railB,false);
+    if(lo) svg+=`<circle cx="${x0}" cy="${cy}" r="24" fill="#ffc21a" opacity=".35"/>`;
+    svg+=`<circle cx="${x0}" cy="${cy}" r="11" fill="${lo?'#ffc21a':'var(--surface)'}" stroke="var(--wire)" stroke-width="2"/><line class="w" x1="${x0-7.5}" y1="${cy-7.5}" x2="${x0+7.5}" y2="${cy+7.5}"/><line class="w" x1="${x0+7.5}" y1="${cy-7.5}" x2="${x0-7.5}" y2="${cy+7.5}"/>`;
+    svg+=S.t(x0-18,cy+2,'-H1','tn','end')+S.t(x0+15,cy-3,'X1','tm','start')+S.t(x0+15,cy+11,'X2','tm','start');
+    if(opt.lits) svg+=S.t(x0-18,cy+18,'H','tm lg-lit','end');
+    svg+=`<circle cx="${x0}" cy="${railB}" r="3" fill="${DEAD}"/>`;
+    return S.wrap(W,railB+14,svg,'Schéma à contacts').replace('style="',`style="max-width:${Math.round(W*(opt.plain&&!opt.big?1.25:1.5))}px;margin-inline:auto;`);
+  }
+
+  /* ---------- symbole logique (CEI 60617-12) ---------- */
+  const GW=46, SL=24, GAP=34, QUAL={and:'&',or:'≥1',xor:'=1',buf:'1'};
+  const gh=e=>e.t==='v'?SL:Math.max(SL*2,e.k.reduce((s,x)=>s+gh(x),0));
+  const gd=e=>e.t==='v'?0:1+Math.max(...e.k.map(gd));
+  function gates(g,s,opt={}){
+    const D=gd(g), XIN=34, PAD=8, H=gh(g);
+    const right=L=>XIN+22+GW+(D-1-L)*(GW+GAP), XOUT=right(0)+30, W=XOUT+24;
+    const col=v=>!opt.plain&&v?LIVE:DEAD, sw=v=>!opt.plain&&v?2.6:2;
+    const ln=(x1,y,x2,v)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${col(v)}" stroke-width="${sw(v)}"/>`;
+    const neg=(x,y)=>`<circle cx="${x}" cy="${y}" r="4" fill="var(--surface)" stroke="var(--wire)" stroke-width="1.8"/>`;
+    function draw(e,L,yt){
+      const h=gh(e), inner=e.k.reduce((t,x)=>t+gh(x),0), bR=right(L), bL=bR-GW; let y=yt+(h-inner)/2, o='';
+      e.k.forEach(x=>{
+        const hx=gh(x), yi=y+hx/2;
+        if(x.t==='v'){ o+=ln(XIN,yi,x.neg?bL-8:bL,!!s[x.n])+(x.neg?neg(bL-4,yi):'')+S.t(XIN-6,yi+4,x.n,'tn','end'); }
+        else { const r=draw(x,L+1,y); o+=r.s+ln(r.x,yi,bL,ev(x,s)); }
+        y+=hx;
+      });
+      o+=`<rect x="${bL}" y="${yt+3}" width="${GW}" height="${h-6}" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/>`+S.t(bL+GW/2,yt+20,QUAL[e.g],'tn');
+      if(e.neg) o+=neg(bR+4,yt+h/2);
+      return {s:o,x:e.neg?bR+8:bR};
+    }
+    const r=draw(g,0,PAD), yo=PAD+H/2;
+    const svg=r.s+ln(r.x,yo,XOUT,ev(g,s))+S.t(XOUT+6,yo+4,'H','tn','start');
+    return S.wrap(W,H+PAD*2,svg,'Symbole logique');
+  }
+
+  /* ---------- état et affichage ---------- */
+  let fi=0, cur=FN[0], st={a:0,b:0,c:0}, masked=false, task0=null, exo=null;
+  const q='<span class="q">?</span>';
+  function howOf(e){
+    const L=['Contact à fermeture → variable directe ; contact à ouverture → variable inversée (barre).'];
+    if(e.t==='or') L.push(`Les branches en parallèle s’additionnent (OU) : ${e.k.map(x=>M(tex(x))).join(' ; ')}.`);
+    if(e.t==='and') L.push(`Les éléments en série se multiplient (ET) : ${e.k.map(x=>M(tex(x,x.t==='or'))).join(' ; ')}.`);
+    L.push(`D’où ${M('H='+tex(e))}.`);
+    return L;
+  }
+  function render(){
+    const vs=varsOf(cur.e), shown=!masked||(task0&&(task0.kind==='se'||task0.kind==='tts'));
+    $('#lg-svg').innerHTML=shown?schema(cur.e,st,{plain:masked,lits:!masked,act:!masked}):'<p class="lg-ph">Le schéma s’affiche après la vérification.</p>';
+    const rows=rowsFor(vs), ci=rows.findIndex(r=>vs.every(n=>r[n]===st[n]));
+    $('#lg-tt').innerHTML=`<thead><tr>${vs.map(n=>`<th>${n}</th>`).join('')}<th class="hc">H</th></tr></thead><tbody>${rows.map((r,i)=>{const h=ev(cur.e,r)?1:0; return `<tr data-r="${i}" tabindex="${masked?-1:0}" class="${!masked&&i===ci?'cur':''}">${vs.map(n=>`<td>${r[n]}</td>`).join('')}<td class="hc ${!masked&&h?'h1':''}">${masked?q:h}</td></tr>`;}).join('')}</tbody>`;
+    $('#lg-eq').innerHTML=masked?q:T(cur.tex||'H='+tex(cur.e));
+    $('#lg-gate').innerHTML=masked?`<p class="lg-ph small">${q}</p>`:gates(cur.g,st);
+    $('#lg-steps').innerHTML=(masked?['La solution s’affiche après la vérification.']:(cur.how||howOf(cur.e))).map(h=>`<li><span class="note" style="color:var(--ink);font-size:14px">${h}</span></li>`).join('');
+    $('#lg-ctrl').innerHTML=vs.map(n=>`<button class="btn lg-sw" type="button" data-v="${n}" aria-pressed="${!!st[n]}" ${masked?'disabled':''}><span>-${DEV[n]} · entrée ${n}</span><span class="bitv">${st[n]}</span></button>`).join('');
+    $('#lg-reset').disabled=masked;
+    $('#lg-desc').textContent=task0?'Exercice en cours. Choisis une fonction pour revenir au mode libre.':cur.desc;
+  }
+  function setFn(i){ fi=i; cur=FN[i]; st={a:0,b:0,c:0}; $$('#lg-fn .btn').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.i===i))); render(); }
+  function toggle(n){ if(masked||!n) return; st[n]=st[n]?0:1; render(); }
+
+  $('#lg-fn').innerHTML=FN.map((f,i)=>`<button class="btn" type="button" data-i="${i}" aria-pressed="${i===0}">${f.name}<span class="lg-sub"> · ${f.sub}</span></button>`).join('');
+  $('#lg-fn').addEventListener('click',e=>{const t=e.target.closest('[data-i]'); if(!t) return; if(exo&&exo.on){ $('#lg-exo').checked=false; exo.stop(); } setFn(+t.dataset.i);});
+  $('#lg-ctrl').addEventListener('click',e=>{const t=e.target.closest('[data-v]'); if(t) toggle(t.dataset.v);});
+  $('#lg-svg').addEventListener('click',e=>{const t=e.target.closest('.lg-act'); if(t) toggle(t.dataset.v);});
+  const pickRow=e=>{const tr=e.target.closest('tr[data-r]'); if(!tr||masked) return; const vs=varsOf(cur.e), r=rowsFor(vs)[+tr.dataset.r]; vs.forEach(n=>{st[n]=r[n];}); render(); const again=$(`#lg-tt tr[data-r="${tr.dataset.r}"]`); if(again&&e.type==='keydown') again.focus();};
+  $('#lg-tt').addEventListener('click',pickRow);
+  $('#lg-tt').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault(); pickRow(e);}});
+  $('#lg-reset').addEventListener('click',()=>{st={a:0,b:0,c:0}; render();});
+
+  /* ---------- mode exercice ---------- */
+  const shuffle=arr=>arr.map(x=>[Math.random(),x]).sort((p,r)=>p[0]-r[0]).map(x=>x[1]);
+  const clone=e=>JSON.parse(JSON.stringify(e));
+  const lit=n=>Lv(n,Math.random()<0.35);
+  const TPL=[
+    ()=>AND(lit('a'),lit('b')),
+    ()=>OR(lit('a'),lit('b')),
+    ()=>OR(AND(lit('a'),lit('b')),AND(lit('a'),lit('b'))),
+    ()=>AND(OR(lit('a'),lit('b')),lit('c')),
+    ()=>OR(AND(lit('a'),lit('b')),lit('c')),
+    ()=>AND(lit('a'),OR(lit('b'),lit('c'))),
+    ()=>OR(lit('a'),AND(lit('b'),lit('c'))),
+    ()=>OR(AND(lit('a'),lit('b')),AND(lit('a'),lit('c'))),
+    ()=>AND(OR(lit('a'),lit('b')),OR(lit('a'),lit('c')))
+  ];
+  function useful(e){
+    const vs=varsOf(e), t=tt(e,vs); if(/^(0+|1+)$/.test(t)) return false;
+    if(e.k&&e.k.length===2&&JSON.stringify(e.k[0])===JSON.stringify(e.k[1])) return false;
+    return vs.every(n=>rowsFor(vs).some(r=>ev(e,r)!==ev(e,{...r,[n]:r[n]?0:1})));
+  }
+  function randExpr(){ for(let i=0;i<300;i++){ const e=pick(TPL)(); if(useful(e)) return e; } return AND(a,b); }
+  const nodesOf=(e,acc=[])=>{acc.push(e); if(e.k) e.k.forEach(x=>nodesOf(x,acc)); return acc;};
+  const MUT=[
+    {id:'op',f:e=>{const ns=nodesOf(e).filter(x=>x.t!=='v'); if(!ns.length) return null; const n=pick(ns); n.t=n.t==='and'?'or':'and'; return 'op';}},
+    {id:'neg',f:e=>{const n=pick(nodesOf(e).filter(x=>x.t==='v')); n.neg=!n.neg; return n.neg?'add':'drop';}},
+    {id:'all',f:e=>{const ls=nodesOf(e).filter(x=>x.t==='v'); if(ls.length<2) return null; ls.forEach(n=>{n.neg=!n.neg;}); return 'all';}},
+    {id:'var',f:e=>{const ls=nodesOf(e).filter(x=>x.t==='v'), vs=[...new Set(ls.map(x=>x.n))]; if(vs.length<2) return null; const [p,r]=shuffle(vs); ls.forEach(n=>{n.n=n.n===p?r:n.n===r?p:n.n;}); return 'var';}}
+  ];
+  const WHY={
+    op:{s:'série et parallèle sont confondus : des contacts en série donnent un ET (·), des branches en parallèle un OU (+).',t:'relis l’énoncé : « ET » = les deux conditions en même temps (·), « OU » = l’une ou l’autre (+).'},
+    add:{s:'il y a une barre en trop : un contact à fermeture donne la variable directe, sans barre.',t:'il y a une barre en trop : une condition remplie (actionné, ouvert, actif) donne la variable directe.'},
+    drop:{s:'il manque une barre : un contact à ouverture donne la variable inversée.',t:'il manque une barre : « n’est pas » ou « aucun » se traduit par la variable inversée.'},
+    all:{s:'contacts à fermeture et à ouverture inversés : fermeture = variable directe, ouverture = variable inversée (barre).',t:'les barres sont inversées : une condition remplie = variable directe, une condition « pas remplie » = barre.'},
+    var:{s:'les variables sont mélangées : -S1 = a, -S2 = b, -S3 = c.',t:'les variables sont mélangées : vérifie quelle condition correspond à a, à b et à c.'}
+  };
+  function distract(e,n){
+    const vs=varsOf(e).join(), seen=new Set([tt3(e)]), out=[];
+    for(let i=0;i<120&&out.length<n;i++){
+      const x=clone(e), why=pick(MUT).f(x); if(!why) continue;
+      const t=tt3(x); if(seen.has(t)) continue; seen.add(t); out.push({e:x,why});
+    }
+    for(let i=0;i<400&&out.length<n;i++){ const x=randExpr(), t=tt3(x); if(!seen.has(t)&&varsOf(x).join()===vs){seen.add(t); out.push({e:x,why:null});} }
+    return out;
+  }
+  const SIT=[
+    {txt:'Commande bimanuelle d’une presse : la presse ne descend que si l’opérateur actionne le bouton gauche (a) ET le bouton droit (b).',e:AND(a,b)},
+    {txt:'Le voyant -H1 signale une porte ouverte : il s’allume si la porte 1 est ouverte (a) OU si la porte 2 est ouverte (b).',e:OR(a,b)},
+    {txt:'Un tapis roulant tourne si le bouton marche est actionné (a) ET que l’arrêt d’urgence n’est pas actionné (b = arrêt d’urgence actionné).',e:AND(a,nb)},
+    {txt:'Une pompe démarre si le niveau est bas (a) ET qu’il y a une demande de marche : bouton marche actionné (b) OU mode automatique actif (c).',e:AND(a,OR(b,c))},
+    {txt:'Une alarme sonne si une fenêtre est ouverte (a) ET que le système est armé (b), OU si le bouton panique est actionné (c).',e:OR(AND(a,b),c)},
+    {txt:'Le voyant défaut s’allume quand deux capteurs ne sont pas d’accord : un seul des deux est actionné (a ou b), mais pas les deux.',e:OR(AND(a,nb),AND(na,b))},
+    {txt:'Un ventilateur tourne tant qu’aucun des deux thermostats n’est actionné (a = thermostat 1 actionné, b = thermostat 2 actionné).',e:AND(na,nb)},
+    {txt:'Le voyant « porte non verrouillée » est allumé, sauf quand les deux verrous sont engagés (a = verrou 1 engagé, b = verrou 2 engagé).',e:OR(na,nb)},
+    {txt:'Le chauffage fonctionne si le thermostat demande de la chaleur (a) ET que la fenêtre n’est pas ouverte (b = fenêtre ouverte).',e:AND(a,nb)},
+    {txt:'Une machine démarre si le carter de protection est fermé (a) ET qu’on actionne le bouton marche (b) OU la pédale (c).',e:AND(a,OR(b,c))}
+  ];
+  let bag=[], lastSit=-1;
+  function randomize(){
+    if(!bag.length) bag=shuffle(['se','es','tt','sit','se','es','tt','sit']);
+    let kind=bag.pop(), e;
+    if(kind==='sit'){ let i; do{ i=Math.floor(Math.random()*SIT.length); }while(i===lastSit); lastSit=i; e=SIT[i].e; task0={kind,e,txt:SIT[i].txt}; }
+    else { e=randExpr(); if(kind==='tt') kind=Math.random()<0.5?'tte':'tts'; task0={kind,e}; }
+    cur={e,g:toGate(e),desc:''}; st={a:0,b:0,c:0};
+  }
+  function mask(m){ masked=m; if(m) st={a:0,b:0,c:0}; render(); }
+  const HINT={
+    se:`Contacts en série → ET (·) ; branches en parallèle → OU (+). Contact à fermeture → variable directe, contact à ouverture → variable inversée (${M('\\overline{a}')}).`,
+    sit:'Repère les mots de liaison : « ET » → ·, « OU » → +, « ne … pas » ou « aucun » → barre. Contrôle ensuite ta réponse avec une ligne de la table de vérité.',
+    es:'Traduis l’équation : chaque produit (·) donne des contacts en série, chaque somme (+) des branches en parallèle, chaque barre un contact à ouverture.',
+    tte:`Pour chaque ligne, remplace les variables par 0 ou 1. Rappels : ${M('1\\cdot 0=0')}, ${M('1+0=1')}, ${M('\\overline{1}=0')}.`,
+    tts:'Pour chaque ligne, imagine les interrupteurs dans cet état (1 = actionné) : un contact à fermeture est alors fermé, un contact à ouverture ouvert. La lampe s’allume s’il existe un chemin fermé de L jusqu’à -H1.'
+  };
+  function task(){
+    const e=task0.e, vs=varsOf(e), k=task0.kind, map=vs.map(n=>`-${DEV[n]} = ${n}`).join(', '), eq=M('H='+tex(e));
+    if(k==='se'||k==='sit'){
+      const opts=shuffle([{e,ok:true},...distract(e,3)]).map((o,i)=>({...o,v:'ABCD'[i]})), ctx=k==='se'?'s':'t';
+      return {enonce:k==='se'?`Observe le schéma à contacts ci-dessous (${map} ; lampe -H1 = H). Quelle équation donne l’état de la lampe ?`:`${task0.txt} Quelle équation donne la sortie H ?`,
+        hint:HINT[k],
+        asks:[{type:'pick',short:'Équation',label:'Choisis l’équation',options:opts.map(o=>({v:o.v,html:M('H='+tex(o.e))})),v:opts.find(o=>o.ok).v,
+          why:raw=>{const o=opts.find(x=>x.v===raw); return o&&o.why?WHY[o.why][ctx]:'ce n’est pas la bonne équation. Compare-la terme par terme, puis contrôle une ligne de la table de vérité.';}}]};
+    }
+    if(k==='es'){
+      const opts=shuffle([{e,ok:true},...distract(e,2)]).map((o,i)=>({...o,v:'ABC'[i]}));
+      return {enonce:`Quel schéma à contacts réalise l’équation ${eq} ? (${map})`,hint:HINT.es,
+        asks:[{type:'pick',wide:true,short:'Schéma',label:'Choisis le schéma',options:opts.map(o=>({v:o.v,html:schema(o.e,{},{plain:true})})),v:opts.find(o=>o.ok).v,
+          why:raw=>{const o=opts.find(x=>x.v===raw); return `ce schéma réalise ${o?M('H='+tex(o.e)):'une autre fonction'}${o&&o.why?' : '+WHY[o.why].s:'.'}`;}}]};
+    }
+    const sol=tt(e,vs), rows=rowsFor(vs);
+    return {enonce:k==='tte'?`Complète la table de vérité de l’équation ${eq}.`:`Complète la table de vérité du schéma à contacts ci-dessous (${map}).`,
+      hint:HINT[k],
+      asks:[{type:'bits',short:'Table de vérité',label:'Clique sur chaque ? pour choisir 1 ou 0 dans la colonne H.',cols:vs,out:'H',rows:rows.map(r=>vs.map(n=>r[n])),v:sol,
+        why:raw=>{const bad=[...raw].map((ch,j)=>ch!==sol[j]?j+1:0).filter(Boolean); return (bad.length>1?`les lignes ${bad.slice(0,-1).join(', ')} et ${bad[bad.length-1]} sont fausses`:`la ligne ${bad[0]} est fausse`)+' (en rouge). '+(k==='tte'?'Remplace les variables par leurs valeurs dans l’équation.':'Cherche un chemin fermé de L jusqu’à la lampe.');}}]};
+  }
+  exo=makeExo({key:'lg',host:$('#lg-svg'),randomize,mask,task,onToggle:on=>{if(!on){masked=false; task0=null; setFn(fi);}}});
+  $('#lg-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
+
+  setFn(0);
+})();
 
 route();
 })();
