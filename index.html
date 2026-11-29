@@ -206,6 +206,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <a class="tab" href="#mixte"><svg viewBox="0 0 26 14"><path d="M0 7H2M9 7H13M13 2V12M13 2H15M22 2H24M24 2V12M13 12H15M22 12H24M24 7H26"/><rect x="2" y="4.5" width="7" height="5"/><rect x="15" y="0.5" width="7" height="3"/><rect x="15" y="10.5" width="7" height="3"/></svg>Mixte</a>
   <a class="tab" href="#ligne"><svg viewBox="0 0 26 14"><path d="M0 3H9M17 3H26M0 11H9M17 11H26"/><rect x="9" y="1" width="8" height="4"/><rect x="9" y="9" width="8" height="4"/></svg>Ligne</a>
   <a class="tab" href="#ac"><svg viewBox="0 0 26 14"><path d="M1 7C4 -1 7 -1 9.5 7S15 15 17.5 7S23 -1 25 7"/></svg>Alternatif</a>
+  <a class="tab" href="#tri"><svg viewBox="0 0 26 14"><path d="M13 8V13.5M13 8L6 1.5M13 8L20 1.5"/><circle cx="13" cy="8" r="1.4"/></svg>Triphasé</a>
   <a class="tab" href="#transistor"><svg viewBox="0 0 26 14"><circle cx="14" cy="7" r="6"/><path d="M2 7H11M11 3V11M11 5L17 1M11 9L17 13"/></svg>Transistor</a>
   <a class="tab" href="#led"><svg viewBox="0 0 26 14"><path d="M2 7H9M17 7H24M9 2V12L17 7Z M17 2V12"/></svg>LED</a>
   <a class="tab" href="#diode"><svg viewBox="0 0 26 14"><path d="M2 7H9M17 7H24M9 2V12L17 7Z M15 1L17 2V12L19 13"/></svg>Diodes</a>
@@ -512,6 +513,74 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
 </section>
 
+<!-- ============ TRIPHASÉ ET TRANSFORMATEUR ============ -->
+<section class="tool" data-tool="tri" hidden>
+  <div class="tool-head">
+    <h2>Triphasé et transformateur</h2>
+    <p class="lead">Génération des trois phases, couplages étoile et triangle, et transformateur. Choisis un module.</p>
+  </div>
+  <div class="seg" id="tri-mod" role="group" aria-label="Module triphasé">
+    <button class="btn" type="button" data-m="E" aria-pressed="true">E · Étoile et triangle</button>
+    <button class="btn" type="button" data-m="F" aria-pressed="false">F · Transformateur</button>
+  </div>
+
+  <!-- E : étoile et triangle -->
+  <div class="tool-grid" data-m="E">
+    <div class="panel">
+      <h3 class="ph">Couplage de la charge</h3>
+      <div class="seg" id="te-coup" role="group" aria-label="Couplage">
+        <button class="btn" type="button" data-v="Y" aria-pressed="true">Étoile (Y)</button>
+        <button class="btn" type="button" data-v="D" aria-pressed="false">Triangle (Δ)</button>
+      </div>
+      <h3 class="ph">Données</h3>
+      <div class="fields" id="te-fields"></div>
+      <div class="exo">
+        <label class="check"><input type="checkbox" id="te-exo"> Mode exercice (cacher les résultats)</label>
+        <div class="row"><button class="btn" id="te-rand" type="button">Valeurs au hasard</button></div>
+      </div>
+      <p class="hint">U est la tension entre deux phases (tension composée). Z et cos φ décrivent une phase de la charge, les trois phases étant identiques (charge équilibrée).</p>
+    </div>
+    <div class="out">
+      <figure class="schema" id="te-svg"></figure>
+      <div class="reveal" id="te-reveal" hidden><p>À toi : calcule la tension et le courant de phase, le courant de ligne et les puissances.</p><button class="btn primary" id="te-show" type="button">Afficher la solution</button></div>
+      <div class="simbox" id="te-box">
+        <div class="top"><strong>Génération : les trois tensions de phase</strong><span class="pill sat" id="te-pill"></span></div>
+        <input type="range" id="te-t" min="0" max="1" step="0.0025" value="0.1" aria-label="Instant t">
+        <p id="te-ttxt"></p>
+      </div>
+      <div class="acrow" id="te-figs"><figure class="schema" id="te-star"></figure><figure class="schema" id="te-chart"></figure></div>
+      <div class="summary" id="te-sum"></div>
+      <details class="steps" open><summary>Étapes de calcul</summary><ol id="te-steps"></ol></details>
+    </div>
+  </div>
+
+  <!-- F : transformateur -->
+  <div class="tool-grid" data-m="F" hidden>
+    <div class="panel">
+      <h3 class="ph">Données</h3>
+      <div class="fields" id="tf-fields"></div>
+      <div class="exo">
+        <label class="check"><input type="checkbox" id="tf-exo"> Mode exercice (cacher les résultats)</label>
+        <div class="row"><button class="btn" id="tf-rand" type="button">Valeurs au hasard</button></div>
+      </div>
+      <p class="hint">Transformateur idéal : on néglige les pertes et le courant à vide.</p>
+    </div>
+    <div class="out">
+      <figure class="schema" id="tf-svg"></figure>
+      <div class="reveal" id="tf-reveal" hidden><p>À toi : calcule le rapport de transformation, U<sub>2</sub>, I<sub>2</sub>, I<sub>1</sub> et la charge du transformateur.</p><button class="btn primary" id="tf-show" type="button">Afficher la solution</button></div>
+      <div class="simbox" id="tf-box">
+        <div class="top"><strong>Charge du transformateur</strong><span class="pill" id="tf-state"></span></div>
+        <div class="meter" id="tf-meter"><i></i><b></b></div>
+        <div class="meter-scale"><span>0 %</span><span>100 % de S<sub>N</sub></span><span>200 %</span></div>
+        <p id="tf-txt"></p>
+      </div>
+      <figure class="schema" id="tf-core"></figure>
+      <div class="summary" id="tf-sum"></div>
+      <details class="steps" open><summary>Étapes de calcul</summary><ol id="tf-steps"></ol></details>
+    </div>
+  </div>
+</section>
+
 <!-- ============ TRANSISTOR ============ -->
 <section class="tool" data-tool="transistor" hidden>
   <div class="tool-head">
@@ -761,7 +830,7 @@ const S={
 
 /* ---------- navigation ---------- */
 const SECTIONS={
-  electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits de base. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:['ohm','serie','parallele','mixte','ligne','ac','transistor','led','diode','couleurs']},
+  electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits de base. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:['ohm','serie','parallele','mixte','ligne','ac','tri','transistor','led','diode','couleurs']},
   commande:{title:'Commande électrique',sub:'Section en préparation : les outils arrivent bientôt.',tools:['commande']},
   nibt:{title:'NIBT',sub:'Norme sur les installations électriques à basse tension. Section en préparation : les outils arrivent bientôt.',tools:['nibt']}
 };
@@ -1634,6 +1703,171 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   })();
 
   showMod('A');
+
+  /* ---------- onglet Triphasé : sélecteur ---------- */
+  function showTri(m){
+    $$('#tri-mod .btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
+    $$('section[data-tool="tri"] .tool-grid[data-m]').forEach(g=>{g.hidden=g.dataset.m!==m;});
+  }
+  $('#tri-mod').addEventListener('click',e=>{const b=e.target.closest('[data-m]'); if(b) showTri(b.dataset.m);});
+  const k3=Math.sqrt(3);
+
+  /* ---------- E : étoile et triangle ---------- */
+  (function(){
+    const st={c:'Y',masked:false};
+    $('#te-fields').innerHTML=fieldHTML('te-u','Tension entre phases U','V','400')+fieldHTML('te-f','Fréquence f','Hz','50')+fieldHTML('te-z','Impédance d’une phase Z','Ω','100')+fieldHTML('te-cos','cos φ de la charge (1 = résistive)','','1');
+    segBind('te-coup',v=>{st.c=v; st.masked=$('#te-exo').checked; render();});
+    function rotRes(x1,y1,x2,y2){const cx=(x1+x2)/2,cy=(y1+y2)/2,a=Math.atan2(y2-y1,x2-x1)*180/Math.PI; return `<g transform="translate(${cx} ${cy}) rotate(${a.toFixed(1)})"><rect class="res" x="-24" y="-8" width="48" height="16"/></g>`;}
+    function schema(U,Z,r,M){
+      const H=(x,u)=>M?'?':fmt(x,u), Y=st.c==='Y', ys=[40,70,100]; let s='';
+      const term=(y,l)=>`<circle cx="60" cy="${y}" r="4" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/>`+S.t(48,y+4,l,'tn','end');
+      s+=S.t(110,59,'U = '+fmt(U,'V'),'tv','start');
+      if(Y){
+        const xs=[300,400,500];
+        xs.forEach((x,k)=>{s+=S.wire([[64,ys[k]],[x,ys[k]],[x,240]])+term(ys[k],'L'+(k+1))+S.resV(x,170);});
+        s+=S.wire([[300,240],[500,240]])+S.wire([[64,280],[400,280],[400,240]])+term(280,'N')+S.dot(400,240);
+        s+=S.t(314,166,'Z = '+fmt(Z,'Ω'),'tn','start')+S.t(414,166,'Z','tn','start')+S.t(514,166,'Z','tn','start');
+        s+=S.t(514,186,S.lab('U','ph',' = '+H(r.Uph,'V')),'tv','start')+S.t(314,212,S.lab('I','ph',' = '+H(r.Iph,'A')),'ti','start');
+        s+=S.t(510,256,'point étoile','tm','start');
+        s+=S.arrow(190,ys[0],'r')+S.t(190,ys[0]-10,'I = '+H(r.I,'A'),'ti');
+        return S.wrap(640,300,s,'Charge couplée en étoile');
+      }
+      const P1=[400,140],P2=[300,290],P3=[500,290];
+      s+=S.wire([[64,ys[0]],[400,ys[0]],P1])+S.wire([[64,ys[1]],[300,ys[1]],P2])+S.wire([[64,ys[2]],[500,ys[2]],P3])+term(ys[0],'L1')+term(ys[1],'L2')+term(ys[2],'L3');
+      s+=S.wire([P1,P2,P3,P1])+rotRes(P1[0],P1[1],P2[0],P2[1])+rotRes(P2[0],P2[1],P3[0],P3[1])+rotRes(P3[0],P3[1],P1[0],P1[1])+S.dot(...P1)+S.dot(...P2)+S.dot(...P3);
+      s+=S.t(330,205,'Z','tn','end')+S.t(400,312,'Z = '+fmt(Z,'Ω'),'tn')+S.t(470,205,'Z','tn','start');
+      s+=S.t(400,262,S.lab('U','ph',' = U = '+H(r.Uph,'V')),'tv')+S.t(482,226,S.lab('I','ph',' = '+H(r.Iph,'A')),'ti','start');
+      s+=S.arrow(190,ys[0],'r')+S.t(190,ys[0]-10,'I = '+H(r.I,'A'),'ti');
+      return S.wrap(640,325,s,'Charge couplée en triangle');
+    }
+    function star(U,M){
+      const W=340,H=280,cx=170,cy=150,R=78,Uph=U/k3,H2=(x,u)=>M?'?':fmt(x,u);
+      const ang=[90,-30,210].map(a=>a*Math.PI/180), tip=ang.map(a=>[cx+R*Math.cos(a),cy-R*Math.sin(a)]), col=['var(--volt)','var(--amp)','var(--accent)'];
+      let s=S.t(10,18,'Tensions du réseau (Fresnel)','tm','start');
+      [[0,1,'12'],[1,2,'23'],[2,0,'31']].forEach(([a,b,n])=>{s+=vec(tip[b][0],tip[b][1],tip[a][0],tip[a][1],'var(--muted)',1.6);
+        const mx=(tip[a][0]+tip[b][0])/2, my=(tip[a][1]+tip[b][1])/2, ox=mx-cx, oy=my-cy, d=Math.hypot(ox,oy)||1;
+        s+=S.t(mx+ox/d*22,my+oy/d*22+4,S.lab('U',n,n==='12'?' = '+fmt(U,'V'):''),'tm');});
+      tip.forEach((p,k)=>{s+=vec(cx,cy,p[0],p[1],col[k],2.6); const ox=p[0]-cx, oy=p[1]-cy, d=Math.hypot(ox,oy), lx=cx+ox*0.55+oy/d*12, ly=cy+oy*0.55-ox/d*12, an=lx<cx-3?'end':lx>cx+3?'start':'middle'; s+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="${an}" style="fill:${col[k]}">${S.lab('U',k+1,k===0?' = '+H2(Uph,'V'):'')}</text>`;});
+      s+=S.dot(cx,cy)+S.t(10,H-10,'120° entre phases · U = √3 · U₁','tm','start');
+      return S.wrap(W,H,s,'Diagramme de Fresnel des tensions triphasées');
+    }
+    function render(){
+      const Y=st.c==='Y', M=st.masked; $('#te-reveal').hidden=!M; $('#te-box').hidden=M; $('#te-figs').hidden=M;
+      const U=readField('te-u'), f=readField('te-f'), Z=readField('te-z'), cos=readField('te-cos');
+      if(![U,f,Z,cos].every(x=>x>0)||cos>1){$('#te-steps').innerHTML=cos>1?'<li><span class="note">cos φ est compris entre 0 et 1.</span></li>':NOTE_BAD; return;}
+      const Uph=Y?U/k3:U, Iph=Uph/Z, I=Y?Iph:k3*Iph, S0=k3*U*I, P=S0*cos, Qv=S0*Math.sin(Math.acos(cos)), Palt=Y?3*P:P/3;
+      const r={Uph,Iph,I};
+      $('#te-svg').innerHTML=schema(U,Z,r,M);
+      if(!M){
+        $('#te-star').innerHTML=star(U,M);
+        const T=1/f, Uh=Math.SQRT2*U/k3, t=parseFloat($('#te-t').value)*T, w=2*Math.PI*f, sh=[0,1,2].map(k=>k*2*Math.PI/3);
+        const series=sh.map((d,k)=>{const pts=[]; for(let j=0;j<=360;j++){const tt=T*j/360; pts.push([tt,Uh*Math.sin(w*tt-d)]);} return {pts,color:['var(--volt)','var(--amp)','var(--accent)'][k],label:'u'+(k+1),lw:70};});
+        const vals=sh.map(d=>Uh*Math.sin(w*t-d));
+        $('#te-chart').innerHTML=chart({id:'te',W:440,H:280,x:[0,T],y:[-1.2*Uh,1.2*Uh],xTicks:[0,1,2,3,4].map(j=>j*T/4),xFmt:v=>fmt(v,'s'),yTicks:ticks(-1.2*Uh,1.2*Uh,4),yFmt:v=>fmt(v,'V'),
+          vlines:[{x:t,color:'var(--muted)',label:'t'}],series,marks:vals.map(v=>({x:t,y:v})),legend:true,xTitle:'t',label:'Les trois tensions de phase décalées de 120°'});
+        $('#te-pill').textContent='u1 + u2 + u3 = '+fmt(Math.abs(vals[0]+vals[1]+vals[2])<1e-9?0:vals[0]+vals[1]+vals[2],'V');
+        $('#te-ttxt').innerHTML=`À t = ${fmt(t,'s')} : u<sub>1</sub> = ${fmt(vals[0],'V')}, u<sub>2</sub> = ${fmt(vals[1],'V')}, u<sub>3</sub> = ${fmt(vals[2],'V')}. La somme est toujours nulle : avec une charge équilibrée, le neutre ne transporte aucun courant.`;
+      }
+      const Q=(x,u)=>M?qq:fmt(x,u);
+      $('#te-sum').innerHTML=stat('Tension de phase U<sub>ph</sub>',Q(Uph,'V'),'u')+stat('Courant de phase I<sub>ph</sub>',Q(Iph,'A'),'i')+stat('Courant de ligne I',Q(I,'A'),'i')+
+        stat('Puissance active P',Q(P,'W'))+stat('Puissance apparente S',Q(S0,'VA'))+stat('Puissance réactive Q',Q(Qv,'var'))+stat(Y?'P si couplé en triangle':'P si couplé en étoile',Q(Palt,'W'));
+      if(M){$('#te-steps').innerHTML=NOTE_HIDDEN; return;}
+      const s=[];
+      if(Y){
+        s.push(step(`U_{ph}=\\dfrac{U}{\\sqrt{3}}=\\dfrac{${tv(U,'V')}}{\\sqrt{3}}=${tr(Uph,'V')}`,'En étoile, chaque phase de la charge est branchée entre un conducteur de phase et le point étoile (neutre).'));
+        s.push(step(`I_{ph}=\\dfrac{U_{ph}}{Z}=\\dfrac{${tv(Uph,'V')}}{${tv(Z,'Ω')}}=${tr(Iph,'A')}`));
+        s.push(step(`I=I_{ph}=${tr(I,'A')}`,'En étoile, le courant de ligne traverse directement une phase de la charge.'));
+      } else {
+        s.push(step(`U_{ph}=U=${tr(U,'V')}`,'En triangle, chaque phase de la charge est branchée entre deux conducteurs de phase.'));
+        s.push(step(`I_{ph}=\\dfrac{U_{ph}}{Z}=\\dfrac{${tv(U,'V')}}{${tv(Z,'Ω')}}=${tr(Iph,'A')}`));
+        s.push(step(`I=\\sqrt{3}\\cdot I_{ph}=\\sqrt{3}\\cdot ${tv(Iph,'A')}=${tr(I,'A')}`,'En triangle, chaque conducteur de ligne alimente deux phases de la charge.'));
+      }
+      s.push(step([`P=\\sqrt{3}\\cdot U\\cdot I\\cdot\\cos\\varphi=\\sqrt{3}\\cdot ${tv(U,'V')}\\cdot ${tv(I,'A')}\\cdot ${tn(cos)}=${tr(P,'W')}`,`P=3\\cdot U_{ph}\\cdot I_{ph}\\cdot\\cos\\varphi=3\\cdot ${tv(Uph,'V')}\\cdot ${tv(Iph,'A')}\\cdot ${tn(cos)}=${tv(3*Uph*Iph*cos,'W')}`],OK+' Les deux formules donnent le même résultat.'));
+      s.push(step([`S=\\sqrt{3}\\cdot U\\cdot I=${tr(S0,'VA')}`,`Q=\\sqrt{3}\\cdot U\\cdot I\\cdot\\sin\\varphi=${tr(Qv,'var')}`]));
+      s.push(step(Y?`P_{\\Delta}=3\\cdot P_Y=3\\cdot ${tv(P,'W')}=${tr(Palt,'W')}`:`P_Y=\\dfrac{P_{\\Delta}}{3}=\\dfrac{${tv(P,'W')}}{3}=${tr(Palt,'W')}`,
+        Y?'La même charge couplée en triangle reçoit √3 fois plus de tension par phase : elle consomme 3 fois plus de puissance.':'La même charge couplée en étoile ne consommerait qu’un tiers de cette puissance : c’est le principe du démarrage étoile-triangle des moteurs.'));
+      $('#te-steps').innerHTML=s.join('');
+    }
+    $('#te-fields').addEventListener('input',render);
+    $('#te-t').addEventListener('input',render);
+    $('#te-exo').addEventListener('change',e=>{st.masked=e.target.checked; render();});
+    $('#te-show').addEventListener('click',()=>{st.masked=false; render();});
+    $('#te-rand').addEventListener('click',()=>{
+      $('#te-u').value=String(pick([400,400,230])); $('#te-z').value=rStr(pick([22,33,47,68,100,150,220]));
+      $('#te-cos').value=String(pick([1,1,0.9,0.85,0.8])).replace('.',',');
+      st.masked=$('#te-exo').checked; render();
+    });
+    render();
+  })();
+
+  /* ---------- F : transformateur ---------- */
+  (function(){
+    const st={masked:false};
+    $('#tf-fields').innerHTML=fieldHTML('tf-u1','Tension primaire U<sub>1</sub>','V','230')+fieldHTML('tf-n1','Spires au primaire N<sub>1</sub>','','1000')+fieldHTML('tf-n2','Spires au secondaire N<sub>2</sub>','','100')+
+      fieldHTML('tf-rl','Charge au secondaire R<sub>L</sub>','Ω','10')+fieldHTML('tf-sn','Puissance nominale S<sub>N</sub>','VA','100')+fieldHTML('tf-f','Fréquence f','Hz','50')+fieldHTML('tf-b','Induction maximale du noyau B̂','T','1,2');
+    const coilVL=(x,cy)=>`<rect x="${x-3}" y="${cy-25}" width="6" height="50" fill="var(--surface)"/><path class="w" d="M${x} ${cy-24} a6 6 0 0 0 0 12 a6 6 0 0 0 0 12 a6 6 0 0 0 0 12 a6 6 0 0 0 0 12"/>`;
+    function schema(U1,N1,N2,RL,r,M){
+      const H=(x,u)=>M?'?':fmt(x,u), T=70,B=190,cy=130,xp=250,xs=300,xl=480; let s='';
+      s+=S.wire([[90,cy-17],[90,T],[xp,T],[xp,cy-24]])+S.wire([[xp,cy+24],[xp,B],[90,B],[90,cy+17]])+acSrc(90,cy)+S.t(64,cy+4,S.lab('U','1',' = '+fmt(U1,'V')),'tv','end');
+      s+=coilV(xp,cy)+coilVL(xs,cy)+`<line class="plate" x1="271" y1="92" x2="271" y2="168"/><line class="plate" x1="279" y1="92" x2="279" y2="168"/>`;
+      s+=S.wire([[xs,cy-24],[xs,T],[xl,T],[xl,B],[xs,B],[xs,cy+24]])+S.resV(xl,cy)+S.t(xl+16,cy-4,S.lab('R','L'),'tn','start')+S.t(xl+16,cy+11,fmt(RL,'Ω'),'','start');
+      s+=S.t(xp-14,cy+4,S.lab('N','1',' = '+String(Math.round(N1))),'tn','end')+S.t(xs+14,cy+40,S.lab('N','2',' = '+String(Math.round(N2))),'tn','start');
+      s+=S.t(275,84,'ü = '+(M?'?':n3(r.u)),'tm');
+      s+=S.t(xl+16,cy+30,S.lab('U','2',' = '+H(r.U2,'V')),'tv','start');
+      s+=S.arrow(170,T,'r')+S.t(170,T-12,S.lab('I','1',' = '+H(r.I1,'A')),'ti')+S.arrow(390,T,'r')+S.t(390,T-12,S.lab('I','2',' = '+H(r.I2,'A')),'ti');
+      s+=S.t(170,B+24,'primaire','tm')+S.t(390,B+24,'secondaire','tm');
+      return S.wrap(590,230,s,'Transformateur monophasé alimentant une charge');
+    }
+    function core(U1,N1,B,f){
+      const FQ=[[16.7,'réseau CFF'],[50,'réseau 50 Hz'],[400,'avion'],[20000,'alim. à découpage']];
+      if(!FQ.some(x=>Math.abs(x[0]-f)<1e-6)) FQ.push([f,'ta fréquence']);
+      FQ.sort((a,b)=>a[0]-b[0]);
+      const A=FQ.map(x=>U1/(4.44*x[0]*N1*B)), amax=Math.max(...A), W=560,H=220, n=FQ.length, cw=(W-40)/n;
+      let s=S.t(10,18,'Section du noyau nécessaire (à U₁, N₁ et B̂ égaux)','tm','start');
+      FQ.forEach((x,k)=>{const side=Math.max(2,110*Math.sqrt(A[k]/amax)), cxk=20+cw*(k+0.5), hi=Math.abs(x[0]-f)<1e-6;
+        s+=`<rect x="${(cxk-side/2).toFixed(1)}" y="${(160-side).toFixed(1)}" width="${side.toFixed(1)}" height="${side.toFixed(1)}" rx="2" fill="${hi?'var(--accent)':'var(--surface-2)'}" stroke="${hi?'var(--accent)':'var(--wire)'}" stroke-width="1.5"/>`;
+        s+=S.t(cxk,178,fmt(x[0],'Hz'),hi?'tn':'tm')+S.t(cxk,194,n3(A[k]*1e4)+' cm²','tm')+S.t(cxk,210,x[1],'tm');});
+      return S.wrap(W,H,s,'Comparaison de la taille du noyau selon la fréquence');
+    }
+    function render(){
+      const M=st.masked; $('#tf-reveal').hidden=!M; $('#tf-box').hidden=M; $('#tf-core').hidden=M;
+      const U1=readField('tf-u1'),N1=readField('tf-n1'),N2=readField('tf-n2'),RL=readField('tf-rl'),SN=readField('tf-sn'),f=readField('tf-f'),B=readField('tf-b');
+      if(![U1,N1,N2,RL,SN,f,B].every(x=>x>0)){$('#tf-steps').innerHTML=NOTE_BAD; return;}
+      const u=N1/N2, U2=U1/u, I2=U2/RL, I1=I2/u, S0=U2*I2, I1N=SN/U1, I2N=SN/U2, load=S0/SN*100, AFe=U1/(4.44*f*N1*B);
+      const r={u,U2,I1,I2};
+      $('#tf-svg').innerHTML=schema(U1,N1,N2,RL,r,M);
+      if(!M){
+        const ok=load<=100+1e-9, pill=$('#tf-state'); pill.className='pill '+(ok?'sat':'bad'); pill.textContent=n3(load)+' % de S'+'ₙ';
+        const m=$('#tf-meter'); m.classList.toggle('over',!ok); m.querySelector('i').style.width=Math.min(100,load/2)+'%';
+        $('#tf-txt').innerHTML=(u>1?`Transformateur abaisseur (ü = ${n3(u)}). `:u<1?`Transformateur élévateur (ü = ${n3(u)}). `:'Transformateur de séparation 1 : 1. ')+(ok?`La charge demande ${fmt(S0,'VA')}, sous la puissance nominale de ${fmt(SN,'VA')}.`:`Surcharge : la charge demande ${fmt(S0,'VA')} pour ${fmt(SN,'VA')} nominaux. Le transformateur va chauffer : il faut un modèle plus puissant ou une charge plus faible.`);
+        $('#tf-core').innerHTML=core(U1,N1,B,f);
+      }
+      const Q=(x,un)=>M?qq:fmt(x,un);
+      $('#tf-sum').innerHTML=stat('Rapport ü',M?qq:n3(u))+stat('Tension secondaire U<sub>2</sub>',Q(U2,'V'),'u')+stat('Courant secondaire I<sub>2</sub>',Q(I2,'A'),'i')+stat('Courant primaire I<sub>1</sub>',Q(I1,'A'),'i')+
+        stat('Puissance S',Q(S0,'VA'))+stat('Courant nominal I<sub>2N</sub>',Q(I2N,'A'),'i')+stat('Section du noyau A<sub>Fe</sub>',M?qq:n3(AFe*1e4)+' cm²');
+      if(M){$('#tf-steps').innerHTML=NOTE_HIDDEN; return;}
+      const s=[];
+      s.push(step(`\\ddot{u}=\\dfrac{N_1}{N_2}=\\dfrac{${tn(N1)}}{${tn(N2)}}=${rT(n3T(u))}`,'Rapport de transformation : ü > 1 abaisse la tension, ü < 1 l’élève.'));
+      s.push(step(`U_2=\\dfrac{U_1}{\\ddot{u}}=\\dfrac{${tv(U1,'V')}}{${n3T(u)}}=${tr(U2,'V')}`,'Les tensions sont dans le rapport des nombres de spires.'));
+      s.push(step(`I_2=\\dfrac{U_2}{R_L}=\\dfrac{${tv(U2,'V')}}{${tv(RL,'Ω')}}=${tr(I2,'A')}`));
+      s.push(step(`I_1=\\dfrac{I_2}{\\ddot{u}}=\\dfrac{${tv(I2,'A')}}{${n3T(u)}}=${tr(I1,'A')}`,'Les courants sont dans le rapport inverse : côté basse tension, le courant est plus grand (fils plus gros).'));
+      s.push(step(`S=U_2\\cdot I_2=${tv(U2,'V')}\\cdot ${tv(I2,'A')}=${tr(S0,'VA')}=U_1\\cdot I_1`,OK+' Transformateur idéal : la puissance est la même au primaire et au secondaire.'));
+      s.push(step([`I_{1N}=\\dfrac{S_N}{U_1}=\\dfrac{${tv(SN,'VA')}}{${tv(U1,'V')}}=${tr(I1N,'A')}`,`I_{2N}=\\dfrac{S_N}{U_2}=\\dfrac{${tv(SN,'VA')}}{${tv(U2,'V')}}=${tr(I2N,'A')}`,`\\dfrac{S}{S_N}=\\dfrac{${tv(S0,'VA')}}{${tv(SN,'VA')}}=${rT(n3T(load)+'\\,\\%')}`],load<=100?OK+' Le transformateur n’est pas surchargé.':'<span style="color:var(--bad);font-weight:600">✗ Surcharge : le courant dépasse le courant nominal.</span>'));
+      s.push(step(`A_{Fe}=\\dfrac{U_1}{4{,}44\\cdot f\\cdot N_1\\cdot\\hat{B}}=\\dfrac{${tv(U1,'V')}}{4{,}44\\cdot ${tv(f,'Hz')}\\cdot ${tn(N1)}\\cdot ${tv(B,'T')}}=${rT(n3T(AFe*1e4)+'\\,\\text{cm}^2')}`,'Ordre de grandeur de la section du noyau. À tension et induction égales, elle diminue quand la fréquence augmente : c’est pourquoi les transformateurs 400 Hz des avions et ceux des alimentations à découpage sont beaucoup plus petits.'));
+      $('#tf-steps').innerHTML=s.join('');
+    }
+    $('#tf-fields').addEventListener('input',render);
+    $('#tf-exo').addEventListener('change',e=>{st.masked=e.target.checked; render();});
+    $('#tf-show').addEventListener('click',()=>{st.masked=false; render();});
+    $('#tf-rand').addEventListener('click',()=>{
+      const N1=pick([500,800,1000,1200,2000]), u=pick([2,4,5,10,20]);
+      $('#tf-u1').value=String(pick([230,230,400])); $('#tf-n1').value=String(N1); $('#tf-n2').value=String(Math.round(N1/u));
+      $('#tf-rl').value=rStr(pick([4.7,10,22,47,100])); $('#tf-sn').value=String(pick([50,100,160,250,400]));
+      st.masked=$('#tf-exo').checked; render();
+    });
+    render();
+  })();
+  showTri('E');
 })();
 
 /* =====================================================================
