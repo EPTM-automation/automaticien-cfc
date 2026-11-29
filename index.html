@@ -4123,7 +4123,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   /* ---------- chronogramme ---------- */
   const LIVE='var(--volt)', DEAD='var(--wire)';
   function chrono(smp,t0,t1,opt={}){
-    const W=640, LBL=124, PR=16, RH=50, TOP=14, rows=[['-S1 commande','s1',false],['67-68 · -H1','q',false],['55-56 · -H2','q',true]];
+    const W=640, LBL=60, PR=16, RH=50, TOP=14, rows=[['-S1','s1',false],['-H1','q',false],['-H2','q',true]];
     const H=TOP+rows.length*RH+30, x=t=>LBL+(t-t0)/(t1-t0)*(W-LBL-PR);
     let s='';
     // grille et axe
@@ -4318,8 +4318,8 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     }
     // chronogramme à compléter
     const n=task0.tEnd, sol=Array.from({length:n},(_,i)=>qAt(i+0.5)).join(''), s1=Array.from({length:n},(_,i)=>onFrom(iv)(i+0.5)?1:0);
-    return {enonce:`${typ}, t = ${Tv} s. Le chronogramme de -S1 est donné ci-dessous. Complète l’état du contact 67-68 (voyant -H1) pour chaque seconde : 1 = fermé (allumé), 0 = ouvert (éteint).`,hint:HINT[fn],
-      asks:[{type:'bits',horiz:true,short:'Chronogramme',label:'Chaque colonne est une seconde, de t à t + 1 s. Clique sur chaque ? pour choisir 1 ou 0.',cols:Array.from({length:n},(_,i)=>String(i)),ref:s1,refLab:'-S1',out:'67-68',rows:s1.map(v=>[v]),v:sol,
+    return {enonce:`${typ}, t = ${Tv} s. Le chronogramme de -S1 est donné ci-dessous. Complète l’état du voyant -H1 pour chaque seconde : 1 = allumé, 0 = éteint.`,hint:HINT[fn],
+      asks:[{type:'bits',horiz:true,short:'Chronogramme',label:'Chaque colonne est une seconde, de t à t + 1 s. Clique sur chaque ? pour choisir 1 ou 0.',cols:Array.from({length:n},(_,i)=>String(i)),ref:s1,refLab:'-S1',out:'-H1',rows:s1.map(v=>[v]),v:sol,
         why:raw=>{const bad=[...raw].map((c,i)=>c!==sol[i]?`${i}–${i+1} s`:'').filter(Boolean); return (bad.length>1?`les intervalles ${bad.slice(0,-1).join(', ')} et ${bad[bad.length-1]} sont faux`:`l’intervalle ${bad[0]} est faux`)+' (en rouge). '+HINT[fn];}}]};
   }
   exo=makeExo({key:'tp',host:$('#tp-svg'),randomize,mask,task,onToggle:on=>{if(!on){masked=false; task0=null; $('#tp-s1').disabled=false; $('#tp-t').disabled=false; $('#tp-clear').disabled=false; setFn(fi);}}});
