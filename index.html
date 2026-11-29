@@ -171,6 +171,16 @@ code.tex{font-family:var(--f-mono);font-size:13px}
 .pill.lin{color:var(--warn);background:color-mix(in srgb,var(--warn) 15%,transparent)}
 .pill.sat{color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
 .pill.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.enonce{margin:0;font-size:16px;line-height:1.55;color:var(--ink)}
+.ansgrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.field.ans-ok .finput{border-color:var(--ok);box-shadow:0 0 0 2px color-mix(in srgb,var(--ok) 25%,transparent)}
+.field.ans-ko .finput{border-color:var(--bad)}
+.fb{margin:6px 0 0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+.fb .ok{color:var(--ok)} .fb .ko{color:var(--bad)}
+.fb-ok{margin:0;color:var(--ok);font-weight:600} .fb-ko{margin:0;color:var(--bad);font-weight:600}
+.fb-hint{margin:0;color:var(--ink);background:var(--accent-soft);border-radius:8px;padding:8px 12px}
+.fb-end{margin:6px 0 0;font-weight:600}
+#oh-fb:empty{display:none}
 .acrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
 .tool>.seg{margin-top:-4px}
 .meter{position:relative;height:14px;border-radius:7px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
@@ -252,8 +262,27 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <p class="msg" id="oh-msg"></p>
       <div class="row"><button class="btn" id="oh-clear" type="button">Tout effacer</button></div>
       <p class="hint">Saisie rapide : <code>4k7</code> = 4,7 kΩ · <code>20m</code> = 20 mA · <code>2M2</code> = 2,2 MΩ · la virgule ou le point marchent.</p>
+      <div class="exo">
+        <label class="check"><input type="checkbox" id="oh-exo"> Mode exercice</label>
+        <div class="fields" id="oh-exo-opts" hidden>
+          <div class="seg" id="oh-lvl" role="group" aria-label="Niveau de difficulté">
+            <button class="btn" type="button" data-v="1" aria-pressed="true">Niveau 1 · U, I, R</button>
+            <button class="btn" type="button" data-v="2" aria-pressed="false">Niveau 2 · avec P</button>
+            <button class="btn" type="button" data-v="3" aria-pressed="false">Niveau 3 · préfixes et racines</button>
+          </div>
+          <label class="check"><input type="checkbox" id="oh-ctx" checked> Énoncés en situation</label>
+          <div class="row"><button class="btn" id="oh-reset" type="button">Recommencer la série</button></div>
+        </div>
+      </div>
     </div>
     <div class="out">
+      <div class="simbox" id="oh-ex" hidden>
+        <div class="top"><strong>Exercice <span id="oh-exn"></span></strong><span class="pill sat" id="oh-score"></span></div>
+        <p class="enonce" id="oh-enonce"></p>
+        <div class="fields ansgrid" id="oh-ans"></div>
+        <div class="row"><button class="btn primary" id="oh-check" type="button">Vérifier</button><button class="btn" id="oh-hint" type="button">Indice</button><button class="btn" id="oh-sol" type="button">Afficher la solution</button><button class="btn" id="oh-new" type="button">Nouvel exercice</button></div>
+        <div id="oh-fb" aria-live="polite"></div>
+      </div>
       <figure class="schema" id="oh-svg"></figure>
       <div class="summary" id="oh-sum"></div>
       <div class="formulas" id="oh-form"></div>
@@ -978,47 +1007,172 @@ window.addEventListener('hashchange',route);
   const F=[['oh-u','Tension U','V','24'],['oh-i','Courant I','A',''],['oh-r','Résistance R','Ω','1k2'],['oh-p','Puissance P','W','']];
   $('#oh-fields').innerHTML=F.map(f=>fieldHTML(f[0],f[1],f[2],f[3],'placeholder="vide = à calculer"')).join('');
   const FORM={URI:'U=R\\cdot I',PUI:'P=U\\cdot I',PRI:'P=R\\cdot I^2',PUR:'P=\\dfrac{U^2}{R}'};
+  const K=['U','I','R','P'], UNIT={U:'V',I:'A',R:'Ω',P:'W'};
+  const NAMES={U:'la tension U',I:'le courant I',R:'la résistance R',P:'la puissance P'};
+  const USED={UI:['URI','PUI'],UR:['URI','PUR'],UP:['PUI','PUR'],IR:['URI','PRI'],IP:['PUI','PRI'],RP:['PUR','PRI']};
+
+  /* ---------- calcul à partir de deux grandeurs ---------- */
+  function solve(v){
+    const g=K.filter(k=>v[k]!=null).join(''); let {U,I,R,P}=v; const steps=[];
+    switch(g){
+      case 'UI': R=U/I; P=U*I;
+        steps.push(step(`R=\\dfrac{U}{I}=\\dfrac{${tv(U,'V')}}{${tv(I,'A')}}=${tr(R,'Ω')}`),step(`P=U\\cdot I=${tv(U,'V')}\\cdot ${tv(I,'A')}=${tr(P,'W')}`)); break;
+      case 'UR': I=U/R; P=U*U/R;
+        steps.push(step(`I=\\dfrac{U}{R}=\\dfrac{${tv(U,'V')}}{${tv(R,'Ω')}}=${tr(I,'A')}`),step(`P=\\dfrac{U^2}{R}=\\dfrac{(${tv(U,'V')})^2}{${tv(R,'Ω')}}=${tr(P,'W')}`)); break;
+      case 'UP': I=P/U; R=U*U/P;
+        steps.push(step(`I=\\dfrac{P}{U}=\\dfrac{${tv(P,'W')}}{${tv(U,'V')}}=${tr(I,'A')}`),step(`R=\\dfrac{U^2}{P}=\\dfrac{(${tv(U,'V')})^2}{${tv(P,'W')}}=${tr(R,'Ω')}`)); break;
+      case 'IR': U=R*I; P=R*I*I;
+        steps.push(step(`U=R\\cdot I=${tv(R,'Ω')}\\cdot ${tv(I,'A')}=${tr(U,'V')}`),step(`P=R\\cdot I^2=${tv(R,'Ω')}\\cdot (${tv(I,'A')})^2=${tr(P,'W')}`)); break;
+      case 'IP': U=P/I; R=P/(I*I);
+        steps.push(step(`U=\\dfrac{P}{I}=\\dfrac{${tv(P,'W')}}{${tv(I,'A')}}=${tr(U,'V')}`),step(`R=\\dfrac{P}{I^2}=\\dfrac{${tv(P,'W')}}{(${tv(I,'A')})^2}=${tr(R,'Ω')}`)); break;
+      case 'RP': U=Math.sqrt(P*R); I=Math.sqrt(P/R);
+        steps.push(step(`U=\\sqrt{P\\cdot R}=\\sqrt{${tv(P,'W')}\\cdot ${tv(R,'Ω')}}=${tr(U,'V')}`),step(`I=\\sqrt{\\dfrac{P}{R}}=\\sqrt{\\dfrac{${tv(P,'W')}}{${tv(R,'Ω')}}}=${tr(I,'A')}`)); break;
+    }
+    return {U,I,R,P,steps,pair:g,used:USED[g]||[]};
+  }
+
+  /* ---------- exercices ---------- */
+  const EX={on:false,lvl:1,ctx:true,ex:null,revealed:false,hinted:false,counted:false,series:{done:0,ok:0}};
+  try{const s=JSON.parse(localStorage.getItem('ohm-serie')||'null'); if(s&&typeof s.done==='number'&&typeof s.ok==='number') EX.series=s;}catch(e){}
+  const saveSeries=()=>{try{localStorage.setItem('ohm-serie',JSON.stringify(EX.series));}catch(e){}};
+  const SERIE=10;
+  const SCEN=[
+    {s:'La bobine d’un relais',g:'f',lv:[1,2,3],gen:()=>({U:pick([12,24,48]),R:pick([150,220,330,470,680,1000,1500,2200])})},
+    {s:'Un corps de chauffe',g:'m',lv:[2,3],gen:()=>{const U=230,P=pick([500,750,1000,1500,2000,2500]); return {U,R:U*U/P};}},
+    {s:'Une lampe à incandescence',g:'f',lv:[1,2,3],gen:()=>{const U=pick([12,24,230]),P=U===230?pick([25,40,60,100]):pick([5,10,21]); return {U,R:U*U/P};}},
+    {s:'Une résistance montée sur une carte électronique',g:'f',lv:[1,2,3],gen:()=>({U:pick([5,9,12]),R:pick([1000,2200,4700,10000,22000,47000])})},
+    {s:'Une électrovanne',g:'f',lv:[1,2,3],gen:()=>{const U=24,P=pick([4,6,8,12]); return {U,R:U*U/P};}},
+    {s:'Un fer à souder',g:'m',lv:[2,3],gen:()=>{const U=230,P=pick([30,60,80]); return {U,R:U*U/P};}},
+    {s:'Une bouilloire',g:'f',lv:[2,3],gen:()=>{const U=230,P=pick([1800,2000,2200]); return {U,R:U*U/P};}},
+    {s:'Un voyant lumineux',g:'m',lv:[1,2,3],gen:()=>{const U=pick([24,230]),P=pick([1,2,3]); return {U,R:U*U/P};}}
+  ];
+  const PAIRS={1:['UI','UR','IR'],2:['UI','UR','UP','IR','IP'],3:['UI','UR','UP','IR','IP','RP']};
+  const r3=x=>Number(Number(x).toPrecision(3));
+  const n3h=x=>String(r3(x)).replace('.',',');
+  const FV=(x,u)=>EX.lvl<3?n3h(x)+' '+u:fmt(x,u);
+  const fieldStr=x=>EX.lvl<3?n3h(x):fmt(x,'').replace(/ /g,'');
+
+  function newEx(){
+    const lvl=EX.lvl, sc=pick(SCEN.filter(x=>x.lv.includes(lvl))), b=sc.gen();
+    const full={U:b.U,R:b.R,I:b.U/b.R,P:b.U*b.U/b.R};
+    const pair=pick(PAIRS[lvl]), given={};
+    pair.split('').forEach(k=>{given[k]=r3(full[k]);});
+    const asks=(lvl===1?['U','I','R']:K).filter(k=>given[k]==null);
+    const sol=solve({U:given.U??null,I:given.I??null,R:given.R??null,P:given.P??null});
+    EX.ex={sc,pair,given,asks,sol}; EX.revealed=false; EX.hinted=false; EX.counted=false;
+    if(EX.series.done>=SERIE) EX.series={done:0,ok:0};
+    F.forEach((f,i)=>{const el=document.getElementById(f[0]); el.value=given[K[i]]!=null?fieldStr(given[K[i]]):'';});
+    $('#oh-ans').innerHTML=asks.map(k=>fieldHTML('oh-a-'+k,'Ta réponse : '+NAMES[k],UNIT[k],'','placeholder="ex. '+(k==='I'?'0,25 ou 250m':k==='R'?'470 ou 4k7':k==='U'?'24':'60')+'"')).join('');
+    $('#oh-fb').innerHTML='';
+    showEnonce(); render(); updScore();
+    const first=$('#oh-ans input'); if(first) first.focus({preventScroll:true});
+  }
+  function showEnonce(){
+    const ex=EX.ex; if(!ex) return;
+    const ph={U:v=>`est alimenté${ex.sc.g==='f'?'e':''} sous ${FV(v,'V')}`,I:v=>`absorbe un courant de ${FV(v,'A')}`,R:v=>`a une résistance de ${FV(v,'Ω')}`,P:v=>`a une puissance de ${FV(v,'W')}`};
+    const [a,b]=ex.pair.split(''), ask=ex.asks.map(k=>NAMES[k]).join(' et ');
+    const p1=ph[a](ex.given[a]); let p2=ph[b](ex.given[b]); if(p1.startsWith('a une ')&&p2.startsWith('a une ')) p2=p2.slice(2);
+    $('#oh-enonce').innerHTML=EX.ctx?`${ex.sc.s} ${p1} et ${p2}. Calcule ${ask}.`
+      :`Données : ${a} = ${FV(ex.given[a],UNIT[a])} et ${b} = ${FV(ex.given[b],UNIT[b])}. Calcule ${ask}.`;
+  }
+  function updScore(){
+    const s=EX.series, n=Math.min(SERIE,s.done+(EX.counted?0:1));
+    $('#oh-exn').textContent=`${n} / ${SERIE}`;
+    $('#oh-score').textContent=`${s.ok} réussi${s.ok>1?'s':''} sur ${s.done}`;
+  }
+  function diag(k,x){
+    const ex=EX.ex, t=ex.sol[k], g=ex.given, near=(a,b)=>isFinite(b)&&b!==0&&Math.abs(a-b)/Math.abs(b)<=0.02;
+    for(const f of [1e3,1e-3,1e6,1e-6]) if(near(x,t*f)) return `ta valeur est ${(f===1e3||f===1e-3)?'1 000':'1 000 000'} fois trop ${f>1?'grande':'petite'}. Vérifie les préfixes (m, k, M) et les conversions.`;
+    const {U,I,R,P}=g, C=[];
+    if(k==='R'){ if(U&&I) C.push([U*I,'tu as multiplié U par I. Ici, R = U / I.'],[I/U,'tu as inversé la fraction. Ici, R = U / I.']); if(U&&P) C.push([U/P,'n’oublie pas le carré de U : R = U² / P.'],[P/(U*U),'tu as inversé la fraction : R = U² / P.']); if(I&&P) C.push([P/I,'n’oublie pas le carré de I : R = P / I².'],[I*I/P,'tu as inversé la fraction : R = P / I².']); }
+    if(k==='I'){ if(U&&R) C.push([U*R,'tu as multiplié. Ici, I = U / R.'],[R/U,'tu as inversé la fraction. Ici, I = U / R.']); if(P&&U) C.push([P*U,'tu as multiplié. Ici, I = P / U.'],[U/P,'tu as inversé la fraction. Ici, I = P / U.']); if(P&&R) C.push([P/R,'n’oublie pas la racine carrée : I = √(P / R).'],[Math.sqrt(R/P),'tu as inversé la fraction sous la racine : I = √(P / R).']); }
+    if(k==='U'){ if(R&&I) C.push([R/I,'tu as divisé. Ici, U = R · I.'],[I/R,'tu as divisé. Ici, U = R · I.']); if(P&&I) C.push([P*I,'tu as multiplié. Ici, U = P / I.'],[I/P,'tu as inversé la fraction. Ici, U = P / I.']); if(P&&R) C.push([P*R,'n’oublie pas la racine carrée : U = √(P · R).'],[P/R,'ici, U = √(P · R).']); }
+    if(k==='P'){ if(U&&I) C.push([U/I,'tu as divisé. Ici, P = U · I.']); if(U&&R) C.push([U/R,'n’oublie pas le carré de U : P = U² / R.'],[U*R,'ici, P = U² / R.']); if(R&&I) C.push([R*I,'n’oublie pas le carré de I : P = R · I².'],[R/I,'ici, P = R · I².']); }
+    for(const [v,m] of C) if(near(x,v)) return m;
+    return 'ce n’est pas le bon résultat. Vérifie la formule et le calcul, ou demande un indice.';
+  }
+  function check(){
+    const ex=EX.ex; if(!ex) return; let allOk=true, empty=false; const fb=[];
+    ex.asks.forEach(k=>{
+      const el=$('#oh-a-'+k), raw=el.value.trim(), x=parseVal(raw), t=ex.sol[k], fld=el.closest('.field');
+      fld.classList.remove('ans-ok','ans-ko','bad');
+      if(raw===''||!isFinite(x)){allOk=false; empty=true; fld.classList.add('ans-ko'); fb.push(`<li class="ko">${k} : réponse manquante ou illisible (exemples : 0,25 · 250m · 4k7).</li>`); return;}
+      const ok=Math.abs(x-t)/Math.abs(t)<=0.02;
+      fld.classList.add(ok?'ans-ok':'ans-ko'); if(!ok) allOk=false;
+      fb.push(`<li class="${ok?'ok':'ko'}">${ok?'✓':'✗'} ${k} = ${fmt(x,UNIT[k])}${ok?'':' : '+diag(k,x)}</li>`);
+    });
+    let head='';
+    if(allOk){
+      if(!EX.counted&&!EX.revealed){EX.series.done++; EX.series.ok++; EX.counted=true; saveSeries();}
+      EX.revealed=true; head='<p class="fb-ok">Bravo, c’est juste ! Les étapes de calcul sont affichées plus bas.</p>';
+    } else if(!empty) head='<p class="fb-ko">Pas encore. Corrige et vérifie à nouveau.</p>';
+    if(EX.series.done>=SERIE&&EX.counted) head+=`<p class="fb-end">Série terminée : ${EX.series.ok} / ${SERIE} réussis. Clique sur « Nouvel exercice » pour en commencer une nouvelle.</p>`;
+    $('#oh-fb').innerHTML=head+`<ul class="fb">${fb.join('')}</ul>`;
+    updScore(); render();
+  }
+  function hint(){
+    const ex=EX.ex; if(!ex) return; EX.hinted=true;
+    const map={URI:'U = R · I',PUI:'P = U · I',PRI:'P = R · I²',PUR:'P = U² / R'};
+    const fs=(EX.lvl===1?ex.sol.used.filter(u=>u==='URI'):ex.sol.used).map(u=>map[u]);
+    const keep=$('#oh-fb').innerHTML.replace(/<p class="fb-hint">.*?<\/p>/,'');
+    $('#oh-fb').innerHTML=`<p class="fb-hint">Indice : pars de ${fs.length>1?'ces formules':'cette formule'} (surlignée${fs.length>1?'s':''} plus bas) : <b>${fs.join('</b> et <b>')}</b>. Isole la grandeur cherchée, puis remplace par les valeurs.</p>`+keep;
+    render();
+  }
+  function reveal(){
+    if(!EX.ex) return;
+    if(!EX.counted){EX.series.done++; EX.counted=true; saveSeries();}
+    EX.revealed=true;
+    const ex=EX.ex; ex.asks.forEach(k=>{const el=$('#oh-a-'+k); if(el&&el.value.trim()==='') el.placeholder='solution : '+fmt(ex.sol[k],UNIT[k]);});
+    $('#oh-fb').innerHTML=`<p class="fb-hint">Solution : ${ex.asks.map(k=>`${k} = <b>${fmt(ex.sol[k],UNIT[k])}</b>`).join(' · ')}. Les étapes sont détaillées plus bas.</p>`+(EX.series.done>=SERIE?`<p class="fb-end">Série terminée : ${EX.series.ok} / ${SERIE} réussis.</p>`:'');
+    updScore(); render();
+  }
+  function setExo(on){
+    EX.on=on; $('#oh-exo-opts').hidden=!on; $('#oh-ex').hidden=!on; $('#oh-clear').hidden=on;
+    F.forEach(f=>{document.getElementById(f[0]).readOnly=on;});
+    if(on) newEx();
+    else { EX.ex=null; F.forEach(f=>{document.getElementById(f[0]).value=f[3];}); render(); }
+  }
+
+  /* ---------- affichage ---------- */
   function render(){
-    const K=['U','I','R','P']; const v={}; let bad=false;
+    const v={}; let bad=false;
     F.forEach((f,k)=>{const x=readField(f[0],true); if(x!==null&&isNaN(x)) bad=true; v[K[k]]=(x===null||isNaN(x))?null:x;});
-    const given=K.filter(k=>v[k]!=null); const msg=$('#oh-msg');
-    let U=v.U,I=v.I,R=v.R,P=v.P; const steps=[]; let used=[];
+    const given=K.filter(k=>v[k]!=null), msg=$('#oh-msg'), ex=EX.on?EX.ex:null, masked=!!ex&&!EX.revealed;
     msg.textContent='';
-    if(bad) msg.textContent='Une valeur n’est pas lisible. Exemples : 24 · 4k7 · 20m · 0,5';
-    else if(given.length<2) msg.textContent='Remplis deux grandeurs pour calculer les deux autres.';
-    else if(given.length>2) msg.textContent='Remplis seulement deux grandeurs : vide les autres champs.';
-    if(!bad&&given.length===2){
-      switch(given.join('')){
-        case 'UI': R=U/I; P=U*I; used=['URI','PUI'];
-          steps.push(step(`R=\\dfrac{U}{I}=\\dfrac{${tv(U,'V')}}{${tv(I,'A')}}=${tr(R,'Ω')}`),step(`P=U\\cdot I=${tv(U,'V')}\\cdot ${tv(I,'A')}=${tr(P,'W')}`)); break;
-        case 'UR': I=U/R; P=U*U/R; used=['URI','PUR'];
-          steps.push(step(`I=\\dfrac{U}{R}=\\dfrac{${tv(U,'V')}}{${tv(R,'Ω')}}=${tr(I,'A')}`),step(`P=\\dfrac{U^2}{R}=\\dfrac{(${tv(U,'V')})^2}{${tv(R,'Ω')}}=${tr(P,'W')}`)); break;
-        case 'UP': I=P/U; R=U*U/P; used=['PUI','PUR'];
-          steps.push(step(`I=\\dfrac{P}{U}=\\dfrac{${tv(P,'W')}}{${tv(U,'V')}}=${tr(I,'A')}`),step(`R=\\dfrac{U^2}{P}=\\dfrac{(${tv(U,'V')})^2}{${tv(P,'W')}}=${tr(R,'Ω')}`)); break;
-        case 'IR': U=R*I; P=R*I*I; used=['URI','PRI'];
-          steps.push(step(`U=R\\cdot I=${tv(R,'Ω')}\\cdot ${tv(I,'A')}=${tr(U,'V')}`),step(`P=R\\cdot I^2=${tv(R,'Ω')}\\cdot (${tv(I,'A')})^2=${tr(P,'W')}`)); break;
-        case 'IP': U=P/I; R=P/(I*I); used=['PUI','PRI'];
-          steps.push(step(`U=\\dfrac{P}{I}=\\dfrac{${tv(P,'W')}}{${tv(I,'A')}}=${tr(U,'V')}`),step(`R=\\dfrac{P}{I^2}=\\dfrac{${tv(P,'W')}}{(${tv(I,'A')})^2}=${tr(R,'Ω')}`)); break;
-        case 'RP': U=Math.sqrt(P*R); I=Math.sqrt(P/R); used=['PUR','PRI'];
-          steps.push(step(`U=\\sqrt{P\\cdot R}=\\sqrt{${tv(P,'W')}\\cdot ${tv(R,'Ω')}}=${tr(U,'V')}`),step(`I=\\sqrt{\\dfrac{P}{R}}=\\sqrt{\\dfrac{${tv(P,'W')}}{${tv(R,'Ω')}}}=${tr(I,'A')}`)); break;
-      }
-    } else { U=v.U;I=v.I;R=v.R;P=v.P; }
-    const ok=!bad&&given.length===2;
-    const stat=(k,cls,label,val,unit)=>`<div class="stat ${cls} ${given.includes(k)?'given':''}"><div class="k">${label}<em>${given.includes(k)?'donnée':(ok?'calculée':'')}</em></div><div class="v">${val!=null?fmt(val,unit):'<span class="q">?</span>'}</div></div>`;
-    $('#oh-sum').innerHTML=stat('U','u','Tension U',U,'V')+stat('I','i','Courant I',I,'A')+stat('R','','Résistance R',R,'Ω')+stat('P','','Puissance P',P,'W');
-    $('#oh-form').innerHTML=Object.entries(FORM).map(([k,t])=>`<div class="formula ${used.includes(k)?'used':''}">${mathInline(t)}</div>`).join('');
-    $('#oh-steps').innerHTML=ok?steps.join(''):'<li><span class="note">Les étapes apparaissent quand deux grandeurs sont données.</span></li>';
-    // schéma
+    if(!ex){
+      if(bad) msg.textContent='Une valeur n’est pas lisible. Exemples : 24 · 4k7 · 20m · 0,5';
+      else if(given.length<2) msg.textContent='Remplis deux grandeurs pour calculer les deux autres.';
+      else if(given.length>2) msg.textContent='Remplis seulement deux grandeurs : vide les autres champs.';
+    }
+    const ok=!bad&&given.length===2, r=ok?solve(v):{...v,steps:[],used:[]};
+    const shown=k=>{const val=r[k]; if(given.includes(k)) return ex?FV(val,UNIT[k]):fmt(val,UNIT[k]); if(masked) return ex.asks.includes(k)?'?':'—'; return val!=null?fmt(val,UNIT[k]):'?';};
+    const tag=k=>given.includes(k)?'donnée':masked?(ex.asks.includes(k)?'à trouver':''):(ok?'calculée':'');
+    const stat=(k,cls,label)=>`<div class="stat ${cls} ${given.includes(k)?'given':''}"><div class="k">${label}<em>${tag(k)}</em></div><div class="v">${shown(k)==='?'?'<span class="q">?</span>':shown(k)}</div></div>`;
+    $('#oh-sum').innerHTML=stat('U','u','Tension U')+stat('I','i','Courant I')+stat('R','','Résistance R')+stat('P','','Puissance P');
+    const hl=!masked||EX.hinted, usedNow=ex&&EX.lvl===1&&masked?r.used.filter(u=>u==='URI'):r.used;
+    $('#oh-form').innerHTML=Object.entries(FORM).map(([k,t])=>`<div class="formula ${hl&&usedNow.includes(k)?'used':''}">${mathInline(t)}</div>`).join('');
+    $('#oh-steps').innerHTML=masked?'<li><span class="note">Les étapes s’affichent avec la solution.</span></li>':ok?r.steps.join(''):'<li><span class="note">Les étapes apparaissent quand deux grandeurs sont données.</span></li>';
     const L=110,Rr=470,T=60,B=200,cy=130;
     let s=S.wire([[L,cy-6],[L,T],[Rr,T],[Rr,B],[L,B],[L,cy+6]])+S.battery(L,cy);
-    s+=S.t(L-26,cy+4,'U = '+(U!=null?fmt(U,'V'):'?'),'tv','end');
-    s+=S.resH(290,T)+S.t(290,T-28,'R','tn')+S.t(290,T-14,R!=null?fmt(R,'Ω'):'?');
-    s+=S.t(290,T+30,'P = '+(P!=null?fmt(P,'W'):'?'),'tm');
-    s+=S.arrow(Rr,cy,'d')+S.t(Rr-12,cy+4,'I = '+(I!=null?fmt(I,'A'):'?'),'ti','end');
+    s+=S.t(L-26,cy+4,'U = '+shown('U'),'tv','end');
+    s+=S.resH(290,T)+S.t(290,T-28,'R','tn')+S.t(290,T-14,shown('R'));
+    s+=S.t(290,T+30,'P = '+shown('P'),'tm');
+    s+=S.arrow(Rr,cy,'d')+S.t(Rr-12,cy+4,'I = '+shown('I'),'ti','end');
     $('#oh-svg').innerHTML=S.wrap(560,230,s,'Circuit simple : une source et une résistance');
   }
-  $('#oh-fields').addEventListener('input',render);
+
+  $('#oh-fields').addEventListener('input',()=>{if(!EX.on) render();});
   $('#oh-clear').addEventListener('click',()=>{F.forEach(f=>{document.getElementById(f[0]).value='';});render();});
+  $('#oh-exo').addEventListener('change',e=>setExo(e.target.checked));
+  segBindOhm();
+  function segBindOhm(){$('#oh-lvl').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b) return; $$('#oh-lvl .btn').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); EX.lvl=+b.dataset.v; if(EX.on) newEx();});}
+  $('#oh-ctx').addEventListener('change',e=>{EX.ctx=e.target.checked; showEnonce();});
+  $('#oh-new').addEventListener('click',newEx);
+  $('#oh-reset').addEventListener('click',()=>{EX.series={done:0,ok:0}; saveSeries(); newEx();});
+  $('#oh-check').addEventListener('click',check);
+  $('#oh-hint').addEventListener('click',hint);
+  $('#oh-sol').addEventListener('click',reveal);
+  $('#oh-ans').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); check();}});
   render();
 })();
 
