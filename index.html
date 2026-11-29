@@ -213,6 +213,8 @@ code.tex{font-family:var(--f-mono);font-size:13px}
 .lg-card .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .lg-eq{overflow-x:auto;overflow-y:hidden;padding-block:2px}
 .lg-eq math,.pick math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",math;font-size:1.3em}
+.lg-eq math{font-size:1.5em}
+math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .lg-gate{margin:0;overflow-x:auto}
 .lg-gate svg{display:block;width:100%;max-width:340px;height:auto;min-width:0!important}
 .lg-ph{margin:0;padding:36px 12px;text-align:center;color:var(--muted)}
@@ -1040,10 +1042,19 @@ function readField(id,allowEmpty=false){
 }
 const sub=(b,s)=>`${b}<sub>${s}</sub>`;
 const MRES='#010203';
+// barre de négation / valeur moyenne : le trait étiré « ‾ » du MathML ne s'allonge pas dans tous les navigateurs ;
+// on le remplace par un trait CSS qui couvre tout le terme (classe .ovl)
+function bars(h){
+  if(h.indexOf('‾')<0) return h;
+  const t=document.createElement('template'); t.innerHTML=h;
+  t.content.querySelectorAll('mover').forEach(m=>{const o=m.lastElementChild;
+    if(m.children.length===2&&o.localName==='mo'&&o.textContent==='‾'){const r=document.createElementNS('http://www.w3.org/1998/Math/MathML','mrow'); r.setAttribute('class','ovl'); r.appendChild(m.firstElementChild); m.replaceWith(r);}});
+  return t.innerHTML;
+}
 function T(tex,block=true){
   const src=(block?'\\displaystyle ':'')+tex;
   if(!window.katex) return `<code class="tex">${tex.replace(/</g,'&lt;')}</code>`;
-  try{ return katex.renderToString(src,{output:'mathml',throwOnError:false,strict:false}).split(`mathcolor="${MRES}"`).join('class="mres"'); }
+  try{ return bars(katex.renderToString(src,{output:'mathml',throwOnError:false,strict:false}).split(`mathcolor="${MRES}"`).join('class="mres"')); }
   catch(e){ return `<code class="tex">${tex.replace(/</g,'&lt;')}</code>`; }
 }
 function tq(s){ if(s==null||s==='—') return '?'; const k=s.indexOf('\u202f'); const n=(k<0?s:s.slice(0,k)).replace(',','{,}'); const u=k<0?'':s.slice(k+1); return u?`${n}\\,\\text{${u}}`:n; }
