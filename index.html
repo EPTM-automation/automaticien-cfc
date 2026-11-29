@@ -267,8 +267,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <div class="fields" id="oh-exo-opts" hidden>
           <div class="seg" id="oh-lvl" role="group" aria-label="Niveau de difficulté">
             <button class="btn" type="button" data-v="1" aria-pressed="true">Niveau 1 · U, I, R</button>
-            <button class="btn" type="button" data-v="2" aria-pressed="false">Niveau 2 · avec P</button>
-            <button class="btn" type="button" data-v="3" aria-pressed="false">Niveau 3 · avec racines</button>
+            <button class="btn" type="button" data-v="2" aria-pressed="false">Niveau 2 · avec P et racines</button>
           </div>
           <label class="check"><input type="checkbox" id="oh-ctx" checked> Énoncés en situation</label>
           <div class="row"><button class="btn" id="oh-reset" type="button">Recommencer la série</button></div>
@@ -1122,7 +1121,7 @@ window.addEventListener('hashchange',route);
     {s:'Une bouilloire',g:'f',lv:[2,3],gen:()=>{const U=230,P=pick([1800,2000,2200]); return {U,R:U*U/P};}},
     {s:'Un voyant lumineux',g:'m',lv:[1,2,3],gen:()=>{const U=pick([24,230]),P=pick([1,2,3]); return {U,R:U*U/P};}}
   ];
-  const PAIRS={1:['UI','UR','IR'],2:['UI','UR','UP','IR','IP'],3:['UI','UR','UP','IR','IP','RP']};
+  const PAIRS={1:['UI','UR','IR'],2:['UI','UR','UP','IR','IP','RP']};
   const r3=x=>Number(Number(x).toPrecision(3));
   const n3h=x=>String(r3(x)).replace('.',',');
   const FV=(x,u)=>fmt(x,u);
