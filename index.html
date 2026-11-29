@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Outils interactifs pour apprentis automaticiens CFC : Ã©lectrotechnique, commande Ã©lectrique et NIBT.">
+<meta name="description" content="Outils interactifs pour apprentis automaticiens CFC : électrotechnique, commande électrique et NIBT.">
 <style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -967,7 +967,7 @@ function makeExo(o){
     X('en').innerHTML=E.task.enonce;
     X('ans').innerHTML=E.task.asks.map((a,i)=>a.type==='select'
       ?`<label class="field" for="${id}-a${i}"><span class="flabel">${a.label}</span><span class="finput"><select id="${id}-a${i}"><option value="">— choisir —</option>${a.options.map(op=>`<option value="${op}">${op}</option>`).join('')}</select></span></label>`
-      :fieldHTML(`${id}-a${i}`,'Ta réponse : '+a.label,a.unit||'',''));
+      :fieldHTML(`${id}-a${i}`,'Ta réponse : '+a.label,a.unit||'','')).join('');
     X('fb').innerHTML=''; score();
   }
   function check(){
