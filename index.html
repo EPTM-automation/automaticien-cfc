@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Outils interactifs pour apprentis automaticiens CFC : Ã©lectrotechnique, commande Ã©lectrique et NIBT.">
+<meta name="description" content="Outils interactifs pour apprentis automaticiens CFC : électrotechnique, commande électrique et NIBT.">
 <style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -201,6 +201,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .bigval{font-family:var(--f-mono);font-size:30px;font-weight:600}
 .foot{color:var(--muted);font-size:13px;padding-block:0 32px}
 .foot p{margin:0 0 4px;max-width:90ch}
+.sitefoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-block:14px 28px;color:var(--muted);font-family:var(--f-mono);font-size:13px;letter-spacing:.04em}
 @media (prefers-reduced-motion:no-preference){ .glow{transition:opacity .2s} }
 </style>
 
@@ -864,6 +865,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <footer class="wrap foot" id="foot-electro">
   <p>Modèles idéaux : fils sans résistance, source de tension parfaite. Transistor : modèle simplifié (U<sub>BE</sub> et gain B constants).</p>
   <p>Les résultats sont arrondis à 3 chiffres significatifs.</p>
+</footer>
+<footer class="wrap sitefoot">
+  <span>JOHDRE</span>
+  <span id="version" title="Version du site">v0.9.0-beta</span>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
