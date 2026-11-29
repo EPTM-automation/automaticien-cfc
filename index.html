@@ -3288,8 +3288,8 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     s+=S.t(16,RAIL_T+4,'L','tn','end')+S.t(16,railB+4,'N','tn','end');
     let x=MX;
     cur.rungs.forEach(r=>{s+=vline(x,RAIL_T,rowTop(0),true)+`<circle cx="${x}" cy="${RAIL_T}" r="3" fill="${LIVE}"/>`+drawSeries(r,x,0,true,railB); x+=colsOf(r)*COLW;});
-    loads.sort((a,b)=>a-b).forEach((lx,i)=>{s+=`<circle cx="${lx}" cy="${railB}" r="3" fill="${DEAD}"/>`+S.t(lx,railB+20,String(i+1),'tm');});
-    return S.wrap(W,railB+30,s,'Schéma développé : '+cur.name);
+    loads.forEach(lx=>{s+=`<circle cx="${lx}" cy="${railB}" r="3" fill="${DEAD}"/>`;});
+    return S.wrap(W,railB+14,s,'Schéma développé : '+cur.name);
   }
 
   /* ---------- panneau ---------- */
