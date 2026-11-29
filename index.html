@@ -268,7 +268,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <div class="seg" id="oh-lvl" role="group" aria-label="Niveau de difficulté">
             <button class="btn" type="button" data-v="1" aria-pressed="true">Niveau 1 · U, I, R</button>
             <button class="btn" type="button" data-v="2" aria-pressed="false">Niveau 2 · avec P</button>
-            <button class="btn" type="button" data-v="3" aria-pressed="false">Niveau 3 · préfixes et racines</button>
+            <button class="btn" type="button" data-v="3" aria-pressed="false">Niveau 3 · avec racines</button>
           </div>
           <label class="check"><input type="checkbox" id="oh-ctx" checked> Énoncés en situation</label>
           <div class="row"><button class="btn" id="oh-reset" type="button">Recommencer la série</button></div>
@@ -1040,7 +1040,7 @@ window.addEventListener('hashchange',route);
     {s:'La bobine d’un relais',g:'f',lv:[1,2,3],gen:()=>({U:pick([12,24,48]),R:pick([150,220,330,470,680,1000,1500,2200])})},
     {s:'Un corps de chauffe',g:'m',lv:[2,3],gen:()=>{const U=230,P=pick([500,750,1000,1500,2000,2500]); return {U,R:U*U/P};}},
     {s:'Une lampe à incandescence',g:'f',lv:[1,2,3],gen:()=>{const U=pick([12,24,230]),P=U===230?pick([25,40,60,100]):pick([5,10,21]); return {U,R:U*U/P};}},
-    {s:'Une résistance montée sur une carte électronique',g:'f',lv:[1,2,3],gen:()=>({U:pick([5,9,12]),R:pick([1000,2200,4700,10000,22000,47000])})},
+    {s:'Un composant résistif d’une carte électronique',g:'m',lv:[1,2,3],gen:()=>({U:pick([5,9,12]),R:pick([1000,2200,4700,10000,22000,47000])})},
     {s:'Une électrovanne',g:'f',lv:[1,2,3],gen:()=>{const U=24,P=pick([4,6,8,12]); return {U,R:U*U/P};}},
     {s:'Un fer à souder',g:'m',lv:[2,3],gen:()=>{const U=230,P=pick([30,60,80]); return {U,R:U*U/P};}},
     {s:'Une bouilloire',g:'f',lv:[2,3],gen:()=>{const U=230,P=pick([1800,2000,2200]); return {U,R:U*U/P};}},
@@ -1049,8 +1049,8 @@ window.addEventListener('hashchange',route);
   const PAIRS={1:['UI','UR','IR'],2:['UI','UR','UP','IR','IP'],3:['UI','UR','UP','IR','IP','RP']};
   const r3=x=>Number(Number(x).toPrecision(3));
   const n3h=x=>String(r3(x)).replace('.',',');
-  const FV=(x,u)=>EX.lvl<3?n3h(x)+' '+u:fmt(x,u);
-  const fieldStr=x=>EX.lvl<3?n3h(x):fmt(x,'').replace(/ /g,'');
+  const FV=(x,u)=>fmt(x,u);
+  const fieldStr=x=>fmt(x,'').replace(/ /g,'');
 
   function newEx(){
     const lvl=EX.lvl, sc=pick(SCEN.filter(x=>x.lv.includes(lvl))), b=sc.gen();
