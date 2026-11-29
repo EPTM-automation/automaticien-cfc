@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Outils interactifs pour apprentis automaticiens CFC : électrotechnique, commande électrique et NIBT.">
+<meta name="description" content="Outils interactifs pour apprentis automaticiens CFC : Ã©lectrotechnique, commande Ã©lectrique et NIBT.">
 <style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -165,6 +165,8 @@ code.tex{font-family:var(--f-mono);font-size:13px}
 .pill.lin{color:var(--warn);background:color-mix(in srgb,var(--warn) 15%,transparent)}
 .pill.sat{color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
 .pill.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.acrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
+.tool>.seg{margin-top:-4px}
 .meter{position:relative;height:14px;border-radius:7px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
 .meter i{position:absolute;top:0;bottom:0;left:0;background:var(--ok);border-radius:7px}
 .meter.over i{background:var(--bad)}
@@ -203,6 +205,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <a class="tab" href="#parallele"><svg viewBox="0 0 26 14"><path d="M0 7H5M5 2V12M21 2V12M21 7H26M5 2H9M17 2H21M5 12H9M17 12H21"/><rect x="9" y="0.5" width="8" height="3"/><rect x="9" y="10.5" width="8" height="3"/></svg>Parallèle</a>
   <a class="tab" href="#mixte"><svg viewBox="0 0 26 14"><path d="M0 7H2M9 7H13M13 2V12M13 2H15M22 2H24M24 2V12M13 12H15M22 12H24M24 7H26"/><rect x="2" y="4.5" width="7" height="5"/><rect x="15" y="0.5" width="7" height="3"/><rect x="15" y="10.5" width="7" height="3"/></svg>Mixte</a>
   <a class="tab" href="#ligne"><svg viewBox="0 0 26 14"><path d="M0 3H9M17 3H26M0 11H9M17 11H26"/><rect x="9" y="1" width="8" height="4"/><rect x="9" y="9" width="8" height="4"/></svg>Ligne</a>
+  <a class="tab" href="#ac"><svg viewBox="0 0 26 14"><path d="M1 7C4 -1 7 -1 9.5 7S15 15 17.5 7S23 -1 25 7"/></svg>Alternatif</a>
   <a class="tab" href="#transistor"><svg viewBox="0 0 26 14"><circle cx="14" cy="7" r="6"/><path d="M2 7H11M11 3V11M11 5L17 1M11 9L17 13"/></svg>Transistor</a>
   <a class="tab" href="#led"><svg viewBox="0 0 26 14"><path d="M2 7H9M17 7H24M9 2V12L17 7Z M17 2V12"/></svg>LED</a>
   <a class="tab" href="#diode"><svg viewBox="0 0 26 14"><path d="M2 7H9M17 7H24M9 2V12L17 7Z M15 1L17 2V12L19 13"/></svg>Diodes</a>
@@ -352,6 +355,159 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       </div>
       <div class="summary" id="li-sum"></div>
       <details class="steps" open><summary>Étapes de calcul</summary><ol id="li-steps"></ol></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RÉGIME ALTERNATIF ============ -->
+<section class="tool" data-tool="ac" hidden>
+  <div class="tool-head">
+    <h2>Régime alternatif</h2>
+    <p class="lead">Grandeurs périodiques, condensateur, circuits oscillants et puissances. Choisis un module.</p>
+  </div>
+  <div class="seg" id="ac-mod" role="group" aria-label="Module du régime alternatif">
+    <button class="btn" type="button" data-m="A" aria-pressed="true">A · Grandeurs périodiques</button>
+    <button class="btn" type="button" data-m="B" aria-pressed="false">B · Condensateur</button>
+    <button class="btn" type="button" data-m="C" aria-pressed="false">C · Circuits oscillants</button>
+    <button class="btn" type="button" data-m="D" aria-pressed="false">D · Puissance et cos φ</button>
+  </div>
+
+  <!-- A : grandeurs périodiques -->
+  <div class="tool-grid" data-m="A">
+    <div class="panel">
+      <h3 class="ph">Forme du signal</h3>
+      <div class="seg" id="aa-form" role="group" aria-label="Forme du signal">
+        <button class="btn" type="button" data-v="sin" aria-pressed="true">Sinus</button>
+        <button class="btn" type="button" data-v="simple" aria-pressed="false">Simple alternance</button>
+        <button class="btn" type="button" data-v="double" aria-pressed="false">Double alternance</button>
+        <button class="btn" type="button" data-v="carre" aria-pressed="false">Carré</button>
+        <button class="btn" type="button" data-v="tri" aria-pressed="false">Triangle</button>
+      </div>
+      <h3 class="ph">Données</h3>
+      <div class="seg" id="aa-tf" role="group" aria-label="Donnée de temps">
+        <button class="btn" type="button" data-v="f" aria-pressed="true">Je connais f</button>
+        <button class="btn" type="button" data-v="T" aria-pressed="false">Je connais T</button>
+      </div>
+      <div class="fields" id="aa-fields"></div>
+      <div class="exo">
+        <label class="check"><input type="checkbox" id="aa-exo"> Mode exercice (cacher les résultats)</label>
+        <div class="row"><button class="btn" id="aa-rand" type="button">Valeurs au hasard</button></div>
+      </div>
+      <p class="hint">Saisie rapide : <code>20m</code> = 20 ms · <code>1k</code> = 1 kHz</p>
+    </div>
+    <div class="out">
+      <figure class="schema" id="aa-chart"></figure>
+      <div class="reveal" id="aa-reveal" hidden><p>À toi : calcule T ou f, la valeur crête à crête, la valeur moyenne, la valeur efficace et la valeur instantanée à l’instant marqué.</p><button class="btn primary" id="aa-show" type="button">Afficher la solution</button></div>
+      <div class="simbox">
+        <div class="top"><strong>Valeur instantanée</strong><span class="pill sat" id="aa-inst"></span></div>
+        <input type="range" id="aa-t" min="0" max="1" step="0.0025" value="0.15" aria-label="Instant t">
+        <p id="aa-ttxt"></p>
+      </div>
+      <div class="summary" id="aa-sum"></div>
+      <details class="steps" open><summary>Étapes de calcul</summary><ol id="aa-steps"></ol></details>
+    </div>
+  </div>
+
+  <!-- B : condensateur -->
+  <div class="tool-grid" data-m="B" hidden>
+    <div class="panel">
+      <h3 class="ph">Phase</h3>
+      <div class="seg" id="bb-mode" role="group" aria-label="Charge ou décharge">
+        <button class="btn" type="button" data-v="charge" aria-pressed="true">Charge</button>
+        <button class="btn" type="button" data-v="decharge" aria-pressed="false">Décharge</button>
+      </div>
+      <h3 class="ph">Données</h3>
+      <div class="fields" id="bb-fields"></div>
+      <div class="exo">
+        <label class="check"><input type="checkbox" id="bb-exo"> Mode exercice (cacher les résultats)</label>
+        <div class="row"><button class="btn" id="bb-rand" type="button">Valeurs au hasard</button></div>
+      </div>
+      <p class="hint">Saisie rapide : <code>100µ</code> ou <code>100u</code> = 100 µF · <code>10k</code> = 10 kΩ</p>
+    </div>
+    <div class="out">
+      <figure class="schema" id="bb-svg"></figure>
+      <div class="reveal" id="bb-reveal" hidden><p>À toi : calcule τ, puis u<sub>C</sub> et i à l’instant marqué, la charge Q et l’énergie W.</p><button class="btn primary" id="bb-show" type="button">Afficher la solution</button></div>
+      <div class="simbox">
+        <div class="top"><strong>Instant t</strong><span class="pill sat" id="bb-inst"></span></div>
+        <input type="range" id="bb-t" min="0" max="6" step="0.01" value="1" aria-label="Instant t en multiples de τ">
+        <p id="bb-ttxt"></p>
+      </div>
+      <figure class="schema" id="bb-chart-u"></figure>
+      <figure class="schema" id="bb-chart-i"></figure>
+      <div class="summary" id="bb-sum"></div>
+      <details class="steps" open><summary>Étapes de calcul</summary><ol id="bb-steps"></ol></details>
+    </div>
+  </div>
+
+  <!-- C : circuits oscillants -->
+  <div class="tool-grid" data-m="C" hidden>
+    <div class="panel">
+      <h3 class="ph">Montage</h3>
+      <div class="seg" id="oc-mont" role="group" aria-label="Montage">
+        <button class="btn" type="button" data-v="serie" aria-pressed="true">R, L, C en série</button>
+        <button class="btn" type="button" data-v="par" aria-pressed="false">R, L, C en parallèle</button>
+      </div>
+      <h3 class="ph">Données</h3>
+      <div class="fields" id="oc-fields"></div>
+      <div class="row"><button class="btn" id="oc-f0" type="button">Aller à la résonance</button></div>
+      <div class="exo">
+        <label class="check"><input type="checkbox" id="oc-exo"> Mode exercice (cacher les résultats)</label>
+        <div class="row"><button class="btn" id="oc-rand" type="button">Valeurs au hasard</button></div>
+      </div>
+      <p class="hint">Saisie rapide : <code>100m</code> = 100 mH · <code>10µ</code> = 10 µF</p>
+    </div>
+    <div class="out">
+      <figure class="schema" id="oc-svg"></figure>
+      <div class="reveal" id="oc-reveal" hidden><p>À toi : calcule X<sub>L</sub>, X<sub>C</sub>, Z, les courants et tensions, φ et la fréquence de résonance.</p><button class="btn primary" id="oc-show" type="button">Afficher la solution</button></div>
+      <div class="simbox">
+        <div class="top"><strong>Fais varier la fréquence</strong><span class="pill" id="oc-state"></span></div>
+        <input type="range" id="oc-fs" min="-1" max="1" step="0.005" value="0" aria-label="Fréquence">
+        <p id="oc-txt"></p>
+      </div>
+      <div class="acrow" id="oc-figs"><figure class="schema" id="oc-fresnel"></figure><figure class="schema" id="oc-chart"></figure></div>
+      <div class="summary" id="oc-sum"></div>
+      <details class="steps" open><summary>Étapes de calcul</summary><ol id="oc-steps"></ol></details>
+    </div>
+  </div>
+
+  <!-- D : puissance et cos φ -->
+  <div class="tool-grid" data-m="D" hidden>
+    <div class="panel">
+      <h3 class="ph">Réseau</h3>
+      <div class="seg" id="dd-net" role="group" aria-label="Réseau">
+        <button class="btn" type="button" data-v="mono" aria-pressed="true">Monophasé</button>
+        <button class="btn" type="button" data-v="tri" aria-pressed="false">Triphasé</button>
+      </div>
+      <h3 class="ph">Je connais</h3>
+      <div class="seg" id="dd-known" role="group" aria-label="Donnée connue">
+        <button class="btn" type="button" data-v="P" aria-pressed="true">P (wattmètre)</button>
+        <button class="btn" type="button" data-v="cos" aria-pressed="false">cos φ</button>
+      </div>
+      <h3 class="ph">Charge</h3>
+      <div class="seg" id="dd-nat" role="group" aria-label="Nature de la charge">
+        <button class="btn" type="button" data-v="ind" aria-pressed="true">Inductive (moteur)</button>
+        <button class="btn" type="button" data-v="cap" aria-pressed="false">Capacitive</button>
+      </div>
+      <h3 class="ph">Mesures</h3>
+      <div class="fields" id="dd-fields"></div>
+      <p class="msg" id="dd-msg"></p>
+      <div class="exo">
+        <label class="check"><input type="checkbox" id="dd-exo"> Mode exercice (cacher les résultats)</label>
+        <div class="row"><button class="btn" id="dd-rand" type="button">Valeurs au hasard</button></div>
+      </div>
+      <p class="hint">En triphasé, U est la tension entre phases (400 V) et I le courant de ligne.</p>
+    </div>
+    <div class="out">
+      <figure class="schema" id="dd-svg"></figure>
+      <div class="reveal" id="dd-reveal" hidden><p>À toi : calcule S, cos φ (ou P), φ et Q, puis dessine le triangle des puissances.</p><button class="btn primary" id="dd-show" type="button">Afficher la solution</button></div>
+      <div class="simbox" id="dd-box">
+        <div class="top"><strong>Facteur de puissance</strong><span class="pill" id="dd-state"></span></div>
+        <p id="dd-txt"></p>
+      </div>
+      <div class="acrow" id="dd-figs"><figure class="schema" id="dd-tri"></figure><figure class="schema" id="dd-chart-ui"></figure></div>
+      <figure class="schema" id="dd-chart-p"></figure>
+      <div class="summary" id="dd-sum"></div>
+      <details class="steps" open><summary>Étapes de calcul</summary><ol id="dd-steps"></ol></details>
     </div>
   </div>
 </section>
@@ -534,7 +690,7 @@ function fmt(v,unit='',digits=3){
 const MULT={k:1e3,K:1e3,M:1e6,G:1e9,m:1e-3,u:1e-6,'µ':1e-6,n:1e-9};
 function parseVal(s){
   if(s==null) return NaN;
-  s=String(s).trim().replace(/\s+/g,'').replace(',','.').replace(/(ohms?|Ω|[VAW])$/i,'');
+  s=String(s).trim().replace(/\s+/g,'').replace(',','.').replace(/(ohms?|Ω|hz|[vawfhs])$/i,'');
   if(s==='') return NaN;
   let m=s.match(/^(\d+)([kKMGmuµn])(\d+)$/);
   if(m) return parseFloat(m[1]+'.'+m[3])*MULT[m[2]];
@@ -605,7 +761,7 @@ const S={
 
 /* ---------- navigation ---------- */
 const SECTIONS={
-  electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits de base. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:['ohm','serie','parallele','mixte','ligne','transistor','led','diode','couleurs']},
+  electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits de base. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:['ohm','serie','parallele','mixte','ligne','ac','transistor','led','diode','couleurs']},
   commande:{title:'Commande électrique',sub:'Section en préparation : les outils arrivent bientôt.',tools:['commande']},
   nibt:{title:'NIBT',sub:'Norme sur les installations électriques à basse tension. Section en préparation : les outils arrivent bientôt.',tools:['nibt']}
 };
@@ -1086,6 +1242,398 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     masked=$('#li-exo').checked; render();
   });
   render();
+})();
+
+/* =====================================================================
+   RÉGIME ALTERNATIF : modules A à D
+   ===================================================================== */
+(function(){
+  /* ---------- outils communs ---------- */
+  function showMod(m){
+    $$('#ac-mod .btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
+    $$('section[data-tool="ac"] .tool-grid[data-m]').forEach(g=>{g.hidden=g.dataset.m!==m;});
+  }
+  $('#ac-mod').addEventListener('click',e=>{const b=e.target.closest('[data-m]'); if(b) showMod(b.dataset.m);});
+  const nice=x=>{const e=Math.pow(10,Math.floor(Math.log10(x)));const m=x/e;return (m<=1?1:m<=2?2:m<=5?5:10)*e;};
+  const ticks=(a,b,n)=>{const s=nice((b-a)/n),o=[]; for(let v=Math.ceil(a/s-1e-9)*s;v<=b+1e-9*Math.abs(b||1);v+=s) o.push(Math.abs(v)<s*1e-6?0:v); return o;};
+  const n3=x=>String(Number(Number(x).toPrecision(3))).replace('.',',');
+  const n3T=x=>n3(x).replace(',','{,}');
+  const deg=x=>String(Math.round(x*10)/10).replace('.',',')+'°';
+  const tdeg=x=>String(Math.round(x*10)/10).replace('.','{,}')+'^{\\circ}';
+  const rT=x=>`{\\color{${MRES}}${x}}`;
+  const qq='<span class="q">?</span>';
+  const NOTE_HIDDEN='<li><span class="note">Les étapes s’affichent avec la solution.</span></li>';
+  const NOTE_BAD='<li><span class="note">Une valeur est vide ou illisible.</span></li>';
+  const stat=(k,v,cls='')=>`<div class="stat ${cls}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  function segBind(id,cb){$('#'+id).addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b) return; $$('#'+id+' .btn').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); cb(b.dataset.v);});}
+  function vec(x1,y1,x2,y2,color,w=2.2){
+    const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1); if(L<3) return '';
+    const h=Math.min(10,L*0.4),bx=x2-h*Math.cos(a),by=y2-h*Math.sin(a),nx=-Math.sin(a)*h*0.45,ny=Math.cos(a)*h*0.45;
+    return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${color}" stroke-width="${w}"/><polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${(bx+nx).toFixed(1)},${(by+ny).toFixed(1)} ${(bx-nx).toFixed(1)},${(by-ny).toFixed(1)}" fill="${color}"/>`;
+  }
+  function chart(o){
+    const W=o.W||660,H=o.H||260,ml=64,mr=18,mt=o.legend?34:16,mb=34,[x0,x1]=o.x,[y0,y1]=o.y;
+    const X=v=>ml+(v-x0)/(x1-x0)*(W-ml-mr), Y=v=>H-mb-(v-y0)/(y1-y0)*(H-mt-mb), cid='clip-'+o.id;
+    let s=`<defs><clipPath id="${cid}"><rect x="${ml}" y="${mt-3}" width="${W-ml-mr}" height="${H-mt-mb+6}"/></clipPath></defs>`;
+    (o.xTicks||[]).forEach(v=>{s+=`<line class="grid" x1="${X(v).toFixed(1)}" y1="${mt}" x2="${X(v).toFixed(1)}" y2="${H-mb}"/>`+S.t(X(v),H-mb+16,o.xFmt(v),'tm');});
+    (o.yTicks||[]).forEach(v=>{s+=`<line class="grid" x1="${ml}" y1="${Y(v).toFixed(1)}" x2="${W-mr}" y2="${Y(v).toFixed(1)}"/>`+S.t(ml-6,Y(v)+4,o.yFmt(v),'tm','end');});
+    const ya=(y0<=0&&y1>=0)?Y(0):H-mb;
+    s+=`<line class="axis" x1="${ml}" y1="${ya}" x2="${W-mr}" y2="${ya}"/><line class="axis" x1="${ml}" y1="${mt}" x2="${ml}" y2="${H-mb}"/>`;
+    (o.vlines||[]).forEach(v=>{if(v.x<x0||v.x>x1) return; s+=`<line x1="${X(v.x).toFixed(1)}" y1="${mt}" x2="${X(v.x).toFixed(1)}" y2="${H-mb}" stroke="${v.color||'var(--muted)'}" stroke-dasharray="3 3" stroke-width="1.3"/>`+(v.label?`<text x="${X(v.x)+5}" y="${mt+12}" style="fill:${v.color||'var(--muted)'}">${v.label}</text>`:'');});
+    (o.hlines||[]).forEach(h=>{if(h.y<y0||h.y>y1) return; const pos=h.pos||'end', tx=pos==='start'?ml+6:pos==='mid'?(ml+W-mr)/2:W-mr-6, an=pos==='start'?'start':pos==='mid'?'middle':'end';
+      s+=`<line x1="${ml}" y1="${Y(h.y).toFixed(1)}" x2="${W-mr}" y2="${Y(h.y).toFixed(1)}" stroke="${h.color}" stroke-dasharray="${h.dash||'6 4'}" stroke-width="1.6"/>`+(h.label?`<text x="${tx}" y="${(Y(h.y)-6).toFixed(1)}" text-anchor="${an}" style="fill:${h.color}">${h.label}</text>`:'');});
+    (o.series||[]).forEach(se=>{s+=`<polyline clip-path="url(#${cid})" fill="none" stroke="${se.color}" stroke-width="${se.w||2.4}" ${se.dash?`stroke-dasharray="${se.dash}"`:''} stroke-linejoin="round" points="${se.pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`;});
+    (o.marks||[]).forEach(m=>{s+=`<line class="guide" x1="${X(m.x).toFixed(1)}" y1="${Y(m.y).toFixed(1)}" x2="${X(m.x).toFixed(1)}" y2="${ya}"/><circle class="mark" cx="${X(m.x).toFixed(1)}" cy="${Y(m.y).toFixed(1)}" r="6"/>`;});
+    if(o.legend){let lx=ml; (o.series||[]).filter(x=>x.label).forEach(se=>{s+=`<line x1="${lx}" y1="14" x2="${lx+22}" y2="14" stroke="${se.color}" stroke-width="2.4" ${se.dash?`stroke-dasharray="${se.dash}"`:''}/>`+S.t(lx+28,18,se.label,'tm','start'); lx+=se.lw||150;});}
+    if(o.xTitle) s+=S.t(W-mr,H-4,o.xTitle,'tm','end');
+    return S.wrap(W,H,s,o.label||'Graphique');
+  }
+  function fresnel(segs,tot,ref,title){
+    const W=340,H=270,pts=[[0,0]];
+    segs.forEach(g=>{const p=pts[pts.length-1]; pts.push([p[0]+g.x,p[1]+g.y]);});
+    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+    const minX=Math.min(0,...xs),maxX=Math.max(...xs),minY=Math.min(0,...ys),maxY=Math.max(0,...ys);
+    const sc=Math.min((W-130)/((maxX-minX)||1),(H-80)/((maxY-minY)||1));
+    const ox=Math.max(40,(W-(maxX-minX)*sc)/2)-minX*sc, oy=40+maxY*sc, P=p=>[ox+p[0]*sc,oy-p[1]*sc];
+    let s=S.t(10,18,title,'tm','start')+`<line class="grid" x1="16" y1="${oy}" x2="${W-10}" y2="${oy}"/>`;
+    if(ref) s+=vec(16,H-14,76,H-14,ref.color,1.8)+`<text x="82" y="${H-10}" style="fill:${ref.color}">${ref.label} : référence (horizontale)</text>`;
+    segs.forEach((g,k)=>{const off=g.off||0,a=P(pts[k]),b=P(pts[k+1]); s+=vec(a[0]+off,a[1],b[0]+off,b[1],g.color);
+      const vert=Math.abs(b[1]-a[1])>Math.abs(b[0]-a[0]), mx=(a[0]+b[0])/2+off, my=(a[1]+b[1])/2;
+      s+=`<text x="${vert?(off>0?mx+8:mx-8):mx}" y="${vert?my+4:my-8}" text-anchor="${vert?(off>0?'start':'end'):'middle'}" style="fill:${g.color}">${g.label}</text>`;});
+    const e=P(pts[pts.length-1]); s+=vec(ox,oy,e[0],e[1],tot.color,3);
+    s+=`<text x="${(ox+e[0])/2-10}" y="${(oy+e[1])/2+(e[1]<oy?-6:16)}" text-anchor="end" style="fill:${tot.color};font-weight:600">${tot.label}</text>`;
+    const ang=Math.atan2(oy-e[1],e[0]-ox);
+    if(Math.abs(ang)>0.03){const r=30,x2=ox+r*Math.cos(ang),y2=oy-r*Math.sin(ang);
+      s+=`<path d="M${ox+r} ${oy} A${r} ${r} 0 0 ${ang>0?0:1} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="var(--muted)" stroke-width="1.3"/>`+S.t(ox+(r+12)*Math.cos(ang/2),oy-(r+12)*Math.sin(ang/2)+4,'φ','tn');}
+    return S.wrap(W,H,s,title);
+  }
+  const coilH=(cx,cy)=>`<rect x="${cx-25}" y="${cy-3}" width="50" height="6" fill="var(--surface)"/><path class="w" d="M${cx-24} ${cy} a6 6 0 0 1 12 0 a6 6 0 0 1 12 0 a6 6 0 0 1 12 0 a6 6 0 0 1 12 0"/>`;
+  const coilV=(x,cy)=>`<rect x="${x-3}" y="${cy-25}" width="6" height="50" fill="var(--surface)"/><path class="w" d="M${x} ${cy-24} a6 6 0 0 1 0 12 a6 6 0 0 1 0 12 a6 6 0 0 1 0 12 a6 6 0 0 1 0 12"/>`;
+  const capH=(cx,cy)=>`<rect x="${cx-4}" y="${cy-3}" width="8" height="6" fill="var(--surface)"/><line class="plate" x1="${cx-4}" y1="${cy-13}" x2="${cx-4}" y2="${cy+13}"/><line class="plate" x1="${cx+4}" y1="${cy-13}" x2="${cx+4}" y2="${cy+13}"/>`;
+  const capV=(x,cy)=>`<rect x="${x-3}" y="${cy-4}" width="6" height="8" fill="var(--surface)"/><line class="plate" x1="${x-14}" y1="${cy-4}" x2="${x+14}" y2="${cy-4}"/><line class="plate" x1="${x-14}" y1="${cy+4}" x2="${x+14}" y2="${cy+4}"/>`;
+  const acSrc=(x,cy)=>`<circle class="res" cx="${x}" cy="${cy}" r="17"/><path class="w" d="M${x-9} ${cy} q4.5 -8 9 0 t9 0"/>`;
+  const meter=(x,y,l)=>`<circle cx="${x}" cy="${y}" r="14" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/>`+S.t(x,y+4.5,l,'tn');
+
+  /* ---------- A : grandeurs périodiques ---------- */
+  (function(){
+    const st={form:'sin',tf:'f',masked:false};
+    $('#aa-fields').innerHTML=fieldHTML('aa-u','Valeur de crête Û','V','10')+fieldHTML('aa-f','Fréquence f','Hz','50')+fieldHTML('aa-T','Période T','s','20m');
+    const FORMS={
+      sin:{n:'sinus',fn:th=>Math.sin(th),moy:0,eff:1/Math.SQRT2,uni:false},
+      simple:{n:'simple alternance',fn:th=>Math.max(0,Math.sin(th)),moy:1/Math.PI,eff:0.5,uni:true},
+      double:{n:'double alternance',fn:th=>Math.abs(Math.sin(th)),moy:2/Math.PI,eff:1/Math.SQRT2,uni:true},
+      carre:{n:'carré',fn:th=>((th%(2*Math.PI))+2*Math.PI)%(2*Math.PI)<Math.PI-1e-9?1:-1,moy:0,eff:1,uni:false},
+      tri:{n:'triangle',fn:th=>2/Math.PI*Math.asin(Math.sin(th)),moy:0,eff:1/Math.sqrt(3),uni:false}
+    };
+    segBind('aa-form',v=>{st.form=v; st.masked=$('#aa-exo').checked; render();});
+    segBind('aa-tf',v=>{st.tf=v; render();});
+    function render(){
+      const F=FORMS[st.form], M=st.masked, sinus=['sin','simple','double'].includes(st.form);
+      $('#aa-f').closest('.field').hidden=st.tf!=='f'; $('#aa-T').closest('.field').hidden=st.tf!=='T';
+      $('#aa-reveal').hidden=!M;
+      const U=readField('aa-u'); let f,T;
+      if(st.tf==='f'){f=readField('aa-f'); T=1/f;} else {T=readField('aa-T'); f=1/T;}
+      if(!(U>0)||!(f>0)){$('#aa-steps').innerHTML=NOTE_BAD; return;}
+      const moy=F.moy*U, eff=F.eff*U, ucc=F.uni?U:2*U, w=2*Math.PI*f;
+      const t=parseFloat($('#aa-t').value)*2*T, ut=U*F.fn(2*Math.PI*f*t), a=360*t/T;
+      const pts=[]; for(let k=0;k<=720;k++){const tt=2*T*k/720; pts.push([tt,U*F.fn(2*Math.PI*f*tt)]);}
+      const y=F.uni?[-0.2*U,1.3*U]:[-1.3*U,1.3*U];
+      const hl=[{y:U,color:'var(--muted)',label:'Û = '+fmt(U,'V'),pos:'start'}];
+      if(!M){hl.push({y:eff,color:'var(--accent)',label:S.lab('U','eff',' = '+fmt(eff,'V')),pos:'end',dash:'8 4'}); hl.push({y:moy,color:'var(--amp)',label:'valeur moyenne = '+fmt(moy,'V'),pos:'mid',dash:'2 3'});}
+      $('#aa-chart').innerHTML=chart({id:'aa',x:[0,2*T],y,xTicks:[0,1,2,3,4].map(k=>k*T/2),xFmt:v=>fmt(v,'s'),yTicks:ticks(y[0],y[1],5),yFmt:v=>fmt(v,'V'),
+        hlines:hl,vlines:[{x:t,color:'var(--accent)',label:'t'}],series:[{pts,color:'var(--volt)',label:'u(t) · '+F.n,lw:220}],marks:M?[]:[{x:t,y:ut}],legend:true,xTitle:'t',label:'Courbe du signal sur deux périodes'});
+      $('#aa-inst').textContent='u(t) = '+(M?'?':fmt(ut,'V'));
+      $('#aa-ttxt').innerHTML=`t = ${fmt(t,'s')}${sinus?`, soit ωt = ${deg(a)} (une période = 360°)`:''}.`;
+      const Q=(x,u)=>M?qq:fmt(x,u);
+      $('#aa-sum').innerHTML=stat('Période T',st.tf==='T'?fmt(T,'s'):Q(T,'s'))+stat('Fréquence f',st.tf==='f'?fmt(f,'Hz'):Q(f,'Hz'))+(sinus?stat('Pulsation ω',Q(w,'rad/s')):'')+
+        stat('Crête à crête U<sub>cc</sub>',Q(ucc,'V'),'u')+stat('Valeur moyenne',Q(moy,'V'),'u')+stat('Valeur efficace U<sub>eff</sub>',Q(eff,'V'),'u');
+      if(M){$('#aa-steps').innerHTML=NOTE_HIDDEN; return;}
+      const s=[];
+      s.push(st.tf==='f'?step(`T=\\dfrac{1}{f}=\\dfrac{1}{${tv(f,'Hz')}}=${tr(T,'s')}`,'La période est la durée d’un cycle complet.'):step(`f=\\dfrac{1}{T}=\\dfrac{1}{${tv(T,'s')}}=${tr(f,'Hz')}`,'La fréquence est le nombre de cycles par seconde.'));
+      if(sinus) s.push(step(`\\omega=2\\pi\\cdot f=2\\pi\\cdot ${tv(f,'Hz')}=${tr(w,'rad/s')}`,'Pulsation : vitesse de rotation du vecteur tournant.'));
+      s.push(step(F.uni?`U_{cc}=\\hat{U}=${tr(ucc,'V')}`:`U_{cc}=2\\cdot\\hat{U}=2\\cdot ${tv(U,'V')}=${tr(ucc,'V')}`,F.uni?'Le signal redressé ne descend pas sous 0 V : la valeur crête à crête égale la crête.':'Valeur crête à crête : du sommet positif au sommet négatif.'));
+      const MO={sin:[`\\overline{U}=${tr(0,'V')}`,`Sur une période, l’alternance positive compense la négative. Valeur moyenne d’une seule alternance : 2Û/π = ${fmt(2*U/Math.PI,'V')}.`],
+        simple:[`\\overline{U}=\\dfrac{\\hat{U}}{\\pi}=\\dfrac{${tv(U,'V')}}{\\pi}=${tr(moy,'V')}`,'Une alternance sur deux passe : la moyenne vaut Û/π.'],
+        double:[`\\overline{U}=\\dfrac{2\\cdot\\hat{U}}{\\pi}=\\dfrac{2\\cdot ${tv(U,'V')}}{\\pi}=${tr(moy,'V')}`,'Les deux alternances sont positives : la moyenne double par rapport à la simple alternance.'],
+        carre:[`\\overline{U}=${tr(0,'V')}`,'Le signal passe autant de temps à +Û qu’à −Û.'],
+        tri:[`\\overline{U}=${tr(0,'V')}`,'Les parties positive et négative se compensent.']}[st.form];
+      s.push(step(MO[0],MO[1]));
+      const EF={sin:`U_{\\text{eff}}=\\dfrac{\\hat{U}}{\\sqrt{2}}=\\dfrac{${tv(U,'V')}}{\\sqrt{2}}=${tr(eff,'V')}`,
+        simple:`U_{\\text{eff}}=\\dfrac{\\hat{U}}{2}=\\dfrac{${tv(U,'V')}}{2}=${tr(eff,'V')}`,
+        double:`U_{\\text{eff}}=\\dfrac{\\hat{U}}{\\sqrt{2}}=\\dfrac{${tv(U,'V')}}{\\sqrt{2}}=${tr(eff,'V')}`,
+        carre:`U_{\\text{eff}}=\\hat{U}=${tr(eff,'V')}`,
+        tri:`U_{\\text{eff}}=\\dfrac{\\hat{U}}{\\sqrt{3}}=\\dfrac{${tv(U,'V')}}{\\sqrt{3}}=${tr(eff,'V')}`}[st.form];
+      s.push(step(EF,'La valeur efficace produit le même échauffement dans une résistance qu’une tension continue de même valeur.'+(st.form==='sin'?' C’est la valeur affichée par le multimètre et inscrite sur les plaques signalétiques (230 V).':'')));
+      if(sinus){
+        const tx=[`\\omega t=360^{\\circ}\\cdot\\dfrac{t}{T}=360^{\\circ}\\cdot\\dfrac{${tv(t,'s')}}{${tv(T,'s')}}=${tdeg(a)}`];
+        if(st.form==='sin') tx.push(`u(t)=\\hat{U}\\cdot\\sin(\\omega t)=${tv(U,'V')}\\cdot\\sin(${tdeg(a)})=${tr(ut,'V')}`);
+        else if(st.form==='simple') tx.push(`u(t)=\\hat{U}\\cdot\\sin(\\omega t)\\ \\text{si positif, sinon } 0=${tr(ut,'V')}`);
+        else tx.push(`u(t)=\\left|\\hat{U}\\cdot\\sin(\\omega t)\\right|=${tv(U,'V')}\\cdot\\left|\\sin(${tdeg(a)})\\right|=${tr(ut,'V')}`);
+        s.push(step(tx,'Valeur instantanée à l’instant marqué (calculatrice en degrés).'));
+      } else s.push(step(`u(t)=${tr(ut,'V')}`,'Valeur instantanée lue sur la courbe à l’instant marqué.'));
+      $('#aa-steps').innerHTML=s.join('');
+    }
+    $('#aa-fields').addEventListener('input',render);
+    $('#aa-t').addEventListener('input',render);
+    $('#aa-exo').addEventListener('change',e=>{st.masked=e.target.checked; render();});
+    $('#aa-show').addEventListener('click',()=>{st.masked=false; render();});
+    $('#aa-rand').addEventListener('click',()=>{
+      const fr=pick([50,60,100,200,400,1000]);
+      $('#aa-u').value=String(pick([5,10,12,15,24,100,325]));
+      if(st.tf==='f') $('#aa-f').value=String(fr); else $('#aa-T').value=rStr(1/fr);
+      $('#aa-t').value=String(pick([0.05,0.1,0.125,0.2,0.3,0.375,0.6]));
+      st.masked=$('#aa-exo').checked; render();
+    });
+    render();
+  })();
+
+  /* ---------- B : condensateur ---------- */
+  (function(){
+    const st={mode:'charge',masked:false};
+    $('#bb-fields').innerHTML=fieldHTML('bb-u','Tension de la source U','V','12')+fieldHTML('bb-r','Résistance R','Ω','10k')+fieldHTML('bb-c','Capacité C','F','100µ')+fieldHTML('bb-f','Fréquence f (pour X<sub>C</sub> en alternatif)','Hz','50');
+    segBind('bb-mode',v=>{st.mode=v; st.masked=$('#bb-exo').checked; render();});
+    function schema(U,R,C,uc,i,M){
+      const H=(x,u)=>M?'?':fmt(x,u), ch=st.mode==='charge', L=90,xR=260,xC=440,T=60,B=200,cy=130;
+      let s='';
+      if(ch) s+=S.wire([[L,cy-6],[L,T],[xC,T],[xC,B],[L,B],[L,cy+6]])+S.battery(L,cy)+S.t(L-26,cy+4,'U = '+fmt(U,'V'),'tv','end');
+      else s+=S.wire([[L,T],[xC,T],[xC,B],[L,B],[L,T]])+S.t(L-12,cy+4,'décharge à travers R','tm','end');
+      s+=S.resH(xR,T)+S.t(xR,T-14,'R = '+fmt(R,'Ω'),'tn')+S.t(xR,T+28,S.lab('u','R',' = '+H(Math.abs(i)*R,'V')),'tv');
+      s+=capV(xC,cy)+S.t(xC+24,cy-4,'C = '+fmt(C,'F'),'tn','start')+S.t(xC+24,cy+12,S.lab('u','C',' = '+H(uc,'V')),'tv','start');
+      s+=S.t(xC-18,cy-10,'+','tm','end');
+      s+=S.arrow(170,T,ch?'r':'l')+S.t(170,T-12,'i = '+H(Math.abs(i),'A'),'ti');
+      return S.wrap(620,230,s,ch?'Charge du condensateur à travers R':'Décharge du condensateur à travers R');
+    }
+    function render(){
+      const ch=st.mode==='charge', M=st.masked; $('#bb-reveal').hidden=!M;
+      $('#bb-u').closest('.field').querySelector('.flabel').innerHTML=ch?'Tension de la source U':'Tension initiale du condensateur U<sub>0</sub>';
+      const U=readField('bb-u'),R=readField('bb-r'),C=readField('bb-c'),f=readField('bb-f');
+      if(![U,R,C,f].every(x=>x>0)){$('#bb-steps').innerHTML=NOTE_BAD; return;}
+      const tau=R*C, r=parseFloat($('#bb-t').value), t=r*tau, e=Math.exp(-r);
+      const uc=ch?U*(1-e):U*e, i=U/R*e, pct=ch?(1-e)*100:e*100, Qc=C*U, W=C*U*U/2, Xc=1/(2*Math.PI*f*C);
+      $('#bb-svg').innerHTML=schema(U,R,C,uc,ch?i:-i,M);
+      const xT=[0,1,2,3,4,5,6].map(k=>k*tau), xF=v=>{const k=Math.round(v/tau); return k===0?'0':k===1?'τ':k+'τ';};
+      const pu=[],pi=[]; for(let k=0;k<=300;k++){const tt=6*tau*k/300,ee=Math.exp(-tt/tau); pu.push([tt,ch?U*(1-ee):U*ee]); pi.push([tt,(ch?1:-1)*U/R*ee]);}
+      $('#bb-chart-u').innerHTML=chart({id:'bbu',H:240,x:[0,6*tau],y:[0,U*1.18],xTicks:xT,xFmt:xF,yTicks:ticks(0,U*1.18,4),yFmt:v=>fmt(v,'V'),
+        hlines:[{y:U,color:'var(--muted)',label:(ch?'U = ':'U₀ = ')+fmt(U,'V'),pos:'end'},{y:(ch?0.632:0.368)*U,color:'var(--accent)',label:(ch?'63 %':'37 %')+' de U à t = τ',pos:'mid',dash:'2 3'}],
+        vlines:[{x:t,color:'var(--accent)',label:'t'}],series:[{pts:pu,color:'var(--volt)',label:S.lab('u','C','(t)'),lw:100}],marks:M?[]:[{x:t,y:uc}],legend:true,xTitle:'t ('+(ch?'charge':'décharge')+', τ = '+fmt(tau,'s')+')',label:'Tension du condensateur'});
+      const iy=ch?[0,U/R*1.18]:[-U/R*1.18,0];
+      $('#bb-chart-i').innerHTML=chart({id:'bbi',H:210,x:[0,6*tau],y:iy,xTicks:xT,xFmt:xF,yTicks:ticks(iy[0],iy[1],3),yFmt:v=>fmt(v,'A'),
+        vlines:[{x:t,color:'var(--accent)'}],series:[{pts:pi,color:'var(--amp)',label:'i(t)'+(ch?'':' · sens inverse de la charge'),lw:200}],marks:M?[]:[{x:t,y:(ch?1:-1)*i}],legend:true,xTitle:'t',label:'Courant dans le circuit'});
+      $('#bb-inst').innerHTML=M?'u<sub>C</sub> = ?':'u<sub>C</sub> = '+fmt(uc,'V');
+      $('#bb-ttxt').innerHTML=`t = ${fmt(t,'s')}, soit ${n3(r)} τ.`+(M?'':` Le condensateur est chargé à ${Math.round(pct)} % de ${ch?'U':'U<sub>0</sub>'}.`);
+      const Q=(x,u)=>M?qq:fmt(x,u);
+      $('#bb-sum').innerHTML=stat('Constante de temps τ',Q(tau,'s'))+stat('Durée 5τ',Q(5*tau,'s'))+stat('u<sub>C</sub> à l’instant t',Q(uc,'V'),'u')+stat('i à l’instant t',Q(i,'A'),'i')+
+        stat('Charge Q = C·U',Q(Qc,'C'))+stat('Énergie W',Q(W,'J'))+stat('Réactance X<sub>C</sub>',Q(Xc,'Ω'));
+      if(M){$('#bb-steps').innerHTML=NOTE_HIDDEN; return;}
+      const s=[], ex=`e^{-${n3T(r)}}`;
+      s.push(step(`\\tau=R\\cdot C=${tv(R,'Ω')}\\cdot ${tv(C,'F')}=${tr(tau,'s')}`,'Constante de temps : plus R ou C est grand, plus la charge est lente.'));
+      s.push(step(`5\\tau=5\\cdot ${tv(tau,'s')}=${tr(5*tau,'s')}`,ch?'Après 5τ, le condensateur est considéré comme chargé (99,3 %).':'Après 5τ, le condensateur est considéré comme déchargé (0,7 % restant).'));
+      s.push(step([`\\dfrac{t}{\\tau}=\\dfrac{${tv(t,'s')}}{${tv(tau,'s')}}=${n3T(r)}`,
+        ch?`u_C(t)=U\\cdot\\left(1-e^{-\\frac{t}{\\tau}}\\right)=${tv(U,'V')}\\cdot\\left(1-${ex}\\right)=${tr(uc,'V')}`:`u_C(t)=U_0\\cdot e^{-\\frac{t}{\\tau}}=${tv(U,'V')}\\cdot ${ex}=${tr(uc,'V')}`],
+        `Le condensateur est ${ch?'chargé':'encore chargé'} à ${Math.round(pct)} % de ${ch?'U':'U<sub>0</sub>'}.`));
+      s.push(step(`i(t)=\\dfrac{${ch?'U':'U_0'}}{R}\\cdot e^{-\\frac{t}{\\tau}}=\\dfrac{${tv(U,'V')}}{${tv(R,'Ω')}}\\cdot ${ex}=${tr(i,'A')}`,ch?'Le courant est maximal à l’enclenchement (U/R), puis il diminue.':'Le courant de décharge circule en sens inverse du courant de charge.'));
+      s.push(step([`Q=C\\cdot ${ch?'U':'U_0'}=${tv(C,'F')}\\cdot ${tv(U,'V')}=${tr(Qc,'C')}`,`W=\\dfrac{1}{2}\\cdot C\\cdot ${ch?'U':'U_0'}^2=\\dfrac{1}{2}\\cdot ${tv(C,'F')}\\cdot (${tv(U,'V')})^2=${tr(W,'J')}`],ch?'Charge et énergie stockées en fin de charge.':'Charge et énergie stockées au début de la décharge.'));
+      s.push(step(`X_C=\\dfrac{1}{2\\pi\\cdot f\\cdot C}=\\dfrac{1}{2\\pi\\cdot ${tv(f,'Hz')}\\cdot ${tv(C,'F')}}=${tr(Xc,'Ω')}`,'En alternatif, le condensateur se comporte comme une résistance (réactance) qui diminue quand la fréquence augmente.'));
+      $('#bb-steps').innerHTML=s.join('');
+    }
+    $('#bb-fields').addEventListener('input',render);
+    $('#bb-t').addEventListener('input',render);
+    $('#bb-exo').addEventListener('change',e=>{st.masked=e.target.checked; render();});
+    $('#bb-show').addEventListener('click',()=>{st.masked=false; render();});
+    $('#bb-rand').addEventListener('click',()=>{
+      $('#bb-u').value=String(pick([5,9,12,24])); $('#bb-r').value=rStr(pick([1000,2200,4700,10000,22000,47000,100000]));
+      $('#bb-c').value=rStr(pick([1e-6,2.2e-6,4.7e-6,10e-6,22e-6,47e-6,100e-6,220e-6,470e-6]));
+      $('#bb-t').value=String(pick([0.5,1,2,3]));
+      st.masked=$('#bb-exo').checked; render();
+    });
+    render();
+  })();
+
+  /* ---------- C : circuits oscillants ---------- */
+  (function(){
+    const st={mont:'serie',masked:false};
+    $('#oc-fields').innerHTML=fieldHTML('oc-u','Tension efficace U','V','10')+fieldHTML('oc-f','Fréquence f','Hz','100')+fieldHTML('oc-r','Résistance R','Ω','10')+fieldHTML('oc-l','Inductance L','H','100m')+fieldHTML('oc-c','Capacité C','F','10µ');
+    segBind('oc-mont',v=>{st.mont=v; $('#oc-r').value=v==='serie'?'10':'1k'; st.masked=$('#oc-exo').checked; render();});
+    function calc(U,f,R,L,C){
+      const w=2*Math.PI*f, XL=w*L, XC=1/(w*C), f0=1/(2*Math.PI*Math.sqrt(L*C)), XL0=2*Math.PI*f0*L;
+      if(st.mont==='serie'){const X=XL-XC, Z=Math.hypot(R,X), I=U/Z; return {XL,XC,f0,XL0,Z,I,UR:R*I,UL:XL*I,UC:XC*I,phi:Math.atan2(X,R),cos:R/Z,Qf:XL0/R};}
+      const IR=U/R, IL=U/XL, IC=U/XC, I=Math.hypot(IR,IC-IL); return {XL,XC,f0,XL0,IR,IL,IC,I,Z:U/I,phi:Math.atan2(IL-IC,IR),cos:IR/I,Qf:R/XL0};
+    }
+    function schema(U,f,R,L,C,r,M){
+      const H=(x,u)=>M?'?':fmt(x,u); let s='';
+      if(st.mont==='serie'){
+        const L0=90,T=60,B=200,cy=130,xe=540;
+        s+=S.wire([[L0,cy-17],[L0,T],[xe,T],[xe,B],[L0,B],[L0,cy+17]])+acSrc(L0,cy)+S.t(L0-26,cy+4,'U = '+fmt(U,'V'),'tv','end')+S.t(L0+26,cy+4,'f = '+fmt(f,'Hz'),'tm','start');
+        s+=S.resH(200,T)+S.t(200,T-16,'R = '+fmt(R,'Ω'),'tn')+S.t(200,T+30,S.lab('U','R',' = '+H(r.UR,'V')),'tv');
+        s+=coilH(320,T)+S.t(320,T-16,'L = '+fmt(L,'H'),'tn')+S.t(320,T+30,S.lab('U','L',' = '+H(r.UL,'V')),'tv');
+        s+=capH(440,T)+S.t(440,T-18,'C = '+fmt(C,'F'),'tn')+S.t(440,T+30,S.lab('U','C',' = '+H(r.UC,'V')),'tv');
+        s+=S.arrow(xe,cy,'d')+S.t(xe-12,cy+4,'I = '+H(r.I,'A'),'ti','end');
+        return S.wrap(620,230,s,'Circuit RLC série');
+      }
+      const L0=90,T=60,B=210,cy=135,xs=[230,360,490];
+      s+=S.wire([[L0,cy-17],[L0,T],[490,T]])+S.wire([[L0,cy+17],[L0,B],[490,B]])+acSrc(L0,cy)+S.t(L0-26,cy+4,'U = '+fmt(U,'V'),'tv','end')+S.t(L0+26,cy+4,'f = '+fmt(f,'Hz'),'tm','start');
+      xs.forEach((x,k)=>{s+=S.wire([[x,T],[x,B]]); if(k<2) s+=S.dot(x,T)+S.dot(x,B);});
+      s+=S.resV(230,cy)+S.t(246,cy-4,'R','tn','start')+S.t(246,cy+11,fmt(R,'Ω'),'','start');
+      s+=coilV(360,cy)+S.t(376,cy-4,'L','tn','start')+S.t(376,cy+11,fmt(L,'H'),'','start');
+      s+=capV(490,cy)+S.t(510,cy-4,'C','tn','start')+S.t(510,cy+11,fmt(C,'F'),'','start');
+      [['R',230,r.IR],['L',360,r.IL],['C',490,r.IC]].forEach(([n,x,v])=>{s+=S.arrow(x,T+24,'d')+S.t(x+12,T+28,S.lab('I',n,' = '+H(v,'A')),'ti','start');});
+      s+=S.arrow(160,T,'r')+S.t(160,T-12,'I = '+H(r.I,'A'),'ti');
+      return S.wrap(640,240,s,'Circuit RLC parallèle');
+    }
+    function render(){
+      const ser=st.mont==='serie', M=st.masked; $('#oc-reveal').hidden=!M; $('#oc-figs').hidden=M;
+      const U=readField('oc-u'),f=readField('oc-f'),R=readField('oc-r'),L=readField('oc-l'),C=readField('oc-c');
+      if(![U,f,R,L,C].every(x=>x>0)){$('#oc-steps').innerHTML=NOTE_BAD; return;}
+      const r=calc(U,f,R,L,C), ang=r.phi*180/Math.PI, nat=Math.abs(ang)<0.5?'res':ang>0?'ind':'cap';
+      $('#oc-fs').value=String(Math.max(-1,Math.min(1,Math.log10(f/r.f0))));
+      $('#oc-svg').innerHTML=schema(U,f,R,L,C,r,M);
+      const pill=$('#oc-state');
+      if(M){pill.className='pill'; pill.textContent='?'; $('#oc-txt').innerHTML=`f = ${fmt(f,'Hz')}. Le circuit est-il inductif, capacitif ou à la résonance ?`;}
+      else{
+        const P={res:['sat','Résonance'],ind:['lin','Inductif'],cap:['off','Capacitif']}[nat]; pill.className='pill '+P[0]; pill.textContent=P[1];
+        $('#oc-txt').innerHTML=`f = ${fmt(f,'Hz')} · f<sub>0</sub> = ${fmt(r.f0,'Hz')}. `+(nat==='res'
+          ?(ser?`X<sub>L</sub> = X<sub>C</sub> : Z = R est minimale, le courant est maximal. U<sub>L</sub> et U<sub>C</sub> valent Q·U = ${fmt(r.Qf*U,'V')} : surtension.`:`I<sub>L</sub> = I<sub>C</sub> : Z = R est maximale, le courant de ligne est minimal. Dans L et C circule Q·I = ${fmt(r.Qf*r.I,'A')} : surintensité.`)
+          :nat==='ind'?`Le circuit est inductif : la tension est en avance de ${deg(ang)} sur le courant.`:`Le circuit est capacitif : la tension est en retard de ${deg(-ang)} sur le courant.`);
+        $('#oc-fresnel').innerHTML=ser
+          ?fresnel([{x:r.UR,y:0,label:S.lab('U','R'),color:'var(--ok)'},{x:0,y:r.UL,label:S.lab('U','L'),color:'var(--accent)'},{x:0,y:-r.UC,label:S.lab('U','C'),color:'var(--off)',off:12}],{label:'U',color:'var(--volt)'},{label:'I',color:'var(--amp)'},'Diagramme de Fresnel (tensions)')
+          :fresnel([{x:r.IR,y:0,label:S.lab('I','R'),color:'var(--ok)'},{x:0,y:r.IC,label:S.lab('I','C'),color:'var(--off)'},{x:0,y:-r.IL,label:S.lab('I','L'),color:'var(--accent)',off:12}],{label:'I',color:'var(--amp)'},{label:'U',color:'var(--volt)'},'Diagramme de Fresnel (courants)');
+        const xMax=Math.max(3*r.f0,1.25*f), pts=[];
+        for(let k=1;k<=400;k++){const ff=xMax*k/400, q=calc(U,ff,R,L,C); pts.push([ff,ser?q.I:q.Z]);}
+        const yMax=(ser?U/R:R)*1.15;
+        $('#oc-chart').innerHTML=chart({id:'oc',W:440,H:270,x:[0,xMax],y:[0,yMax],xTicks:ticks(0,xMax,5),xFmt:v=>fmt(v,'Hz'),yTicks:ticks(0,yMax,4),yFmt:v=>fmt(v,ser?'A':'Ω'),
+          vlines:[{x:r.f0,label:S.lab('f','0'),color:'var(--ok)'}],series:[{pts,color:ser?'var(--amp)':'var(--accent)',label:ser?'Courant I(f) : maximal à f₀':'Impédance Z(f) : maximale à f₀',lw:300}],
+          marks:[{x:f,y:ser?r.I:r.Z}],legend:true,xTitle:'f',label:'Courbe de résonance'});
+      }
+      const Q=(x,u)=>M?qq:fmt(x,u);
+      $('#oc-sum').innerHTML=stat('X<sub>L</sub>',Q(r.XL,'Ω'))+stat('X<sub>C</sub>',Q(r.XC,'Ω'))+
+        (ser?'':stat('I<sub>R</sub>',Q(r.IR,'A'),'i')+stat('I<sub>L</sub>',Q(r.IL,'A'),'i')+stat('I<sub>C</sub>',Q(r.IC,'A'),'i'))+
+        stat('Impédance Z',Q(r.Z,'Ω'))+stat(ser?'Courant I':'Courant total I',Q(r.I,'A'),'i')+stat('Déphasage φ',M?qq:deg(ang))+stat('cos φ',M?qq:n3(r.cos))+stat('Résonance f<sub>0</sub>',Q(r.f0,'Hz'))+stat('Facteur de qualité Q',M?qq:n3(r.Qf));
+      if(M){$('#oc-steps').innerHTML=NOTE_HIDDEN; return;}
+      const s=[];
+      s.push(step([`X_L=2\\pi\\cdot f\\cdot L=2\\pi\\cdot ${tv(f,'Hz')}\\cdot ${tv(L,'H')}=${tr(r.XL,'Ω')}`,`X_C=\\dfrac{1}{2\\pi\\cdot f\\cdot C}=\\dfrac{1}{2\\pi\\cdot ${tv(f,'Hz')}\\cdot ${tv(C,'F')}}=${tr(r.XC,'Ω')}`],'Réactances : X<sub>L</sub> augmente avec la fréquence, X<sub>C</sub> diminue.'));
+      const phNote=nat==='res'?'φ = 0 : résonance, tension et courant sont en phase.':nat==='ind'?'φ positif : circuit inductif, la tension est en avance sur le courant.':'φ négatif : circuit capacitif, la tension est en retard sur le courant.';
+      if(ser){
+        s.push(step(`Z=\\sqrt{R^2+(X_L-X_C)^2}=\\sqrt{(${tv(R,'Ω')})^2+(${tv(r.XL,'Ω')}-${tv(r.XC,'Ω')})^2}=${tr(r.Z,'Ω')}`,'Impédance : R et X ne s’additionnent pas directement, on passe par le triangle des impédances.'));
+        s.push(step(`I=\\dfrac{U}{Z}=\\dfrac{${tv(U,'V')}}{${tv(r.Z,'Ω')}}=${tr(r.I,'A')}`,'Même courant dans R, L et C (montage série).'));
+        s.push(step([`U_R=R\\cdot I=${tv(R,'Ω')}\\cdot ${tv(r.I,'A')}=${tr(r.UR,'V')}`,`U_L=X_L\\cdot I=${tv(r.XL,'Ω')}\\cdot ${tv(r.I,'A')}=${tr(r.UL,'V')}`,`U_C=X_C\\cdot I=${tv(r.XC,'Ω')}\\cdot ${tv(r.I,'A')}=${tr(r.UC,'V')}`]));
+        s.push(step([`\\cos\\varphi=\\dfrac{R}{Z}=\\dfrac{${tv(R,'Ω')}}{${tv(r.Z,'Ω')}}=${rT(n3T(r.cos))}`,`\\varphi=\\arctan\\dfrac{X_L-X_C}{R}=${rT(tdeg(ang))}`],phNote));
+        s.push(step(`\\sqrt{U_R^2+(U_L-U_C)^2}=\\sqrt{(${tv(r.UR,'V')})^2+(${tv(r.UL,'V')}-${tv(r.UC,'V')})^2}=${tv(U,'V')}=U`,OK+` Les tensions s’additionnent avec Fresnel. Additionnées simplement, elles donneraient ${fmt(r.UR+r.UL+r.UC,'V')}.`));
+        s.push(step([`f_0=\\dfrac{1}{2\\pi\\sqrt{L\\cdot C}}=\\dfrac{1}{2\\pi\\sqrt{${tv(L,'H')}\\cdot ${tv(C,'F')}}}=${tr(r.f0,'Hz')}`,`Q=\\dfrac{X_{L0}}{R}=\\dfrac{${tv(r.XL0,'Ω')}}{${tv(R,'Ω')}}=${rT(n3T(r.Qf))}`],`À la résonance, Z = R et I = U/R = ${fmt(U/R,'A')}. U<sub>L</sub> et U<sub>C</sub> valent alors Q·U = ${fmt(r.Qf*U,'V')} : c’est la surtension.`));
+      } else {
+        s.push(step([`I_R=\\dfrac{U}{R}=\\dfrac{${tv(U,'V')}}{${tv(R,'Ω')}}=${tr(r.IR,'A')}`,`I_L=\\dfrac{U}{X_L}=\\dfrac{${tv(U,'V')}}{${tv(r.XL,'Ω')}}=${tr(r.IL,'A')}`,`I_C=\\dfrac{U}{X_C}=\\dfrac{${tv(U,'V')}}{${tv(r.XC,'Ω')}}=${tr(r.IC,'A')}`],'Chaque branche reçoit toute la tension U.'));
+        s.push(step(`I=\\sqrt{I_R^2+(I_C-I_L)^2}=\\sqrt{(${tv(r.IR,'A')})^2+(${tv(r.IC,'A')}-${tv(r.IL,'A')})^2}=${tr(r.I,'A')}`,`Les courants s’additionnent avec Fresnel. Additionnés simplement, ils donneraient ${fmt(r.IR+r.IL+r.IC,'A')}.`));
+        s.push(step(`Z=\\dfrac{U}{I}=\\dfrac{${tv(U,'V')}}{${tv(r.I,'A')}}=${tr(r.Z,'Ω')}`));
+        s.push(step([`\\cos\\varphi=\\dfrac{I_R}{I}=\\dfrac{${tv(r.IR,'A')}}{${tv(r.I,'A')}}=${rT(n3T(r.cos))}`,`\\varphi=\\arctan\\dfrac{I_L-I_C}{I_R}=${rT(tdeg(ang))}`],phNote));
+        s.push(step([`f_0=\\dfrac{1}{2\\pi\\sqrt{L\\cdot C}}=\\dfrac{1}{2\\pi\\sqrt{${tv(L,'H')}\\cdot ${tv(C,'F')}}}=${tr(r.f0,'Hz')}`,`Q=\\dfrac{R}{X_{L0}}=\\dfrac{${tv(R,'Ω')}}{${tv(r.XL0,'Ω')}}=${rT(n3T(r.Qf))}`],`À la résonance, I<sub>L</sub> = I<sub>C</sub> : le courant de ligne est minimal (I = U/R = ${fmt(U/R,'A')}) et Z = R est maximale. Dans L et C circule Q·I = ${fmt(r.Qf*U/R,'A')} : c’est la surintensité.`));
+      }
+      $('#oc-steps').innerHTML=s.join('');
+    }
+    $('#oc-fields').addEventListener('input',render);
+    $('#oc-fs').addEventListener('input',()=>{const L=readField('oc-l'),C=readField('oc-c'); if(!(L>0&&C>0)) return; const f0=1/(2*Math.PI*Math.sqrt(L*C)); $('#oc-f').value=n3(f0*Math.pow(10,parseFloat($('#oc-fs').value))).replace(',','.'); render();});
+    $('#oc-f0').addEventListener('click',()=>{const L=readField('oc-l'),C=readField('oc-c'); if(!(L>0&&C>0)) return; $('#oc-f').value=String(Number((1/(2*Math.PI*Math.sqrt(L*C))).toPrecision(4))); render();});
+    $('#oc-exo').addEventListener('change',e=>{st.masked=e.target.checked; render();});
+    $('#oc-show').addEventListener('click',()=>{st.masked=false; render();});
+    $('#oc-rand').addEventListener('click',()=>{
+      const L=pick([0.01,0.022,0.047,0.1,0.22]), C=pick([1e-6,2.2e-6,4.7e-6,10e-6,22e-6]), f0=1/(2*Math.PI*Math.sqrt(L*C));
+      $('#oc-u').value=String(pick([5,10,12,24])); $('#oc-l').value=rStr(L); $('#oc-c').value=rStr(C);
+      $('#oc-r').value=rStr(st.mont==='serie'?pick([10,22,47,100]):pick([470,1000,2200,4700]));
+      $('#oc-f').value=String(Math.round(f0*pick([0.5,0.8,1.25,2])));
+      st.masked=$('#oc-exo').checked; render();
+    });
+    render();
+  })();
+
+  /* ---------- D : puissance et cos φ ---------- */
+  (function(){
+    const st={net:'mono',known:'P',nat:'ind',masked:false};
+    $('#dd-fields').innerHTML=fieldHTML('dd-u','Tension mesurée U','V','230')+fieldHTML('dd-i','Courant mesuré I','A','5')+fieldHTML('dd-p','Puissance active mesurée P (wattmètre)','W','920')+fieldHTML('dd-cos','Facteur de puissance cos φ','','0,8');
+    segBind('dd-net',v=>{st.net=v; const U=v==='tri'?400:230; $('#dd-u').value=String(U); const I=readField('dd-i'); if(I>0) $('#dd-p').value=String(Math.round((v==='tri'?Math.sqrt(3):1)*U*I*0.8)); st.masked=$('#dd-exo').checked; render();});
+    segBind('dd-known',v=>{st.known=v; render();});
+    segBind('dd-nat',v=>{st.nat=v; render();});
+    function schema(U,I,P,M,knownP){
+      let s='';
+      if(st.net==='mono'){
+        const yL=60,yN=170;
+        s+=S.wire([[64,yL],[520,yL]])+S.wire([[64,yN],[520,yN]]);
+        s+=`<circle cx="60" cy="${yL}" r="4" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/><circle cx="60" cy="${yN}" r="4" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/>`+S.t(48,yL+4,'L','tn','end')+S.t(48,yN+4,'N','tn','end');
+        s+=meter(170,yL,'A')+S.t(170,yL-22,'I = '+fmt(I,'A'),'ti');
+        s+=`<line x1="290" y1="${yL+14}" x2="290" y2="${yN}" stroke="var(--muted)" stroke-dasharray="4 3" stroke-width="1.5"/>`+S.dot(290,yN)+meter(290,yL,'W')+S.t(290,yL-22,'P = '+(knownP?fmt(P,'W'):(M?'?':fmt(P,'W'))),'tn');
+        s+=S.wire([[410,yL],[410,yN]])+S.dot(410,yL)+S.dot(410,yN)+meter(410,(yL+yN)/2,'V')+S.t(430,(yL+yN)/2+4,'U = '+fmt(U,'V'),'tv','start');
+        s+=`<rect class="res" x="520" y="${yL-20}" width="80" height="${yN-yL+40}" rx="6"/>`+S.t(560,(yL+yN)/2-4,'Charge','tn')+S.t(560,(yL+yN)/2+13,st.nat==='ind'?'inductive':'capacitive','tm');
+        return S.wrap(640,215,s,'Circuit de mesure en monophasé : ampèremètre, wattmètre et voltmètre');
+      }
+      const ys=[50,95,140];
+      ys.forEach((y,k)=>{s+=S.wire([[64,y],[500,y]])+`<circle cx="60" cy="${y}" r="4" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/>`+S.t(48,y+4,'L'+(k+1),'tn','end');});
+      s+=meter(170,ys[0],'A')+S.t(170,ys[0]-22,'I = '+fmt(I,'A'),'ti');
+      s+=`<rect class="res" x="262" y="34" width="56" height="122" rx="4"/>`+S.t(290,92,'W','tn')+S.t(290,108,'3~','tm')+S.t(290,172,'P = '+(knownP?fmt(P,'W'):(M?'?':fmt(P,'W'))),'tn');
+      s+=S.wire([[410,ys[0]],[410,ys[1]]])+S.dot(410,ys[0])+S.dot(410,ys[1])+meter(410,(ys[0]+ys[1])/2,'V')+S.t(410,28,'U = '+fmt(U,'V')+' (entre L1 et L2)','tv');
+      s+=`<rect class="res" x="500" y="28" width="90" height="134" rx="6"/>`+S.t(545,92,'M','tn')+S.t(545,108,'3~','tm');
+      return S.wrap(640,190,s,'Circuit de mesure en triphasé : ampèremètre, wattmètre triphasé et voltmètre');
+    }
+    function render(){
+      const tri=st.net==='tri', M=st.masked, knownP=st.known==='P', k=tri?Math.sqrt(3):1;
+      $('#dd-p').closest('.field').hidden=!knownP; $('#dd-cos').closest('.field').hidden=knownP;
+      $('#dd-u').closest('.field').querySelector('.flabel').textContent=tri?'Tension mesurée U (entre phases)':'Tension mesurée U';
+      $('#dd-i').closest('.field').querySelector('.flabel').textContent=tri?'Courant de ligne mesuré I':'Courant mesuré I';
+      $('#dd-p').closest('.field').querySelector('.flabel').textContent=tri?'Puissance active mesurée P (wattmètre triphasé)':'Puissance active mesurée P (wattmètre)';
+      $('#dd-reveal').hidden=!M; const msg=$('#dd-msg'); msg.textContent='';
+      const U=readField('dd-u'), I=readField('dd-i');
+      let P,cos;
+      if(knownP){P=readField('dd-p');} else {cos=readField('dd-cos');}
+      if(!(U>0&&I>0)||(knownP?!(P>0):!(cos>0))){$('#dd-steps').innerHTML=NOTE_BAD; return;}
+      const S0=k*U*I;
+      if(knownP) cos=P/S0; else { if(cos>1){msg.textContent='cos φ est compris entre 0 et 1.'; $('#dd-steps').innerHTML=NOTE_BAD; return;} P=S0*cos; }
+      $('#dd-svg').innerHTML=schema(U,I,P,M,knownP);
+      if(cos>1+1e-9){
+        msg.textContent=`Mesures incohérentes : P = ${fmt(P,'W')} est plus grande que S = ${tri?'√3·':''}U·I = ${fmt(S0,'VA')}. Vérifie les mesures ou le branchement du wattmètre.`;
+        $('#dd-box').hidden=true; $('#dd-figs').hidden=true; $('#dd-chart-p').hidden=true; $('#dd-sum').innerHTML='';
+        $('#dd-steps').innerHTML=step([`S=${tri?'\\sqrt{3}\\cdot ':''}U\\cdot I=${tr(S0,'VA')}`,`\\dfrac{P}{S}=${n3T(cos)}>1`],'Impossible : la puissance active ne peut pas dépasser la puissance apparente.');
+        return;
+      }
+      $('#dd-box').hidden=M; $('#dd-figs').hidden=M; $('#dd-chart-p').hidden=M;
+      const phi=Math.acos(Math.min(1,cos)), Qv=S0*Math.sin(phi), sg=st.nat==='ind'?1:-1, ang=phi*180/Math.PI;
+      const pill=$('#dd-state'); pill.className='pill '+(cos>=0.9?'sat':'lin'); pill.textContent='cos φ = '+n3(cos);
+      $('#dd-txt').innerHTML=`Le réseau fournit S = ${fmt(S0,'VA')} pour P = ${fmt(P,'W')} réellement utilisés. `+(st.nat==='ind'?'Charge inductive : le courant est en retard sur la tension.':'Charge capacitive : le courant est en avance sur la tension.')+' Plus cos φ est petit, plus le courant est grand pour la même puissance utile.'+(tri?' En triphasé équilibré, la puissance totale instantanée est constante.':'');
+      if(!M){
+        $('#dd-tri').innerHTML=fresnel([{x:P,y:0,label:'P = '+fmt(P,'W'),color:'var(--ok)'},{x:0,y:sg*Qv,label:'Q = '+fmt(Qv,'var'),color:'var(--accent)'}],{label:'S = '+fmt(S0,'VA'),color:'var(--volt)'},null,'Triangle des puissances');
+        const T=0.02, w=2*Math.PI*50, ps=sg*phi, pu=[],pi=[];
+        for(let j=0;j<=400;j++){const t=2*T*j/400; pu.push([t,Math.sin(w*t)]); pi.push([t,Math.sin(w*t-ps)]);}
+        $('#dd-chart-ui').innerHTML=chart({id:'ddui',W:440,H:270,x:[0,2*T],y:[-1.3,1.3],xTicks:[0,1,2,3,4].map(j=>j*T/2),xFmt:v=>fmt(v,'s'),yTicks:[-1,0,1],yFmt:v=>v===0?'0':v>0?'max':'−max',
+          series:[{pts:pu,color:'var(--volt)',label:'u'+(tri?' (phase 1)':''),lw:110},{pts:pi,color:'var(--amp)',label:'i '+(st.nat==='ind'?'en retard':'en avance')+' de '+deg(ang),lw:200}],legend:true,xTitle:'t (50 Hz, échelles relatives)',label:'Tension et courant déphasés'});
+        const pp=[]; let yMin,yMax,ser;
+        if(!tri){for(let j=0;j<=400;j++){const t=2*T*j/400; pp.push([t,S0*(cos-Math.cos(2*w*t-ps))]);} yMin=Math.min(0,S0*(cos-1))*1.12; yMax=S0*(cos+1)*1.12;
+          ser=[{pts:pp,color:'var(--accent)',label:'p(t) = u·i',lw:130}];}
+        else{const ph=[0,1,2].map(n=>{const a=[]; for(let j=0;j<=400;j++){const t=2*T*j/400; a.push([t,S0/3*(cos-Math.cos(2*w*t-ps-n*4*Math.PI/3))]);} return a;});
+          const tot=ph[0].map((p,j)=>[p[0],p[1]+ph[1][j][1]+ph[2][j][1]]); yMin=Math.min(0,S0/3*(cos-1))*1.12; yMax=Math.max(P,S0/3*(cos+1))*1.15;
+          ser=[{pts:ph[0],color:'var(--muted)',w:1.4,dash:'4 3',label:'p de chaque phase',lw:160},{pts:ph[1],color:'var(--muted)',w:1.4,dash:'4 3'},{pts:ph[2],color:'var(--muted)',w:1.4,dash:'4 3'},{pts:tot,color:'var(--accent)',label:'p totale (constante)',lw:160}];}
+        $('#dd-chart-p').innerHTML=chart({id:'ddp',H:250,x:[0,2*T],y:[yMin,yMax],xTicks:[0,1,2,3,4].map(j=>j*T/2),xFmt:v=>fmt(v,'s'),yTicks:ticks(yMin,yMax,4),yFmt:v=>fmt(v,'W'),
+          hlines:[{y:P,color:'var(--amp)',label:'P = '+fmt(P,'W')+(tri?'':' = moyenne de p(t)'),pos:'end',dash:'8 4'}],series:ser,legend:true,xTitle:'t',label:'Puissance instantanée'});
+      }
+      const Q=(x,u)=>M?qq:fmt(x,u);
+      $('#dd-sum').innerHTML=stat('Puissance apparente S',Q(S0,'VA'))+stat('Puissance active P',knownP?fmt(P,'W'):Q(P,'W'))+stat('Puissance réactive Q',Q(Qv,'var'))+stat('cos φ',knownP?(M?qq:n3(cos)):n3(cos))+stat('Déphasage φ',M?qq:deg(ang));
+      if(M){$('#dd-steps').innerHTML=NOTE_HIDDEN; return;}
+      const kT=tri?'\\sqrt{3}\\cdot ':'', s=[];
+      s.push(step(`S=${kT}U\\cdot I=${kT}${tv(U,'V')}\\cdot ${tv(I,'A')}=${tr(S0,'VA')}`,'Puissance apparente : ce que le réseau doit fournir en tension et en courant'+(tri?' (U entre phases, I courant de ligne).':'.')));
+      if(knownP) s.push(step(`\\cos\\varphi=\\dfrac{P}{S}=\\dfrac{${tv(P,'W')}}{${tv(S0,'VA')}}=${rT(n3T(cos))}`,'Le wattmètre mesure la puissance active, celle qui produit un travail ou de la chaleur.'));
+      else s.push(step(`P=${kT}U\\cdot I\\cdot\\cos\\varphi=${kT}${tv(U,'V')}\\cdot ${tv(I,'A')}\\cdot ${tn(cos)}=${tr(P,'W')}`,'Puissance active calculée à partir des mesures de U et de I.'));
+      s.push(step(`\\varphi=\\arccos(${n3T(cos)})=${rT(tdeg(ang))}`,st.nat==='ind'?'Charge inductive (moteur, bobine) : le courant est en retard sur la tension.':'Charge capacitive : le courant est en avance sur la tension.'));
+      s.push(step(`Q=S\\cdot\\sin\\varphi=${tv(S0,'VA')}\\cdot\\sin(${tdeg(ang)})=${tr(Qv,'var')}`,'Puissance réactive : échangée en va-et-vient entre le réseau et la charge, sans produire de travail.'));
+      s.push(step(`\\sqrt{P^2+Q^2}=\\sqrt{(${tv(P,'W')})^2+(${tv(Qv,'var')})^2}=${tv(Math.hypot(P,Qv),'VA')}=S`,OK+' Contrôle de cohérence avec le triangle des puissances.'));
+      $('#dd-steps').innerHTML=s.join('');
+    }
+    $('#dd-fields').addEventListener('input',render);
+    $('#dd-exo').addEventListener('change',e=>{st.masked=e.target.checked; render();});
+    $('#dd-show').addEventListener('click',()=>{st.masked=false; render();});
+    $('#dd-rand').addEventListener('click',()=>{
+      const tri=st.net==='tri', U=tri?400:230, I=pick([2,3,5,8,10,16,25]), c=pick([0.6,0.7,0.75,0.8,0.85,0.9,0.95]);
+      $('#dd-u').value=String(U); $('#dd-i').value=String(I); $('#dd-cos').value=String(c).replace('.',',');
+      $('#dd-p').value=String(Math.round((tri?Math.sqrt(3):1)*U*I*c));
+      st.masked=$('#dd-exo').checked; render();
+    });
+    render();
+  })();
+
+  showMod('A');
 })();
 
 /* =====================================================================
