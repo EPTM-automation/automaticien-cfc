@@ -3235,7 +3235,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     const mx=(x+bx)/2, my=(y2+by)/2;
     if(d.type==='btn') s+=`<line x1="${mx}" y1="${my}" x2="${x-26}" y2="${my}" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="3 2"/><path d="M${x-26} ${my-6} h-5 v12 h5" fill="none" stroke="var(--muted)" stroke-width="1.6"/>`;
     if(d.type==='trip') s+=`<line x1="${mx}" y1="${my}" x2="${x-18}" y2="${my}" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="3 2"/><path d="M${x-18} ${my} h-3 v-7 h-7 v7 h-3" fill="none" stroke="var(--muted)" stroke-width="1.6"/>`;
-    if(it.timed){const ax=mx+(nf?12:-12); s+=`<line x1="${mx}" y1="${my-2.5}" x2="${ax}" y2="${my-2.5}" stroke="var(--wire)" stroke-width="1.4"/><line x1="${mx}" y1="${my+2.5}" x2="${ax}" y2="${my+2.5}" stroke="var(--wire)" stroke-width="1.4"/><path d="M${ax} ${my-7} A7 7 0 0 ${nf?1:0} ${ax} ${my+7}" fill="none" stroke="var(--wire)" stroke-width="1.6"/>`;}
+    if(it.timed){const dr=nf?1:-1, ax=mx+dr*12.5, xc=mx+dr*19; s+=`<line x1="${mx}" y1="${my-2.5}" x2="${ax}" y2="${my-2.5}" stroke="var(--wire)" stroke-width="1.4"/><line x1="${mx}" y1="${my+2.5}" x2="${ax}" y2="${my+2.5}" stroke="var(--wire)" stroke-width="1.4"/><path d="M${xc} ${my-7} A7 7 0 0 ${nf?0:1} ${xc} ${my+7}" fill="none" stroke="var(--wire)" stroke-width="1.6"/>`;}
     const [t1,t2]=it.term.split('-');
     s+=S.t(x+13,y1+4,t1,'tm','start')+S.t(x+13,y2+4,t2,'tm','start');
     s+=S.t(x-(d.type==='btn'||d.type==='trip'?38:(it.timed&&!nf?32:16)),cy+4,'-'+it.dev,'tn','end');
