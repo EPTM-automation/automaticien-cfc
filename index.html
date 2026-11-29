@@ -88,7 +88,10 @@ h2{font-size:clamp(21px,2.6vw,26px);font-weight:800;letter-spacing:-.01em}
 .finput{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
 .finput:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 .finput input,.finput select{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font-family:var(--f-mono);font-size:15px;padding:8px 10px;outline:none}
-.finput select{font-family:var(--f-body);font-size:14px;cursor:pointer}
+.finput select{font-family:var(--f-body);font-size:14px;cursor:pointer;background-color:var(--surface-2)}
+/* liste déroulante ouverte : mêmes couleurs que le site (sinon fond blanc et texte clair en thème sombre) */
+select option,select optgroup{background-color:var(--surface);color:var(--ink)}
+select option:checked{background-color:var(--accent-soft);color:var(--ink)}
 .unit{padding:0 10px;color:var(--muted);font-family:var(--f-mono);font-size:14px}
 .field.bad .finput{border-color:var(--bad)}
 .field.bad .flabel::after{content:" · valeur illisible";color:var(--bad);font-weight:400}
