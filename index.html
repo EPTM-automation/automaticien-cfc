@@ -766,13 +766,20 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <section class="tool" data-tool="led" hidden>
   <div class="tool-head">
     <h2>Résistance série d’une LED</h2>
-    <p class="lead">Une LED se commande en courant. La résistance en série absorbe la tension en trop et limite le courant.</p>
+    <p class="lead">Une LED se commande en courant. La résistance en série absorbe la tension en trop et limite le courant. En alternatif, la LED ne conduit que pendant les alternances positives.</p>
   </div>
   <div class="tool-grid">
     <div class="panel">
+      <h3 class="ph">Alimentation</h3>
+      <div class="seg" id="led-src" role="group" aria-label="Type d’alimentation">
+        <button class="btn" type="button" data-v="dc" aria-pressed="true">Continue (DC)</button>
+        <button class="btn" type="button" data-v="ac" aria-pressed="false">Alternative (AC)</button>
+      </div>
+      <label class="check" id="led-protw" hidden><input type="checkbox" id="led-prot"> Diode de protection en antiparallèle</label>
       <h3 class="ph">Données</h3>
       <div class="fields" id="led-fields"></div>
-      <p class="hint">On prend la valeur E12 <strong>supérieure</strong> : le courant reste un peu sous I<sub>F</sub>, la LED est protégée.</p>
+      <p class="hint" id="led-hint-dc">On prend la valeur E12 <strong>supérieure</strong> : le courant reste un peu sous I<sub>F</sub>, la LED est protégée.</p>
+      <p class="hint" id="led-hint-ac" hidden>En alternatif, on dimensionne R pour le courant de <strong>crête</strong> : Î ≤ I<sub>F</sub>. Une LED supporte en général 5 V au plus en inverse : au-delà, il faut une diode de protection.</p>
       <div class="exo">
         <label class="check"><input type="checkbox" id="led-exo"> Mode exercice</label>
         <div class="row"><button class="btn" id="led-rand" type="button">Valeurs au hasard</button></div>
@@ -780,6 +787,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     </div>
     <div class="out">
       <figure class="schema" id="led-svg"></figure>
+      <figure class="schema" id="led-chart" hidden></figure>
       <div class="reveal" id="led-reveal" hidden><p>À toi : calcule R, choisis la valeur E12, puis le courant réel et la puissance de la résistance.</p><button class="btn primary" id="led-show" type="button">Afficher la solution</button></div>
       <p class="msg" id="led-msg"></p>
       <div class="summary" id="led-sum"></div>
@@ -2967,54 +2975,128 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
    LED
    ===================================================================== */
 (function(){
-  let masked=false, last=null, exo=null;
+  let masked=false, last=null, exo=null, src='dc', prot=false;
   const COL=[['rouge',2.0,'#ff3b30'],['orange',2.1,'#ff8a00'],['jaune',2.1,'#ffd400'],['verte',2.2,'#2fd158'],['bleue',3.1,'#2f7bff'],['blanche',3.2,'#f2f6ff']];
-  $('#led-fields').innerHTML=fieldHTML('led-u','Tension d’alimentation U','V','24')+
+  const URMAX=5, UFD=0.7; // tension inverse max typique d'une LED ; seuil de la diode de protection
+  $('#led-fields').innerHTML=fieldHTML('led-u','Tension d’alimentation U','V','24')+fieldHTML('led-f','Fréquence f','Hz','50')+
     `<label class="field" for="led-col"><span class="flabel">Couleur de la LED</span><span class="finput"><select id="led-col">${COL.map((c,i)=>`<option value="${i}">${c[0]} · ≈ ${String(c[1]).replace('.',',')} V</option>`).join('')}</select></span></label>`+
     fieldHTML('led-uf',sub('U','F')+' · tension de seuil (fiche technique)','V','2')+fieldHTML('led-if',sub('I','F')+' · courant souhaité','A','20m');
-  function render(){
-    const U=readField('led-u'), UF=readField('led-uf'), IF=readField('led-if'); const col=COL[+$('#led-col').value];
-    const msg=$('#led-msg'); msg.textContent='';
-    if(!(U>0&&UF>0&&IF>0)){msg.textContent='Une valeur est vide ou illisible.';return;}
-    if(U<=UF){msg.textContent='La tension d’alimentation doit être plus grande que la tension de seuil de la LED.';return;}
-    if(IF>0.05) msg.textContent='Attention : une LED standard (5 mm) supporte en général 20 mA au plus. Vérifie la fiche technique.';
-    const R=(U-UF)/IF, Rn=eSerie(R,'up'), I=(U-UF)/Rn, PR=Rn*I*I, PL=UF*I; last={U,UF,IF,R,Rn,I,col:col[0]};
-    const rating=[0.125,0.25,0.5,1,2,5,10].find(x=>x>=2*PR)||NaN;
-    const rTxt={0.125:'1/8 W',0.25:'1/4 W',0.5:'1/2 W'}[rating]||fmt(rating,'W');
-    const M=masked, q='<span class="q">?</span>', Q=(x,u)=>M?q:fmt(x,u), H=(x,u)=>M?'?':fmt(x,u);
-    $('#led-reveal').hidden=!M||!!(exo&&exo.on);
-    $('#led-sum').innerHTML=`<div class="stat"><div class="k">R calculée</div><div class="v">${Q(R,'Ω')}</div></div><div class="stat"><div class="k">R en E12</div><div class="v">${Q(Rn,'Ω')}</div></div><div class="stat i"><div class="k">Courant réel</div><div class="v">${Q(I,'A')}</div></div><div class="stat"><div class="k">Résistance à choisir</div><div class="v">${M?q:rTxt}</div></div>`;
-    $('#led-steps').innerHTML=M?'<li><span class="note">Les étapes s’affichent avec la solution.</span></li>':[
-      step(`U_R=U-U_F=${tv(U,'V')}-${tv(UF,'V')}=${tr(U-UF,'V')}`,'Tension que la résistance doit absorber.'),
-      step(`R=\\dfrac{U_R}{I_F}=\\dfrac{${tv(U-UF,'V')}}{${tv(IF,'A')}}=${tr(R,'Ω')}`),
-      step([`\\text{Valeur E12 supérieure : }${tr(Rn,'Ω')}`,`I=\\dfrac{U_R}{R}=\\dfrac{${tv(U-UF,'V')}}{${tv(Rn,'Ω')}}=${tr(I,'A')}`]),
-      step(`P_R=R\\cdot I^2=${tv(Rn,'Ω')}\\cdot (${tv(I,'A')})^2=${tr(PR,'W')}`,`Avec une marge ×2, on choisit une résistance de ${rTxt}.${U>=12?' Sous 24 V, la résistance chauffe plus que la LED : c’est normal.':''}`),
-      step(`P_{LED}=U_F\\cdot I=${tv(UF,'V')}\\cdot ${tv(I,'A')}=${tr(PL,'W')}`)
-    ].join('');
-    // schéma
-    const L=90,Rr=470,T=60,B=200,cy=130,lum=M?0.6:Math.min(1,I/IF);
-    let s=`<defs><radialGradient id="ledg"><stop offset="0" stop-color="${col[2]}" stop-opacity=".9"/><stop offset="1" stop-color="${col[2]}" stop-opacity="0"/></radialGradient></defs>`;
-    s+=S.wire([[L,cy-6],[L,T],[Rr,T],[Rr,B],[L,B],[L,cy+6]])+S.battery(L,cy)+S.t(L-26,cy+4,'U = '+fmt(U,'V'),'tv','end');
-    s+=S.resH(260,T)+S.t(260,T-28,'R = '+H(Rn,'Ω'),'tn')+S.t(260,T+30,S.lab('U','R',' = '+H(U-UF,'V')),'tv');
-    s+=`<circle cx="${Rr}" cy="${cy}" r="40" fill="url(#ledg)" opacity="${lum.toFixed(2)}"/>`;
-    s+=`<polygon points="${Rr-13},${cy-11} ${Rr+13},${cy-11} ${Rr},${cy+11}" fill="${col[2]}" stroke="var(--wire)" stroke-width="2"/><line class="w" x1="${Rr-13}" y1="${cy+11}" x2="${Rr+13}" y2="${cy+11}"/>`;
+  const nice=x=>{const e=Math.pow(10,Math.floor(Math.log10(x)));const m=x/e;return (m<=1?1:m<=2?2:m<=5?5:10)*e;};
+  function tchart(ts,series,Tp){
+    const W=660,H=270,ml=58,mr=16,mt=34,mb=34,tMax=ts[ts.length-1];
+    const yMax=Math.max(1e-9,...series.flatMap(x=>x.data.map(Math.abs)))*1.12;
+    const X=t=>ml+t/tMax*(W-ml-mr), Y=y=>mt+(H-mt-mb)/2-(y/yMax)*(H-mt-mb)/2;
+    let s='';
+    for(let k=0;k<=8;k++){const t=k*Tp/4; s+=`<line class="grid" x1="${X(t).toFixed(1)}" y1="${mt}" x2="${X(t).toFixed(1)}" y2="${H-mb}"/>`; if(k%2===0) s+=S.t(X(t),H-mb+16,fmt(t,'s'),'tm');}
+    const stp=nice(yMax/2.2);
+    for(let y=-Math.floor(yMax/stp)*stp;y<=yMax+1e-9;y+=stp){s+=`<line class="grid" x1="${ml}" y1="${Y(y).toFixed(1)}" x2="${W-mr}" y2="${Y(y).toFixed(1)}"/>`+S.t(ml-6,Y(y)+4,fmt(Math.abs(y)<1e-12?0:y,'V'),'tm','end');}
+    s+=`<line class="axis" x1="${ml}" y1="${Y(0)}" x2="${W-mr}" y2="${Y(0)}"/><line class="axis" x1="${ml}" y1="${mt}" x2="${ml}" y2="${H-mb}"/>`;
+    let lx=ml;
+    series.forEach(x=>{
+      s+=`<polyline fill="none" stroke="${x.color}" stroke-width="${x.dash?1.5:2.4}" ${x.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round" points="${x.data.map((y,i)=>X(ts[i]).toFixed(1)+','+Y(y).toFixed(1)).join(' ')}"/>`;
+      s+=`<line x1="${lx}" y1="14" x2="${lx+22}" y2="14" stroke="${x.color}" stroke-width="2.4" ${x.dash?'stroke-dasharray="5 4"':''}/>`+S.t(lx+28,18,x.label,'tm','start');
+      lx+=x.w;
+    });
+    s+=S.t(W-mr,H-4,'t','tm','end');
+    return S.wrap(W,H,s,'Courbes en fonction du temps');
+  }
+  function schema(o){ // o : {ac,U,UF,col,Rn,I,M,lum,prot}
+    const L=90,Rr=470,T=60,B=200,cy=130,xp=Rr+80,W=o.ac&&o.prot?640:560, H=(x,u)=>o.M?'?':fmt(x,u), g=o.ac?17:6;
+    let s=`<defs><radialGradient id="ledg"><stop offset="0" stop-color="${o.col[2]}" stop-opacity=".9"/><stop offset="1" stop-color="${o.col[2]}" stop-opacity="0"/></radialGradient></defs>`;
+    s+=S.wire([[L,cy-g],[L,T],[Rr,T],[Rr,B],[L,B],[L,cy+g]]);
+    s+=o.ac?`<circle class="res" cx="${L}" cy="${cy}" r="17"/><path class="w" d="M${L-9} ${cy} q4.5 -8 9 0 t9 0"/>`:S.battery(L,cy);
+    s+=o.ac?S.t(L+26,cy+4,S.lab('U','eff',' = '+fmt(o.U,'V')),'tv','start'):S.t(L-26,cy+4,'U = '+fmt(o.U,'V'),'tv','end');
+    s+=S.resH(260,T)+S.t(260,T-28,'R = '+H(o.Rn,'Ω'),'tn')+S.t(260,T+30,o.ac?S.lab('u','R',' (courbe)'):S.lab('U','R',' = '+H(o.U-o.UF,'V')),'tv');
+    s+=`<circle cx="${Rr}" cy="${cy}" r="40" fill="url(#ledg)" opacity="${o.lum.toFixed(2)}"/>`;
+    s+=`<polygon points="${Rr-13},${cy-11} ${Rr+13},${cy-11} ${Rr},${cy+11}" fill="${o.col[2]}" stroke="var(--wire)" stroke-width="2"/><line class="w" x1="${Rr-13}" y1="${cy+11}" x2="${Rr+13}" y2="${cy+11}"/>`;
     s+=`<g stroke="var(--wire)" stroke-width="1.5" fill="none"><path d="M${Rr+16} ${cy-2} l11 -11 m-5 0 h5 v5"/><path d="M${Rr+16} ${cy+7} l11 -11 m-5 0 h5 v5"/></g>`;
-    s+=S.t(Rr-20,cy-2,'LED '+col[0],'tn','end')+S.t(Rr-20,cy+14,S.lab('U','F',' = '+fmt(UF,'V')),'tv','end');
-    s+=S.arrow(Rr,T+30,'d')+S.t(Rr+12,T+34,'I = '+H(I,'A'),'ti','start');
-    $('#led-svg').innerHTML=S.wrap(560,230,s,'Schéma : source, résistance série et LED');
+    s+=S.t(Rr-20,cy-2,'LED '+o.col[0],'tn','end')+S.t(Rr-20,cy+14,o.ac?S.lab('u','LED',' (courbe)'):S.lab('U','F',' = '+fmt(o.UF,'V')),'tv','end');
+    if(o.ac&&o.prot){ // diode de protection en antiparallèle (anode en bas, cathode en haut)
+      s+=S.wire([[Rr,cy-48],[xp,cy-48],[xp,cy+48],[Rr,cy+48]])+S.dot(Rr,cy-48)+S.dot(Rr,cy+48);
+      s+=`<polygon points="${xp-12},${cy+10} ${xp+12},${cy+10} ${xp},${cy-10}" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/><line class="w" x1="${xp-12}" y1="${cy-10}" x2="${xp+12}" y2="${cy-10}"/>`;
+      s+=S.t(xp+18,cy+4,'D','tn','start')+S.t(xp+18,cy+20,'protection','tm','start');
+    }
+    s+=S.arrow(Rr,T+30,'d')+(o.ac?S.t(Rr+12,T+34,'i(t)','ti','start'):S.t(Rr+12,T+34,'I = '+H(o.I,'A'),'ti','start'));
+    return S.wrap(W,230,s,'Schéma : source, résistance série et LED');
+  }
+  function render(){
+    const ac=src==='ac';
+    $$('#led-src .btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===src)));
+    $('#led-f').closest('.field').hidden=!ac; $('#led-protw').hidden=!ac; $('#led-hint-dc').hidden=ac; $('#led-hint-ac').hidden=!ac;
+    $('#led-u').closest('.field').querySelector('.flabel').innerHTML=ac?'Tension efficace de la source U<sub>eff</sub>':'Tension d’alimentation U';
+    $('#led-if').closest('.field').querySelector('.flabel').innerHTML=ac?sub('I','F')+' · courant de crête admissible':sub('I','F')+' · courant souhaité';
+    const U=readField('led-u'), UF=readField('led-uf'), IF=readField('led-if'), f=ac?readField('led-f'):50; const col=COL[+$('#led-col').value];
+    const msg=$('#led-msg'); msg.textContent='';
+    if(!(U>0&&UF>0&&IF>0&&f>0)){msg.textContent='Une valeur est vide ou illisible.';return;}
+    const M=masked, q='<span class="q">?</span>', Q=(x,u)=>M?q:fmt(x,u);
+    $('#led-reveal').hidden=!M||!!(exo&&exo.on);
+    $('#led-reveal p').textContent=ac?'À toi : calcule la tension de crête Û, la résistance R et sa valeur E12, puis le courant de crête Î.':'À toi : calcule R, choisis la valeur E12, puis le courant réel et la puissance de la résistance.';
+    const rate=P=>{const r=[0.125,0.25,0.5,1,2,5,10].find(x=>x>=2*P)||NaN; return {r,txt:{0.125:'1/8 W',0.25:'1/4 W',0.5:'1/2 W'}[r]||fmt(r,'W')};};
+    if(!ac){
+      $('#led-chart').hidden=true;
+      if(U<=UF){msg.textContent='La tension d’alimentation doit être plus grande que la tension de seuil de la LED.';return;}
+      if(IF>0.05) msg.textContent='Attention : une LED standard (5 mm) supporte en général 20 mA au plus. Vérifie la fiche technique.';
+      const R=(U-UF)/IF, Rn=eSerie(R,'up'), I=(U-UF)/Rn, PR=Rn*I*I, PL=UF*I; last={ac,U,UF,IF,R,Rn,I,col:col[0]};
+      const {txt:rTxt}=rate(PR);
+      $('#led-sum').innerHTML=`<div class="stat"><div class="k">R calculée</div><div class="v">${Q(R,'Ω')}</div></div><div class="stat"><div class="k">R en E12</div><div class="v">${Q(Rn,'Ω')}</div></div><div class="stat i"><div class="k">Courant réel</div><div class="v">${Q(I,'A')}</div></div><div class="stat"><div class="k">Résistance à choisir</div><div class="v">${M?q:rTxt}</div></div>`;
+      $('#led-steps').innerHTML=M?'<li><span class="note">Les étapes s’affichent avec la solution.</span></li>':[
+        step(`U_R=U-U_F=${tv(U,'V')}-${tv(UF,'V')}=${tr(U-UF,'V')}`,'Tension que la résistance doit absorber.'),
+        step(`R=\\dfrac{U_R}{I_F}=\\dfrac{${tv(U-UF,'V')}}{${tv(IF,'A')}}=${tr(R,'Ω')}`),
+        step([`\\text{Valeur E12 supérieure : }${tr(Rn,'Ω')}`,`I=\\dfrac{U_R}{R}=\\dfrac{${tv(U-UF,'V')}}{${tv(Rn,'Ω')}}=${tr(I,'A')}`]),
+        step(`P_R=R\\cdot I^2=${tv(Rn,'Ω')}\\cdot (${tv(I,'A')})^2=${tr(PR,'W')}`,`Avec une marge ×2, on choisit une résistance de ${rTxt}.${U>=12?' Sous 24 V, la résistance chauffe plus que la LED : c’est normal.':''}`),
+        step(`P_{LED}=U_F\\cdot I=${tv(UF,'V')}\\cdot ${tv(I,'A')}=${tr(PL,'W')}`)
+      ].join('');
+      $('#led-svg').innerHTML=schema({ac:false,U,UF,col,Rn,I,M,lum:M?0.6:Math.min(1,I/IF)});
+      return;
+    }
+    // ----- alternatif : la LED ne conduit que pendant les alternances positives -----
+    const Uh=Math.SQRT2*U, Tp=1/f;
+    if(Uh<=UF){msg.textContent='La tension de crête Û = √2 · U doit dépasser la tension de seuil de la LED.';return;}
+    const R=(Uh-UF)/IF, Rn=eSerie(R,'up'), Ih=(Uh-UF)/Rn, N=480;
+    const ts=[],us=[],uls=[],urs=[]; let sIL=0,sP=0;
+    for(let k=0;k<=N;k++){
+      const t=2*Tp*k/N, u=Uh*Math.sin(2*Math.PI*f*t); let iL=0,iD=0,uL;
+      if(u>UF){iL=(u-UF)/Rn; uL=UF;} else if(prot&&u<-UFD){iD=(u+UFD)/Rn; uL=-UFD;} else uL=u;
+      const i=iL+iD; ts.push(t); us.push(u); uls.push(uL); urs.push(i*Rn);
+      if(k<N){sIL+=iL; sP+=i*i*Rn;}
+    }
+    const Iavg=sIL/N, PR=sP/N, Uinv=prot?UFD:Uh, {txt:rTxt}=rate(PR); last={ac,U,Uh,UF,IF,R,Rn,I:Ih,col:col[0]};
+    if(!prot&&Uh>URMAX) msg.innerHTML=`Attention : pendant l’alternance négative, la LED reçoit ${fmt(Uh,'V')} en inverse, alors qu’elle supporte en général ${fmt(URMAX,'V')} au plus (fiche technique). Ajoute une diode de protection en antiparallèle.`;
+    else if(IF>0.1) msg.textContent='Attention : vérifie le courant de crête admissible sur la fiche technique de la LED.';
+    $('#led-chart').hidden=M;
+    if(!M) $('#led-chart').innerHTML=tchart(ts,[{label:'u (source)',data:us,color:'var(--muted)',dash:true,w:130},{label:'u_R (sur R)',data:urs,color:'var(--accent)',w:130},{label:'u_LED (sur la LED)',data:uls,color:'var(--volt)',w:170}],Tp);
+    $('#led-sum').innerHTML=`<div class="stat u"><div class="k">Crête de la source Û</div><div class="v">${Q(Uh,'V')}</div></div><div class="stat"><div class="k">R calculée</div><div class="v">${Q(R,'Ω')}</div></div><div class="stat"><div class="k">R en E12</div><div class="v">${Q(Rn,'Ω')}</div></div><div class="stat i"><div class="k">Courant de crête Î</div><div class="v">${Q(Ih,'A')}</div></div><div class="stat i"><div class="k">Courant moyen LED</div><div class="v">${Q(Iavg,'A')}</div></div><div class="stat u"><div class="k">Tension inverse sur la LED</div><div class="v">${Q(Uinv,'V')}</div></div><div class="stat"><div class="k">Résistance à choisir</div><div class="v">${M?q:rTxt}</div></div>`;
+    $('#led-steps').innerHTML=M?'<li><span class="note">Les étapes s’affichent avec la solution.</span></li>':[
+      step(`\\hat{U}=\\sqrt{2}\\cdot U_{\\text{eff}}=\\sqrt{2}\\cdot ${tv(U,'V')}=${tr(Uh,'V')}`,'Valeur de crête de la tension alternative.'),
+      step(`R=\\dfrac{\\hat{U}-U_F}{I_F}=\\dfrac{${tv(Uh,'V')}-${tv(UF,'V')}}{${tv(IF,'A')}}=${tr(R,'Ω')}`,'On dimensionne R pour que le courant de crête ne dépasse pas I<sub>F</sub>.'),
+      step([`\\text{Valeur E12 supérieure : }${tr(Rn,'Ω')}`,`\\hat{I}=\\dfrac{\\hat{U}-U_F}{R}=\\dfrac{${tv(Uh-UF,'V')}}{${tv(Rn,'Ω')}}=${tr(Ih,'A')}`]),
+      step(`\\overline{I}_{LED}\\approx\\dfrac{\\hat{I}}{\\pi}=\\dfrac{${tv(Ih,'A')}}{\\pi}=${tr(Ih/Math.PI,'A')}`,`La LED ne conduit que pendant les alternances positives : elle clignote à ${fmt(f,'Hz')} et éclaire moins qu’en continu. La simulation donne ${fmt(Iavg,'A')}.`),
+      prot?step(`U_{\\text{inv LED}}=U_{F,D}\\approx${tr(UFD,'V')}`,'Pendant l’alternance négative, la diode de protection conduit : la LED ne reçoit que sa tension de seuil en inverse.')
+          :step(`U_{\\text{inv LED}}=\\hat{U}=${tr(Uh,'V')}`,Uh>URMAX?`Pendant l’alternance négative, la LED bloque et reçoit toute la crête en inverse : c’est plus que les ${fmt(URMAX,'V')} qu’elle supporte en général. Il faut une diode de protection en antiparallèle.`:`La LED bloque pendant l’alternance négative ; cette tension reste sous les ${fmt(URMAX,'V')} qu’elle supporte en général.`),
+      step(`P_R\\approx${tr(PR,'W')}`,`Puissance moyenne dans R (simulation${prot?', la diode de protection conduit aussi pendant l’alternance négative':''}). Avec une marge ×2, on choisit une résistance de ${rTxt}.`)
+    ].join('');
+    $('#led-svg').innerHTML=schema({ac:true,U,UF,col,Rn,I:Ih,M,lum:M?0.6:Math.min(1,0.35+Iavg/IF),prot});
   }
   $('#led-col').addEventListener('change',()=>{$('#led-uf').value=String(COL[+$('#led-col').value][1]).replace('.',',');render();});
   $('#led-fields').addEventListener('input',e=>{if(e.target.id!=='led-col') render();});
+  $('#led-src').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b||b.dataset.v===src||(exo&&exo.on)) return; src=b.dataset.v; if(src==='ac'&&readField('led-u')>50) $('#led-u').value='24'; render();});
+  $('#led-prot').addEventListener('change',e=>{prot=e.target.checked; render();});
   $('#led-show').addEventListener('click',()=>{masked=false;render();});
   function randomize(){
     const ci=Math.floor(Math.random()*COL.length);
-    $('#led-u').value=String(pick([5,9,12,24])); $('#led-col').value=String(ci);
+    $('#led-u').value=String(src==='ac'?pick([12,24]):pick([5,9,12,24])); $('#led-col').value=String(ci);
     $('#led-uf').value=String(COL[ci][1]).replace('.',','); $('#led-if').value=pick(['10m','15m','20m']);
     render();
   }
   $('#led-rand').addEventListener('click',randomize);
   function task(){
     const L=last;
+    if(L.ac) return {enonce:`Une LED ${L.col} (U<sub>F</sub> = ${fmt(L.UF,'V')}, courant de crête admissible I<sub>F</sub> = ${fmt(L.IF,'A')}) est alimentée par une tension alternative U<sub>eff</sub> = ${fmt(L.U,'V')}. Calcule la tension de crête Û, la résistance série R, sa valeur dans la série E12, puis le courant de crête Î.`,
+      hint:'en alternatif, on part de la crête : Û = √2 · U<sub>eff</sub>. Puis R = (Û − U<sub>F</sub>) / I<sub>F</sub>, la valeur E12 supérieure, et Î = (Û − U<sub>F</sub>) / R<sub>E12</sub>.',
+      asks:[{short:'Û',label:'la tension de crête Û',unit:'V',v:L.Uh,errs:[[L.U,'c’est la valeur efficace : multiplie par √2 pour obtenir la crête.'],[L.U/Math.SQRT2,'il faut multiplier par √2, pas diviser.']]},
+        {short:'R',label:'la résistance calculée R',unit:'Ω',v:L.R,errs:[[(L.U-L.UF)/L.IF,'utilise la tension de crête Û, pas la valeur efficace.'],[L.Uh/L.IF,'n’oublie pas de soustraire U<sub>F</sub> : R = (Û − U<sub>F</sub>) / I<sub>F</sub>.']]},
+        {short:'R<sub>E12</sub>',label:'la valeur E12 choisie',unit:'Ω',v:L.Rn,tol:0.005,errs:[[eSerie(L.R,'down'),'prends la valeur E12 supérieure : le courant de crête reste sous I<sub>F</sub>.'],[eSerie(L.R,'near'),'prends la valeur E12 supérieure, pas la plus proche.']]},
+        {short:'Î',label:'le courant de crête Î',unit:'A',v:L.I,errs:[[L.IF,'recalcule le courant avec la valeur E12 choisie : Î = (Û − U<sub>F</sub>) / R<sub>E12</sub>.'],[L.Uh/L.Rn,'n’oublie pas U<sub>F</sub> : Î = (Û − U<sub>F</sub>) / R<sub>E12</sub>.']]}]};
     return {enonce:`Une LED ${L.col} (U<sub>F</sub> = ${fmt(L.UF,'V')}, I<sub>F</sub> = ${fmt(L.IF,'A')}) doit être alimentée sous ${fmt(L.U,'V')}. Calcule la résistance série R, choisis sa valeur dans la série E12, puis calcule le courant réel I.`,
       hint:'la résistance absorbe la tension en trop : U − U<sub>F</sub>. Donc R = (U − U<sub>F</sub>) / I<sub>F</sub>. On prend ensuite la valeur E12 supérieure, puis I = (U − U<sub>F</sub>) / R<sub>E12</sub>.',
       asks:[{short:'R',label:'la résistance calculée R',unit:'Ω',v:L.R,errs:[[L.U/L.IF,'n’oublie pas de soustraire U<sub>F</sub> : R = (U − U<sub>F</sub>) / I<sub>F</sub>.'],[L.UF/L.IF,'R se calcule avec la tension aux bornes de la résistance : U − U<sub>F</sub>.']]},
@@ -3022,7 +3104,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
         {short:'I',label:'le courant réel I',unit:'A',v:L.I,errs:[[L.IF,'recalcule le courant avec la valeur E12 choisie : I = (U − U<sub>F</sub>) / R<sub>E12</sub>.'],[L.U/L.Rn,'n’oublie pas U<sub>F</sub> : I = (U − U<sub>F</sub>) / R<sub>E12</sub>.']]}]};
   }
   exo=makeExo({key:'led',host:$('#led-svg'),randomize,mask:m=>{masked=m; render();},task,
-    onToggle:on=>{$('#led-rand').closest('.row').hidden=on; $$('#led-fields input,#led-fields select').forEach(i=>{i.disabled=on;});}});
+    onToggle:on=>{$('#led-rand').closest('.row').hidden=on; $$('#led-fields input,#led-fields select,#led-prot').forEach(i=>{i.disabled=on;}); $$('#led-src .btn').forEach(b=>{b.disabled=on;});}});
   $('#led-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
   render();
 })();
@@ -3062,7 +3144,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     let s=S.wire([[L,cy-g],[L,T],[xEnd,T]])+S.wire([[L,cy+g],[L,B],[xEnd,B]])+S.wire([[xD,T],[xD,B]]);
     if(hasL) s+=S.wire([[xL,T],[xL,B]])+S.dot(xD,T)+S.dot(xD,B)+S.resV(xL,cy)+S.t(xL+14,cy-4,S.lab('R','L'),'tn','start')+S.t(xL+14,cy+11,fmt(P.RL,'Ω'),'','start')+(ac?'':S.t(xL+14,cy+40,S.lab('I','L',' = '+V(Math.abs(r.iL),'A')),'ti','start'));
     s+=ac?`<circle class="res" cx="${L}" cy="${cy}" r="17"/><path class="w" d="M${L-9} ${cy} q4.5 -8 9 0 t9 0"/>`:S.battery(L,cy);
-    s+=S.t(L-26,cy+4,ac?S.lab('U','eff',' = '+fmt(U,'V')):'U = '+fmt(U,'V'),'tv','end');
+    s+=ac?S.t(L+26,cy+4,S.lab('U','eff',' = '+fmt(U,'V')),'tv','start'):S.t(L-26,cy+4,'U = '+fmt(U,'V'),'tv','end');
     s+=S.resH(xR,T)+S.t(xR,T-14,'R = '+fmt(P.R,'Ω'),'tn')+S.t(xR,T+28,ac?S.lab('u','R',' (courbe)'):S.lab('U','R',' = '+V(Math.abs(r.uR),'V')),'tv');
     s+=glyph(xD,cy,P.sig,P.isZ);
     s+=S.t(xD+22,cy-4,P.isZ?'Z':'D','tn','start')+S.t(xD+22,cy+12,ac?S.lab('u','AK',' (courbe)'):S.lab('U','AK',' = '+V(r.uak,'V')),'tv','start');
