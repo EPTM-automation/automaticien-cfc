@@ -276,6 +276,11 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .tr-cmp .card .l b{font-family:var(--f-mono)}
 .schema svg text.halo{paint-order:stroke fill;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
 .stat.ps-sm .v{font-size:17px}
+#pp-var .btn{text-align:left}
+#pp-ctrl{display:grid;gap:8px}
+.pp-rot{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){.pp-rot.cw{animation:ppspin .9s linear infinite}.pp-rot.ccw{animation:ppspin .9s linear infinite reverse}.pp-rot.slow{animation-duration:1.8s}}
+@keyframes ppspin{to{transform:rotate(360deg)}}
 .pb-slot{cursor:pointer}
 .pb-slot:hover line:first-child{stroke:var(--accent-soft)}
 .acrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
@@ -362,6 +367,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <div class="wrap toolrow" data-theme-tools="moteurs">
   <a class="tab" href="#bornes"><svg viewBox="0 0 26 14"><rect x="2" y="1.5" width="22" height="11" rx="2"/><circle cx="8" cy="5" r="1.3"/><circle cx="13" cy="5" r="1.3"/><circle cx="18" cy="5" r="1.3"/><circle cx="8" cy="9.5" r="1.3"/><circle cx="13" cy="9.5" r="1.3"/><circle cx="18" cy="9.5" r="1.3"/></svg>Plaque à bornes</a>
   <a class="tab" href="#plaque"><svg viewBox="0 0 26 14"><rect x="2" y="1.5" width="22" height="11" rx="2"/><path d="M5 5H13M5 8H11M15 5H21M15 8H19M5 11H21" stroke-width="1.2"/></svg>Plaque signalétique</a>
+  <a class="tab" href="#puissance-moteur"><svg viewBox="0 0 26 14"><path d="M5 0V5M13 0V5M21 0V5M5 5L8 9M13 5L16 9M21 5L24 9"/><circle cx="13" cy="11" r="2.6"/></svg>Schéma de puissance</a>
 </div></nav>
 
 <main class="wrap main">
@@ -1132,6 +1138,29 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
 </section>
 
+<section class="tool" data-tool="puissance-moteur" hidden>
+  <div class="tool-head">
+    <h2>Schéma de puissance du départ moteur</h2>
+    <p class="lead">Le circuit principal qui alimente le moteur : interrupteur principal, fusibles, contacteurs, relais thermique et moteur. Commande-le avec les boutons et observe quels contacts se ferment et dans quel sens tourne le moteur.</p>
+  </div>
+  <div class="tool-grid">
+    <div class="panel">
+      <h3 class="ph">Schéma</h3>
+      <div class="seg" id="pp-var" role="group" aria-label="Choix du départ moteur"></div>
+      <p class="hint" id="pp-desc"></p>
+      <h3 class="ph">Commandes</h3>
+      <div class="fields" id="pp-ctrl"></div>
+      <p class="msg" id="pp-msg"></p>
+      <div class="exo"><label class="check"><input type="checkbox" id="pp-exo"> Mode exercice</label></div>
+    </div>
+    <div class="out">
+      <figure class="schema" id="pp-svg"></figure>
+      <div class="summary" id="pp-state"></div>
+      <details class="steps" open><summary>Comment ça marche</summary><ol id="pp-steps"></ol></details>
+    </div>
+  </div>
+</section>
+
 <!-- ============ PNEUMATIQUE ============ -->
 <section class="tool" data-tool="pneumatique" hidden>
   <div class="soon">
@@ -1350,7 +1379,7 @@ const THEMES={
   // Commande électrique (thème à venir : automatisme)
   bases:['logique','reperage'],
   schemas:['commande','tempo'],
-  moteurs:['bornes','plaque']
+  moteurs:['bornes','plaque','puissance-moteur']
 };
 const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs']};
 const themeTools=sec=>SEC_THEMES[sec].flatMap(k=>THEMES[k]);
@@ -4753,6 +4782,170 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   $('#ps-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
 
   loadMot(3); render();
+})();
+
+/* =====================================================================
+   COMMANDE ÉLECTRIQUE · MOTEURS : SCHÉMA DE PUISSANCE
+   ===================================================================== */
+(function(){
+  const LIVE='var(--volt)', DEAD='var(--wire)', XS=[150,190,230], TY=3; // temporisation étoile → triangle (s)
+  const ln=(x1,y1,x2,y2,l)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${l?LIVE:DEAD}" stroke-width="${l?2.6:2}" stroke-linecap="round"/>`;
+  const pl=(pts,l)=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${l?LIVE:DEAD}" stroke-width="${l?2.6:2}" stroke-linejoin="round"/>`;
+  const dot=(x,y,l)=>`<circle cx="${x}" cy="${y}" r="3" fill="${l?LIVE:DEAD}"/>`;
+  // trois contacts à fermeture commandés ensemble (y = borne du haut, y+36 = borne du bas)
+  function contacts(xs,y,closed,lab,liveIn,liveOut,handle){
+    let s='', mids=[];
+    xs.forEach((x,i)=>{
+      const bx=closed?x:x-12, by=closed?y:y+5;
+      s+=`<line x1="${x}" y1="${y+36}" x2="${bx}" y2="${by}" stroke="${liveOut[i]?LIVE:DEAD}" stroke-width="2.6" stroke-linecap="round"/>`+dot(x,y,liveIn[i])+dot(x,y+36,liveOut[i]);
+      s+=S.t(x+6,y+9,String(2*i+1),'tm','start')+S.t(x+6,y+34,String(2*i+2),'tm','start');
+      mids.push([(x+bx)/2,(y+36+by)/2]);
+    });
+    const my=mids[0][1];
+    s+=`<line x1="${xs[0]-(handle?26:18)}" y1="${my}" x2="${mids[2][0]}" y2="${my}" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="3 3"/>`;
+    if(handle) s+=`<path d="M${xs[0]-26} ${my} h-5 v7 h-5" fill="none" stroke="var(--muted)" stroke-width="1.6"/>`;
+    s+=S.t(xs[0]-(handle?42:26),my+4,lab,'tn','end');
+    return s;
+  }
+  function fuses(xs,y,live){
+    let s=''; xs.forEach((x,i)=>{s+=ln(x,y,x,y+30,live[i])+`<rect x="${x-6}" y="${y+3}" width="12" height="24" fill="none" stroke="${DEAD}" stroke-width="2"/>`;});
+    return s+S.t(xs[0]-26,y+19,'-F1','tn','end');
+  }
+  function thermal(xs,y,live){
+    let s=''; xs.forEach((x,i)=>{s+=`<rect x="${x-10}" y="${y}" width="20" height="30" fill="var(--surface)" stroke="${DEAD}" stroke-width="2"/><path d="M${x} ${y} v8 h-5 v14 h5 v8" fill="none" stroke="${live[i]?LIVE:DEAD}" stroke-width="${live[i]?2.4:1.8}"/>`+S.t(x+13,y+9,String(2*i+1),'tm','start')+S.t(x+13,y+30,String(2*i+2),'tm','start');});
+    return s+S.t(xs[0]-26,y+19,'-F2','tn','end');
+  }
+  function motor(cy,live,run,six){
+    const cx=190, r=46; let s='';
+    XS.forEach((x,i)=>{const dy=Math.sqrt(r*r-(x-cx)*(x-cx)); s+=S.t(x+(i===2?6:-6),cy-dy-6,['U1','V1','W1'][i],'tm',i===2?'start':'end'); if(six) s+=S.t(x+(i===2?6:-6),cy+dy+14,['W2','U2','V2'][i],'tm',i===2?'start':'end');});
+    s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--surface)" stroke="${DEAD}" stroke-width="2.2"/>`;
+    if(run){
+      s+=`<g class="pp-rot ${run.dir}${run.slow?' slow':''}"><circle cx="${cx}" cy="${cy}" r="${r-8}" fill="none" stroke="transparent"/>${[0,120,240].map(a=>{const t=a*Math.PI/180; return `<line x1="${(cx+(r-16)*Math.cos(t)).toFixed(1)}" y1="${(cy+(r-16)*Math.sin(t)).toFixed(1)}" x2="${(cx+(r-7)*Math.cos(t)).toFixed(1)}" y2="${(cy+(r-7)*Math.sin(t)).toFixed(1)}" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>`;}).join('')}</g>`;
+      const ix=cx+r+28, iy=cy, ir=12, cw=run.dir==='cw', a0=cw?-60:240, a1=cw?240:-60, P=a=>[ix+ir*Math.cos(a*Math.PI/180),iy+ir*Math.sin(a*Math.PI/180)], p0=P(a0), p1=P(a1);
+      s+=`<path d="M${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A${ir} ${ir} 0 1 ${cw?1:0} ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}" fill="none" stroke="var(--accent)" stroke-width="2.2"/>`;
+      const t=(a1+(cw?90:-90))*Math.PI/180, hx=p1[0], hy=p1[1];
+      s+=`<polygon points="${(hx+7*Math.cos(t)).toFixed(1)},${(hy+7*Math.sin(t)).toFixed(1)} ${(hx+5*Math.cos(t+2.1)).toFixed(1)},${(hy+5*Math.sin(t+2.1)).toFixed(1)} ${(hx+5*Math.cos(t-2.1)).toFixed(1)},${(hy+5*Math.sin(t-2.1)).toFixed(1)}" fill="var(--accent)"/>`;
+      s+=S.t(ix+18,iy+4,cw?'sens horaire':'sens antihoraire','tm','start');
+    }
+    s+=S.t(cx,cy+2,'M','tn')+S.t(cx,cy+18,'3~','tm')+S.t(XS[0]-26,cy+4,'-M1','tn','end');
+    return s;
+  }
+  function draw(v,z){
+    const q=!!z.q1, L=[q,q,q], none=[false,false,false];
+    let s=S.t(XS[0],18,'L1','tn')+S.t(XS[1],18,'L2','tn')+S.t(XS[2],18,'L3','tn');
+    XS.forEach(x=>{s+=ln(x,24,x,50,true)+dot(x,24,true);});
+    s+=contacts(XS,50,q,'-Q1',[true,true,true],L,true);
+    XS.forEach((x,i)=>{s+=ln(x,86,x,104,L[i]);});
+    s+=fuses(XS,104,L);
+    let H;
+    if(v==='dol'){
+      const o=L.map(l=>l&&z.k1);
+      XS.forEach((x,i)=>{s+=ln(x,134,x,160,L[i]);});
+      s+=contacts(XS,160,z.k1,'-K1',L,o);
+      XS.forEach((x,i)=>{s+=ln(x,196,x,220,o[i]);});
+      s+=thermal(XS,220,o);
+      const cy=330; XS.forEach((x,i)=>{const dy=Math.sqrt(46*46-(x-190)**2); s+=ln(x,250,x,cy-dy,o[i]);});
+      s+=motor(cy,o,z.k1&&q?{dir:'cw'}:null,false); H=400;
+    } else if(v==='inv'){
+      const X2=[320,360,400], o1=L.map(l=>l&&z.k1), o2=L.map(l=>l&&z.k2), map=[2,1,0]; // -K2 croise L1 et L3
+      const m=[0,1,2].map(i=>o1[i]||o2[map[i]]);
+      XS.forEach((x,i)=>{s+=ln(x,134,x,170,L[i]); const yt=144+i*7; s+=pl([[x,yt],[X2[i],yt],[X2[i],170]],L[i])+dot(x,yt,L[i]);});
+      s+=contacts(XS,170,z.k1,'-K1',L,o1)+contacts(X2,170,z.k2,'-K2',L,o2);
+      XS.forEach((x,i)=>{s+=ln(x,206,x,252,m[i]);});
+      X2.forEach((x,i)=>{const t=map[i], yj=222+[8,0,16][i]; s+=pl([[x,206],[x,yj],[XS[t],yj]],o2[i])+dot(XS[t],yj,m[t]);});
+      s+=S.t(410,266,'L1 et L3 croisées','tm','end');
+      s+=thermal(XS,252,m);
+      const cy=360; XS.forEach((x,i)=>{const dy=Math.sqrt(46*46-(x-190)**2); s+=ln(x,282,x,cy-dy,m[i]);});
+      s+=motor(cy,m,q&&(z.k1||z.k2)?{dir:z.k1?'cw':'ccw'}:null,false); H=430;
+    } else {
+      const X3=[380,420,460], o1=L.map(l=>l&&z.k1), o3=L.map(l=>l&&z.k3);
+      XS.forEach((x,i)=>{s+=ln(x,134,x,160,L[i]); const yt=140+i*6; s+=pl([[x,yt],[X3[i],yt],[X3[i],160]],L[i])+dot(x,yt,L[i]);});
+      s+=contacts(XS,160,z.k1,'-K1',L,o1)+contacts(X3,160,z.k3,'-K3',L,o3);
+      XS.forEach((x,i)=>{s+=ln(x,196,x,220,o1[i]);});
+      s+=thermal(XS,220,o1);
+      const cy=320; XS.forEach((x,i)=>{const dy=Math.sqrt(46*46-(x-190)**2); s+=ln(x,250,x,cy-dy,o1[i])+ln(x,cy+dy,x,410,o3[i]);});
+      // -K3 (triangle) : L1 → W2, L2 → U2, L3 → V2
+      X3.forEach((x,i)=>{const yj=398-i*6; s+=pl([[x,196],[x,yj],[XS[i],yj]],o3[i])+dot(XS[i],yj,o3[i]);});
+      s+=contacts(XS,410,z.k2,'-K2',none,none);
+      s+=pl([[XS[0],446],[XS[0],462],[XS[2],462],[XS[2],446]],false)+ln(XS[1],446,XS[1],462,false)+dot(XS[1],462,false)+S.t(XS[2]+12,466,'point étoile','tm','start');
+      const run=q&&z.k1&&(z.k2||z.k3)?{dir:'cw',slow:z.k2}:null;
+      s+=motor(cy,o1,run,true); H=480;
+    }
+    return S.wrap(v==='yd'?600:560,H,s,'Schéma de puissance du départ moteur').replace('style="','style="max-width:640px;margin-inline:auto;');
+  }
+
+  /* ---------- commande (logique des schémas du simulateur) ---------- */
+  const VAR={dol:{name:'Démarrage direct',sub:'un contacteur'},inv:{name:'Inversion du sens',sub:'deux contacteurs verrouillés'},yd:{name:'Étoile-triangle',sub:'démarrage temporisé'}};
+  let v='dol', z={q1:1,k1:0,k2:0,k3:0,trip:0,el:0}, msg='', timer=null, exo=null, masked=false, task0=null;
+  const stopAll=()=>{z.k1=z.k2=z.k3=0; z.el=0;};
+  function act(a){
+    msg='';
+    if(a==='q1'){ z.q1=z.q1?0:1; if(!z.q1){ stopAll(); msg='-Q1 ouvert : tout le départ est hors tension, les contacteurs retombent.'; } }
+    else if(a==='trip'){ z.trip=z.trip?0:1; if(z.trip){ stopAll(); msg='Surcharge : le contact 95-96 de -F2 coupe les bobines, les contacteurs retombent. Réarme -F2 avant de redémarrer.'; } }
+    else if(a==='s1') stopAll();
+    else if(!z.q1) msg='-Q1 est ouvert : pas de tension, rien ne démarre.';
+    else if(z.trip) msg='-F2 a déclenché : réarme-le avant de redémarrer.';
+    else if(a==='s2'){
+      if(v==='dol') z.k1=1;
+      else if(v==='inv'){ if(z.k2) msg='-K2 est enclenché : le verrouillage empêche -K1 de s’enclencher. Appuie d’abord sur -S1 (arrêt).'; else z.k1=1; }
+      else if(!z.k1){ z.k1=1; z.k2=1; z.k3=0; z.el=0; }
+    }
+    else if(a==='s3'){ if(z.k1) msg='-K1 est enclenché : le verrouillage empêche -K2 de s’enclencher. Appuie d’abord sur -S1 (arrêt).'; else z.k2=1; }
+    render();
+  }
+  function tick(){ if(v==='yd'&&z.k1&&z.k2){ z.el+=0.1; if(z.el>=TY-1e-9){ z.k2=0; z.k3=1; } render(); } }
+  function render(){
+    $$('#pp-var .btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));
+    const B=(a,t,on,cls='')=>`<button class="btn lg-sw ${cls}" type="button" data-a="${a}" aria-pressed="${!!on}"><span>${t}</span></button>`;
+    $('#pp-ctrl').innerHTML=B('q1','-Q1 · interrupteur principal '+(z.q1?'(fermé)':'(ouvert)'),z.q1)+B('s1','-S1 · arrêt',false)+
+      (v==='inv'?B('s2','-S2 · marche à droite',false)+B('s3','-S3 · marche à gauche',false):B('s2','-S2 · marche',false))+
+      B('trip',z.trip?'-F2 · réarmer le relais thermique':'-F2 · simuler une surcharge',z.trip);
+    $('#pp-svg').innerHTML=draw(v,z);
+    $('#pp-msg').textContent=msg;
+    const pill=(on,a,b)=>`<span class="pill ${on?'sat':'off'}">${on?a:b}</span>`, st=(k,val)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:17px">${val}</div></div>`;
+    const running=z.q1&&z.k1||(v==='inv'&&z.q1&&z.k2);
+    const mot=!running?'arrêté':v==='inv'?(z.k1?'à droite':'à gauche'):v==='yd'?(z.k2?'en étoile':'en triangle'):'tourne';
+    let out=st('Moteur -M1',`<span class="pill ${running?'sat':'off'}">${mot}</span>`)+st(v==='yd'?'-K1 · contacteur de ligne':v==='inv'?'-K1 · marche à droite':'-K1 · contacteur',pill(z.k1,'fermé','ouvert'));
+    if(v==='inv') out+=st('-K2 · marche à gauche',pill(z.k2,'fermé','ouvert'));
+    if(v==='yd') out+=st('-K2 · étoile',pill(z.k2,'fermé','ouvert'))+st('-K3 · triangle',pill(z.k3,'fermé','ouvert'))+st('Temporisation -K4',z.k1&&z.k2?String(Math.min(TY,z.el).toFixed(1)).replace('.',',')+' / '+TY+' s':z.k3?'écoulée':'—');
+    $('#pp-state').innerHTML=out;
+    const need=v==='yd'&&z.k1&&z.k2;
+    if(need&&!timer) timer=setInterval(tick,100); if(!need&&timer){clearInterval(timer); timer=null;}
+    $('#pp-desc').textContent=task0?'Exercice en cours. Choisis un schéma pour revenir au mode libre.':VAR[v].name+' · '+VAR[v].sub+'. Le schéma de commande correspondant se trouve dans Schémas de commande → Simulateur, avec le même repérage.';
+    const HOW={
+      dol:['-Q1 (interrupteur principal) sépare tout le départ du réseau, par exemple pour travailler en sécurité.','-F1 (fusibles) protège les conducteurs et le contacteur contre les courts-circuits.','-K1 ferme ses trois contacts principaux (1-2, 3-4, 5-6) quand sa bobine est alimentée par le schéma de commande.','-F2 (relais thermique) surveille le courant des trois phases. En cas de surcharge, son contact 95-96 coupe la bobine de -K1 : c’est -K1 qui coupe le moteur.','-M1 est branché sur U1, V1, W1 (et PE). Ordre des phases L1-L2-L3 : sens horaire.'],
+      inv:['-K1 relie L1, L2, L3 à U1, V1, W1 : le moteur tourne dans un sens.','-K2 croise deux phases (L1 et L3) : l’ordre des phases change, le champ tournant et le moteur changent de sens.','-K1 et -K2 ne doivent jamais être fermés ensemble : ce serait un court-circuit entre L1 et L3. Ils sont verrouillés électriquement (contacts 21-22 croisés dans la commande) et souvent aussi mécaniquement.','Pour changer de sens, on arrête d’abord avec -S1, puis on redémarre dans l’autre sens.'],
+      yd:['Démarrage : -K1 et -K2 sont fermés. -K2 relie U2, V2, W2 entre eux (point étoile) : chaque enroulement reçoit 400 V / √3 = 230 V.','En étoile, le courant et le couple de démarrage sont environ 3 fois plus faibles qu’en démarrage direct.',`Après le temps réglé sur le relais temporisé -K4 (ici ${TY} s), -K2 s’ouvre et -K3 se ferme : W2, U2, V2 sont reliés à L1, L2, L3. Le moteur passe en triangle, chaque enroulement reçoit 400 V.`,'-K2 et -K3 sont verrouillés entre eux : fermés ensemble, ils court-circuiteraient le réseau.','Il faut un moteur 400/690 V Δ/Y sur un réseau 3 × 400 V. -F2 est dans les enroulements : on le règle sur I<sub>N</sub> / √3.']
+    }[v];
+    $('#pp-steps').innerHTML=(masked?['La solution s’affiche après la vérification.']:HOW).map(h=>`<li><span class="note" style="color:var(--ink);font-size:14px">${h}</span></li>`).join('');
+  }
+  function setVar(x){ v=x; z={q1:1,k1:0,k2:0,k3:0,trip:0,el:0}; msg=''; render(); }
+  $('#pp-var').innerHTML=Object.entries(VAR).map(([k,o])=>`<button class="btn" type="button" data-v="${k}">${o.name}<span class="lg-sub"> · ${o.sub}</span></button>`).join('');
+  $('#pp-var').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b) return; if(exo&&exo.on){ $('#pp-exo').checked=false; exo.stop(); } setVar(b.dataset.v);});
+  $('#pp-ctrl').addEventListener('click',e=>{const b=e.target.closest('[data-a]'); if(b) act(b.dataset.a);});
+
+  /* ---------- mode exercice : questions sur le circuit de puissance ---------- */
+  const QS=[
+    {v:'dol',q:'Démarrage direct : quel appareil protège le moteur contre les surcharges ?',o:['-F2 (relais thermique)','-F1 (fusibles)','-Q1 (interrupteur principal)','-K1 (contacteur)'],w:{'-F1 (fusibles)':'les fusibles protègent contre les courts-circuits ; ils sont trop lents pour une surcharge.','-Q1 (interrupteur principal)':'-Q1 sert à séparer le départ du réseau, pas à le protéger.','-K1 (contacteur)':'-K1 commute le moteur ; il ne surveille pas le courant.'}},
+    {v:'dol',q:'Démarrage direct : quel appareil protège le départ contre les courts-circuits ?',o:['-F1 (fusibles)','-F2 (relais thermique)','-K1 (contacteur)','-M1 (moteur)'],w:{'-F2 (relais thermique)':'le relais thermique réagit lentement : il protège contre les surcharges, pas contre les courts-circuits.','-K1 (contacteur)':'-K1 commute le moteur ; il ne protège pas.','-M1 (moteur)':'le moteur est le récepteur à protéger.'}},
+    {v:'dol',q:'Comment le relais thermique -F2 arrête-t-il le moteur en cas de surcharge ?',o:['Son contact 95-96 coupe la bobine de -K1','Il ouvre lui-même les trois phases','Il fait fondre les fusibles -F1','Il ouvre -Q1'],w:{'Il ouvre lui-même les trois phases':'la partie puissance de -F2 ne s’ouvre pas : il agit par son contact auxiliaire 95-96, dans le schéma de commande.','Il fait fondre les fusibles -F1':'les fusibles ne fondent qu’en cas de court-circuit.','Il ouvre -Q1':'-Q1 est manœuvré à la main.'}},
+    {v:'inv',q:'Inversion du sens : que fait -K2 dans le circuit de puissance ?',o:['Il croise deux phases (L1 et L3)','Il décale les trois phases d’un cran','Il coupe une phase','Il relie le neutre au moteur'],w:{'Il décale les trois phases d’un cran':'décaler les trois phases (L1→L2→L3→L1) garde le même ordre : le sens ne change pas. Il faut croiser deux phases.','Il coupe une phase':'avec une seule phase coupée, le moteur ne démarre pas et chauffe.','Il relie le neutre au moteur':'le moteur triphasé n’utilise pas le neutre.'}},
+    {v:'inv',q:'Pourquoi -K1 et -K2 ne doivent-ils jamais être fermés en même temps ?',o:['Court-circuit entre L1 et L3','Le moteur tournerait deux fois plus vite','Le relais thermique déclencherait','Le moteur s’arrêterait simplement'],w:{'Le moteur tournerait deux fois plus vite':'la vitesse dépend de la fréquence et du nombre de pôles, pas des contacteurs.','Le relais thermique déclencherait':'bien avant, les fusibles fondraient : c’est un court-circuit entre deux phases.','Le moteur s’arrêterait simplement':'les deux contacteurs relieraient L1 et L3 directement : c’est un court-circuit.'}},
+    {v:'inv',q:'Le moteur tourne à droite. Que faut-il faire pour le faire tourner à gauche ?',o:['Appuyer d’abord sur -S1 (arrêt), puis sur -S3','Appuyer directement sur -S3','Ouvrir -Q1','Réarmer -F2'],w:{'Appuyer directement sur -S3':'le verrouillage empêche -K2 de s’enclencher tant que -K1 est fermé.','Ouvrir -Q1':'-Q1 coupe tout, mais ne choisit pas le sens.','Réarmer -F2':'-F2 n’a pas déclenché ici.'}},
+    {v:'yd',q:'Étoile-triangle : pendant le démarrage, quels contacteurs sont fermés ?',o:['-K1 et -K2','-K1 et -K3','-K2 et -K3','-K1, -K2 et -K3'],w:{'-K1 et -K3':'c’est la marche en triangle, après la temporisation.','-K2 et -K3':'-K2 et -K3 ne sont jamais fermés ensemble : court-circuit.','-K1, -K2 et -K3':'-K2 et -K3 sont verrouillés entre eux.'}},
+    {v:'yd',q:'Réseau 3 × 400 V : quelle tension reçoit un enroulement pendant le démarrage en étoile ?',o:['230 V','400 V','690 V','133 V'],w:{'400 V':'en étoile, l’enroulement est entre une phase et le point étoile : U / √3.','690 V':'690 V est la tension de la plaque pour le couplage étoile, pas celle du réseau.','133 V':'tu as divisé deux fois par √3.'}},
+    {v:'yd',q:'Par rapport au démarrage direct, le courant de démarrage en étoile-triangle est…',o:['environ 3 fois plus faible','environ √3 fois plus faible','le même','environ 3 fois plus grand'],w:{'environ √3 fois plus faible':'la tension par enroulement est divisée par √3, et le courant de ligne encore par √3 : au total par 3.','le même':'c’est justement le but du démarrage étoile-triangle : réduire le courant.','environ 3 fois plus grand':'non : l’étoile réduit le courant de démarrage.'}},
+    {v:'yd',q:'Quelle plaque doit avoir le moteur pour un démarrage étoile-triangle sur 3 × 400 V ?',o:['400/690 V Δ/Y','230/400 V Δ/Y'],w:{'230/400 V Δ/Y':'en marche, le moteur est en triangle sur 400 V : ses enroulements doivent supporter 400 V.'}}
+  ];
+  let bag=[];
+  function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; v=task0.v; z={q1:1,k1:0,k2:0,k3:0,trip:0,el:0}; msg=''; }
+  function mask(m){ masked=m; render(); }
+  function task(){ const Q=task0; return {enonce:(Q.q.startsWith(VAR[Q.v].name)?Q.q:`${VAR[Q.v].name}. ${Q.q}`)+' Le schéma ci-dessous peut t’aider.',hint:'Relis le rôle de chaque appareil : -Q1 sépare, -F1 protège contre les courts-circuits, -K commute, -F2 protège contre les surcharges. Tu peux manipuler le schéma pour vérifier.',
+    asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.o.slice().sort(()=>Math.random()-0.5),v:Q.o[0],why:raw=>Q.w[raw]||'ce n’est pas la bonne réponse.'}]}; }
+  exo=makeExo({key:'pp',host:$('#pp-svg'),randomize,mask,task,onToggle:on=>{if(!on){task0=null; masked=false; render();}}});
+  $('#pp-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
+
+  setVar('dol');
 })();
 
 route();
