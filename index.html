@@ -620,7 +620,6 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <input type="range" id="oc-fs" min="-1" max="1" step="0.005" value="0" aria-label="Fréquence">
         <p id="oc-txt"></p>
       </div>
-      <div class="acrow" id="oc-figs"><figure class="schema" id="oc-fresnel"></figure><figure class="schema" id="oc-chart"></figure></div>
       <div class="summary" id="oc-sum"></div>
       <details class="steps" open><summary>Étapes de calcul</summary><ol id="oc-steps"></ol></details>
     </div>
@@ -2234,7 +2233,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       return S.wrap(640,240,s,'Circuit RLC parallèle');
     }
     function render(){
-      const ser=st.mont==='serie', M=st.masked; $('#oc-reveal').hidden=!M; $('#oc-figs').hidden=M;
+      const ser=st.mont==='serie', M=st.masked; $('#oc-reveal').hidden=!M;
       const U=readField('oc-u'),f=readField('oc-f'),R=readField('oc-r'),L=readField('oc-l'),C=readField('oc-c');
       if(![U,f,R,L,C].every(x=>x>0)){$('#oc-steps').innerHTML=NOTE_BAD; return;}
       const r=calc(U,f,R,L,C), ang=r.phi*180/Math.PI, nat=Math.abs(ang)<0.5?'res':ang>0?'ind':'cap';
@@ -2247,15 +2246,6 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
         $('#oc-txt').innerHTML=`f = ${fmt(f,'Hz')} · f<sub>0</sub> = ${fmt(r.f0,'Hz')}. `+(nat==='res'
           ?(ser?`X<sub>L</sub> = X<sub>C</sub> : Z = R est minimale, le courant est maximal. U<sub>L</sub> et U<sub>C</sub> valent Q·U = ${fmt(r.Qf*U,'V')} : surtension.`:`I<sub>L</sub> = I<sub>C</sub> : Z = R est maximale, le courant de ligne est minimal. Dans L et C circule Q·I = ${fmt(r.Qf*r.I,'A')} : surintensité.`)
           :nat==='ind'?`Le circuit est inductif : la tension est en avance de ${deg(ang)} sur le courant.`:`Le circuit est capacitif : la tension est en retard de ${deg(-ang)} sur le courant.`);
-        $('#oc-fresnel').innerHTML=ser
-          ?fresnel([{x:r.UR,y:0,label:S.lab('U','R'),color:'var(--ok)'},{x:0,y:r.UL,label:S.lab('U','L'),color:'var(--accent)'},{x:0,y:-r.UC,label:S.lab('U','C'),color:'var(--off)',off:12}],{label:'U',color:'var(--volt)'},{label:'I',color:'var(--amp)'},'Diagramme de Fresnel (tensions)')
-          :fresnel([{x:r.IR,y:0,label:S.lab('I','R'),color:'var(--ok)'},{x:0,y:r.IC,label:S.lab('I','C'),color:'var(--off)'},{x:0,y:-r.IL,label:S.lab('I','L'),color:'var(--accent)',off:12}],{label:'I',color:'var(--amp)'},{label:'U',color:'var(--volt)'},'Diagramme de Fresnel (courants)');
-        const xMax=Math.max(3*r.f0,1.25*f), pts=[];
-        for(let k=1;k<=400;k++){const ff=xMax*k/400, q=calc(U,ff,R,L,C); pts.push([ff,ser?q.I:q.Z]);}
-        const yMax=(ser?U/R:R)*1.15;
-        $('#oc-chart').innerHTML=chart({id:'oc',W:440,H:270,x:[0,xMax],y:[0,yMax],xTicks:ticks(0,xMax,5),xFmt:v=>fmt(v,'Hz'),yTicks:ticks(0,yMax,4),yFmt:v=>fmt(v,ser?'A':'Ω'),
-          vlines:[{x:r.f0,label:S.lab('f','0'),color:'var(--ok)'}],series:[{pts,color:ser?'var(--amp)':'var(--accent)',label:ser?'Courant I(f) : maximal à f₀':'Impédance Z(f) : maximale à f₀',lw:300}],
-          marks:[{x:f,y:ser?r.I:r.Z}],legend:true,xTitle:'f',label:'Courbe de résonance'});
       }
       const Q=(x,u)=>M?qq:fmt(x,u);
       $('#oc-sum').innerHTML=stat('X<sub>L</sub>',Q(r.XL,'Ω'))+stat('X<sub>C</sub>',Q(r.XC,'Ω'))+
@@ -2270,11 +2260,11 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
         s.push(step(`I=\\dfrac{U}{Z}=\\dfrac{${tv(U,'V')}}{${tv(r.Z,'Ω')}}=${tr(r.I,'A')}`,'Même courant dans R, L et C (montage série).'));
         s.push(step([`U_R=R\\cdot I=${tv(R,'Ω')}\\cdot ${tv(r.I,'A')}=${tr(r.UR,'V')}`,`U_L=X_L\\cdot I=${tv(r.XL,'Ω')}\\cdot ${tv(r.I,'A')}=${tr(r.UL,'V')}`,`U_C=X_C\\cdot I=${tv(r.XC,'Ω')}\\cdot ${tv(r.I,'A')}=${tr(r.UC,'V')}`]));
         s.push(step([`\\cos\\varphi=\\dfrac{R}{Z}=\\dfrac{${tv(R,'Ω')}}{${tv(r.Z,'Ω')}}=${rT(n3T(r.cos))}`,`\\varphi=\\arctan\\dfrac{X_L-X_C}{R}=${rT(tdeg(ang))}`],phNote));
-        s.push(step(`\\sqrt{U_R^2+(U_L-U_C)^2}=\\sqrt{(${tv(r.UR,'V')})^2+(${tv(r.UL,'V')}-${tv(r.UC,'V')})^2}=${tv(U,'V')}=U`,OK+` Les tensions s’additionnent avec Fresnel. Additionnées simplement, elles donneraient ${fmt(r.UR+r.UL+r.UC,'V')}.`));
+        s.push(step(`\\sqrt{U_R^2+(U_L-U_C)^2}=\\sqrt{(${tv(r.UR,'V')})^2+(${tv(r.UL,'V')}-${tv(r.UC,'V')})^2}=${tv(U,'V')}=U`,OK+` Les tensions sont déphasées : elles s’additionnent géométriquement. Additionnées simplement, elles donneraient ${fmt(r.UR+r.UL+r.UC,'V')}.`));
         s.push(step([`f_0=\\dfrac{1}{2\\pi\\sqrt{L\\cdot C}}=\\dfrac{1}{2\\pi\\sqrt{${tv(L,'H')}\\cdot ${tv(C,'F')}}}=${tr(r.f0,'Hz')}`,`Q=\\dfrac{X_{L0}}{R}=\\dfrac{${tv(r.XL0,'Ω')}}{${tv(R,'Ω')}}=${rT(n3T(r.Qf))}`],`À la résonance, Z = R et I = U/R = ${fmt(U/R,'A')}. U<sub>L</sub> et U<sub>C</sub> valent alors Q·U = ${fmt(r.Qf*U,'V')} : c’est la surtension.`));
       } else {
         s.push(step([`I_R=\\dfrac{U}{R}=\\dfrac{${tv(U,'V')}}{${tv(R,'Ω')}}=${tr(r.IR,'A')}`,`I_L=\\dfrac{U}{X_L}=\\dfrac{${tv(U,'V')}}{${tv(r.XL,'Ω')}}=${tr(r.IL,'A')}`,`I_C=\\dfrac{U}{X_C}=\\dfrac{${tv(U,'V')}}{${tv(r.XC,'Ω')}}=${tr(r.IC,'A')}`],'Chaque branche reçoit toute la tension U.'));
-        s.push(step(`I=\\sqrt{I_R^2+(I_C-I_L)^2}=\\sqrt{(${tv(r.IR,'A')})^2+(${tv(r.IC,'A')}-${tv(r.IL,'A')})^2}=${tr(r.I,'A')}`,`Les courants s’additionnent avec Fresnel. Additionnés simplement, ils donneraient ${fmt(r.IR+r.IL+r.IC,'A')}.`));
+        s.push(step(`I=\\sqrt{I_R^2+(I_C-I_L)^2}=\\sqrt{(${tv(r.IR,'A')})^2+(${tv(r.IC,'A')}-${tv(r.IL,'A')})^2}=${tr(r.I,'A')}`,`Les courants sont déphasés : ils s’additionnent géométriquement. Additionnés simplement, ils donneraient ${fmt(r.IR+r.IL+r.IC,'A')}.`));
         s.push(step(`Z=\\dfrac{U}{I}=\\dfrac{${tv(U,'V')}}{${tv(r.I,'A')}}=${tr(r.Z,'Ω')}`));
         s.push(step([`\\cos\\varphi=\\dfrac{I_R}{I}=\\dfrac{${tv(r.IR,'A')}}{${tv(r.I,'A')}}=${rT(n3T(r.cos))}`,`\\varphi=\\arctan\\dfrac{I_L-I_C}{I_R}=${rT(tdeg(ang))}`],phNote));
         s.push(step([`f_0=\\dfrac{1}{2\\pi\\sqrt{L\\cdot C}}=\\dfrac{1}{2\\pi\\sqrt{${tv(L,'H')}\\cdot ${tv(C,'F')}}}=${tr(r.f0,'Hz')}`,`Q=\\dfrac{R}{X_{L0}}=\\dfrac{${tv(R,'Ω')}}{${tv(r.XL0,'Ω')}}=${rT(n3T(r.Qf))}`],`À la résonance, I<sub>L</sub> = I<sub>C</sub> : le courant de ligne est minimal (I = U/R = ${fmt(U/R,'A')}) et Z = R est maximale. Dans L et C circule Q·I = ${fmt(r.Qf*U/R,'A')} : c’est la surintensité.`));
