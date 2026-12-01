@@ -304,6 +304,7 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 #rc-idn .btn,#rc-var .btn{text-align:left}
 #rc-down{grid-template-columns:repeat(3,minmax(0,1fr))}
 #rc-gauge{padding:8px 12px}
+#cy-in{display:grid;gap:8px}
 #mp-curve .btn{text-align:left}
 #oi-type{width:100%;min-width:0;text-overflow:ellipsis}
 .bl-diag svg{width:100%;max-width:420px;display:block;margin:2px 0 6px}
@@ -403,6 +404,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <a class="sec" href="#logique" data-sec="commande">Commande électrique</a>
   <a class="sec" href="#distributeurs" data-sec="pneu">Pneumatique</a>
   <a class="sec" href="#base-legale" data-sec="nibt">NIBT</a>
+  <a class="sec" href="#cycle" data-sec="api">Automate</a>
 </div>
 <div class="wrap themes" data-sec-tools="electro">
   <a class="theme" href="#ohm" data-theme="cc">Courant continu</a>
@@ -483,6 +485,13 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <div class="wrap toolrow" data-theme-tools="nddr">
   <a class="tab" href="#ddr"><svg viewBox="0 0 26 14"><ellipse cx="13" cy="7" rx="4" ry="6"/><path d="M2 4H24M2 10H24"/></svg>RCD / DDR</a>
   <a class="tab" href="#dimensionnement"><svg viewBox="0 0 26 14"><circle cx="8" cy="7" r="5"/><circle cx="19" cy="7" r="3"/><path d="M8 4V10M19 5V9"/></svg>Dimensionnement</a>
+</div>
+<div class="wrap themes" data-sec-tools="api">
+  <a class="theme" href="#cycle" data-theme="abase">Bases</a>
+  <!-- thème à venir, affiché dès son premier outil : Fonctions (bascules, temporisations, compteurs, fronts) -->
+</div>
+<div class="wrap toolrow" data-theme-tools="abase">
+  <a class="tab" href="#cycle"><svg viewBox="0 0 26 14"><path d="M19 3.5A6 6 0 1 0 19.5 9"/><path d="M19 1V4H16"/></svg>Cycle</a>
 </div></nav>
 
 <main class="wrap main">
@@ -1348,6 +1357,89 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <details class="steps" open><summary>Comment ça marche</summary><ol id="ep-steps"></ol></details>
     </div>
   </div>
+</section>
+
+<!-- ============ AUTOMATE ============ -->
+<section class="tool" data-tool="cycle" hidden>
+  <div class="tool-head">
+    <h2>Cycle de l’automate</h2>
+    <p class="lead">Un automate ne réagit pas en continu : il travaille par cycles. Il lit toutes ses entrées, traite le programme, écrit toutes ses sorties, puis recommence. Ralentis le cycle et observe chaque étape.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Décrire les étapes du cycle d’un automate.</li>
+      <li>Expliquer le rôle de la mémoire image des entrées (MIE) et de la mémoire image des sorties (MIS).</li>
+      <li>Prévoir les conséquences du cycle : impulsion trop brève, sorties mises à jour en fin de cycle, double affectation.</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>Le cycle en action</h3>
+  <div class="tool-grid pp-grid">
+    <div class="panel pp-panel">
+      <div class="pp-col">
+        <h3 class="ph">Entrées</h3>
+        <div class="fields" id="cy-in"></div>
+      </div>
+      <div class="pp-col">
+        <h3 class="ph">Cycle au ralenti</h3>
+        <label class="field"><span class="flabel">Durée d’un cycle : <b id="cy-tv">2 s</b></span><input type="range" id="cy-t" min="1" max="6" step="0.5" value="2" aria-label="Durée d’un cycle"></label>
+        <div class="row" id="cy-run"></div>
+        <p class="hint">Un vrai cycle dure quelques millisecondes. Ici, il est ralenti pour que tu voies chaque étape. En pause, avance étape par étape.</p>
+      </div>
+      <div class="pp-col">
+        <h3 class="ph">Programme</h3>
+        <label class="check"><input type="checkbox" id="cy-n3"> Ajouter le réseau 3, qui écrit aussi %Q0.0</label>
+        <p class="msg" id="cy-msg"></p>
+      </div>
+    </div>
+    <div class="out">
+      <figure class="schema" id="cy-svg"></figure>
+      <figure class="schema" id="cy-lad"></figure>
+      <figure class="schema" id="cy-chr"></figure>
+      <div class="summary" id="cy-state"></div>
+      <p class="ls-why" id="cy-why" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <h3 class="ls-h"><span>2</span>Les quatre étapes</h3>
+  <dl class="ls-voc">
+    <div><dt>1 · Lecture des entrées</dt><dd>L’automate copie l’état de toutes les entrées dans la mémoire image des entrées (MIE). Pendant tout le cycle, le programme travaille avec cette copie.</dd></div>
+    <div><dt>2 · Traitement du programme</dt><dd>Les réseaux de l’OB1 « Main » sont traités l’un après l’autre, de haut en bas. Les contacts lisent la MIE et la MIS ; les bobines écrivent dans la MIS.</dd></div>
+    <div><dt>3 · Écriture des sorties</dt><dd>La mémoire image des sorties (MIS) est copiée sur les sorties physiques, toutes en même temps.</dd></div>
+    <div><dt>4 · Communication et diagnostic</dt><dd>Le système échange avec la console de programmation et les pupitres, et surveille le temps de cycle. Puis le cycle recommence.</dd></div>
+  </dl>
+
+  <h3 class="ls-h"><span>3</span>Ce que le cycle change pour le programme</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Impulsion trop brève</h4><ul>
+      <li>Une impulsion plus courte qu’un cycle peut tomber entre deux lectures : le programme ne la voit jamais.</li>
+      <li>Pour les signaux rapides : compteurs rapides ou alarmes de processus.</li></ul></article>
+    <article class="ls-card"><h4>Sorties en fin de cycle</h4><ul>
+      <li>Une bobine écrit dans la MIS ; la sortie physique change seulement à l’étape d’écriture.</li>
+      <li>Temps de réaction : jusqu’à environ deux temps de cycle entre le changement d’une entrée et la sortie.</li></ul></article>
+    <article class="ls-card"><h4>Double affectation</h4><ul>
+      <li>Si une sortie est écrite dans deux réseaux, seule la dernière écriture compte.</li>
+      <li>À éviter : une bobine par sortie, ou une bascule SR.</li></ul></article>
+    <article class="ls-card"><h4>Ordre des réseaux</h4><ul>
+      <li>Un réseau voit tout de suite ce qu’un réseau plus haut a écrit dans la MIS.</li>
+      <li>Ce qu’écrit un réseau plus bas, il le voit seulement au cycle suivant.</li></ul></article>
+  </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Cycle : lecture des entrées (MIE), programme, écriture des sorties (MIS), communication et diagnostic.</li>
+      <li>Le programme lit la MIE, pas les entrées physiques ; il écrit la MIS, pas les sorties physiques.</li>
+      <li>Les réseaux de l’OB1 sont traités de haut en bas, à chaque cycle.</li>
+      <li>Une impulsion plus courte qu’un cycle peut être ratée ; une sortie écrite deux fois garde la dernière valeur.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions, avec des situations générées au hasard.</p></div>
+    <button class="btn primary" type="button" id="cy-go">Commencer le quiz</button>
+  </div>
+  <div id="cy-quiz"></div>
 </section>
 
 <!-- ============ NIBT ============ -->
@@ -2472,9 +2564,11 @@ const THEMES={
   // NIBT
   nleg:['base-legale','oibt'],
   nprot:['moyens-protection','coupure','materiel','liaison-terre'],
-  nddr:['ddr','dimensionnement']
+  nddr:['ddr','dimensionnement'],
+  // Automate (thème à venir : fonctions)
+  abase:['cycle']
 };
-const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nleg','nprot','nddr']};
+const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nleg','nprot','nddr'],api:['abase']};
 const themeTools=sec=>SEC_THEMES[sec].flatMap(k=>THEMES[k]);
 const MODS={
   periodique:['ac','A','Grandeurs périodiques','Période, fréquence, valeurs crête, moyenne, efficace et instantanée d’un signal périodique.'],
@@ -2484,12 +2578,13 @@ const MODS={
   etoile:['tri','E','Triphasé : étoile et triangle','Génération des trois phases, relations entre tensions et courants, puissance d’une charge couplée en étoile ou en triangle.'],
   transformateur:['tri','F','Transformateur','Rapport de transformation, tensions et courants, charge du transformateur et influence de la fréquence sur la taille du noyau.']
 };
-const ALIAS={ac:'periodique',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale'};
+const ALIAS={ac:'periodique',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle'};
 const SECTIONS={
   electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:themeTools('electro')},
   commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:themeTools('commande')},
   pneu:{title:'Pneumatique',sub:'Pneumatique et électropneumatique : distributeurs, vérins et commande électrique des vérins. Actionne les composants et observe le circuit.',tools:themeTools('pneu')},
-  nibt:{title:'NIBT',sub:'Norme sur les installations électriques à basse tension (NIBT 2025). Fiches de cours, schémas interactifs et quiz, à utiliser avec ton classeur NIBT.',tools:themeTools('nibt')}
+  nibt:{title:'NIBT',sub:'Norme sur les installations électriques à basse tension (NIBT 2025). Fiches de cours, schémas interactifs et quiz, à utiliser avec ton classeur NIBT.',tools:themeTools('nibt')},
+  api:{title:'Automate',sub:'Automate programmable (API) avec Siemens TIA Portal : cycle, adressage et fonctions de base. Manipule les entrées et observe le programme cycle par cycle.',tools:themeTools('api')}
 };
 const TOOLS=Object.values(SECTIONS).flatMap(x=>x.tools);
 const lastTool={};
@@ -7690,6 +7785,173 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     return {enonce:Q.q,hint:'Relis la fiche : champ d’application, autorisations, contrôles et périodicités. Le texte de l’OIBT est aussi sur fedlex.admin.ch (RS 734.27).',asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
   const exo=makeExo({key:'oi',host:$('#oi-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
   $('#oi-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('oi-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
+})();
+
+/* =====================================================================
+   AUTOMATE · BASES : CYCLE DE L’AUTOMATE (Siemens TIA Portal)
+   ===================================================================== */
+(function(){
+  const ON='var(--ok)', DEAD='var(--wire)', ACC='var(--accent)';
+  const PH=[{k:'read',a:0,b:0.1,n:1,t:'Lecture des entrées'},{k:'prog',a:0.1,b:0.7,n:2,t:'Traitement du programme'},{k:'write',a:0.7,b:0.8,n:3,t:'Écriture des sorties'},{k:'sys',a:0.8,b:1,n:4,t:'Communication et diagnostic'}];
+  const IN=[{a:'%I0.0',n:'S1',t:'marche',kind:'hold'},{a:'%I0.1',n:'S2',t:'arrêt',kind:'hold'},{a:'%I0.2',n:'B1',t:'capteur rapide',kind:'pulse'},{a:'%I0.3',n:'S3',t:'interrupteur',kind:'sw'}];
+  const OUT=[{a:'%Q0.0',n:'H1'},{a:'%Q0.1',n:'H2'}];
+  const st={T:2,t:0,run:true,phys:[0,0,0,0],mie:[0,0,0,0],mis:[0,0],q:[0,0],n3:false,ev:'sys',net:0,pulses:[],seen:0,missed:0,hist:[],msg:''};
+  const f1=x=>Math.round(x*10)/10;
+  const fr=(x,d=1)=>String(Number(x.toFixed(d))).replace('.',',');
+  const nNet=()=>st.n3?3:2;
+  function events(){ const N=nNet(), e=[{f:0,k:'read'}]; for(let i=0;i<N;i++) e.push({f:0.1+0.6*i/N,k:'net',i:i+1}); e.push({f:0.7,k:'write'},{f:0.8,k:'sys'}); return e; }
+  function nextEvent(){
+    const T=st.T, k=Math.floor(st.t/T+1e-9), ev=events();
+    let best=null;
+    for(const c of [k,k+1]) for(const e of ev){ const te=c*T+e.f*T; if(te>st.t+1e-9&&(!best||te<best.t)) best={...e,t:te,c}; }
+    const pe=st.pulses.filter(p=>!p.done).map(p=>p.t1).sort((a,b)=>a-b)[0];
+    if(pe!=null&&pe<=best.t) return {k:'pend',t:pe};
+    return best;
+  }
+  function fire(e){
+    if(e.k==='pend'){ st.pulses.filter(p=>!p.done&&p.t1<=st.t+1e-9).forEach(p=>{ p.done=true; if(p.seen) st.seen++; else st.missed++; st.msg=p.seen?'L’impulsion sur %I0.2 a été vue : une lecture des entrées a eu lieu pendant qu’elle durait.':'L’impulsion sur %I0.2 a été ratée : elle a commencé et fini entre deux lectures des entrées. Le programme ne l’a jamais vue.'; }); st.phys[2]=st.pulses.some(p=>!p.done)?1:0; rec(); return; }
+    st.ev=e.k; st.net=e.i||0;
+    if(e.k==='read'){ st.mie=st.phys.slice(); st.pulses.forEach(p=>{ if(!p.done) p.seen=true; }); }
+    else if(e.k==='net'){
+      if(e.i===1) st.mis[0]=(st.mie[0]||st.mis[0])&&!st.mie[1]?1:0;
+      else if(e.i===2) st.mis[1]=st.mie[2];
+      else if(e.i===3) st.mis[0]=st.mie[3];
+    }
+    else if(e.k==='write') st.q=st.mis.slice();
+    rec();
+  }
+  function rec(){ st.hist.push({t:st.t,v:[st.phys[0],st.phys[2],st.mie[2],st.q[0],st.q[1]]}); const lim=st.t-4*st.T; while(st.hist.length>2&&st.hist[1].t<lim) st.hist.shift(); }
+  function advance(dt){
+    const t1=st.t+dt;
+    for(let guard=0;guard<200;guard++){ const e=nextEvent(); if(!e||e.t>t1) break; st.t=e.t; fire(e); }
+    st.t=t1;
+  }
+  function step(){ const e=nextEvent(); if(e){ st.t=e.t; fire(e); if(e.k==='pend'){ const e2=nextEvent(); if(e2&&e2.t-st.t<1e-6){ st.t=e2.t; fire(e2); } } } render(); }
+
+  /* ---------- dessins ---------- */
+  const lamp=(x,y,on)=>`<circle cx="${x}" cy="${y}" r="11" fill="${on?'#f2c200':'var(--surface)'}" stroke="${DEAD}" stroke-width="2"/><path d="M${x-7.8} ${y-7.8}L${x+7.8} ${y+7.8}M${x+7.8} ${y-7.8}L${x-7.8} ${y+7.8}" stroke="${on?'#8a6d00':DEAD}" stroke-width="1.6"/>`;
+  const bit=(x,y,v,hl)=>`<rect x="${x-13}" y="${y-12}" width="26" height="24" rx="4" fill="${v?'color-mix(in srgb,var(--ok) 30%,transparent)':'var(--surface)'}" stroke="${hl?ACC:'var(--line)'}" stroke-width="${hl?2.4:1.4}"/>`+S.t(x,y+5,v?'1':'0','tn');
+  function arc(cx,cy,r1,r2,a0,a1){ const P=(r,a)=>[cx+r*Math.sin(a*2*Math.PI),cy-r*Math.cos(a*2*Math.PI)], large=a1-a0>0.5?1:0, [x0,y0]=P(r2,a0), [x1,y1]=P(r2,a1), [x2,y2]=P(r1,a1), [x3,y3]=P(r1,a0); return `M${f1(x0)} ${f1(y0)} A${r2} ${r2} 0 ${large} 1 ${f1(x1)} ${f1(y1)} L${f1(x2)} ${f1(y2)} A${r1} ${r1} 0 ${large} 0 ${f1(x3)} ${f1(y3)}Z`; }
+  function drawCycle(){
+    const frac=(st.t/st.T)%1, cx=120, cy=128, cyc=Math.floor(st.t/st.T+1e-9)+1, cur=PH.find(p=>frac>=p.a-1e-9&&frac<p.b-1e-9)||PH[3];
+    let s='';
+    PH.forEach(p=>{ const on=p===cur; s+=`<path d="${arc(cx,cy,62,96,p.a+0.004,p.b-0.004)}" fill="${on?'color-mix(in srgb,var(--accent) 55%,transparent)':'var(--surface-2)'}" stroke="${on?ACC:'var(--line)'}" stroke-width="${on?2.2:1.2}"/>`; const am=(p.a+p.b)/2, tx=cx+79*Math.sin(am*2*Math.PI), ty=cy-79*Math.cos(am*2*Math.PI); s+=S.t(f1(tx),f1(ty+5),String(p.n),'tn'); });
+    const ax=cx+104*Math.sin(frac*2*Math.PI), ay=cy-104*Math.cos(frac*2*Math.PI);
+    s+=`<line x1="${cx}" y1="${cy}" x2="${f1(ax)}" y2="${f1(ay)}" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/><circle cx="${f1(ax)}" cy="${f1(ay)}" r="5" fill="var(--ink)"/><circle cx="${cx}" cy="${cy}" r="40" fill="var(--surface)" stroke="var(--line)"/>`+S.t(cx,cy-4,'cycle','tm')+S.t(cx,cy+16,String(cyc),'tn');
+    // mémoires
+    const XP=300, XM=440, XS=580, XO=700, YI=[70,112,154,196], YO=[100,170];
+    const hR=st.ev==='read', hW=st.ev==='write', hP=st.ev==='net';
+    s+=S.t(XP,30,'Entrées','tm')+S.t(XM,30,'MIE','tn')+S.t(XS,30,'MIS','tn')+S.t(XO,30,'Sorties','tm');
+    IN.forEach((d,i)=>{ const y=YI[i], v=st.phys[i]; s+=`<circle cx="${XP-34}" cy="${y}" r="7" fill="${v?ON:'var(--surface)'}" stroke="${DEAD}" stroke-width="1.6"/>`+S.t(XP-20,y-2,d.a,'tm','start')+S.t(XP-20,y+11,d.n,'tm','start')+bit(XM,y,st.mie[i],hR); });
+    OUT.forEach((d,i)=>{ const y=YO[i]; s+=bit(XS,y,st.mis[i],hP&&((st.net===1||st.net===3)&&i===0||st.net===2&&i===1))+S.t(XS,y+28,d.a,'tm')+lamp(XO,y,st.q[i])+S.t(XO+18,y+4,d.n,'tn','start'); });
+    const arrow=(x1,x2,y,lab,on)=>`<line x1="${x1}" y1="${y}" x2="${x2-8}" y2="${y}" stroke="${on?ACC:'var(--muted)'}" stroke-width="${on?3:1.6}"/><polygon points="${x2},${y} ${x2-10},${y-6} ${x2-10},${y+6}" fill="${on?ACC:'var(--muted)'}"/>`+S.t((x1+x2)/2,y-8,lab,on?'tn':'tm');
+    s+=arrow(XP+40,XM-18,232,'1 lecture',hR)+arrow(XM+18,XS-18,232,'2 programme',hP)+arrow(XS+18,XO-16,232,'3 écriture',hW);
+    s+=`<line x1="${XP+40}" y1="232" x2="${XP+40}" y2="208" stroke="var(--line)" stroke-dasharray="3 3"/>`;
+    return S.wrap(780,250,s,'Cycle de l’automate et mémoires images');
+  }
+  function drawLad(){
+    const N=nNet(); let s='', y=26;
+    const cont=(x,yy,flowL,closed,nc,lab,name)=>{ return `<line x1="${x-30}" y1="${yy}" x2="${x-8}" y2="${yy}" stroke="${flowL?ON:DEAD}" stroke-width="${flowL?3:2}"/><line x1="${x-8}" y1="${yy-12}" x2="${x-8}" y2="${yy+12}" stroke="${DEAD}" stroke-width="2.4"/><line x1="${x+8}" y1="${yy-12}" x2="${x+8}" y2="${yy+12}" stroke="${DEAD}" stroke-width="2.4"/>`+(nc?`<line x1="${x-10}" y1="${yy+12}" x2="${x+10}" y2="${yy-12}" stroke="${DEAD}" stroke-width="2"/>`:'')+(closed?`<rect x="${x-6}" y="${yy-10}" width="12" height="20" fill="${ON}" opacity=".35"/>`:'')+S.t(x,yy-18,lab,'tn')+S.t(x,yy+28,name,'tm'); };
+    const coil=(x,yy,on,lab,name)=>`<path d="M${x-8} ${yy-12} A14 14 0 0 0 ${x-8} ${yy+12}M${x+8} ${yy-12} A14 14 0 0 1 ${x+8} ${yy+12}" fill="none" stroke="${on?ON:DEAD}" stroke-width="2.4"/>`+S.t(x,yy-18,lab,'tn')+S.t(x,yy+28,name,'tm');
+    const wire=(x1,x2,yy,on)=>`<line x1="${x1}" y1="${yy}" x2="${x2}" y2="${yy}" stroke="${on?ON:DEAD}" stroke-width="${on?3:2}"/>`;
+    const net=(i,title,h,body)=>{ const act=st.ev==='net'&&st.net===i; const g=`<rect x="6" y="${y-4}" width="768" height="${h}" rx="6" fill="${act?'color-mix(in srgb,var(--accent) 12%,transparent)':'none'}" stroke="${act?ACC:'var(--line)'}" stroke-width="${act?2:1}"/>`+S.t(16,y+12,`Réseau ${i}`,'tn','start')+S.t(92,y+12,title,'tm','start')+body; y+=h+10; return g; };
+    // réseau 1 : auto-maintien
+    { const yy=y+48, a=st.mie[0], m=st.mis[0], b=!st.mie[1], par=a||m, out=par&&b;
+      s+=net(1,'marche avec auto-maintien, arrêt prioritaire',138,`<line x1="30" y1="${y+22}" x2="30" y2="${y+114}" stroke="${ON}" stroke-width="3"/>`+cont(120,yy,true,a,false,'%I0.0','S1')+wire(30,90,yy,true)+wire(128,190,yy,a)+`<line x1="60" y1="${yy}" x2="60" y2="${yy+62}" stroke="${ON}" stroke-width="3"/>`+wire(60,90,yy+62,true)+cont(120,yy+62,true,m,false,'%Q0.0','H1')+wire(128,190,yy+62,m)+`<line x1="190" y1="${yy}" x2="190" y2="${yy+62}" stroke="${par?ON:DEAD}" stroke-width="${par?3:2}"/>`+wire(190,230,yy,par)+cont(260,yy,par,b,true,'%I0.1','S2')+wire(268,588,yy,out)+coil(600,yy,out,'%Q0.0','H1')); }
+    // réseau 2 : copie directe
+    { const yy=y+50, a=st.mie[2];
+      s+=net(2,'le voyant H2 suit le capteur rapide B1',80,`<line x1="30" y1="${y+28}" x2="30" y2="${y+70}" stroke="${ON}" stroke-width="3"/>`+cont(120,yy,true,a,false,'%I0.2','B1')+wire(30,90,yy,true)+wire(128,588,yy,a)+coil(600,yy,a,'%Q0.1','H2')); }
+    if(N===3){ const yy=y+50, a=st.mie[3];
+      s+=net(3,'double affectation : écrit aussi %Q0.0',80,`<line x1="30" y1="${y+28}" x2="30" y2="${y+70}" stroke="${ON}" stroke-width="3"/>`+cont(120,yy,true,a,false,'%I0.3','S3')+wire(30,90,yy,true)+wire(128,588,yy,a)+coil(600,yy,a,'%Q0.0','H1')); }
+    return S.wrap(780,y+4,s,'Programme en langage CONT (OB1)');
+  }
+  function drawChr(){
+    const W=780, x0=150, x1=W-14, T=st.T, t1=Math.max(st.t,3*T), t0=t1-3*T, X=t=>x0+(t-t0)/(t1-t0)*(x1-x0);
+    const ROWS=['%I0.0 · S1','%I0.2 · B1 (réel)','%I0.2 dans la MIE','%Q0.0 · H1','%Q0.1 · H2'], rh=30, y0=26;
+    let s='';
+    for(let k=Math.ceil(t0/T);k*T<=t1;k++){ const x=X(k*T); s+=`<line x1="${f1(x)}" y1="${y0-8}" x2="${f1(x)}" y2="${y0+ROWS.length*rh}" stroke="var(--accent)" stroke-dasharray="3 4" opacity=".6"/>`+S.t(f1(x),y0-12,`lecture ${k+1}`,'tm'); }
+    ROWS.forEach((r,i)=>{
+      const yb=y0+(i+1)*rh-6, yt=yb-16, Y=v=>v?yt:yb;
+      s+=S.t(10,yb-4,r,'tm','start')+`<line x1="${x0}" y1="${yb}" x2="${x1}" y2="${yb}" stroke="var(--line)"/>`;
+      const h=st.hist; let v=0; for(const p of h){ if(p.t<=t0) v=p.v[i]; }
+      const pts=[[X(t0),Y(v)]];
+      for(const p of h){ if(p.t<=t0||p.t>st.t) continue; if(p.v[i]!==v){ pts.push([X(p.t),Y(v)],[X(p.t),Y(p.v[i])]); v=p.v[i]; } }
+      const cur=[st.phys[0],st.phys[2],st.mie[2],st.q[0],st.q[1]][i]; if(cur!==v){ pts.push([X(st.t),Y(v)],[X(st.t),Y(cur)]); v=cur; }
+      pts.push([X(st.t),Y(v)]);
+      s+=`<polyline points="${pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="none" stroke="${i===1||i===2?'var(--amp)':ON}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    });
+    s+=`<line x1="${f1(X(st.t))}" y1="${y0-8}" x2="${f1(X(st.t))}" y2="${y0+ROWS.length*rh}" stroke="var(--ink)" stroke-width="1.4"/>`;
+    return S.wrap(W,y0+ROWS.length*rh+8,s,'Chronogramme des trois derniers cycles');
+  }
+
+  /* ---------- affichage ---------- */
+  const stat=(k,v)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:16px;white-space:normal">${v}</div></div>`;
+  const WHY={read:'Étape 1, lecture : l’automate copie l’état de toutes les entrées dans la mémoire image des entrées (MIE). Jusqu’au prochain cycle, le programme ne voit que cette copie.',
+    net:'Étape 2, programme : les réseaux de l’OB1 sont traités l’un après l’autre, de haut en bas. Les contacts lisent la MIE (entrées) et la MIS (sorties) ; une bobine écrit dans la MIS, pas encore sur la sortie physique.',
+    write:'Étape 3, écriture : la mémoire image des sorties (MIS) est copiée sur les sorties physiques. Les voyants ne changent qu’à ce moment.',
+    sys:'Étape 4, communication et diagnostic : le système échange avec la console de programmation et les pupitres, et surveille le temps de cycle. Puis tout recommence.'};
+  let lastDraw=0;
+  function render(){
+    $('#cy-svg').innerHTML=drawCycle(); $('#cy-lad').innerHTML=drawLad(); $('#cy-chr').innerHTML=drawChr();
+    const frac=(st.t/st.T)%1, cur=PH.find(p=>frac>=p.a-1e-9&&frac<p.b-1e-9)||PH[3];
+    $('#cy-state').innerHTML=stat('Cycle',String(Math.floor(st.t/st.T+1e-9)+1))+stat('Étape',`${cur.n} · ${cur.t}`)+stat('MIE (%I0.0 à %I0.3)',st.mie.join(' '))+stat('MIS (%Q0.0, %Q0.1)',st.mis.join(' '))+stat('Impulsions B1',`${st.seen} vue${st.seen>1?'s':''}, ${st.missed} ratée${st.missed>1?'s':''}`);
+    $('#cy-why').textContent=WHY[st.ev]+(st.ev==='net'?` Réseau ${st.net} en cours.`:'');
+    $('#cy-msg').textContent=st.n3?'Double affectation : %Q0.0 est écrit dans les réseaux 1 et 3. Seule la dernière écriture compte, l’auto-maintien du réseau 1 ne sert plus à rien.':st.msg;
+    $('#cy-tv').textContent=fr(st.T)+' s';
+    $$('#cy-in [data-i]').forEach(b=>{ const i=+b.dataset.i; b.setAttribute('aria-pressed',String(!!st.phys[i])); });
+    $('#cy-run').innerHTML=`<button class="btn" type="button" data-r="run">${st.run?'Pause':'Reprendre'}</button><button class="btn" type="button" data-r="step"${st.run?' disabled':''}>Étape suivante</button><button class="btn" type="button" data-r="reset">Recommencer</button>`;
+  }
+  $('#cy-in').innerHTML=IN.map((d,i)=>`<button class="btn lg-sw${d.kind==='hold'?' pn-btn':''}" type="button" data-i="${i}" aria-pressed="false"><span>${d.a} · ${d.n} ${d.t}${d.kind==='hold'?' (maintenir)':d.kind==='pulse'?' : impulsion brève':' (bascule)'}</span></button>`).join('');
+  $('#cy-in').addEventListener('pointerdown',e=>{ const b=e.target.closest('[data-i]'); if(!b) return; const i=+b.dataset.i, d=IN[i]; e.preventDefault();
+    if(d.kind==='hold'){ st.phys[i]=1; rec(); render(); const up=()=>{ window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up); st.phys[i]=0; rec(); render(); }; window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up); }
+    else if(d.kind==='sw'){ st.phys[i]=st.phys[i]?0:1; rec(); render(); }
+    else { st.pulses.push({t0:st.t,t1:st.t+0.25*st.T,seen:false,done:false}); st.phys[2]=1; st.msg='Impulsion brève sur %I0.2 : elle dure un quart de cycle.'; rec(); render(); } });
+  $('#cy-run').addEventListener('click',e=>{ const b=e.target.closest('[data-r]'); if(!b||b.disabled) return; const r=b.dataset.r;
+    if(r==='run') st.run=!st.run; else if(r==='step') { step(); return; } else { Object.assign(st,{t:0,phys:[0,0,0,0],mie:[0,0,0,0],mis:[0,0],q:[0,0],ev:'sys',net:0,pulses:[],seen:0,missed:0,hist:[],msg:''}); fire({k:'read'}); }
+    render(); });
+  $('#cy-t').addEventListener('input',e=>{ const nT=+e.target.value, k=st.t/st.T; st.T=nT; st.t=k*nT; st.hist=[]; rec(); render(); });
+  $('#cy-n3').addEventListener('change',e=>{ st.n3=e.target.checked; render(); });
+  const sec=$('[data-tool="cycle"]');
+  let prev=null;
+  function loop(ts){
+    if(prev==null) prev=ts; const dt=Math.min(0.25,(ts-prev)/1000); prev=ts;
+    if(!sec.hidden&&st.run){ advance(dt); if(ts-lastDraw>45){ lastDraw=ts; render(); } }
+    requestAnimationFrame(loop);
+  }
+  fire({k:'read'}); render(); requestAnimationFrame(loop);
+
+  /* ---------- quiz ---------- */
+  const Q2=(q,sel,why)=>({q,sel,why:why||{}}), pick=a=>a[Math.floor(Math.random()*a.length)];
+  const QS=[
+    Q2('Dans quel ordre se déroule le cycle d’un automate ?',['Lecture des entrées, traitement du programme, écriture des sorties','Écriture des sorties, lecture des entrées, programme','Programme, lecture des entrées, écriture des sorties'],{'Écriture des sorties, lecture des entrées, programme':'le cycle commence par la lecture des entrées.','Programme, lecture des entrées, écriture des sorties':'le programme a besoin des entrées : on les lit d’abord.'}),
+    Q2('Que contient la mémoire image des entrées (MIE) ?',['Une copie de l’état des entrées, prise au début du cycle','Le programme de l’automate','L’état des sorties physiques'],{'Le programme de l’automate':'le programme est dans la mémoire de travail, pas dans la MIE.','L’état des sorties physiques':'c’est la mémoire image des sorties (MIS) qui concerne les sorties.'}),
+    Q2('Une entrée change pendant le traitement du programme. Quand le programme le voit-il ?',['Au cycle suivant, après la prochaine lecture des entrées','Tout de suite','Jamais'],{'Tout de suite':'le programme lit la MIE, qui ne change qu’à la lecture suivante.','Jamais':'il le voit au cycle suivant, si l’entrée est encore dans ce nouvel état.'}),
+    Q2('Quand une sortie physique change-t-elle d’état ?',['À l’étape d’écriture des sorties, après le traitement du programme','Dès que la bobine est traitée dans le programme','Au début du cycle'],{'Dès que la bobine est traitée dans le programme':'la bobine écrit dans la MIS ; la sortie physique change à l’étape d’écriture.','Au début du cycle':'au début du cycle, on lit les entrées.'}),
+    Q2('Le réseau 1 met %Q0.0 à 1. Que voit un contact %Q0.0 dans le réseau 2 du même cycle ?',['1, car il lit la MIS déjà mise à jour','0, car la sortie physique n’a pas encore changé','Rien, un contact ne peut pas lire une sortie'],{'0, car la sortie physique n’a pas encore changé':'les contacts lisent la MIS, déjà écrite par le réseau 1.','Rien, un contact ne peut pas lire une sortie':'un contact peut lire une sortie : c’est ainsi qu’on fait un auto-maintien.'}),
+    Q2('Un contact %Q0.0 est placé dans le réseau 1, la bobine %Q0.0 dans le réseau 4. La bobine passe à 1. Quand le contact du réseau 1 voit-il ce 1 ?',['Au cycle suivant','Dans le même cycle','Jamais'],{'Dans le même cycle':'le réseau 1 a déjà été traité quand le réseau 4 écrit : il le verra au cycle suivant.','Jamais':'il le verra au cycle suivant.'}),
+    Q2('%Q0.0 est écrit dans les réseaux 2 et 5 du même cycle. Quelle valeur arrive sur la sortie ?',['Celle du réseau 5, la dernière écriture','Celle du réseau 2','Un OU des deux'],{'Celle du réseau 2':'le réseau 5 écrase la valeur écrite par le réseau 2.','Un OU des deux':'il n’y a pas de combinaison : la dernière écriture gagne.'}),
+    Q2('Comment appelle-t-on le fait d’écrire la même sortie dans deux réseaux ?',['Une double affectation','Un auto-maintien','Un front montant'],{'Un auto-maintien':'l’auto-maintien utilise un contact de la sortie dans le même réseau.','Un front montant':'un front montant est le passage de 0 à 1 d’un signal.'}),
+    Q2('Dans TIA Portal, dans quel bloc d’organisation se trouve le programme traité à chaque cycle ?',['OB1 « Main »','DB1','OB100'],{'DB1':'un DB est un bloc de données, pas un programme.','OB100':'l’OB100 est le bloc de démarrage, traité une fois au passage en RUN.'}),
+    Q2('Dans quel ordre les réseaux d’un bloc sont-ils traités ?',['De haut en bas, l’un après l’autre','Tous en même temps','Dans un ordre aléatoire'],{'Tous en même temps':'l’automate traite les réseaux l’un après l’autre.','Dans un ordre aléatoire':'l’ordre est fixe : de haut en bas.'}),
+    Q2('Quel est l’ordre de grandeur du temps de cycle d’un automate ?',['Quelques millisecondes','Quelques secondes','Quelques minutes'],{'Quelques secondes':'un cycle dure en général quelques millisecondes.','Quelques minutes':'un cycle dure en général quelques millisecondes.'}),
+    Q2('De quoi dépend surtout le temps de cycle ?',['De la taille du programme et des communications','De la tension d’alimentation','Du nombre de voyants allumés'],{'De la tension d’alimentation':'la tension ne change pas le temps de cycle.','Du nombre de voyants allumés':'c’est le travail du programme qui compte.'}),
+    Q2('Pourquoi l’automate travaille-t-il avec une mémoire image des entrées ?',['Pour que tout le programme voie le même état des entrées pendant un cycle','Pour économiser de l’énergie','Pour protéger les entrées contre les surtensions'],{'Pour économiser de l’énergie':'le but est la cohérence du traitement.','Pour protéger les entrées contre les surtensions':'la protection est électrique ; la MIE assure la cohérence.'}),
+    Q2('Un signal est plus court que le temps de cycle. Que peut-on utiliser pour ne pas le rater ?',['Une entrée rapide : compteur rapide ou alarme de processus','Un voyant plus lumineux','Un deuxième OB1'],{'Un voyant plus lumineux':'le problème est la lecture de l’entrée, pas l’affichage.','Un deuxième OB1':'il n’y a qu’un seul OB1 : on utilise une entrée rapide ou une alarme.'}),
+    Q2('Que fait l’automate à l’étape « communication et diagnostic » ?',['Il échange avec la console et les pupitres et surveille le temps de cycle','Il lit les entrées','Il écrit les sorties'],{'Il lit les entrées':'c’est l’étape 1.','Il écrit les sorties':'c’est l’étape 3.'}),
+    Q2('Combien de fois par cycle la MIS est-elle copiée sur les sorties physiques ?',['Une fois, à l’étape d’écriture','À chaque bobine','Jamais, les sorties sont écrites directement'],{'À chaque bobine':'les bobines écrivent dans la MIS ; la copie vers les sorties se fait une fois.','Jamais, les sorties sont écrites directement':'avec la mémoire image, les sorties sont écrites une fois par cycle.'}),
+    Q2('Dans le réseau 1 de l’outil, à quoi sert le contact %Q0.0 en parallèle de %I0.0 ?',['À l’auto-maintien : H1 reste allumé quand on relâche S1','À arrêter H1','À allumer H2'],{'À arrêter H1':'c’est le contact à ouverture %I0.1 (S2) qui arrête.','À allumer H2':'H2 est commandé par le réseau 2.'}),
+    Q2('Dans l’outil, pourquoi %I0.1 (S2) est-il un contact à ouverture dans le programme ?',['Pour que S2 coupe H1 quand on appuie','Parce que S2 est un capteur rapide','Pour faire une double affectation'],{'Parce que S2 est un capteur rapide':'B1 est le capteur rapide ; S2 est l’arrêt.','Pour faire une double affectation':'la double affectation concerne une bobine écrite deux fois.'})
+  ];
+  const gPulse={gen:()=>{ const T=pick([5,10,20,40]), d=pick([0.2,0.5,0.8,1.5,2,3])*T, sure=d>T; return Q2(`Temps de cycle : ${T} ms. Un capteur donne une impulsion de ${fr(d,0)} ms. Peut-elle être ratée par le programme ?`,sure?['Non, elle dure plus qu’un cycle : une lecture tombe forcément pendant l’impulsion','Oui, elle peut tomber entre deux lectures']:['Oui, elle peut tomber entre deux lectures','Non, elle dure plus qu’un cycle : une lecture tombe forcément pendant l’impulsion'],sure?{'Oui, elle peut tomber entre deux lectures':`elle dure ${fr(d,0)} ms, plus qu’un cycle de ${T} ms : il y a forcément une lecture pendant qu’elle dure.`}:{'Non, elle dure plus qu’un cycle : une lecture tombe forcément pendant l’impulsion':`elle dure ${fr(d,0)} ms, pas plus qu’un cycle de ${T} ms : elle peut commencer juste après une lecture et finir avant la suivante.`}); }};
+  const gReact={gen:()=>{ const T=pick([5,8,10,15,20,30]); return {q:`Temps de cycle : ${T} ms. Une entrée change juste après la lecture des entrées. Au plus, combien de temps faut-il pour que la sortie réagisse (lecture au cycle suivant, puis écriture) ? Compte environ deux temps de cycle.`,num:{v:2*T,unit:'ms',errs:[[T,'l’entrée n’est lue qu’au cycle suivant, puis la sortie est écrite à la fin de ce cycle : environ 2 cycles.']]}}; }};
+  QS.push(gPulse,gPulse,gPulse,gReact);
+  let bag=[], task0=null;
+  function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; if(task0.gen) task0=task0.gen(); }
+  function task(){ const Q=task0, hint='Pense aux trois étapes : lecture des entrées dans la MIE, programme qui écrit dans la MIS, écriture des sorties. Tu peux vérifier avec le simulateur.';
+    if(Q.num) return {enonce:Q.q,hint,asks:[{short:'Réponse',label:'ta réponse',unit:Q.num.unit,v:Q.num.v,tol:0.01,errs:Q.num.errs}]};
+    return {enonce:Q.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
+  const exo=makeExo({key:'cy',host:$('#cy-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
+  $('#cy-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('cy-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
 })();
 
 route();
