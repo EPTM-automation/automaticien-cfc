@@ -1714,7 +1714,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
           s+=S.resH(cx,125)+S.t(cx,111,S.lab('R',k+2,' · '+fmt(R[k+1],'Ω')),'tn')+S.t(cx,147,S.lab('I',k+2,' = '+V(r.rows[k+1].I,'A')),'ti');
           s+=S.t(cx,175,S.lab('U',k===0?'12':'34',' = '+V(r.rows[k].U,'V')),'tv');
         });
-        s+=S.arrow(125,Y,'r')+S.t(125,Y-10,'I = '+V(r.I,'A'),'ti');
+        s+=S.arrow(125,Y,'r')+S.t(L-8,Y-6,'I = '+V(r.I,'A'),'ti','end');
         return S.wrap(620,260,s,'Montage R1 parallèle R2, en série avec R3 parallèle R4');
       }},
     D:{label:'Réseau A–B à 5 R',U:'12',vals:['1k','1k5','470','680','2k2'],ulabel:'Tension entre A et B · U<sub>AB</sub>',rt:'R<sub>AB</sub>',
