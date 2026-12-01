@@ -297,6 +297,8 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 #pn-ctrl{display:grid;gap:8px}
 .pn-btn{touch-action:none;user-select:none;-webkit-user-select:none}
 .pn-act{cursor:pointer}
+#ep-var .btn{text-align:left}
+#ep-ctrl{display:grid;gap:8px}
 .pb-slot{cursor:pointer}
 .pb-slot:hover line:first-child{stroke:var(--accent-soft)}
 .acrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
@@ -387,10 +389,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 </div>
 <div class="wrap themes" data-sec-tools="pneu">
   <a class="theme" href="#distributeurs" data-theme="pcomp">Composants</a>
-  <!-- thèmes à venir, affichés dès leur premier outil : Pneumatique, Électropneumatique -->
+  <!-- thème à venir, affiché dès son premier outil : Pneumatique (entre Composants et Électropneumatique) -->
+  <a class="theme" href="#electrodistributeur" data-theme="epneu">Électropneumatique</a>
 </div>
 <div class="wrap toolrow" data-theme-tools="pcomp">
   <a class="tab" href="#distributeurs"><svg viewBox="0 0 26 14"><rect x="3" y="2" width="10" height="10"/><rect x="13" y="2" width="10" height="10"/><path d="M6 11L10 4M16 4V11"/></svg>Distributeurs</a>
+</div>
+<div class="wrap toolrow" data-theme-tools="epneu">
+  <a class="tab" href="#electrodistributeur"><svg viewBox="0 0 26 14"><rect x="2" y="3" width="6" height="8"/><path d="M2 11L8 3"/><rect x="8" y="2" width="8" height="10"/><rect x="16" y="2" width="8" height="10"/></svg>Électrodistributeur</a>
 </div></nav>
 
 <main class="wrap main">
@@ -1225,6 +1231,39 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
 </section>
 
+<section class="tool" data-tool="electrodistributeur" hidden>
+  <div class="tool-head">
+    <h2>Électrodistributeur et vérin</h2>
+    <p class="lead">En électropneumatique, la commande est électrique et la puissance est pneumatique. La bobine de l’électrodistributeur fait le lien entre les deux. Appuie sur les boutons et observe le courant dans le schéma électrique, puis l’air et le vérin dans le schéma pneumatique.</p>
+  </div>
+  <div class="tool-grid pp-grid">
+    <div class="panel pp-panel">
+      <div class="pp-col">
+        <h3 class="ph">Schéma</h3>
+        <div class="seg" id="ep-var" role="group" aria-label="Choix du montage"></div>
+        <p class="hint" id="ep-desc"></p>
+      </div>
+      <div class="pp-col">
+        <h3 class="ph">Commandes</h3>
+        <div class="fields" id="ep-ctrl"></div>
+        <p class="hint">Un bouton-poussoir n’agit que tant qu’on appuie : garde-le enfoncé. Tu peux aussi appuyer sur -S1 et -S2 directement dans le schéma électrique.</p>
+      </div>
+      <div class="pp-col">
+        <p class="msg" id="ep-msg"></p>
+        <div class="exo"><label class="check"><input type="checkbox" id="ep-exo"> Mode exercice</label></div>
+      </div>
+    </div>
+    <div class="out">
+      <div class="pp-duo" id="ep-duo">
+        <figure class="schema"><figcaption class="pp-cap">Partie pneumatique</figcaption><div id="ep-pn"></div></figure>
+        <figure class="schema"><figcaption class="pp-cap">Partie électrique · 24 V DC</figcaption><div id="ep-el"></div></figure>
+      </div>
+      <div class="summary" id="ep-state"></div>
+      <details class="steps" open><summary>Comment ça marche</summary><ol id="ep-steps"></ol></details>
+    </div>
+  </div>
+</section>
+
 <!-- ============ NIBT ============ -->
 <section class="tool" data-tool="nibt" hidden>
   <div class="soon">
@@ -1437,9 +1476,10 @@ const THEMES={
   schemas:['commande','tempo'],
   moteurs:['bornes','plaque','puissance-moteur'],
   // Pneumatique (thèmes à venir : pneumatique, électropneumatique)
-  pcomp:['distributeurs']
+  pcomp:['distributeurs'],
+  epneu:['electrodistributeur']
 };
-const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp']};
+const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu']};
 const themeTools=sec=>SEC_THEMES[sec].flatMap(k=>THEMES[k]);
 const MODS={
   periodique:['ac','A','Grandeurs périodiques','Période, fréquence, valeurs crête, moyenne, efficace et instantanée d’un signal périodique.'],
@@ -5266,6 +5306,229 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   $('#pn-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
 
   setKind('52');
+})();
+
+/* =====================================================================
+   PNEUMATIQUE · ÉLECTROPNEUMATIQUE : ÉLECTRODISTRIBUTEUR ET VÉRIN
+   ===================================================================== */
+(function(){
+  const LIVE='var(--volt)', DEAD='var(--wire)', AIR='var(--accent)';
+  const VAR={
+    se:{name:'Vérin simple effet',sub:'3/2 NF, commande directe',valve:'32',bi:false},
+    dir:{name:'Vérin double effet',sub:'5/2 monostable, commande directe',valve:'52',bi:false},
+    mem:{name:'Auto-maintien',sub:'relais -K1, marche et arrêt',valve:'52',bi:false},
+    bi:{name:'Distributeur bistable',sub:'5/2 à deux bobines',valve:'52',bi:true}
+  };
+
+  /* ---------- partie pneumatique ---------- */
+  const SQ=56, PX=150, VY=150, WP=420, HP=286; // taille d'une case, abscisse de la case raccordée, haut des cases, taille du dessin
+  const BX=40, BW=190, BY=34, BH=44, YL=112;   // vérin 1A1 et niveau des conduites
+  const VALVE={
+    '32':{top:{2:0.5},bot:{1:0.25,3:0.75},cyl:'se',pos:[{links:[[1,2]],block:[3]},{links:[[2,3]],block:[1]}]},
+    '52':{top:{4:0.3,2:0.7},bot:{5:0.15,1:0.5,3:0.85},cyl:'de',pos:[{links:[[1,4],[2,3]],block:[5]},{links:[[1,2],[4,5]],block:[3]}]}
+  };
+  const f1=x=>(+x).toFixed(1);
+  const L=(x1,y1,x2,y2,c,w,d)=>`<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${c||DEAD}" stroke-width="${w||2}"${d?` stroke-dasharray="${d}"`:''} stroke-linecap="round"/>`;
+  function arrow(x1,y1,x2,y2){ const a=Math.atan2(y2-y1,x2-x1), h=8; return L(x1,y1,x2,y2,DEAD,1.8)+`<polygon points="${f1(x2)},${f1(y2)} ${f1(x2-h*Math.cos(a-0.4))},${f1(y2-h*Math.sin(a-0.4))} ${f1(x2-h*Math.cos(a+0.4))},${f1(y2-h*Math.sin(a+0.4))}" fill="${DEAD}"/>`; }
+  function solenoid(x,d,lab,on){ // x = bord de la case ; d = -1 à gauche, +1 à droite
+    const y=VY+SQ/2, xa=d<0?x-16:x;
+    return `<rect x="${f1(xa)}" y="${y-14}" width="16" height="28" fill="${on?AIR:'var(--surface)'}" stroke="${DEAD}" stroke-width="1.8"/>`+L(xa,y+14,xa+16,y-14,DEAD,1.6)+S.t(f1(d<0?xa-6:xa+22),y+4,lab,'tn',d<0?'end':'start');
+  }
+  function spring(x){ const y=VY+SQ/2; return `<polyline points="${[0,5,10,15,20,25,28].map((dx,i)=>`${f1(x+dx)},${i===0||i===6?y:y+(i%2?-8:8)}`).join(' ')}" fill="none" stroke="${DEAD}" stroke-width="1.8"/>`; }
+  function valve(K,vis,bi,on1,on2){
+    const n=K.pos.length, x0=PX-vis*SQ, y0=VY, y1=VY+SQ; let s='';
+    for(let i=0;i<n;i++){
+      const xa=x0+i*SQ, P=K.pos[i], X=f=>xa+f*SQ;
+      s+=`<rect x="${f1(xa)}" y="${y0}" width="${SQ}" height="${SQ}" fill="var(--surface)" stroke="${DEAD}" stroke-width="2"/>`;
+      P.links.forEach(([a,b])=>{ const fa=K.top[a]!=null?[X(K.top[a]),y0+6]:[X(K.bot[a]),y1-6], fb=K.top[b]!=null?[X(K.top[b]),y0+6]:[X(K.bot[b]),y1-6];
+        const from=(a===1||K.top[a]!=null&&b!==1)?fa:fb, to=from===fa?fb:fa; s+=arrow(from[0],from[1],to[0],to[1]); });
+      P.block.forEach(p=>{ const top=K.top[p]!=null, xp=X(top?K.top[p]:K.bot[p]), yb=top?y0+12:y1-12; s+=L(xp,top?y0:y1,xp,yb,DEAD,1.8)+L(xp-6,yb,xp+6,yb,DEAD,1.8); });
+      s+=S.t(f1(xa+8),VY-8,['a','b'][i],'tm','middle').replace('<text ','<text font-style="italic" ');
+    }
+    return s+solenoid(x0,-1,'-Y1',on1)+(bi?solenoid(x0+n*SQ,1,'-Y2',on2):spring(x0+n*SQ));
+  }
+  function cylinder(se,pos,rear,front){
+    const px=BX+8+pos*(BW-40), rodEnd=px+12+BW-20+24; let s='';
+    s+=`<rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" fill="var(--surface)" stroke="${DEAD}" stroke-width="2"/>`;
+    s+=`<rect x="${BX+2}" y="${BY+2}" width="${f1(px-BX-2)}" height="${BH-4}" fill="${rear?AIR:'transparent'}" opacity=".18"/>`;
+    if(se){
+      const sx0=px+14, sx1=BX+BW-4, nz=8, pts=[]; for(let i=0;i<=nz;i++) pts.push(`${f1(sx0+(sx1-sx0)*i/nz)},${BY+BH/2+(i===0||i===nz?0:(i%2?-12:12))}`);
+      s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${DEAD}" stroke-width="1.4"/>`;
+    } else s+=`<rect x="${f1(px+12)}" y="${BY+2}" width="${f1(BX+BW-px-14)}" height="${BH-4}" fill="${front?AIR:'transparent'}" opacity=".18"/>`;
+    s+=`<rect x="${f1(px)}" y="${BY+3}" width="12" height="${BH-6}" fill="${DEAD}"/><rect x="${f1(px+12)}" y="${BY+BH/2-5}" width="${f1(rodEnd-px-12)}" height="10" fill="var(--surface)" stroke="${DEAD}" stroke-width="2"/>`;
+    return s+S.t(BX-8,BY+BH/2+4,'1A1','tn','end');
+  }
+  function drawPn(){
+    const V=VAR[v], K=VALVE[V.valve], P=K.pos[st.act], se=K.cyl==='se', X=f=>PX+f*SQ, top=VY, bot=VY+SQ;
+    const live=p=>P.links.some(([a,b])=>(a===1&&b===p)||(b===1&&a===p));
+    const pipe=(x,xc,on)=>`<polyline points="${f1(x)},${top} ${f1(x)},${YL} ${xc},${YL} ${xc},${BY+BH}" fill="none" stroke="${on?AIR:DEAD}" stroke-width="${on?3:2}" stroke-linejoin="round"/>`;
+    let s=cylinder(se,st.pos,se?live(2):live(4),!se&&live(2));
+    if(se) s+=pipe(X(K.top[2]),BX+16,live(2))+S.t(f1(X(K.top[2])+6),top-6,'2','tm','start');
+    else s+=pipe(X(K.top[4]),BX+16,live(4))+pipe(X(K.top[2]),BX+BW-16,live(2))+S.t(f1(X(K.top[4])+6),top-6,'4','tm','start')+S.t(f1(X(K.top[2])+6),top-6,'2','tm','start');
+    const x1=X(K.bot[1]);
+    s+=L(x1,bot,x1,bot+40,AIR,3)+`<circle cx="${f1(x1)}" cy="${bot+52}" r="12" fill="var(--surface)" stroke="${DEAD}" stroke-width="2"/><polygon points="${f1(x1)},${bot+44} ${f1(x1-6)},${bot+55} ${f1(x1+6)},${bot+55}" fill="none" stroke="${DEAD}" stroke-width="1.6"/>`+S.t(f1(x1-7),bot+16,'1','tm','end');
+    [3,5].forEach(p=>{ if(K.bot[p]==null) return; const x=X(K.bot[p]); s+=L(x,bot,x,bot+10)+`<polygon points="${f1(x-7)},${bot+10} ${f1(x+7)},${bot+10} ${f1(x)},${bot+22}" fill="none" stroke="${DEAD}" stroke-width="1.6"/>`+S.t(f1(x+(p===5?-8:8)),bot+16,String(p),'tm',p===5?'end':'start'); });
+    s+=valve(K,st.vis,V.bi,st.y1,st.y2)+S.t(PX-SQ-14,VY+SQ+22,'1V1','tn','end');
+    return S.wrap(WP,HP,s,'Schéma pneumatique : électrodistributeur et vérin');
+  }
+
+  /* ---------- partie électrique (schéma développé, 24 V DC) ---------- */
+  const C=(dev,term,act)=>({k:'c',dev,term,act,nf:['1','5'].includes(term.split('-')[0].slice(-1))});
+  const Pa=(...br)=>({k:'p',br}), LD=dev=>({k:'load',dev});
+  const CTRL={
+    se:[[C('S1','13-14','btn'),LD('Y1')]],
+    dir:[[C('S1','13-14','btn'),LD('Y1')]],
+    mem:[[C('S1','11-12','btn'),Pa([C('S2','13-14','btn')],[C('K1','13-14','k')]),LD('K1')],[C('K1','23-24','k'),LD('Y1')]],
+    bi:[[C('S1','13-14','btn'),LD('Y1')],[C('S2','13-14','btn'),LD('Y2')]]
+  };
+  const CW=104, RH=58, MX=84, RT=40, Y0=56, rowTop=r=>Y0+r*RH;
+  const ln=(x1,y1,x2,y2,l)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${l?LIVE:DEAD}" stroke-width="${l?2.6:2}" stroke-linecap="round"/>`;
+  const dot=(x,y,l)=>`<circle cx="${x}" cy="${y}" r="3" fill="${l?LIVE:DEAD}"/>`;
+  const rowsOf=items=>items.reduce((s,it)=>s+(it.k==='p'?Math.max(...it.br.map(rowsOf)):it.k==='c'?1:0),0);
+  const colsOf=items=>Math.max(1,...items.map(it=>it.k==='p'?it.br.reduce((s,b)=>s+colsOf(b),0):1));
+  const hasLoad=items=>items.some(it=>it.k==='load'||(it.k==='p'&&it.br.some(hasLoad)));
+  function closedOf(c){ if(c.dev[0]==='S'){ const p=!!z[c.dev.toLowerCase()]; return c.nf?!p:p; } return c.nf?!z.k1:!!z.k1; }
+  function drawEl(){
+    const rungs=CTRL[v], par=[], segs=[], cts=[], loads=[], cols=[];
+    const node=()=>{par.push(par.length); return par.length-1;}, find=x=>par[x]===x?x:(par[x]=find(par[x])), uni=(a,b)=>{par[find(a)]=find(b);};
+    const R=Math.max(2,...rungs.map(rowsOf)), Ln=node();
+    function series(items,x,r,top){
+      let cur=top;
+      for(const it of items){
+        if(it.k==='c'){ const bot=node(), cl=closedOf(it); cts.push({it,x,r,top:cur,bot}); if(cl) uni(cur,bot); cur=bot; r++; }
+        else if(it.k==='p'){
+          const h=Math.max(...it.br.map(rowsOf)), split=it.br.some(hasLoad); let xx=x; const xs=it.br.map(b=>{const v0=xx; xx+=colsOf(b)*CW; return v0;});
+          segs.push([x,rowTop(r),xs[xs.length-1],rowTop(r),cur]);
+          if(split){ it.br.forEach((b,j)=>series(b,xs[j],r,cur)); return cur; }
+          const bot=node();
+          it.br.forEach((b,j)=>{ const o=series(b,xs[j],r,cur), rb=rowsOf(b); if(rb<h) segs.push([xs[j],rowTop(r+rb),xs[j],rowTop(r+h),o]); uni(o,bot); });
+          segs.push([x,rowTop(r+h),xs[xs.length-1],rowTop(r+h),bot]); cur=bot; r+=h;
+        } else { segs.push([x,rowTop(r),x,rowTop(R)+RH/2-11,cur]); loads.push({it,x,n:cur}); }
+      }
+      return cur;
+    }
+    let x=MX; rungs.forEach(rg=>{ segs.push([x,RT,x,rowTop(0),Ln]); for(let j=0;j<colsOf(rg);j++) cols.push(x+j*CW); series(rg,x,0,Ln); x+=colsOf(rg)*CW; });
+    const W=MX*2+cols.length*CW-CW/2, railB=rowTop(R+1)+12, sup=!!z.sup, live=n=>sup&&find(n)===find(Ln);
+    let s=`<line x1="24" y1="${RT}" x2="${W-14}" y2="${RT}" stroke="${sup?LIVE:DEAD}" stroke-width="${sup?2.6:2}"/><line x1="24" y1="${railB}" x2="${W-14}" y2="${railB}" stroke="${DEAD}" stroke-width="2"/>`+S.t(24,RT-10,'+24 V','tm','start')+S.t(24,railB+18,'0 V','tm','start');
+    cols.forEach((cx,i)=>{ s+=S.t(cx,RT-10,String(i+1),'tm'); });
+    segs.forEach(([x1,y1,x2,y2,n])=>{s+=ln(x1,y1,x2,y2,live(n));});
+    cts.forEach(({it,x,r,top,bot})=>{
+      const s0=s.length, cl=closedOf(it), cy=rowTop(r)+RH/2, y1=cy-15, y2=cy+15, lt=live(top), lb=live(bot), nf=it.nf;
+      s+=ln(x,rowTop(r),x,y1,lt)+ln(x,y2,x,rowTop(r+1),lb);
+      if(nf) s+=`<line x1="${x}" y1="${y1}" x2="${x+9}" y2="${y1}" stroke="${lt?LIVE:DEAD}" stroke-width="2"/>`;
+      const bx=cl?(nf?x+9:x):(nf?x-9:x-11), by=cl?y1:y1+4, mx=(x+bx)/2, my=(y2+by)/2;
+      s+=`<line x1="${x}" y1="${y2}" x2="${bx}" y2="${by}" stroke="${lb?LIVE:DEAD}" stroke-width="2.6" stroke-linecap="round"/>`+dot(x,y1,lt)+dot(x,y2,lb);
+      if(it.act==='btn') s+=`<line x1="${mx}" y1="${my}" x2="${x-26}" y2="${my}" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="3 2"/><path d="M${x-26} ${my-6} h-5 v12 h5" fill="none" stroke="var(--muted)" stroke-width="1.6"/>`;
+      const [t1,t2]=it.term.split('-');
+      s+=S.t(x+13,y1+4,t1,'tm','start')+S.t(x+13,y2+4,t2,'tm','start')+S.t(x-(it.act==='btn'?38:16),cy+4,'-'+it.dev,'tn','end');
+      if(it.act==='btn') s=s.slice(0,s0)+`<g class="pp-act" data-a="${it.dev.toLowerCase()}"><rect x="${x-62}" y="${cy-24}" width="92" height="48" rx="6" fill="transparent"/>`+s.slice(s0)+'</g>';
+    });
+    loads.forEach(({it,x,n})=>{
+      const cy=rowTop(R)+RH/2, on=live(n), rel=it.dev[0]==='K';
+      s+=ln(x,cy+11,x,railB,false)+dot(x,railB,false);
+      s+=`<rect x="${x-14}" y="${cy-11}" width="28" height="22" fill="${on?'var(--accent)':'var(--surface)'}" stroke="${DEAD}" stroke-width="2"/>`;
+      s+=S.t(x-20,cy+4,'-'+it.dev,'tn','end')+(rel?S.t(x+18,cy-3,'A1','tm','start')+S.t(x+18,cy+11,'A2','tm','start'):'');
+    });
+    return S.wrap(W,railB+26,s,'Schéma électrique de commande, 24 V DC');
+  }
+
+  /* ---------- logique et animation ---------- */
+  let v='dir', z={sup:1,s1:0,s2:0,k1:0}, raf=null, exo=null, task0=null, masked=false, msg='';
+  const st={act:1,vis:1,pos:0,y1:0,y2:0};
+  function solve(){
+    if(!z.sup) z.k1=0;
+    if(v==='mem') z.k1=z.sup&&!z.s1&&(z.s2||z.k1)?1:0; else z.k1=0;
+    st.y1=z.sup&&(v==='mem'?z.k1:z.s1)?1:0;
+    st.y2=z.sup&&v==='bi'&&z.s2?1:0;
+    if(!VAR[v].bi) st.act=st.y1?0:1;
+    else if(st.y1&&!st.y2) st.act=0;
+    else if(st.y2&&!st.y1) st.act=1;
+    msg=!z.sup?'Le 24 V est coupé : aucune bobine ne peut être alimentée.':st.y1&&st.y2?'-Y1 et -Y2 sont alimentées ensemble : les deux bobines s’opposent et le distributeur garde sa position. À éviter dans un schéma.':'';
+  }
+  function target(){ const K=VALVE[VAR[v].valve], P=K.pos[st.act]; return P.links.some(l=>l.includes(1)&&l.includes(K.cyl==='de'?4:2))?1:0; }
+  function step(){
+    const tp=target(), tv=st.act; let moving=false;
+    if(Math.abs(st.vis-tv)>1e-3){ st.vis+=Math.sign(tv-st.vis)*Math.min(Math.abs(tv-st.vis),0.18); moving=true; } else st.vis=tv;
+    if(Math.abs(st.pos-tp)>1e-3){ st.pos+=Math.sign(tp-st.pos)*Math.min(Math.abs(tp-st.pos),0.025); moving=true; } else st.pos=tp;
+    paintPn(); raf=moving?requestAnimationFrame(step):null;
+  }
+  const kick=()=>{ if(!raf) raf=requestAnimationFrame(step); };
+  function fit(){
+    const figs=$$('#ep-duo figure'), svgs=figs.map(f=>f.querySelector('svg'));
+    if(svgs.some(x=>!x)) return;
+    const cs=getComputedStyle(figs[0]), avail=figs[0].clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    if(!(avail>0)) return;
+    const Ws=svgs.map(x=>x.viewBox.baseVal.width), k=Math.min(1,...Ws.map(w=>avail/w));
+    svgs.forEach((x,i)=>{x.style.width=(Ws[i]*k).toFixed(1)+'px'; x.style.maxWidth='none'; x.style.minWidth='0';});
+  }
+  function summary(){
+    const tp=target(), moving=Math.abs(st.pos-tp)>1e-3, mov=moving?(tp>st.pos?'sort':'rentre'):(st.pos>0.5?'sorti':'rentré');
+    const pill=(on,a,b)=>`<span class="pill ${on?'sat':'off'}">${on?a:b}</span>`, stat=(k,val)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:16px">${val}</div></div>`;
+    let out='';
+    if(v==='mem') out+=stat('Relais -K1',pill(z.k1,'enclenché','déclenché'));
+    out+=stat('Bobine -Y1',pill(st.y1,'sous tension','hors tension'));
+    if(v==='bi') out+=stat('Bobine -Y2',pill(st.y2,'sous tension','hors tension'));
+    out+=stat('Distributeur 1V1','case '+['a','b'][st.act])+stat('Vérin 1A1',`<span class="pill ${mov==='sort'||mov==='sorti'?'sat':'off'}">${mov}</span>`);
+    $('#ep-state').innerHTML=out;
+  }
+  function paintPn(){ $('#ep-pn').innerHTML=drawPn(); fit(); summary(); }
+  function render(){
+    solve();
+    $$('#ep-var .btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));
+    const B=(a,t,on,hold)=>`<button class="btn lg-sw${hold?' pn-btn':''}" type="button" data-a="${a}" aria-pressed="${!!on}"><span>${t}</span></button>`;
+    const btns={se:[['s1','-S1 · sortie du vérin · maintenir']],dir:[['s1','-S1 · sortie du vérin · maintenir']],mem:[['s2','-S2 · marche'],['s1','-S1 · arrêt']],bi:[['s1','-S1 · sortie · impulsion'],['s2','-S2 · rentrée · impulsion']]}[v];
+    $('#ep-ctrl').innerHTML=btns.map(([a,t])=>B(a,t,z[a],true)).join('')+B('sup','Alimentation 24 V '+(z.sup?'(enclenchée)':'(coupée)'),z.sup,false);
+    $('#ep-el').innerHTML=drawEl(); paintPn();
+    $('#ep-msg').textContent=msg;
+    $('#ep-desc').textContent=task0?'Exercice en cours. Choisis un schéma pour revenir au mode libre.':`${VAR[v].name} · ${VAR[v].sub}. La bobine -Y1 porte le même repère dans les deux schémas.`;
+    const HOW={
+      se:['-S1 est un bouton-poussoir à fermeture (contact 13-14). Tant qu’on appuie, il alimente la bobine -Y1 en 24 V.','-Y1 sous tension fait basculer l’électrodistributeur 3/2 NF 1V1 sur la case a : 1 est relié à 2, l’air pousse le piston et le vérin simple effet 1A1 sort.','On relâche -S1 : -Y1 n’est plus alimentée, le ressort ramène le distributeur sur la case b (2 relié à l’échappement 3) et le ressort du vérin le fait rentrer.','Coupure du 24 V : le vérin rentre. Sa position sans tension est connue, c’est une position de sécurité.'],
+      dir:['Même commande directe qu’avec le vérin simple effet, mais avec un 5/2 monostable et un vérin double effet.','-Y1 sous tension (case a) : 1 → 4 et 2 → 3, l’air pousse le piston et le vérin sort.','-Y1 hors tension : le ressort ramène le distributeur sur la case b, 1 → 2 et 4 → 5, l’air fait rentrer le vérin.','Le vérin ne reste sorti que tant qu’on appuie sur -S1 : c’est une commande à action maintenue.'],
+      mem:['Chemin 1 : -S2 (marche) alimente la bobine du relais -K1.','Chemin 2 : le contact 13-14 de -K1, en parallèle avec -S2, maintient -K1 enclenché quand on relâche -S2. C’est l’auto-maintien.','Chemin 3 : le contact 23-24 de -K1 alimente la bobine -Y1. Le distributeur bascule sur la case a et le vérin sort et reste sorti.','-S1 (arrêt, contact à ouverture 11-12) coupe -K1 : -Y1 n’est plus alimentée, le ressort ramène le distributeur et le vérin rentre.','Après une coupure du 24 V, -K1 reste déclenché : le vérin ne ressort pas tout seul au retour de la tension.'],
+      bi:['Le distributeur bistable a deux bobines et pas de ressort : -Y1 le fait basculer sur la case a (le vérin sort), -Y2 sur la case b (le vérin rentre).','Une courte impulsion suffit : sans ressort, le distributeur garde sa position même quand la bobine n’est plus alimentée. C’est l’effet mémoire.','Si -Y1 et -Y2 sont alimentées en même temps, les deux bobines s’opposent et le distributeur ne bouge pas. On évite ce cas dans le schéma.','Après une coupure du 24 V, le distributeur garde sa position : le vérin reste où il était.']
+    }[v].concat(['La bobine -Y1 porte le même repère dans les deux schémas : elle relie la partie électrique (commande en 24 V DC) à la partie pneumatique (puissance). Les numéros au-dessus du schéma électrique repèrent les chemins de courant.']);
+    $('#ep-steps').innerHTML=(masked?['La solution s’affiche après la vérification.']:HOW).map(h=>`<li><span class="note" style="color:var(--ink);font-size:14px">${h}</span></li>`).join('');
+    kick();
+  }
+  function setVar(x){ v=x; z={sup:1,s1:0,s2:0,k1:0}; st.act=1; solve(); st.vis=st.act; st.pos=target(); render(); }
+  function press(a,down){ if(a==='sup'){ if(down) z.sup=z.sup?0:1; } else z[a]=down?1:0; render(); }
+  function onDown(e){
+    const t=e.target.closest('[data-a]'); if(!t) return; e.preventDefault();
+    const a=t.dataset.a; press(a,true); if(a==='sup') return;
+    const up=()=>{ window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up); press(a,false); };
+    window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up);
+  }
+  $('#ep-var').innerHTML=Object.entries(VAR).map(([k,o])=>`<button class="btn" type="button" data-v="${k}">${o.name}<span class="lg-sub"> · ${o.sub}</span></button>`).join('');
+  $('#ep-var').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b) return; if(exo&&exo.on){ $('#ep-exo').checked=false; exo.stop(); } setVar(b.dataset.v);});
+  $('#ep-ctrl').addEventListener('pointerdown',onDown);
+  $('#ep-duo').addEventListener('pointerdown',e=>{ const g=e.target.closest('.pp-act'); if(g) onDown({target:g,preventDefault:()=>e.preventDefault()}); });
+  const sec=$('[data-tool="electrodistributeur"]');
+  window.addEventListener('resize',()=>{ if(!sec.hidden) fit(); });
+  window.addEventListener('hashchange',()=>setTimeout(()=>{ if(!sec.hidden) fit(); },0));
+  setTimeout(()=>{ if(!sec.hidden) fit(); },0);
+
+  /* ---------- mode exercice ---------- */
+  const QS=[
+    {v:'se',q:'On relâche -S1 pendant que le vérin sort. Le vérin…',o:['rentre','continue de sortir','s’arrête où il est'],w:{'continue de sortir':'-Y1 n’est plus alimentée : le ressort ramène le distributeur et le vérin est relié à l’échappement.','s’arrête où il est':'un 3/2 n’a pas de position fermée : le vérin est relié à l’échappement et son ressort le fait rentrer.'}},
+    {v:'dir',q:'Quel appareil transforme le signal électrique en commande pneumatique ?',o:['La bobine -Y1','Le bouton -S1','Le vérin 1A1','L’alimentation 24 V'],w:{'Le bouton -S1':'-S1 ferme seulement le circuit électrique de -Y1.','Le vérin 1A1':'le vérin est l’actionneur pneumatique, il est commandé par le distributeur.','L’alimentation 24 V':'elle fournit l’énergie électrique, elle ne commande pas le distributeur.'}},
+    {v:'dir',q:'Quel repère porte la bobine de l’électrodistributeur dans le schéma électrique ?',o:['-Y1','-K1','-S1','-M1'],w:{'-K1':'K est la lettre des relais et des contacteurs.','-S1':'S est la lettre des boutons et des interrupteurs.','-M1':'M est la lettre des moteurs.'}},
+    {v:'dir',q:'Quelle est la tension de commande la plus courante des électrodistributeurs en automatisme ?',o:['24 V DC','230 V AC','400 V AC','5 V DC'],w:{'230 V AC':'cela existe, mais en automatisme on utilise surtout la très basse tension 24 V DC, plus sûre.','400 V AC':'jamais pour une bobine de distributeur.','5 V DC':'c’est une tension d’électronique, trop faible pour une bobine.'}},
+    {v:'mem',q:'Quel contact maintient -K1 enclenché quand on relâche -S2 ?',o:['-K1 13-14','-K1 23-24','-S1 11-12','-S2 13-14'],w:{'-K1 23-24':'ce contact alimente -Y1 dans le chemin 3, il n’est pas dans le circuit de la bobine -K1.','-S1 11-12':'-S1 est le bouton d’arrêt : il coupe l’auto-maintien.','-S2 13-14':'-S2 est relâché : son contact est ouvert.'}},
+    {v:'mem',q:'Le vérin est sorti. Comment le fait-on rentrer ?',o:['On appuie sur -S1 (arrêt)','On appuie de nouveau sur -S2','On relâche -S2','On coupe l’air comprimé'],w:{'On appuie de nouveau sur -S2':'-K1 est déjà enclenché : -S2 ne change rien.','On relâche -S2':'l’auto-maintien garde -K1 enclenché.','On coupe l’air comprimé':'sans air, le vérin ne bouge plus, et -K1 reste enclenché.'}},
+    {v:'mem',q:'Le vérin est sorti. Le 24 V est coupé, puis il revient. Le vérin…',o:['reste rentré jusqu’au prochain appui sur -S2','ressort tout seul','reste sorti pendant toute la coupure'],w:{'ressort tout seul':'-K1 est retombé pendant la coupure : son contact d’auto-maintien est ouvert, il faut appuyer sur -S2.','reste sorti pendant toute la coupure':'sans tension, -Y1 n’est plus alimentée : le ressort ramène le distributeur et le vérin rentre.'}},
+    {v:'bi',q:'Distributeur bistable : on donne une impulsion sur -S1, puis on relâche. Le vérin…',o:['reste sorti','rentre','s’arrête à mi-course'],w:{'rentre':'sans ressort, le distributeur garde sa position jusqu’à une impulsion sur -Y2.','s’arrête à mi-course':'un 5/2 n’a que deux positions : le vérin va jusqu’en fin de course.'}},
+    {v:'bi',q:'Que se passe-t-il si -Y1 et -Y2 sont alimentées en même temps ?',o:['Le distributeur garde sa position','Le vérin sort','Le vérin rentre','Le distributeur va au centre'],w:{'Le vérin sort':'les deux bobines s’opposent : aucune ne l’emporte, le distributeur ne bouge pas.','Le vérin rentre':'les deux bobines s’opposent : aucune ne l’emporte, le distributeur ne bouge pas.','Le distributeur va au centre':'un 5/2 n’a pas de position centrale.'}},
+    {v:'bi',q:'Le vérin est sorti. Le 24 V est coupé. Le vérin…',o:['reste sorti','rentre','s’arrête à mi-course'],w:{'rentre':'le distributeur bistable n’a pas de ressort : sans tension, il garde sa position.','s’arrête à mi-course':'le vérin est déjà sorti et le distributeur ne bouge pas.'}}
+  ];
+  let bag=[];
+  function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; v=task0.v; z={sup:1,s1:0,s2:0,k1:0}; st.act=1; solve(); st.vis=st.act; st.pos=target(); }
+  function mask(m){ masked=m; render(); }
+  function task(){ const Q=task0; return {enonce:`${VAR[Q.v].name}. ${Q.q} Tu peux manipuler les schémas pour vérifier.`,hint:'La bobine -Y1 commande le distributeur. Avec un ressort (monostable), il revient dès que -Y1 n’est plus alimentée ; sans ressort (bistable), il garde sa position.',
+    asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.o.slice().sort(()=>Math.random()-0.5),v:Q.o[0],why:raw=>Q.w[raw]||'ce n’est pas la bonne réponse.'}]}; }
+  exo=makeExo({key:'ep',host:$('#ep-duo'),randomize,mask,task,onToggle:on=>{if(!on){task0=null; masked=false; render();}}});
+  $('#ep-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
+
+  setVar('dir');
 })();
 
 route();
