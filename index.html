@@ -298,6 +298,31 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .pn-btn{touch-action:none;user-select:none;-webkit-user-select:none}
 .pn-act{cursor:pointer}
 #ep-var .btn{text-align:left}
+/* fiches de cours (NIBT) */
+#lt-sys .btn{text-align:left}
+#lt-prot,#lt-def{display:grid;gap:8px}
+.ls-box{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 16px;display:grid;gap:8px}
+.ls-key{background:var(--accent-soft)}
+.ls-list{margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px}
+.ls-h{font-size:19px;font-weight:700;margin:10px 0 -4px;display:flex;align-items:baseline;gap:10px}
+.ls-h span{font-family:var(--f-mono);font-size:14px;color:var(--accent-ink);background:var(--accent);border-radius:6px;padding:1px 8px}
+.ls-voc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:0}
+.ls-voc div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.ls-voc dt{font-family:var(--f-mono);font-weight:700;color:var(--accent)}
+.ls-voc dd{margin:3px 0 0;font-size:14px}
+.ls-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;align-items:start}
+.ls-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:6px}
+.ls-card h4{margin:0;font-size:18px;font-family:var(--f-mono)}
+.ls-card .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
+.ls-card ul{margin:0;padding-left:18px;display:grid;gap:3px;font-size:14px}
+.ls-card ul.plus li::marker{content:"+  ";color:var(--ok);font-weight:700}
+.ls-card ul.minus li::marker{content:"−  ";color:var(--bad);font-weight:700}
+.ls-why{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:15px;line-height:1.5}
+.ls-refs{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.ls-refs li{display:flex;gap:10px;align-items:baseline}
+.ls-art{font-family:var(--f-mono);font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--surface-2);border-radius:6px;padding:1px 8px;white-space:nowrap;min-width:5.5em;text-align:center}
+.ls-quiz{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+@media (max-width:560px){.ls-quiz{grid-template-columns:minmax(0,1fr)}}
 #ep-ctrl{display:grid;gap:8px}
 .pb-slot{cursor:pointer}
 .pb-slot:hover line:first-child{stroke:var(--accent-soft)}
@@ -335,7 +360,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <a class="sec" href="#ohm" data-sec="electro">Électrotechnique</a>
   <a class="sec" href="#logique" data-sec="commande">Commande électrique</a>
   <a class="sec" href="#distributeurs" data-sec="pneu">Pneumatique</a>
-  <a class="sec" href="#nibt" data-sec="nibt">NIBT</a>
+  <a class="sec" href="#liaison-terre" data-sec="nibt">NIBT</a>
 </div>
 <div class="wrap themes" data-sec-tools="electro">
   <a class="theme" href="#ohm" data-theme="cc">Courant continu</a>
@@ -397,6 +422,13 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 </div>
 <div class="wrap toolrow" data-theme-tools="epneu">
   <a class="tab" href="#electrodistributeur"><svg viewBox="0 0 26 14"><rect x="2" y="3" width="6" height="8"/><path d="M2 11L8 3"/><rect x="8" y="2" width="8" height="10"/><rect x="16" y="2" width="8" height="10"/></svg>Électrodistributeur</a>
+</div>
+<div class="wrap themes" data-sec-tools="nibt">
+  <!-- thèmes à venir, affichés dès leur première leçon : Cadre légal (avant), DDR et dimensionnement (après) -->
+  <a class="theme" href="#liaison-terre" data-theme="nprot">Protection et matériel</a>
+</div>
+<div class="wrap toolrow" data-theme-tools="nprot">
+  <a class="tab" href="#liaison-terre"><svg viewBox="0 0 26 14"><path d="M13 1V6M5 6H21M8.5 9.5H17.5M11.5 13H14.5"/></svg>Liaison à la terre</a>
 </div></nav>
 
 <main class="wrap main">
@@ -1265,10 +1297,137 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 </section>
 
 <!-- ============ NIBT ============ -->
-<section class="tool" data-tool="nibt" hidden>
-  <div class="soon">
-    <h2>NIBT</h2>
-    <p>Les outils de cette section sont en préparation.</p>
+<section class="tool" data-tool="liaison-terre" hidden>
+  <div class="tool-head">
+    <h2>Systèmes de liaison à la terre</h2>
+    <p class="lead">Comment le neutre et le conducteur de protection arrivent jusqu’aux appareils : TN-C, TN-S ou TN-C-S. Ce choix décide si un DDR est possible et ce qui se passe en cas de défaut.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Distinguer les systèmes TN-S, TN-C et TN-C-S et leurs domaines d’application.</li>
+      <li>Analyser les avantages et les inconvénients de chaque système pour choisir la bonne solution.</li>
+      <li>Dimensionner le conducteur de protection PE.</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>Vocabulaire</h3>
+  <dl class="ls-voc">
+    <div><dt>T · Terre</dt><dd>Le point neutre de la source, le transformateur du distributeur, est relié directement à la terre.</dd></div>
+    <div><dt>N · Neutre</dt><dd>Les masses des appareils sont reliées à ce point neutre par un conducteur de protection.</dd></div>
+    <div><dt>C · Commun</dt><dd>Neutre et protection dans un seul conducteur : le PEN.</dd></div>
+    <div><dt>S · Séparé</dt><dd>Le neutre N et le conducteur de protection PE sont deux conducteurs distincts.</dd></div>
+    <div><dt>PEN</dt><dd>Conducteur qui assure à la fois les fonctions de neutre et de protection. Vert-jaune, avec un marquage bleu aux extrémités.</dd></div>
+    <div><dt>CEM · ORNI</dt><dd>Compatibilité électromagnétique · Ordonnance sur la protection contre le rayonnement non ionisant.</dd></div>
+  </dl>
+
+  <h3 class="ls-h"><span>2</span>Les trois systèmes en action</h3>
+  <div class="tool-grid pp-grid">
+    <div class="panel pp-panel">
+      <div class="pp-col">
+        <h3 class="ph">Système</h3>
+        <div class="seg" id="lt-sys" role="group" aria-label="Système de liaison à la terre"></div>
+        <p class="hint" id="lt-desc"></p>
+      </div>
+      <div class="pp-col">
+        <h3 class="ph">Provoquer un défaut</h3>
+        <div class="fields" id="lt-def"></div>
+        <p class="hint">Tu peux aussi cliquer dans le schéma : sur l’appareil, sur le neutre, sur le PE ou sur le tableau.</p>
+      </div>
+      <div class="pp-col">
+        <h3 class="ph">Protection</h3>
+        <div class="fields" id="lt-prot"></div>
+        <p class="msg" id="lt-msg"></p>
+        <div class="exo"><label class="check"><input type="checkbox" id="lt-exo"> Mode exercice</label></div>
+      </div>
+    </div>
+    <div class="out">
+      <figure class="schema" id="lt-svg"></figure>
+      <div class="summary" id="lt-state"></div>
+      <p class="ls-why" id="lt-why" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <h3 class="ls-h"><span>3</span>Conditions, avantages et inconvénients</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>TN-S</h4>
+      <div class="k">Conditions</div><ul>
+        <li>N et PE séparés sur toute l’installation.</li>
+        <li>Obligatoire pour les canalisations de section inférieure à 10 mm².</li>
+        <li>Obligatoire en cas de risque de perturbations (CEM), par exemple avec des équipements informatiques.</li>
+        <li>Généralisé dans les installations depuis 1985.</li></ul>
+      <div class="k">Avantages</div><ul class="plus">
+        <li>Le DDR s’utilise simplement, car N et PE sont séparés.</li>
+        <li>Pas de risque d’oublier une liaison en rétablissant un raccordement : plus de sécurité.</li>
+        <li>Le PE ne transporte pas de courant de service.</li></ul>
+      <div class="k">Inconvénient</div><ul class="minus">
+        <li>Un conducteur de plus qu’en TN-C : 5 en triphasé (L1, L2, L3, N et PE).</li></ul>
+    </article>
+    <article class="ls-card"><h4>TN-C</h4>
+      <div class="k">Conditions</div><ul>
+        <li>Fonctions N et PE dans un seul conducteur, le PEN.</li>
+        <li>PEN d’au moins 10 mm² en cuivre.</li>
+        <li>Canalisations fixes et rigides uniquement (chemin de câbles, canal d’installation).</li>
+        <li>Interdit dans les locaux à risque d’incendie, à usage médical, explosibles et avec des équipements informatiques (CEM).</li>
+        <li>Présent dans les installations d’avant 1985.</li></ul>
+      <div class="k">Avantages</div><ul class="plus">
+        <li>Économie de cuivre.</li><li>Coûts parfois réduits.</li><li>Tirage des conducteurs plus facile.</li></ul>
+      <div class="k">Inconvénients</div><ul class="minus">
+        <li>Danger en cas de rupture du PEN : les masses peuvent se retrouver sous tension.</li>
+        <li>DDR impossible.</li>
+        <li>Incompatible avec l’ORNI : le courant de service circule aussi dans les parties métalliques.</li></ul>
+    </article>
+    <article class="ls-card"><h4>TN-C-S</h4>
+      <div class="k">Conditions</div><ul>
+        <li>Mixte : TN-C en amont, puis TN-S.</li>
+        <li>Après le passage en TN-S, on ne revient jamais en TN-C.</li>
+        <li>Raccordement typique d’un bâtiment : le distributeur (GRD) amène le PEN jusqu’au coupe-surintensité général, l’installation intérieure est en TN-S.</li></ul>
+      <div class="k">Avantages</div><ul class="plus">
+        <li>Flexibilité lors des rénovations.</li><li>DDR possible sur la partie TN-S.</li><li>Combine les avantages des deux systèmes.</li></ul>
+      <div class="k">Inconvénient</div><ul class="minus">
+        <li>La partie en TN-C garde les risques liés au PEN.</li></ul>
+    </article>
+  </div>
+
+  <h3 class="ls-h"><span>4</span>Section du conducteur de protection</h3>
+  <div class="tool-grid">
+    <div class="panel">
+      <label class="field"><span class="flabel">Section des conducteurs de phase (cuivre)</span><span class="finput"><select id="lt-s"></select><span class="unit">mm²</span></span></label>
+      <label class="check"><input type="checkbox" id="lt-sep"> PE posé séparément, hors du câble</label>
+      <label class="check" id="lt-mecw" hidden><input type="checkbox" id="lt-mec" checked> avec protection mécanique</label>
+    </div>
+    <div class="out">
+      <div class="summary" id="lt-pe"></div>
+      <details class="steps" open><summary>Comment on trouve la section</summary><ol id="lt-pesteps"></ol></details>
+    </div>
+  </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Le TN-C-S est le raccordement typique d’un bâtiment : TN-C jusqu’au coupe-surintensité général, TN-S dans l’installation intérieure.</li>
+      <li>Le PEN est vert-jaune avec un marquage bleu aux extrémités, d’au moins 10 mm² en cuivre, et jamais en aval d’un DDR.</li>
+      <li>Après le passage en TN-S, on ne revient jamais en TN-C.</li>
+      <li>Aucun dispositif de coupure dans le conducteur de protection.</li>
+      <li>PE : même section que la phase jusqu’à 16 mm², 16 mm² jusqu’à 35 mm², puis la moitié de la phase.</li>
+    </ul>
+  </div>
+
+  <div class="ls-box">
+    <h3 class="ph">Où le chercher dans ta NIBT 2025</h3>
+    <ul class="ls-refs">
+      <li><span class="ls-art">3.1.2</span><span>Systèmes de liaison à la terre : types et signification des lettres</span></li>
+      <li><span class="ls-art">5.2.1</span><span>Repérage des conducteurs : couleurs du N, du PE et du PEN</span></li>
+      <li><span class="ls-art">5.4.3.1</span><span>Sections minimales du conducteur de protection (avec le tableau 2 de la section 5.4.2)</span></li>
+      <li><span class="ls-art">5.4.3.3</span><span>Aucun dispositif de coupure dans le conducteur de protection</span></li>
+      <li><span class="ls-art">5.4.3.4</span><span>Conducteur PEN : où il est interdit, section minimale, isolation</span></li>
+      <li><span class="ls-art">4.6.2</span><span>Sectionnement du PEN</span></li>
+    </ul>
+  </div>
+
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions, avec un indice et l’article de la NIBT où chercher. Le quiz s’ouvre au-dessus du schéma de la partie 2.</p></div>
+    <button class="btn primary" type="button" id="lt-go">Commencer le quiz</button>
   </div>
 </section>
 
@@ -1477,9 +1636,11 @@ const THEMES={
   moteurs:['bornes','plaque','puissance-moteur'],
   // Pneumatique (thèmes à venir : pneumatique, électropneumatique)
   pcomp:['distributeurs'],
-  epneu:['electrodistributeur']
+  epneu:['electrodistributeur'],
+  // NIBT (thèmes à venir : cadre légal, DDR et dimensionnement)
+  nprot:['liaison-terre']
 };
-const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu']};
+const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nprot']};
 const themeTools=sec=>SEC_THEMES[sec].flatMap(k=>THEMES[k]);
 const MODS={
   periodique:['ac','A','Grandeurs périodiques','Période, fréquence, valeurs crête, moyenne, efficace et instantanée d’un signal périodique.'],
@@ -1489,12 +1650,12 @@ const MODS={
   etoile:['tri','E','Triphasé : étoile et triangle','Génération des trois phases, relations entre tensions et courants, puissance d’une charge couplée en étoile ou en triangle.'],
   transformateur:['tri','F','Transformateur','Rapport de transformation, tensions et courants, charge du transformateur et influence de la fréquence sur la taille du noyau.']
 };
-const ALIAS={ac:'periodique',tri:'etoile',pneumatique:'distributeurs'};
+const ALIAS={ac:'periodique',tri:'etoile',pneumatique:'distributeurs',nibt:'liaison-terre'};
 const SECTIONS={
   electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:themeTools('electro')},
   commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:themeTools('commande')},
   pneu:{title:'Pneumatique',sub:'Pneumatique et électropneumatique : distributeurs, vérins et commande électrique des vérins. Actionne les composants et observe le circuit.',tools:themeTools('pneu')},
-  nibt:{title:'NIBT',sub:'Norme sur les installations électriques à basse tension. Section en préparation : les outils arrivent bientôt.',tools:['nibt']}
+  nibt:{title:'NIBT',sub:'Norme sur les installations électriques à basse tension (NIBT 2025). Fiches de cours, schémas interactifs et quiz, à utiliser avec ton classeur NIBT.',tools:themeTools('nibt')}
 };
 const TOOLS=Object.values(SECTIONS).flatMap(x=>x.tools);
 const lastTool={};
@@ -5530,6 +5691,210 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   $('#ep-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
 
   setVar('dir');
+})();
+
+/* =====================================================================
+   NIBT · PROTECTION ET MATÉRIEL : SYSTÈMES DE LIAISON À LA TERRE (fiche de cours)
+   ===================================================================== */
+(function(){
+  const LIVE='var(--volt)', DEAD='var(--wire)', CUR='var(--amp)', BAD='var(--bad)';
+  const CN='#3b82f6', CG='#2f9e44', CY='#e8c51a'; // couleurs d'identification : neutre bleu, PE vert-jaune
+  const SYS={tnc:{name:'TN-C',sub:'PEN commun'},tns:{name:'TN-S',sub:'N et PE séparés'},tncs:{name:'TN-C-S',sub:'TN-C puis TN-S'}};
+  const W=740, H=284, yL=60, yN=100, yP=140, yG=258;
+  const xS=110, xT=300, xB=350, xD=420, xBr=530, xA=570, xA2=670, xR=612, xJ=578, xH=712;
+  const f1=x=>Math.round(x*10)/10;
+  const PL=(pts,c,w,ex)=>`<polyline points="${pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="none" stroke="${c}" stroke-width="${w||2.2}" stroke-linejoin="round" stroke-linecap="round"${ex||''}/>`;
+  const PE=pts=>PL(pts,CG,3.2)+PL(pts,CY,3.2,' stroke-dasharray="6 6" stroke-linecap="butt"');
+  const NN=pts=>PL(pts,CN,2.6);
+  const dot=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="3.4" fill="${c||DEAD}"/>`;
+  const blue=(x,y)=>PL([[x,y],[x+10,y]],CN,4.4,' stroke-linecap="butt"');
+  const red=t=>t.replace('<text ','<text style="fill:var(--bad)" ');
+  const ZIG=[[640,yL],[648,70],[642,74],[656,82],[650,86],[xA2,92]];
+  // chemins du courant (surlignés sous les conducteurs)
+  const P_LOAD=[[96,yL],[xR,yL],[xR,yN],[96,yN]];
+  const P_CASE=[[xA2,92],[xA2,180],[xA,180],[xA,yP]];
+  const RET={tns:[[xA,yP],[xS,yP],[xS,yN],[96,yN]],tnc:[[xA,yP],[xJ,yP],[xJ,yN],[96,yN]],tncs:[[xA,yP],[xB,yP],[xB,yN],[96,yN]]};
+  const P_PERSON=[[xA2,150],[xH,172],[xH,212],[xH,yG],[xS,yG],[xS,yN],[96,yN]];
+  const st={sys:'tncs',ddr:false,fault:false,ret:false,pe:false,trip:null,masked:false};
+  let timer=null, msg='', exo=null, task0=null;
+
+  /* ---------- ce qui se passe ---------- */
+  function evaluate(){
+    const tnc=st.sys==='tnc', peOK=tnc?!st.ret:!st.pe, ddrOK=st.ddr&&!tnc, cond=tnc?'PEN':'PE';
+    const r={run:false,masse:0,cur:'aucun',paths:[],person:false,prot:'en attente',trip:null,why:''};
+    if(st.trip){
+      r.prot={disj:'disjoncteur déclenché',ddr:'DDR déclenché',both:'disjoncteur et DDR déclenchés'}[st.trip];
+      r.why=st.trip==='ddr'?'Le DDR a coupé l’alimentation en moins de 0,3 s : la personne est protégée. Sans DDR, rien n’aurait coupé. Supprime le défaut, puis réarme.':'Le disjoncteur a coupé l’alimentation en quelques millisecondes : l’appareil et sa masse sont hors tension. Supprime le défaut, puis réarme.';
+      return r;
+    }
+    if(st.fault&&peOK){
+      r.run=!st.ret; r.masse=115; r.cur='défaut'; r.trip=ddrOK?'both':'disj';
+      r.paths=[[...[[96,yL]],...ZIG,...P_CASE.slice(1),...RET[st.sys].slice(1)]];
+      r.why=`Défaut d’isolement : la phase touche la masse. Le courant de défaut revient par le ${cond}. La boucle a une très faible résistance : le courant est très élevé et le disjoncteur déclenche aussitôt. C’est la coupure automatique de l’alimentation.`+(ddrOK?' Le DDR voit aussi la différence entre L et N et déclenche.':'');
+      return r;
+    }
+    if(st.fault){
+      r.run=!st.ret; r.masse=230; r.person=true; r.cur='personne';
+      r.paths=[[[96,yL],...ZIG,[xA2,150],...P_PERSON.slice(1)]];
+      if(ddrOK){ r.trip='ddr'; r.why=`Le ${cond} est coupé : le courant de défaut passe par la personne qui touche la masse, puis par la terre. Il manque ce courant sur le neutre : le DDR voit la différence et déclenche en moins de 0,3 s.`; }
+      else { r.prot='ne coupe pas'; r.why=`Le ${cond} est coupé : le courant de défaut ne peut pas revenir par le ${cond}. Il passe par la personne qui touche la masse, puis par la terre. Ce courant est bien trop faible pour faire déclencher le disjoncteur : danger de mort !`+(tnc?' En TN-C, un DDR est impossible.':' Seul un DDR 30 mA protégerait la personne.'); }
+      return r;
+    }
+    if(tnc&&st.ret){
+      r.masse=230; r.person=true; r.cur='personne'; r.prot='ne coupe pas';
+      r.paths=[[[96,yL],[xR,yL],[xR,yN],[xJ,yN],[xJ,yP],[xA,yP],[xA,180],[xA2,180],[xA2,150],...P_PERSON.slice(1)]];
+      r.why='Le PEN est coupé : l’appareil s’arrête, mais sa masse est reliée à la phase à travers l’appareil. Elle est à environ 230 V ! Le disjoncteur ne voit rien et un DDR est impossible en TN-C. C’est le grand danger de ce système.';
+      return r;
+    }
+    if(st.ret){ r.why='Le neutre est coupé : l’appareil s’arrête. Comme le PE est séparé, la masse reste reliée à la terre : aucun danger. C’est l’avantage de N et PE séparés.'+(st.pe?' Attention, le PE est aussi coupé.':''); return r; }
+    r.run=true; r.cur='service'; r.paths=[P_LOAD];
+    r.why=st.pe?'Le PE est coupé : l’appareil fonctionne normalement et on ne remarque rien. Mais la masse n’est plus protégée. Provoque un défaut d’isolement pour voir le danger.':{
+      tnc:'Service normal. Le courant revient par le PEN. Le PEN est aussi relié aux masses et à la barre de terre : une partie du courant de service peut circuler dans les parties métalliques du bâtiment (CEM, ORNI).',
+      tns:'Service normal. Le courant revient par le neutre N. Le PE ne transporte aucun courant : il ne sert qu’en cas de défaut.',
+      tncs:'Service normal. Le PEN du distributeur se sépare en N et PE à la barre principale de terre. Dans l’installation, le PE ne transporte aucun courant.'}[st.sys];
+    return r;
+  }
+
+  /* ---------- schéma ---------- */
+  function draw(r){
+    const sys=st.sys, tnc=sys==='tnc', hide=st.masked&&task0&&task0.ident, Ldn=!st.trip, ddr=st.ddr&&!tnc;
+    let s=`<rect x="8" y="${yG}" width="${W-16}" height="18" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>`+S.t(16,yG+13,'Terre','tm','start');
+    s+=PL([[xT,26],[xT,yG]],'var(--line)',1.4,' stroke-dasharray="5 4"')+S.t(170,18,'Réseau du distributeur (GRD)','tm')+S.t(520,18,'Installation intérieure','tm');
+    if(!hide) s+=S.t(W-10,18,'Système '+SYS[sys].name,'tn','end');
+    s+=`<rect x="400" y="38" width="112" height="118" rx="8" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/>`+S.t(406,152,'Tableau','tm','start');
+    r.paths.forEach(p=>{ s+=PL(p,CUR,10,' opacity=".32"'); });
+    // source : transformateur du distributeur, point neutre mis à la terre
+    s+=`<rect x="30" y="44" width="66" height="72" rx="6" fill="var(--surface)" stroke="${DEAD}" stroke-width="2"/>`+S.t(63,78,'Transfo','tn')+S.t(63,94,'3 ~','tm');
+    // phase L1 : coupe-surintensité général, disjoncteur
+    s+=PL([[96,yL],[xD-10,yL]],LIVE,2.6)+PL([[xD+10,yL],[xA,yL]],Ldn?LIVE:DEAD,2.6);
+    s+=`<rect x="${xT-11}" y="${yL-7}" width="22" height="14" fill="var(--surface)" stroke="${DEAD}" stroke-width="2"/>`+S.t(xT,yL-12,'CSG','tm');
+    s+=`<rect x="${xD-10}" y="${yL-9}" width="20" height="18" rx="2" fill="var(--surface)" stroke="${st.trip&&st.trip!=='ddr'?BAD:DEAD}" stroke-width="2"/>`+PL([[xD-5,yL-4],[xD+5,yL+4]],DEAD,1.6)+PL([[xD+5,yL-4],[xD-5,yL+4]],DEAD,1.6)+S.t(xD,yL-14,'Disj.','tm');
+    // retour et conducteur de protection selon le système
+    if(tnc){ s+=PE([[96,yN],[xA,yN]])+blue(116,yN)+blue(xA-24,yN)+PE([[xB,yN],[xB,200]])+dot(xB,yN); }
+    else if(sys==='tns'){ s+=NN([[96,yN],[xA,yN]])+PE([[xS,yN],[xS,yP],[xA,yP]])+PE([[xB,yP],[xB,200]])+dot(xB,yP)+dot(xS,yP); }
+    else { s+=PE([[96,yN],[xB,yN]])+blue(116,yN)+blue(xB-24,yN)+NN([[xB,yN],[xA,yN]])+PE([[xB,yN],[xB,200]])+PE([[xB,yP],[xA,yP]])+dot(xB,yN)+dot(xB,yP); }
+    s+=PE([[xS,yN],[xS,yG]])+dot(xS,yN)+PE([[xB,208],[xB,yG]]);
+    s+=`<rect x="${xB-22}" y="200" width="44" height="8" rx="2" fill="var(--surface)" stroke="${DEAD}" stroke-width="1.6"/>`+S.t(xB+28,208,'Barre principale de terre','tm','start');
+    const lab=(x,y,t)=>S.t(x,y-7,t,'tm','start');
+    s+=lab(132,yL,'L1')+(tnc?lab(132,yN,'PEN'):sys==='tns'?lab(132,yN,'N')+lab(132,yP,'PE'):lab(132,yN,'PEN'));
+    s+=tnc?lab(366,yN,'PEN'):lab(366,yN,'N')+lab(366,yP,'PE');
+    if(sys==='tncs') s+=S.t(xB-6,yP+16,'séparation','tm','end');
+    // DDR : L et N passent dans le tore, pas le PE
+    if(ddr) s+=`<rect x="454" y="${yL-14}" width="44" height="${yN-yL+28}" rx="7" fill="var(--accent-soft)" fill-opacity=".35" stroke="${st.trip==='ddr'||st.trip==='both'?BAD:'var(--accent)'}" stroke-width="2"/>`+S.t(476,yN+28,'DDR 30 mA','tm');
+    // ruptures
+    const brk=(x,y)=>`<rect x="${x-7}" y="${y-7}" width="14" height="14" fill="var(--surface)"/>`+PL([[x-6,y-9],[x-6,y+9]],BAD,2.2)+PL([[x+6,y-9],[x+6,y+9]],BAD,2.2);
+    if(st.ret) s+=brk(xBr,yN);
+    if(st.pe&&!tnc) s+=brk(xBr,yP);
+    // appareil de classe I : boîtier métallique (masse), charge, borne de terre
+    s+=S.t(620,32,'Appareil de classe I','tm');
+    s+=`<rect x="${xA}" y="40" width="${xA2-xA}" height="140" rx="4" fill="none" stroke="${r.masse>=200?BAD:DEAD}" stroke-width="3"/>`;
+    s+=PL([[xA,yL],[xR,yL],[xR,66]],Ldn?LIVE:DEAD,2.6)+`<rect x="${xR-6}" y="66" width="12" height="28" fill="${r.run?'var(--accent)':'var(--surface)'}" stroke="${DEAD}" stroke-width="2"/>`+NN([[xR,94],[xR,yN],[xA,yN]]);
+    if(tnc) s+=PE([[xJ,yN],[xJ,yP],[xA,yP]])+dot(xJ,yN);
+    s+=dot(xA,yL)+dot(xA,yN)+dot(xA,yP);
+    if(st.fault) s+=PL(ZIG,BAD,2.4)+red(S.t(634,118,'défaut','tm'));
+    const mt=st.trip?'≈ 0 V':r.masse>=200?'≈ 230 V':r.masse>0?'≈ 115 V':'≈ 0 V';
+    const mtxt=S.t(620,170,'masse '+mt,'tm'); s+=r.masse>0&&!st.trip?red(mtxt):mtxt;
+    // personne qui touche la masse
+    const pc=r.person?BAD:'var(--muted)';
+    s+=`<circle cx="${xH}" cy="150" r="9" fill="none" stroke="${pc}" stroke-width="2.2"/>`+PL([[xH,159],[xH,212]],pc,2.4)+PL([[xH,172],[xA2+2,150]],pc,2.4)+PL([[xH,178],[xH+14,196]],pc,2.4)+PL([[xH,212],[xH-10,yG]],pc,2.4)+PL([[xH,212],[xH+10,yG]],pc,2.4);
+    // zones cliquables
+    const act=(a,x,y,w,h,t)=>`<g class="pp-act" data-a="${a}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="transparent"/><title>${t}</title></g>`;
+    s+=act('fault',626,48,50,52,'Provoquer ou supprimer un défaut d’isolement');
+    s+=act('ret',xBr-14,yN-14,28,28,tnc?'Couper ou rétablir le PEN':'Couper ou rétablir le neutre');
+    if(!tnc) s+=act('pe',xBr-14,yP-14,28,28,'Couper ou rétablir le PE');
+    if(!tnc) s+=act('ddr',450,yL-18,52,yN-yL+36,ddr?'Retirer le DDR':'Ajouter un DDR 30 mA');
+    return S.wrap(W,H,s,'Système de liaison à la terre');
+  }
+
+  /* ---------- affichage ---------- */
+  const stat=(k,v)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:16px">${v}</div></div>`;
+  const pill=(cls,t)=>`<span class="pill ${cls}">${t}</span>`;
+  function render(){
+    const r=evaluate(), tnc=st.sys==='tnc', hide=st.masked&&task0&&task0.ident;
+    if(r.trip&&!timer) timer=setTimeout(()=>{ timer=null; const r2=evaluate(); if(r2.trip) st.trip=r2.trip; render(); },1200);
+    if(!r.trip&&timer){ clearTimeout(timer); timer=null; }
+    $$('#lt-sys .btn').forEach(b=>b.setAttribute('aria-pressed',String(!hide&&b.dataset.v===st.sys)));
+    const B=(a,t,on,dis)=>`<button class="btn lg-sw" type="button" data-a="${a}" aria-pressed="${!!on}"${dis?' disabled':''}><span>${t}</span></button>`;
+    $('#lt-prot').innerHTML=B('ddr',tnc?'DDR 30 mA · impossible en TN-C':'DDR 30 mA dans le tableau',st.ddr&&!tnc,tnc)+(st.trip?`<button class="btn primary" type="button" data-a="reset">Réarmer</button>`:'');
+    $('#lt-def').innerHTML=B('fault','Défaut d’isolement : la phase touche la masse',st.fault)+B('ret',tnc?'Coupure du PEN':'Coupure du neutre N',st.ret)+(tnc?'':B('pe','Coupure du PE',st.pe));
+    $('#lt-svg').innerHTML=draw(r);
+    const masse=st.trip?pill('sat','≈ 0 V'):r.masse>=200?pill('bad','≈ 230 V !'):r.masse>0?pill('lin','≈ 115 V, brièvement'):pill('sat','≈ 0 V');
+    const cur={aucun:pill('off','aucun'),service:pill('sat','de service'),'défaut':pill('lin','de défaut, très élevé'),personne:pill('bad','par la personne !')}[r.cur];
+    const prot=r.prot==='ne coupe pas'?pill('bad','rien ne coupe !'):st.trip?pill('lin',r.prot):r.trip?pill('lin','déclenchement…'):pill('off','en attente');
+    $('#lt-state').innerHTML=stat('Appareil',r.run?pill('sat','fonctionne'):pill('off','arrêté'))+stat('Masse',masse)+stat('Courant',cur)+stat('Protection',prot);
+    $('#lt-why').textContent=r.why;
+    $('#lt-msg').textContent=msg;
+    $('#lt-desc').textContent=task0?'Exercice en cours. Choisis un système pour revenir au mode libre.':`${SYS[st.sys].name} : ${SYS[st.sys].sub}. Provoque des défauts et observe le chemin du courant, la tension de la masse et la protection.`;
+  }
+  function setSys(x){ st.sys=x; st.fault=st.ret=st.pe=false; st.trip=null; msg=''; if(timer){ clearTimeout(timer); timer=null; } render(); }
+  function act(a){
+    msg='';
+    const tnc=st.sys==='tnc';
+    if(a==='ddr'){ if(tnc) msg='Impossible en TN-C : le PEN ne peut pas passer dans un DDR (NIBT 5.4.3.4).'; else st.ddr=!st.ddr; }
+    else if(a==='reset') st.trip=null;
+    else if(a==='pe'&&tnc) return;
+    else st[a]=!st[a];
+    render();
+  }
+  $('#lt-sys').innerHTML=Object.entries(SYS).map(([k,o])=>`<button class="btn" type="button" data-v="${k}">${o.name}<span class="lg-sub"> · ${o.sub}</span></button>`).join('');
+  $('#lt-sys').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b) return; if(exo&&exo.on){ $('#lt-exo').checked=false; exo.stop(); } setSys(b.dataset.v);});
+  ['#lt-prot','#lt-def'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-a]'); if(b&&!b.disabled) act(b.dataset.a);}));
+  $('#lt-svg').addEventListener('pointerdown',e=>{const g=e.target.closest('.pp-act'); if(!g) return; e.preventDefault(); act(g.dataset.a);});
+
+  /* ---------- section du conducteur de protection ---------- */
+  const SEC=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240];
+  const fr=x=>String(Math.round(x*100)/100).replace('.',',');
+  $('#lt-s').innerHTML=SEC.map(x=>`<option value="${x}"${x===25?' selected':''}>${fr(x)}</option>`).join('');
+  function peCalc(){
+    const S0=+$('#lt-s').value, sep=$('#lt-sep').checked, mec=$('#lt-mec').checked;
+    $('#lt-mecw').hidden=!sep;
+    let pe, rule;
+    if(S0<=16){ pe=S0; rule=`Ici S = ${fr(S0)} mm², pas plus de 16 mm² : le PE a la même section que la phase.`; }
+    else if(S0<=35){ pe=16; rule=`Ici S = ${fr(S0)} mm², entre 16 et 35 mm² : PE = 16 mm².`; }
+    else { const h=S0/2; pe=SEC.find(x=>x>=h-1e-9); rule=`Ici S = ${fr(S0)} mm², plus de 35 mm² : PE = S / 2 = ${fr(h)} mm²`+(pe!==h?`, arrondi à la section normalisée supérieure : ${fr(pe)} mm².`:'.'); }
+    const steps=['Règle pour un PE en cuivre, comme la phase : S ≤ 16 mm² → PE = S ; 16 mm² < S ≤ 35 mm² → PE = 16 mm² ; S > 35 mm² → PE = S / 2.',rule];
+    if(sep){ const m=mec?2.5:4; steps.push(`PE posé séparément, ${mec?'avec':'sans'} protection mécanique : au moins ${fr(m)} mm².`+(pe<m?` On prend donc ${fr(m)} mm².`:` ${fr(pe)} mm² convient.`)); pe=Math.max(pe,m); }
+    steps.push('En TN-C, le PEN doit avoir au moins 10 mm² en cuivre.','À vérifier dans ta NIBT 2025 : art. 5.4.3.1 et tableau 2 de la section 5.4.2.');
+    $('#lt-pe').innerHTML=stat('Phase S',fr(S0)+' mm²')+stat('PE minimal',`<span style="color:var(--accent)">${fr(pe)} mm²</span>`);
+    $('#lt-pesteps').innerHTML=steps.map(h=>`<li><span class="note" style="color:var(--ink);font-size:14px">${h}</span></li>`).join('');
+  }
+  ['#lt-s','#lt-sep','#lt-mec'].forEach(id=>$(id).addEventListener('change',peCalc));
+  peCalc();
+
+  /* ---------- quiz ---------- */
+  const QS=[
+    {q:'Que signifie la lettre S dans TN-S ?',sel:['Le neutre N et le conducteur de protection PE sont séparés','Le système est sécurisé','La section du PE est réduite','La source est mise à la terre'],ref:'3.1.2',why:{'Le système est sécurisé':'les lettres décrivent les conducteurs : C = commun, S = séparé.','La section du PE est réduite':'les lettres ne parlent pas de section : C = commun, S = séparé.','La source est mise à la terre':'c’est le sens de la première lettre T.'}},
+    {q:'Un conducteur vert-jaune porte un marquage bleu à ses deux extrémités. De quel conducteur s’agit-il ?',sel:['Un PEN','Un PE','Un neutre N','Un conducteur polaire'],ref:'5.2.1',why:{'Un PE':'un PE est vert-jaune sur toute sa longueur, sans marquage bleu.','Un neutre N':'le neutre est bleu sur toute sa longueur.','Un conducteur polaire':'le vert-jaune et le bleu sont interdits pour les conducteurs polaires.'}},
+    {q:'Dans quel système de liaison à la terre est-il impossible d’utiliser un DDR ?',sel:['TN-C','TN-S','Dans la partie TN-S d’un TN-C-S'],ref:'5.4.3.4',why:{'TN-S':'en TN-S, N et PE sont séparés : le DDR s’utilise simplement.','Dans la partie TN-S d’un TN-C-S':'après le passage en TN-S, le DDR est possible.'}},
+    {q:'Quelle est la section minimale d’un conducteur PEN en cuivre ?',num:{v:10,errs:[[16,'16 mm² est la section du PE pour une phase entre 16 et 35 mm².'],[6,'trop faible : la NIBT impose une section minimale au PEN pour des raisons mécaniques.']]},ref:'5.4.3.4'},
+    {q:'Des conducteurs de phase de 25 mm² en cuivre. Quelle est la section minimale du PE ?',num:{v:16,errs:[[25,'au-dessus de 16 mm², le PE ne suit plus la phase : entre 16 et 35 mm², 16 mm² suffisent.'],[12.5,'S / 2 ne s’applique qu’au-delà de 35 mm².']]},ref:'5.4.3.1'},
+    {q:'Des conducteurs de phase de 6 mm² en cuivre, PE dans le même câble. Quelle est la section minimale du PE ?',num:{v:6,errs:[[3,'jusqu’à 16 mm², le PE a la même section que la phase.'],[16,'16 mm² ne s’applique qu’aux phases entre 16 et 35 mm².']]},ref:'5.4.3.1'},
+    {q:'Des conducteurs de phase de 70 mm² en cuivre. Quelle est la section minimale du PE ?',num:{v:35,errs:[[16,'16 mm² vaut pour les phases entre 16 et 35 mm² ; au-delà, PE = S / 2.'],[70,'au-delà de 35 mm², le PE peut être réduit à la moitié de la phase.']]},ref:'5.4.3.1'},
+    {q:'TN-C : le PEN est coupé entre le tableau et un appareil de classe I en marche. Que risque une personne qui touche la masse ?',sel:['Une tension de contact proche de 230 V','Rien : l’appareil s’arrête simplement','Rien : le disjoncteur déclenche aussitôt','Rien : le DDR déclenche'],ref:'5.4.3.4',sys:'tnc',why:{'Rien : l’appareil s’arrête simplement':'l’appareil s’arrête, mais sa masse reste reliée à la phase à travers l’appareil. Essaie-le dans le schéma.','Rien : le disjoncteur déclenche aussitôt':'aucun courant élevé ne circule : le disjoncteur ne voit rien.','Rien : le DDR déclenche':'en TN-C, un DDR est impossible.'}},
+    {q:'TN-S : le PE est coupé et un défaut d’isolement apparaît. Qu’est-ce qui protège la personne qui touche la masse ?',sel:['Un DDR 30 mA','Le disjoncteur','Le coupe-surintensité général','Rien ne peut la protéger'],sys:'tns',why:{'Le disjoncteur':'le courant passe par la personne et la terre : il est bien trop faible pour faire déclencher le disjoncteur.','Le coupe-surintensité général':'c’est aussi un coupe-surintensité : le courant est bien trop faible pour lui.','Rien ne peut la protéger':'un DDR 30 mA voit la différence entre L et N et coupe en moins de 0,3 s.'}},
+    {q:'Après le passage du TN-C au TN-S, peut-on de nouveau réunir N et PE en un PEN ?',sel:['Non, jamais','Oui, si la section est d’au moins 10 mm²','Oui, dans le tableau principal'],ref:'5.4.3.4',why:{'Oui, si la section est d’au moins 10 mm²':'la section ne change rien : en aval du TN-S, le PEN est interdit.','Oui, dans le tableau principal':'en aval du passage en TN-S, le PEN est interdit partout.'}},
+    {q:'Quel système recommande-t-on dans tout le bâtiment pour éviter les perturbations électromagnétiques (CEM) ?',sel:['TN-S','TN-C','TN-C-S'],ref:'5.4.3.4',why:{'TN-C':'en TN-C, le courant de service circule dans le PEN et les parties métalliques : c’est une source de perturbations.','TN-C-S':'la partie TN-C garde le PEN : on applique le TN-S dans tout le bâtiment.'}},
+    {q:'Observe le schéma. Quel système de liaison à la terre est représenté ?',sel:['TN-C','TN-S','TN-C-S'],ident:true,ref:'3.1.2'}
+  ];
+  let bag=[];
+  function randomize(){
+    if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5);
+    task0=QS[bag.pop()];
+    const sys=task0.ident?['tnc','tns','tncs'][Math.floor(Math.random()*3)]:(task0.sys||st.sys);
+    st.sys=sys; st.fault=st.ret=st.pe=false; st.trip=null; msg='';
+  }
+  function mask(m){ st.masked=m; render(); }
+  function task(){
+    const T=task0, hint=(T.ref?`Cherche dans ta NIBT 2025, art. ${T.ref}. `:'Revois le rôle du DDR. ')+'Tu peux aussi relire la fiche et essayer dans le schéma.';
+    if(T.num) return {enonce:T.q,hint,asks:[{short:'Section',label:'section minimale',unit:'mm²',v:T.num.v,tol:1e-6,errs:T.num.errs}]};
+    return {enonce:T.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:T.sel.slice().sort(()=>Math.random()-0.5),v:T.ident?SYS[st.sys].name:T.sel[0],
+      why:raw=>T.ident?'regarde le conducteur qui vient du transformateur : un seul PEN (C) ou N et PE séparés (S) ? Et le PEN se sépare-t-il quelque part ?':((T.why&&T.why[raw])||'ce n’est pas la bonne réponse.')}]};
+  }
+  exo=makeExo({key:'lt',host:$('#lt-svg'),randomize,mask,task,onToggle:on=>{if(!on){task0=null; st.masked=false; render();}}});
+  $('#lt-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
+  $('#lt-go').addEventListener('click',()=>{ const c=$('#lt-exo'); if(!c.checked){ c.checked=true; exo.start(); } const card=document.getElementById('lt-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
+
+  setSys('tncs');
 })();
 
 route();
