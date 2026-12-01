@@ -304,6 +304,15 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 #rc-idn .btn,#rc-var .btn{text-align:left}
 #rc-down{grid-template-columns:repeat(3,minmax(0,1fr))}
 #rc-gauge{padding:8px 12px}
+#dc-net .btn,#dc-know .btn{text-align:left}
+#dc-mode,#dc-tab{width:100%;min-width:0;text-overflow:ellipsis}
+.dc-modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.dc-mode{font:inherit;color:var(--ink);text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:10px;row-gap:2px;cursor:pointer}
+.dc-mode:hover{border-color:var(--accent)}
+.dc-mode[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.dc-mode svg{grid-row:1/3;width:104px;height:auto;display:block;align-self:center}
+.dc-code{font-family:var(--f-mono);font-weight:700;font-size:16px;color:var(--accent)}
+.dc-txt{font-size:13px;line-height:1.35}
 #rc-rec,#rc-up,#rc-down select{width:100%;min-width:0;text-overflow:ellipsis}
 .ls-box{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 16px;display:grid;gap:8px}
 .ls-key{background:var(--accent-soft)}
@@ -437,6 +446,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 </div>
 <div class="wrap toolrow" data-theme-tools="nddr">
   <a class="tab" href="#ddr"><svg viewBox="0 0 26 14"><ellipse cx="13" cy="7" rx="4" ry="6"/><path d="M2 4H24M2 10H24"/></svg>RCD / DDR</a>
+  <a class="tab" href="#dimensionnement"><svg viewBox="0 0 26 14"><circle cx="8" cy="7" r="5"/><circle cx="19" cy="7" r="3"/><path d="M8 4V10M19 5V9"/></svg>Dimensionnement</a>
 </div></nav>
 
 <main class="wrap main">
@@ -1600,6 +1610,112 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
 </section>
 
+<section class="tool" data-tool="dimensionnement" hidden>
+  <div class="tool-head">
+    <h2>Dimensionnement des conducteurs</h2>
+    <p class="lead">Choisir la section d’une canalisation : elle doit transporter le courant sans trop chauffer, être protégée par le coupe-surintensité et ne pas provoquer une chute de tension trop grande.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Identifier et définir les modes de pose d’une canalisation.</li>
+      <li>Identifier les sections normalisées des conducteurs.</li>
+      <li>Dimensionner les conducteurs en fonction du mode de pose.</li>
+      <li>Dimensionner les conducteurs en fonction de la chute de tension en ligne.</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>Ce qui fixe la section</h3>
+  <dl class="ls-voc">
+    <div><dt>Échauffement</dt><dd>Le courant chauffe le conducteur. Sa température de fonctionnement ne doit pas dépasser la valeur admise pour son isolation. Les tableaux de la NIBT supposent 70 °C au conducteur et 30 °C ambiant.</dd></div>
+    <div><dt>Protection : I<sub>b</sub> ≤ I<sub>n</sub> ≤ I<sub>z</sub></dt><dd>I<sub>b</sub> courant d’emploi, I<sub>n</sub> calibre du coupe-surintensité, I<sub>z</sub> courant admissible du câble. La protection ne doit ni déclencher trop tôt ni laisser passer un courant dangereux pour le câble.</dd></div>
+    <div><dt>Mode de pose</dt><dd>Il change la façon dont le câble évacue sa chaleur. La NIBT décrit plus de 50 modes de pose, regroupés en 9 méthodes de référence.</dd></div>
+    <div><dt>Conducteurs chargés</dt><dd>En général 2 en monophasé (L et N) et 3 en triphasé (L1, L2, L3). Trois conducteurs chauffent davantage que deux : le courant admissible est plus faible en triphasé.</dd></div>
+    <div><dt>Groupement</dt><dd>Plusieurs circuits posés ensemble se chauffent mutuellement : plus il y a de circuits, plus la section doit être grande.</dd></div>
+    <div><dt>Chute de tension</dt><dd>Entre l’introduction d’immeuble et les récepteurs, elle ne devrait pas dépasser 4 % de la tension. En pratique, la question se pose surtout pour les lignes de plus de 50 m.</dd></div>
+  </dl>
+
+  <h3 class="ls-h"><span>2</span>Les méthodes de référence</h3>
+  <p class="hint">Clique sur une méthode pour la choisir dans l’assistant de la partie 4.</p>
+  <div class="dc-modes" id="dc-modes"></div>
+
+  <h3 class="ls-h"><span>3</span>Sections normalisées et sections minimales</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Sections normalisées</h4><ul>
+      <li>1,5 · 2,5 · 4 · 6 · 10 · 16 · 25 · 35 · 50 · 70 · 95 · 120 · 150 · 185 · 240 mm²</li>
+      <li>Comme pour les calibres des coupe-surintensités, on choisit toujours la valeur normalisée juste au-dessus du calcul.</li></ul>
+    </article>
+    <article class="ls-card"><h4>Canalisations fixes en cuivre</h4><ul>
+      <li>Lignes principales : 6 mm² au minimum.</li>
+      <li>Canalisations de groupes, de distribution et de récepteurs : 1,5 mm².</li>
+      <li>Circuits de signalisation et de commande : 0,5 mm².</li>
+      <li>Les fils souples posés à demeure (dans un tableau, par exemple) se dimensionnent comme du fixe.</li></ul>
+    </article>
+    <article class="ls-card"><h4>Cordons d’appareils</h4><ul>
+      <li>0,5 mm² jusqu’à 2,5 m de longueur.</li>
+      <li>0,75 mm² jusqu’à 4 m.</li>
+      <li>1 mm² jusqu’à 5 m.</li></ul>
+    </article>
+  </div>
+
+  <h3 class="ls-h"><span>4</span>Assistant de dimensionnement</h3>
+  <p class="hint">Les étapes du cours : courant d’emploi, coupe-surintensité, section selon le mode de pose (à lire dans ta NIBT), puis vérification de la chute de tension.</p>
+  <div class="tool-grid">
+    <div class="panel">
+      <h3 class="ph">Réseau</h3>
+      <div class="seg" id="dc-net" role="group" aria-label="Réseau">
+        <button class="btn" type="button" data-v="mono">Monophasé 230 V</button>
+        <button class="btn" type="button" data-v="tri">Triphasé 400 V</button>
+      </div>
+      <h3 class="ph">Récepteur</h3>
+      <div class="seg" id="dc-know" role="group" aria-label="Donnée connue">
+        <button class="btn" type="button" data-v="p">Je connais la puissance</button>
+        <button class="btn" type="button" data-v="i">Je connais le courant</button>
+      </div>
+      <label class="field" id="dc-pw"><span class="flabel">Puissance P</span><span class="finput"><input id="dc-p" value="2,5" inputmode="decimal"><span class="unit">kW</span></span></label>
+      <label class="field" id="dc-cosw"><span class="flabel">Facteur de puissance cos φ</span><span class="finput"><input id="dc-cos" value="1" inputmode="decimal"></span></label>
+      <label class="field" id="dc-iw" hidden><span class="flabel">Courant d’emploi I<sub>b</sub></span><span class="finput"><input id="dc-i" value="10" inputmode="decimal"><span class="unit">A</span></span></label>
+      <label class="field"><span class="flabel">Longueur de la ligne L</span><span class="finput"><input id="dc-l" value="50" inputmode="decimal"><span class="unit">m</span></span></label>
+      <h3 class="ph">Mode de pose</h3>
+      <label class="field"><span class="flabel">Méthode de référence</span><span class="finput"><select id="dc-mode"></select></span></label>
+      <label class="field"><span class="flabel">Nombre de circuits posés ensemble</span><span class="finput"><input id="dc-n" value="1" inputmode="numeric"></span></label>
+      <label class="field"><span class="flabel">Section lue dans ta NIBT</span><span class="finput"><select id="dc-tab"></select></span></label>
+    </div>
+    <div class="out">
+      <div class="summary" id="dc-res"></div>
+      <details class="steps" open><summary>Étapes</summary><ol id="dc-steps"></ol></details>
+      <p class="hint">Pour un calcul détaillé de la chute de tension (√3 en triphasé, cos φ), utilise l’outil <a href="#ligne">Ligne</a> de la section Électrotechnique.</p>
+    </div>
+  </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>I<sub>b</sub> ≤ I<sub>n</sub> ≤ I<sub>z</sub> : le coupe-surintensité est choisi d’après le récepteur, la section d’après le coupe-surintensité.</li>
+      <li>La section dépend du mode de pose, du nombre de conducteurs chargés et du nombre de circuits posés ensemble.</li>
+      <li>On lit la section minimale dans la NIBT : méthode de référence, nombre de circuits, puis calibre du coupe-surintensité.</li>
+      <li>On vérifie ensuite la chute de tension (4 % au plus) et on garde la plus grande des deux sections.</li>
+      <li>Installations intérieures : 1,5 mm² au minimum ; lignes principales : 6 mm².</li>
+    </ul>
+  </div>
+
+  <div class="ls-box">
+    <h3 class="ph">Où le chercher dans ta NIBT 2025</h3>
+    <ul class="ls-refs">
+      <li><span class="ls-art">5.2.3</span><span>Courants admissibles : tableau 3 (modes de pose), tableau 10 (sections selon le coupe-surintensité), tableau 11 (avec facteur de simultanéité)</span></li>
+      <li><span class="ls-art">5.2.3.6</span><span>Nombre de conducteurs chargés dans un circuit</span></li>
+      <li><span class="ls-art">5.2.4</span><span>Sections minimales (tableau 1 : canalisations fixes ; tableaux 2 et 3 : canalisations mobiles et cordons)</span></li>
+      <li><span class="ls-art">5.2.5</span><span>Chute de tension dans les installations de récepteurs</span></li>
+    </ul>
+  </div>
+
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions, avec un indice et l’article de la NIBT où chercher.</p></div>
+    <button class="btn primary" type="button" id="dc-go">Commencer le quiz</button>
+  </div>
+  <div id="dc-quiz"></div>
+</section>
+
 </main>
 
 <footer class="wrap foot" id="foot-electro">
@@ -1808,7 +1924,7 @@ const THEMES={
   epneu:['electrodistributeur'],
   // NIBT (thème à venir : cadre légal)
   nprot:['liaison-terre'],
-  nddr:['ddr']
+  nddr:['ddr','dimensionnement']
 };
 const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nprot','nddr']};
 const themeTools=sec=>SEC_THEMES[sec].flatMap(k=>THEMES[k]);
@@ -6277,6 +6393,131 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   $('#rc-go').addEventListener('click',()=>{ const c=$('#rc-exo'); if(!c.checked){ c.checked=true; exo.start(); } const card=document.getElementById('rc-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
 
   render();
+})();
+
+/* =====================================================================
+   NIBT · DDR ET DIMENSIONNEMENT : DIMENSIONNEMENT DES CONDUCTEURS (fiche de cours)
+   ===================================================================== */
+(function(){
+  const DEAD='var(--wire)';
+  const SEC=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240];
+  const LSN=[6,8,10,13,16,20,25,32,40,50,63,80,100,125];
+  const RHO=0.0175;
+  const fr=(x,d=2)=>String(Number(x.toFixed(d))).replace('.',',');
+  const ft=(x,d=2)=>fr(x,d).replace(',','{,}');
+  const li=h=>`<li><span class="note" style="color:var(--ink);font-size:14px">${h}</span></li>`;
+  const MODES=[
+    ['A1','Conducteurs isolés dans un conduit, dans une paroi isolante.'],
+    ['A2','Câble dans un conduit, dans une paroi isolante.'],
+    ['B1','Conducteurs isolés dans un conduit sur une paroi, ou encastré dans un mur en béton ou en brique.'],
+    ['B2','Câble dans un conduit ou un canal d’installation, sur une paroi ou encastré.'],
+    ['C','Câble posé directement sur une paroi, ou sur un chemin de câbles non perforé.'],
+    ['D','Câble enterré.'],
+    ['E','Câble multiconducteur à l’air libre, sur un chemin de câbles perforé ou une échelle à câbles.'],
+    ['F','Câbles monoconducteurs jointifs à l’air libre, sur un chemin de câbles perforé ou une échelle.'],
+    ['G','Câbles monoconducteurs espacés à l’air libre.']
+  ];
+
+  /* ---------- pictogrammes des modes de pose ---------- */
+  const core=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--surface)" stroke="${DEAD}" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="${r*0.45}" fill="#c58a4a"/>`;
+  const cores3=(x,y,r)=>core(x-r,y+r*0.6,r)+core(x+r,y+r*0.6,r)+core(x,y-r*1.1,r);
+  const cable=(x,y,R)=>`<circle cx="${x}" cy="${y}" r="${R}" fill="var(--surface-2)" stroke="${DEAD}" stroke-width="1.8"/>`+cores3(x,y,R*0.36);
+  const conduit=(x,y,R)=>`<circle cx="${x}" cy="${y}" r="${R}" fill="none" stroke="var(--accent)" stroke-width="2.2"/>`;
+  const wall=(iso)=>`<rect x="6" y="6" width="${iso?108:30}" height="68" rx="3" fill="${iso?'color-mix(in srgb,#e8c51a 22%,transparent)':'color-mix(in srgb,var(--muted) 18%,transparent)'}" stroke="var(--muted)" stroke-width="1.2"/>`+(iso?[16,30,44,58].map(y=>`<path d="M10 ${y} q6 -6 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0" fill="none" stroke="#c9a900" stroke-width="1" opacity=".55"/>`).join(''):[0,1,2,3,4,5].map(i=>`<line x1="6" y1="${14+i*11}" x2="36" y2="${6+i*11}" stroke="var(--muted)" stroke-width="1.2" opacity=".8"/>`).join(''));
+  const tray=perf=>`<line x1="12" y1="60" x2="108" y2="60" stroke="${DEAD}" stroke-width="3"${perf?' stroke-dasharray="9 5"':''}/><line x1="12" y1="50" x2="12" y2="60" stroke="${DEAD}" stroke-width="3"/><line x1="108" y1="50" x2="108" y2="60" stroke="${DEAD}" stroke-width="3"/>`;
+  function picto(m){
+    let s='';
+    if(m==='A1') s=wall(true)+`<circle cx="60" cy="40" r="20" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.2"/>`+cores3(60,40,6);
+    else if(m==='A2') s=wall(true)+`<circle cx="60" cy="40" r="22" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.2"/>`+cable(60,40,15);
+    else if(m==='B1') s=wall(false)+conduit(58,40,20)+cores3(58,40,6);
+    else if(m==='B2') s=wall(false)+conduit(60,40,22)+cable(60,40,15);
+    else if(m==='C') s=wall(false)+cable(52,40,15)+`<path d="M40 22 h12 a14 14 0 0 1 0 36 h-12" fill="none" stroke="var(--muted)" stroke-width="1.4"/>`;
+    else if(m==='D') s=`<rect x="6" y="22" width="108" height="52" rx="3" fill="color-mix(in srgb,#8b6a3e 25%,transparent)" stroke="var(--line)"/><line x1="6" y1="22" x2="114" y2="22" stroke="#8b6a3e" stroke-width="2"/>`+[18,40,62,84,100].map((x,i)=>`<circle cx="${x}" cy="${30+(i%2)*34}" r="1.6" fill="#8b6a3e"/>`).join('')+cable(60,52,14);
+    else if(m==='E') s=tray(true)+cable(60,42,16);
+    else if(m==='F') s=tray(true)+core(46,50,9)+core(64,50,9)+core(55,35,9);
+    else s=`<line x1="10" y1="64" x2="110" y2="64" stroke="var(--line)" stroke-width="2"/>`+[30,60,90].map(x=>`<line x1="${x}" y1="64" x2="${x}" y2="50" stroke="var(--muted)" stroke-width="2"/>`+core(x,40,9)).join('');
+    return `<svg viewBox="0 0 120 80" role="img" aria-label="Mode de pose ${m}">${s}</svg>`;
+  }
+  $('#dc-modes').innerHTML=MODES.map(([m,t])=>`<button class="dc-mode" type="button" data-m="${m}" aria-pressed="false">${picto(m)}<span class="dc-code">${m}</span><span class="dc-txt">${t}</span></button>`).join('');
+
+  /* ---------- assistant de dimensionnement ---------- */
+  const st={net:'mono',know:'p',mode:'B2'};
+  $('#dc-mode').innerHTML=MODES.map(([m,t])=>`<option value="${m}">${m} · ${t.replace(/\.$/,'')}</option>`).join('');
+  $('#dc-tab').innerHTML='<option value="0">— pas encore lue —</option>'+SEC.map(x=>`<option value="${x}">${fr(x)} mm²</option>`).join('');
+  const num=id=>{ const v=parseFloat(String($(id).value).replace(',','.')); return isFinite(v)?v:NaN; };
+  const stat=(k,v,acc)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:17px${acc?';color:var(--accent)':''}">${v}</div></div>`;
+  function calc(){
+    $$('#dc-net .btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.net)));
+    $$('#dc-know .btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.know)));
+    $$('#dc-modes .dc-mode').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===st.mode)));
+    $('#dc-mode').value=st.mode;
+    const tri=st.net==='tri', U=tri?400:230;
+    $('#dc-pw').hidden=st.know!=='p'; $('#dc-iw').hidden=st.know!=='i'; $('#dc-cosw').hidden=st.know!=='p';
+    const P=num('#dc-p'), cos=num('#dc-cos'), Iin=num('#dc-i'), L=num('#dc-l'), n=Math.max(1,Math.round(num('#dc-n')||1)), Atab=+$('#dc-tab').value;
+    const steps=[];
+    let Ib;
+    if(st.know==='p'){
+      if(!(P>0&&cos>0&&cos<=1)){ $('#dc-res').innerHTML=''; $('#dc-steps').innerHTML='<li><span class="note">Entre la puissance et le cos φ (entre 0 et 1).</span></li>'; return; }
+      Ib=tri?P*1000/(Math.sqrt(3)*U*cos):P*1000/(U*cos);
+      steps.push(tri?step(`I_b=\\dfrac{P}{\\sqrt{3}\\cdot U\\cdot\\cos\\varphi}=\\dfrac{${ft(P*1000,0)}\\ \\text{W}}{\\sqrt{3}\\cdot 400\\ \\text{V}\\cdot ${ft(cos)}}=${ft(Ib)}\\ \\text{A}`,'Courant d’emploi en triphasé.'):step(`I_b=\\dfrac{P}{U\\cdot\\cos\\varphi}=\\dfrac{${ft(P*1000,0)}\\ \\text{W}}{230\\ \\text{V}\\cdot ${ft(cos)}}=${ft(Ib)}\\ \\text{A}`,'Courant d’emploi en monophasé.'));
+    } else {
+      if(!(Iin>0)){ $('#dc-res').innerHTML=''; $('#dc-steps').innerHTML='<li><span class="note">Entre le courant du récepteur.</span></li>'; return; }
+      Ib=Iin; steps.push(li(`Courant d’emploi donné : I<sub>b</sub> = ${fr(Ib)} A.`));
+    }
+    const In=LSN.find(x=>x>=Ib-1e-9);
+    steps.push(li(In?`Coupe-surintensité : le calibre normalisé juste au-dessus de I<sub>b</sub>, donc I<sub>n</sub> = ${In} A (I<sub>b</sub> ≤ I<sub>n</sub>).`:'Courant trop grand pour cet assistant (plus de 125 A).'));
+    if(!In){ $('#dc-res').innerHTML=stat('Courant d’emploi I<sub>b</sub>',fr(Ib)+' A'); $('#dc-steps').innerHTML=steps.join(''); return; }
+    steps.push(li(`Section selon le mode de pose : dans ta NIBT 2025, art. 5.2.3, tableau 10, cherche la méthode <b>${st.mode}</b>, la ligne <b>${n} circuit${n>1?'s':''}</b> et la colonne <b>${In} A</b>. `+(Atab?`Tu as lu ${fr(Atab)} mm².`:'Choisis ensuite la section lue à gauche.')));
+    let Adrop=NaN, Acalc=NaN;
+    if(L>0){
+      const dUadm=0.04*U; Acalc=RHO*2*L*Ib/dUadm; Adrop=Math.max(1.5,SEC.find(x=>x>=Acalc-1e-9)||NaN);
+      steps.push(step(`\\Delta U_{\\text{adm}}=4\\ \\%\\cdot ${U}\\ \\text{V}=${ft(dUadm)}\\ \\text{V}`,'Chute de tension admise : 4 % de la tension (NIBT 5.2.5).'));
+      steps.push(step(`A=\\dfrac{\\rho\\cdot 2L\\cdot I_b}{\\Delta U_{\\text{adm}}}=\\dfrac{0{,}0175\\cdot ${ft(2*L,1)}\\ \\text{m}\\cdot ${ft(Ib)}\\ \\text{A}}{${ft(dUadm)}\\ \\text{V}}=${ft(Acalc)}\\ \\text{mm}^2`,`Section minimale pour la chute de tension (cuivre : ρ = 0,0175 Ω·mm²/m ; aller et retour : 2L). Section normalisée : ${isFinite(Adrop)?fr(Adrop)+' mm²':'plus de 240 mm²'}.${tri?' En triphasé, le cours compte aussi 2L avec 400 V : c’est un peu plus sévère que le calcul exact, donc du côté de la sécurité.':''}`));
+    } else steps.push(li('Entre la longueur de la ligne pour vérifier la chute de tension.'));
+    const cands=[1.5]; if(Atab) cands.push(Atab); if(isFinite(Adrop)) cands.push(Adrop);
+    const Afin=Math.max(...cands), done=Atab&&L>0;
+    if(done){
+      const dU=RHO*2*L*Ib/Afin, pct=dU/U*100;
+      steps.push(li(`Section retenue : la plus grande des sections trouvées, ${fr(Afin)} mm². Avec cette section, ΔU = ${fr(dU)} V, soit ${fr(pct)} % de ${U} V.`));
+    }
+    $('#dc-res').innerHTML=stat('Courant d’emploi I<sub>b</sub>',fr(Ib)+' A')+stat('Coupe-surintensité I<sub>n</sub>',In+' A')+stat('Section (tableau)',Atab?fr(Atab)+' mm²':'à lire')+stat('Section (chute de tension)',isFinite(Adrop)?fr(Adrop)+' mm²':'—')+stat('Section retenue',done?fr(Afin)+' mm²':'à compléter',done);
+    $('#dc-steps').innerHTML=steps.join('');
+  }
+  $('#dc-net').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b) return; st.net=b.dataset.v; if(st.net==='tri'&&$('#dc-cos').value==='1') $('#dc-cos').value='0,85'; calc();});
+  $('#dc-know').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b) return; st.know=b.dataset.v; calc();});
+  $('#dc-mode').addEventListener('change',e=>{ st.mode=e.target.value; calc(); });
+  $('#dc-modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]'); if(!b) return; st.mode=b.dataset.m; calc();});
+  ['#dc-p','#dc-cos','#dc-i','#dc-l','#dc-n','#dc-tab'].forEach(id=>{ $(id).addEventListener('input',calc); $(id).addEventListener('change',calc); });
+  calc();
+
+  /* ---------- quiz ---------- */
+  const SEL=(q,sel,ref,why,extra)=>({q,sel,ref,why:why||{},...(extra||{})});
+  const QS=[
+    SEL('Un câble est fixé directement sur un mur, sans tube ni canal. Quelle est la méthode de référence ?',['C','B2','E','A2'],'5.2.3, tableau 3',{'B2':'B2 suppose un conduit ou un canal d’installation.','E':'E est un câble à l’air libre sur chemin de câbles perforé ou échelle.','A2':'A2 est un câble dans un conduit, dans une paroi isolante.'}),
+    SEL('Des câbles multiconducteurs sont posés sur une échelle à câbles. Quelle est la méthode de référence ?',['E','C','F','G'],'5.2.3, tableau 3',{'C':'C est un câble sur paroi ou chemin de câbles non perforé : il refroidit moins bien.','F':'F concerne des câbles monoconducteurs.','G':'G concerne des câbles monoconducteurs espacés.'}),
+    SEL('Des fils isolés sont tirés dans un tube encastré dans un mur en briques. Quelle est la méthode de référence ?',['B1','A1','B2','C'],'5.2.3, tableau 3',{'A1':'A1 est une paroi isolante (laine minérale, par exemple), pas un mur en briques.','B2':'B2 concerne un câble, pas des fils isolés.','C':'C est un câble posé directement, sans tube.'}),
+    SEL('Des fils isolés sont tirés dans un tube placé dans une paroi isolée avec de la laine minérale. Quelle est la méthode de référence ?',['A1','A2','B1','D'],'5.2.3, tableau 3',{'A2':'A2 concerne un câble, pas des fils isolés.','B1':'dans une paroi isolante, la chaleur s’évacue mal : c’est une méthode A.','D':'D est un câble enterré.'}),
+    SEL('Un câble est posé dans le sol, sans conduit. Quelle est la méthode de référence ?',['D','C','G','E'],'5.2.3, tableau 3',{'C':'C est un câble sur paroi.','G':'G est à l’air libre.','E':'E est à l’air libre sur chemin de câbles.'}),
+    {q:'Un moteur triphasé 400 V absorbe 11 kW avec un cos φ de 0,85. Quel est son courant d’emploi I<sub>b</sub> ?',num:{v:11000/(Math.sqrt(3)*400*0.85),unit:'A',tol:0.02,errs:[[11000/(400*0.85),'en triphasé, il faut diviser aussi par √3.'],[11000/(Math.sqrt(3)*400),'n’oublie pas le cos φ.']]},ref:null},
+    {q:'Le courant d’emploi d’un récepteur est de 18,7 A. Quel calibre de coupe-surintensité choisis-tu ?',num:{v:20,unit:'A',tol:0.001,errs:[[16,'16 A est plus petit que I<sub>b</sub> : la protection déclencherait en service normal.'],[25,'25 A fonctionne, mais 20 A est le calibre normalisé juste au-dessus de 18,7 A.']]},ref:null},
+    {q:'Un récepteur 230 V de 10 A est alimenté par une ligne en cuivre de 40 m et de 1,5 mm² (ρ = 0,0175 Ω·mm²/m). Quelle est la chute de tension ΔU ?',num:{v:0.0175*80*10/1.5,unit:'V',tol:0.02,errs:[[0.0175*40*10/1.5,'il faut compter l’aller et le retour : 2 × 40 m.']]},ref:'5.2.5'},
+    {q:'Un récepteur 230 V de 16 A est à 60 m du coupe-surintensité. Quelle section normalisée faut-il au minimum pour respecter 4 % de chute de tension ?',num:{v:4,unit:'mm²',tol:0.001,errs:[[2.5,'2,5 mm² est plus petit que la section calculée (environ 3,65 mm²).'],[6,'6 mm² fonctionne, mais 4 mm² suffit : A = 0,0175 · 120 · 16 / 9,2 ≈ 3,65 mm².']]},ref:'5.2.5'},
+    SEL('Quelle est la section minimale d’un circuit de signalisation et de commande en cuivre, posé à demeure ?',['0,5 mm²','1,5 mm²','0,1 mm²','6 mm²'],'5.2.4, tableau 1',{'1,5 mm²':'1,5 mm² est le minimum pour les canalisations de groupes, de distribution et de récepteurs.','0,1 mm²':'0,1 mm² est admis pour la commande de matériels électroniques.','6 mm²':'6 mm² est le minimum pour les lignes principales.'}),
+    SEL('Pourquoi un câble triphasé admet-il moins de courant qu’un câble monophasé de même section ?',['Trois conducteurs chargés chauffent davantage que deux','La tension est plus élevée','Le neutre est plus petit','Le cuivre est différent'],'5.2.3.6',{'La tension est plus élevée':'le courant admissible dépend de l’échauffement, pas de la tension.','Le neutre est plus petit':'c’est le nombre de conducteurs chargés qui compte.','Le cuivre est différent':'le matériau est le même.'}),
+    SEL('Plusieurs circuits sont posés côte à côte dans le même canal. Quelle en est la conséquence ?',['Ils se chauffent mutuellement : la section nécessaire augmente','Rien, chaque circuit est indépendant','La chute de tension diminue','On peut réduire la section'],'5.2.3, tableau 10',{'Rien, chaque circuit est indépendant':'regarde la colonne « nombre de circuits » du tableau 10 : la section augmente.','La chute de tension diminue':'le groupement change l’échauffement, pas la chute de tension.','On peut réduire la section':'c’est l’inverse : il faut une section plus grande.'}),
+    SEL('Jusqu’à quelle longueur un cordon d’appareil de 0,75 mm² est-il admis ?',['4 m','2,5 m','5 m','10 m'],'5.2.4, tableau 3',{'2,5 m':'2,5 m est la limite pour 0,5 mm².','5 m':'5 m est la limite pour 1 mm².','10 m':'les cordons d’appareil sont limités à quelques mètres.'}),
+    SEL('Quelle chute de tension maximale la NIBT recommande-t-elle entre l’introduction d’immeuble et les récepteurs ?',['4 %','10 %','1 %','230 V / 50'],'5.2.5',{'10 %':'c’est beaucoup trop : les récepteurs fonctionneraient mal.','1 %':'c’est très strict et rarement exigé : la recommandation est 4 %.','230 V / 50':'cela fait 2 %, mais la recommandation est 4 % de la tension assignée.'})
+  ];
+  let bag=[], task0=null;
+  function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; }
+  function mask(){}
+  function task(){
+    const Q=task0, hint=(Q.ref?`Cherche dans ta NIBT 2025, art. ${Q.ref}. `:'Relis les étapes de l’assistant. ')+'L’assistant de la partie 4 peut t’aider.';
+    if(Q.num) return {enonce:Q.q,hint,asks:[{short:'Réponse',label:'ta réponse',unit:Q.num.unit,v:Q.num.v,tol:Q.num.tol,errs:Q.num.errs}]};
+    return {enonce:Q.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]};
+  }
+  const exo=makeExo({key:'dc',host:$('#dc-quiz'),randomize,mask,task,onToggle:on=>{ if(!on) task0=null; }});
+  $('#dc-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('dc-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
 })();
 
 route();
