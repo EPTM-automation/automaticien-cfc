@@ -1369,12 +1369,21 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <h3 class="ph">Objectifs</h3>
     <ul class="ls-list">
       <li>Décrire les étapes du cycle d’un automate.</li>
-      <li>Expliquer le rôle de la mémoire image des entrées (MIE) et de la mémoire image des sorties (MIS).</li>
+      <li>Expliquer le rôle de l’image des entrées et de l’image des sorties.</li>
       <li>Prévoir les conséquences du cycle : impulsion trop brève, sorties mises à jour en fin de cycle, double affectation.</li>
     </ul>
   </div>
 
-  <h3 class="ls-h"><span>1</span>Le cycle en action</h3>
+  <h3 class="ls-h"><span>1</span>Les quatre étapes du cycle</h3>
+  <dl class="ls-voc">
+    <div><dt>1 · Lecture des entrées</dt><dd>L’automate lit toutes ses entrées et range leur état dans une zone de mémoire : l’image des entrées. Pendant tout le cycle, le programme travaille avec cette copie, même si une entrée change entre-temps.</dd></div>
+    <div><dt>2 · Traitement du programme</dt><dd>Les réseaux de l’OB1 « Main » sont traités l’un après l’autre, de haut en bas. Les contacts lisent l’image des entrées et l’image des sorties ; les bobines écrivent dans l’image des sorties, pas encore sur les sorties physiques.</dd></div>
+    <div><dt>3 · Écriture des sorties</dt><dd>L’image des sorties est copiée sur les sorties physiques, toutes en même temps. C’est seulement à ce moment que les voyants et les contacteurs changent.</dd></div>
+    <div><dt>4 · Communication et diagnostic</dt><dd>Le système échange avec la console de programmation et les pupitres, et surveille le temps de cycle. Puis le cycle recommence.</dd></div>
+    <div><dt>Images des entrées et des sorties</dt><dd>Deux zones de mémoire qui gardent une copie des entrées et des sorties pendant le cycle. Dans les documents Siemens, on parle de mémoire image des entrées (MIE) et de mémoire image des sorties (MIS).</dd></div>
+  </dl>
+
+  <h3 class="ls-h"><span>2</span>Le cycle en action</h3>
   <div class="tool-grid pp-grid">
     <div class="panel pp-panel">
       <div class="pp-col">
@@ -1402,35 +1411,27 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     </div>
   </div>
 
-  <h3 class="ls-h"><span>2</span>Les quatre étapes</h3>
-  <dl class="ls-voc">
-    <div><dt>1 · Lecture des entrées</dt><dd>L’automate copie l’état de toutes les entrées dans la mémoire image des entrées (MIE). Pendant tout le cycle, le programme travaille avec cette copie.</dd></div>
-    <div><dt>2 · Traitement du programme</dt><dd>Les réseaux de l’OB1 « Main » sont traités l’un après l’autre, de haut en bas. Les contacts lisent la MIE et la MIS ; les bobines écrivent dans la MIS.</dd></div>
-    <div><dt>3 · Écriture des sorties</dt><dd>La mémoire image des sorties (MIS) est copiée sur les sorties physiques, toutes en même temps.</dd></div>
-    <div><dt>4 · Communication et diagnostic</dt><dd>Le système échange avec la console de programmation et les pupitres, et surveille le temps de cycle. Puis le cycle recommence.</dd></div>
-  </dl>
-
   <h3 class="ls-h"><span>3</span>Ce que le cycle change pour le programme</h3>
   <div class="ls-cards">
     <article class="ls-card"><h4>Impulsion trop brève</h4><ul>
       <li>Une impulsion plus courte qu’un cycle peut tomber entre deux lectures : le programme ne la voit jamais.</li>
       <li>Pour les signaux rapides : compteurs rapides ou alarmes de processus.</li></ul></article>
     <article class="ls-card"><h4>Sorties en fin de cycle</h4><ul>
-      <li>Une bobine écrit dans la MIS ; la sortie physique change seulement à l’étape d’écriture.</li>
+      <li>Une bobine écrit dans l’image des sorties ; la sortie physique change seulement à l’étape d’écriture.</li>
       <li>Temps de réaction : jusqu’à environ deux temps de cycle entre le changement d’une entrée et la sortie.</li></ul></article>
     <article class="ls-card"><h4>Double affectation</h4><ul>
       <li>Si une sortie est écrite dans deux réseaux, seule la dernière écriture compte.</li>
       <li>À éviter : une bobine par sortie, ou une bascule SR.</li></ul></article>
     <article class="ls-card"><h4>Ordre des réseaux</h4><ul>
-      <li>Un réseau voit tout de suite ce qu’un réseau plus haut a écrit dans la MIS.</li>
+      <li>Un réseau voit tout de suite ce qu’un réseau plus haut a écrit dans l’image des sorties.</li>
       <li>Ce qu’écrit un réseau plus bas, il le voit seulement au cycle suivant.</li></ul></article>
   </div>
 
   <div class="ls-box ls-key">
     <h3 class="ph">À retenir</h3>
     <ul class="ls-list">
-      <li>Cycle : lecture des entrées (MIE), programme, écriture des sorties (MIS), communication et diagnostic.</li>
-      <li>Le programme lit la MIE, pas les entrées physiques ; il écrit la MIS, pas les sorties physiques.</li>
+      <li>Cycle : lecture des entrées, traitement du programme, écriture des sorties, communication et diagnostic.</li>
+      <li>Le programme lit l’image des entrées, pas les entrées physiques ; il écrit dans l’image des sorties, pas sur les sorties physiques.</li>
       <li>Les réseaux de l’OB1 sont traités de haut en bas, à chaque cycle.</li>
       <li>Une impulsion plus courte qu’un cycle peut être ratée ; une sortie écrite deux fois garde la dernière valeur.</li>
     </ul>
@@ -7841,7 +7842,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     // mémoires
     const XP=300, XM=440, XS=580, XO=700, YI=[70,112,154,196], YO=[100,170];
     const hR=st.ev==='read', hW=st.ev==='write', hP=st.ev==='net';
-    s+=S.t(XP,30,'Entrées','tm')+S.t(XM,30,'MIE','tn')+S.t(XS,30,'MIS','tn')+S.t(XO,30,'Sorties','tm');
+    s+=S.t(XP,22,'Entrées','tm')+S.t(XP,36,'physiques','tm')+S.t(XM,22,'Image des','tn')+S.t(XM,36,'entrées','tn')+S.t(XS,22,'Image des','tn')+S.t(XS,36,'sorties','tn')+S.t(XO,22,'Sorties','tm')+S.t(XO,36,'physiques','tm');
     IN.forEach((d,i)=>{ const y=YI[i], v=st.phys[i]; s+=`<circle cx="${XP-34}" cy="${y}" r="7" fill="${v?ON:'var(--surface)'}" stroke="${DEAD}" stroke-width="1.6"/>`+S.t(XP-20,y-2,d.a,'tm','start')+S.t(XP-20,y+11,d.n,'tm','start')+bit(XM,y,st.mie[i],hR); });
     OUT.forEach((d,i)=>{ const y=YO[i]; s+=bit(XS,y,st.mis[i],hP&&((st.net===1||st.net===3)&&i===0||st.net===2&&i===1))+S.t(XS,y+28,d.a,'tm')+lamp(XO,y,st.q[i])+S.t(XO+18,y+4,d.n,'tn','start'); });
     const arrow=(x1,x2,y,lab,on)=>`<line x1="${x1}" y1="${y}" x2="${x2-8}" y2="${y}" stroke="${on?ACC:'var(--muted)'}" stroke-width="${on?3:1.6}"/><polygon points="${x2},${y} ${x2-10},${y-6} ${x2-10},${y+6}" fill="${on?ACC:'var(--muted)'}"/>`+S.t((x1+x2)/2,y-8,lab,on?'tn':'tm');
@@ -7867,7 +7868,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   }
   function drawChr(){
     const W=780, x0=150, x1=W-14, T=st.T, t1=Math.max(st.t,3*T), t0=t1-3*T, X=t=>x0+(t-t0)/(t1-t0)*(x1-x0);
-    const ROWS=['%I0.0 · S1','%I0.2 · B1 (réel)','%I0.2 dans la MIE','%Q0.0 · H1','%Q0.1 · H2'], rh=30, y0=26;
+    const ROWS=['%I0.0 · S1','%I0.2 · B1 (réel)','%I0.2 dans l’image','%Q0.0 · H1','%Q0.1 · H2'], rh=30, y0=26;
     let s='';
     for(let k=Math.ceil(t0/T);k*T<=t1;k++){ const x=X(k*T); s+=`<line x1="${f1(x)}" y1="${y0-8}" x2="${f1(x)}" y2="${y0+ROWS.length*rh}" stroke="var(--accent)" stroke-dasharray="3 4" opacity=".6"/>`+S.t(f1(x),y0-12,`lecture ${k+1}`,'tm'); }
     ROWS.forEach((r,i)=>{
@@ -7886,15 +7887,15 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
 
   /* ---------- affichage ---------- */
   const stat=(k,v)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:16px;white-space:normal">${v}</div></div>`;
-  const WHY={read:'Étape 1, lecture : l’automate copie l’état de toutes les entrées dans la mémoire image des entrées (MIE). Jusqu’au prochain cycle, le programme ne voit que cette copie.',
-    net:'Étape 2, programme : les réseaux de l’OB1 sont traités l’un après l’autre, de haut en bas. Les contacts lisent la MIE (entrées) et la MIS (sorties) ; une bobine écrit dans la MIS, pas encore sur la sortie physique.',
-    write:'Étape 3, écriture : la mémoire image des sorties (MIS) est copiée sur les sorties physiques. Les voyants ne changent qu’à ce moment.',
+  const WHY={read:'Étape 1, lecture : l’automate copie l’état de toutes les entrées dans l’image des entrées. Jusqu’au prochain cycle, le programme ne voit que cette copie.',
+    net:'Étape 2, programme : les réseaux de l’OB1 sont traités l’un après l’autre, de haut en bas. Les contacts lisent l’image des entrées et l’image des sorties ; une bobine écrit dans l’image des sorties, pas encore sur la sortie physique.',
+    write:'Étape 3, écriture : l’image des sorties est copiée sur les sorties physiques. Les voyants ne changent qu’à ce moment.',
     sys:'Étape 4, communication et diagnostic : le système échange avec la console de programmation et les pupitres, et surveille le temps de cycle. Puis tout recommence.'};
   let lastDraw=0;
   function render(){
     $('#cy-svg').innerHTML=drawCycle(); $('#cy-lad').innerHTML=drawLad(); $('#cy-chr').innerHTML=drawChr();
     const frac=(st.t/st.T)%1, cur=PH.find(p=>frac>=p.a-1e-9&&frac<p.b-1e-9)||PH[3];
-    $('#cy-state').innerHTML=stat('Cycle',String(Math.floor(st.t/st.T+1e-9)+1))+stat('Étape',`${cur.n} · ${cur.t}`)+stat('MIE (%I0.0 à %I0.3)',st.mie.join(' '))+stat('MIS (%Q0.0, %Q0.1)',st.mis.join(' '))+stat('Impulsions B1',`${st.seen} vue${st.seen>1?'s':''}, ${st.missed} ratée${st.missed>1?'s':''}`);
+    $('#cy-state').innerHTML=stat('Cycle',String(Math.floor(st.t/st.T+1e-9)+1))+stat('Étape',`${cur.n} · ${cur.t}`)+stat('Image des entrées (%I0.0 à %I0.3)',st.mie.join(' '))+stat('Image des sorties (%Q0.0, %Q0.1)',st.mis.join(' '))+stat('Impulsions B1',`${st.seen} vue${st.seen>1?'s':''}, ${st.missed} ratée${st.missed>1?'s':''}`);
     $('#cy-why').textContent=WHY[st.ev]+(st.ev==='net'?` Réseau ${st.net} en cours.`:'');
     $('#cy-msg').textContent=st.n3?'Double affectation : %Q0.0 est écrit dans les réseaux 1 et 3. Seule la dernière écriture compte, l’auto-maintien du réseau 1 ne sert plus à rien.':st.msg;
     $('#cy-tv').textContent=fr(st.T)+' s';
@@ -7924,10 +7925,10 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   const Q2=(q,sel,why)=>({q,sel,why:why||{}}), pick=a=>a[Math.floor(Math.random()*a.length)];
   const QS=[
     Q2('Dans quel ordre se déroule le cycle d’un automate ?',['Lecture des entrées, traitement du programme, écriture des sorties','Écriture des sorties, lecture des entrées, programme','Programme, lecture des entrées, écriture des sorties'],{'Écriture des sorties, lecture des entrées, programme':'le cycle commence par la lecture des entrées.','Programme, lecture des entrées, écriture des sorties':'le programme a besoin des entrées : on les lit d’abord.'}),
-    Q2('Que contient la mémoire image des entrées (MIE) ?',['Une copie de l’état des entrées, prise au début du cycle','Le programme de l’automate','L’état des sorties physiques'],{'Le programme de l’automate':'le programme est dans la mémoire de travail, pas dans la MIE.','L’état des sorties physiques':'c’est la mémoire image des sorties (MIS) qui concerne les sorties.'}),
-    Q2('Une entrée change pendant le traitement du programme. Quand le programme le voit-il ?',['Au cycle suivant, après la prochaine lecture des entrées','Tout de suite','Jamais'],{'Tout de suite':'le programme lit la MIE, qui ne change qu’à la lecture suivante.','Jamais':'il le voit au cycle suivant, si l’entrée est encore dans ce nouvel état.'}),
-    Q2('Quand une sortie physique change-t-elle d’état ?',['À l’étape d’écriture des sorties, après le traitement du programme','Dès que la bobine est traitée dans le programme','Au début du cycle'],{'Dès que la bobine est traitée dans le programme':'la bobine écrit dans la MIS ; la sortie physique change à l’étape d’écriture.','Au début du cycle':'au début du cycle, on lit les entrées.'}),
-    Q2('Le réseau 1 met %Q0.0 à 1. Que voit un contact %Q0.0 dans le réseau 2 du même cycle ?',['1, car il lit la MIS déjà mise à jour','0, car la sortie physique n’a pas encore changé','Rien, un contact ne peut pas lire une sortie'],{'0, car la sortie physique n’a pas encore changé':'les contacts lisent la MIS, déjà écrite par le réseau 1.','Rien, un contact ne peut pas lire une sortie':'un contact peut lire une sortie : c’est ainsi qu’on fait un auto-maintien.'}),
+    Q2('Que contient l’image des entrées ?',['Une copie de l’état des entrées, prise au début du cycle','Le programme de l’automate','L’état des sorties physiques'],{'Le programme de l’automate':'le programme est dans la mémoire de travail, pas dans l’image des entrées.','L’état des sorties physiques':'c’est l’image des sorties qui concerne les sorties.'}),
+    Q2('Une entrée change pendant le traitement du programme. Quand le programme le voit-il ?',['Au cycle suivant, après la prochaine lecture des entrées','Tout de suite','Jamais'],{'Tout de suite':'le programme lit l’image des entrées, qui ne change qu’à la lecture suivante.','Jamais':'il le voit au cycle suivant, si l’entrée est encore dans ce nouvel état.'}),
+    Q2('Quand une sortie physique change-t-elle d’état ?',['À l’étape d’écriture des sorties, après le traitement du programme','Dès que la bobine est traitée dans le programme','Au début du cycle'],{'Dès que la bobine est traitée dans le programme':'la bobine écrit dans l’image des sorties ; la sortie physique change à l’étape d’écriture.','Au début du cycle':'au début du cycle, on lit les entrées.'}),
+    Q2('Le réseau 1 met %Q0.0 à 1. Que voit un contact %Q0.0 dans le réseau 2 du même cycle ?',['1, car il lit l’image des sorties déjà mise à jour','0, car la sortie physique n’a pas encore changé','Rien, un contact ne peut pas lire une sortie'],{'0, car la sortie physique n’a pas encore changé':'les contacts lisent l’image des sorties, déjà écrite par le réseau 1.','Rien, un contact ne peut pas lire une sortie':'un contact peut lire une sortie : c’est ainsi qu’on fait un auto-maintien.'}),
     Q2('Un contact %Q0.0 est placé dans le réseau 1, la bobine %Q0.0 dans le réseau 4. La bobine passe à 1. Quand le contact du réseau 1 voit-il ce 1 ?',['Au cycle suivant','Dans le même cycle','Jamais'],{'Dans le même cycle':'le réseau 1 a déjà été traité quand le réseau 4 écrit : il le verra au cycle suivant.','Jamais':'il le verra au cycle suivant.'}),
     Q2('%Q0.0 est écrit dans les réseaux 2 et 5 du même cycle. Quelle valeur arrive sur la sortie ?',['Celle du réseau 5, la dernière écriture','Celle du réseau 2','Un OU des deux'],{'Celle du réseau 2':'le réseau 5 écrase la valeur écrite par le réseau 2.','Un OU des deux':'il n’y a pas de combinaison : la dernière écriture gagne.'}),
     Q2('Comment appelle-t-on le fait d’écrire la même sortie dans deux réseaux ?',['Une double affectation','Un auto-maintien','Un front montant'],{'Un auto-maintien':'l’auto-maintien utilise un contact de la sortie dans le même réseau.','Un front montant':'un front montant est le passage de 0 à 1 d’un signal.'}),
@@ -7935,10 +7936,10 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     Q2('Dans quel ordre les réseaux d’un bloc sont-ils traités ?',['De haut en bas, l’un après l’autre','Tous en même temps','Dans un ordre aléatoire'],{'Tous en même temps':'l’automate traite les réseaux l’un après l’autre.','Dans un ordre aléatoire':'l’ordre est fixe : de haut en bas.'}),
     Q2('Quel est l’ordre de grandeur du temps de cycle d’un automate ?',['Quelques millisecondes','Quelques secondes','Quelques minutes'],{'Quelques secondes':'un cycle dure en général quelques millisecondes.','Quelques minutes':'un cycle dure en général quelques millisecondes.'}),
     Q2('De quoi dépend surtout le temps de cycle ?',['De la taille du programme et des communications','De la tension d’alimentation','Du nombre de voyants allumés'],{'De la tension d’alimentation':'la tension ne change pas le temps de cycle.','Du nombre de voyants allumés':'c’est le travail du programme qui compte.'}),
-    Q2('Pourquoi l’automate travaille-t-il avec une mémoire image des entrées ?',['Pour que tout le programme voie le même état des entrées pendant un cycle','Pour économiser de l’énergie','Pour protéger les entrées contre les surtensions'],{'Pour économiser de l’énergie':'le but est la cohérence du traitement.','Pour protéger les entrées contre les surtensions':'la protection est électrique ; la MIE assure la cohérence.'}),
+    Q2('Pourquoi l’automate travaille-t-il avec une image des entrées ?',['Pour que tout le programme voie le même état des entrées pendant un cycle','Pour économiser de l’énergie','Pour protéger les entrées contre les surtensions'],{'Pour économiser de l’énergie':'le but est la cohérence du traitement.','Pour protéger les entrées contre les surtensions':'la protection est électrique ; l’image des entrées assure la cohérence.'}),
     Q2('Un signal est plus court que le temps de cycle. Que peut-on utiliser pour ne pas le rater ?',['Une entrée rapide : compteur rapide ou alarme de processus','Un voyant plus lumineux','Un deuxième OB1'],{'Un voyant plus lumineux':'le problème est la lecture de l’entrée, pas l’affichage.','Un deuxième OB1':'il n’y a qu’un seul OB1 : on utilise une entrée rapide ou une alarme.'}),
     Q2('Que fait l’automate à l’étape « communication et diagnostic » ?',['Il échange avec la console et les pupitres et surveille le temps de cycle','Il lit les entrées','Il écrit les sorties'],{'Il lit les entrées':'c’est l’étape 1.','Il écrit les sorties':'c’est l’étape 3.'}),
-    Q2('Combien de fois par cycle la MIS est-elle copiée sur les sorties physiques ?',['Une fois, à l’étape d’écriture','À chaque bobine','Jamais, les sorties sont écrites directement'],{'À chaque bobine':'les bobines écrivent dans la MIS ; la copie vers les sorties se fait une fois.','Jamais, les sorties sont écrites directement':'avec la mémoire image, les sorties sont écrites une fois par cycle.'}),
+    Q2('Combien de fois par cycle l’image des sorties est-elle copiée sur les sorties physiques ?',['Une fois, à l’étape d’écriture','À chaque bobine','Jamais, les sorties sont écrites directement'],{'À chaque bobine':'les bobines écrivent dans l’image des sorties ; la copie vers les sorties se fait une fois.','Jamais, les sorties sont écrites directement':'avec la mémoire image, les sorties sont écrites une fois par cycle.'}),
     Q2('Dans le réseau 1 de l’outil, à quoi sert le contact %Q0.0 en parallèle de %I0.0 ?',['À l’auto-maintien : H1 reste allumé quand on relâche S1','À arrêter H1','À allumer H2'],{'À arrêter H1':'c’est le contact à ouverture %I0.1 (S2) qui arrête.','À allumer H2':'H2 est commandé par le réseau 2.'}),
     Q2('Dans l’outil, pourquoi %I0.1 (S2) est-il un contact à ouverture dans le programme ?',['Pour que S2 coupe H1 quand on appuie','Parce que S2 est un capteur rapide','Pour faire une double affectation'],{'Parce que S2 est un capteur rapide':'B1 est le capteur rapide ; S2 est l’arrêt.','Pour faire une double affectation':'la double affectation concerne une bobine écrite deux fois.'})
   ];
@@ -7947,7 +7948,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   QS.push(gPulse,gPulse,gPulse,gReact);
   let bag=[], task0=null;
   function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; if(task0.gen) task0=task0.gen(); }
-  function task(){ const Q=task0, hint='Pense aux trois étapes : lecture des entrées dans la MIE, programme qui écrit dans la MIS, écriture des sorties. Tu peux vérifier avec le simulateur.';
+  function task(){ const Q=task0, hint='Pense aux trois étapes : lecture des entrées dans l’image des entrées, programme qui écrit dans l’image des sorties, écriture des sorties. Tu peux vérifier avec le simulateur.';
     if(Q.num) return {enonce:Q.q,hint,asks:[{short:'Réponse',label:'ta réponse',unit:Q.num.unit,v:Q.num.v,tol:0.01,errs:Q.num.errs}]};
     return {enonce:Q.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
   const exo=makeExo({key:'cy',host:$('#cy-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
