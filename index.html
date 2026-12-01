@@ -306,6 +306,14 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 #rc-gauge{padding:8px 12px}
 #cy-in{display:grid;gap:8px}
 #ft-s1{width:100%}
+#bs-in{display:grid;gap:8px}
+.bs-tbl td{text-align:center}
+.bs-tbl td:last-child,.bs-tbl td:nth-child(3){font-family:var(--f-mono)}
+.bs-tbl tr.on td{background:var(--accent-soft)}
+#bs-tt .bs-tbl td:last-child{text-align:left;font-family:var(--f-body)}
+.bs-cell{cursor:pointer}
+.bs-cell:hover rect{stroke:var(--accent)}
+#bs-xmsg:empty,#bs-xbloc:empty{display:none}
 .ft-x{display:grid;gap:10px;margin-bottom:8px}
 .ft-x .row{align-items:end}
 .ft-x .field{min-width:220px}
@@ -512,7 +520,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 </div>
 <div class="wrap toolrow" data-theme-tools="afonc">
   <a class="tab" href="#fronts"><svg viewBox="0 0 26 14"><path d="M2 11H9V3H17V11H24"/></svg>Fronts</a>
-  <!-- à venir : bascules, temporisations, compteurs -->
+  <a class="tab" href="#bascules"><svg viewBox="0 0 26 14"><rect x="7" y="2" width="12" height="10" rx="1.5"/><path d="M2 5H7M2 9H7M19 5H24"/></svg>Bascules</a>
+  <!-- à venir : temporisations, compteurs -->
 </div></nav>
 
 <main class="wrap main">
@@ -1647,6 +1656,107 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div id="ft-quiz"></div>
 </section>
 
+<section class="tool" data-tool="bascules" hidden>
+  <div class="tool-head">
+    <h2>Bascules SR et RS</h2>
+    <p class="lead">Une bascule mémorise un état : S met la sortie à 1, R la remet à 0, et entre les deux, la sortie garde sa valeur. Si S et R valent 1 en même temps, c’est l’entrée prioritaire qui décide.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Expliquer le rôle d’une bascule : mise à 1, mise à 0, mémoire.</li>
+      <li>Choisir entre SR et RS selon l’entrée qui doit l’emporter, sans tomber dans le piège des noms.</li>
+      <li>Utiliser les bobines S et R et prévoir l’effet de l’ordre des réseaux.</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>Mise à 1, mise à 0, mémoire</h3>
+  <dl class="ls-voc">
+    <div><dt>Mise à 1 · S</dt><dd>S = 1 met la sortie à 1 (S pour « set »). Elle reste à 1 quand S revient à 0.</dd></div>
+    <div><dt>Mise à 0 · R</dt><dd>R = 1 remet la sortie à 0 (R pour « reset »).</dd></div>
+    <div><dt>Mémoire</dt><dd>S et R à 0 : la sortie garde son état. C’est la différence avec une bobine simple, qui suit son réseau.</dd></div>
+    <div><dt>Entrée prioritaire</dt><dd>S et R à 1 en même temps : une seule entrée peut gagner. Sur le bloc, elle porte le chiffre 1 : S1 ou R1.</dd></div>
+  </dl>
+
+  <h3 class="ls-h"><span>2</span>SR et RS dans TIA Portal</h3>
+  <div class="tbl-wrap"><table class="ad-tbl bs-tbl"><thead><tr><th>S</th><th>R</th><th>SR (S, R1)</th><th>RS (R, S1)</th></tr></thead><tbody>
+    <tr><td>0</td><td>0</td><td>inchangé</td><td>inchangé</td></tr>
+    <tr><td>1</td><td>0</td><td>1</td><td>1</td></tr>
+    <tr><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+    <tr><td>1</td><td>1</td><td>0 · R1 prioritaire</td><td>1 · S1 prioritaire</td></tr>
+  </tbody></table></div>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>SR · mise à 0 prioritaire</h4><ul><li>Entrées S et R1.</li><li>Pour une marche/arrêt : l’arrêt l’emporte.</li></ul></article>
+    <article class="ls-card"><h4>RS · mise à 1 prioritaire</h4><ul><li>Entrées R et S1.</li><li>La mise à 1 l’emporte.</li></ul></article>
+    <article class="ls-card"><h4>Attention au nom</h4><ul><li>Dans la norme CEI 61131-3, c’est l’inverse : le bloc SR a l’entrée S1 prioritaire.</li><li>Règle sûre : regarde l’entrée marquée 1.</li></ul></article>
+    <article class="ls-card"><h4>L’opérande de la bascule</h4><ul><li>Au-dessus du bloc : la variable qui garde l’état, par exemple %M10.0.</li><li>La sortie Q donne cet état.</li></ul></article>
+  </div>
+
+  <h3 class="ls-h"><span>3</span>Bobines S et R</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Bobine –(S)–</h4><ul><li>Met son opérande à 1 quand le réseau est passant.</li><li>Ne le remet jamais à 0.</li></ul></article>
+    <article class="ls-card"><h4>Bobine –(R)–</h4><ul><li>Remet son opérande à 0 quand le réseau est passant.</li></ul></article>
+    <article class="ls-card"><h4>Qui gagne ?</h4><ul><li>Si les deux bobines sont passantes dans le même cycle, le réseau traité en dernier gagne : le plus bas.</li></ul></article>
+    <article class="ls-card"><h4>Bouton d’arrêt à ouverture</h4><ul><li>Câblé en contact à ouverture, %I0.1 vaut 1 au repos.</li><li>Dans le programme : un contact à ouverture devant R1. Un fil coupé arrête aussi la machine.</li></ul></article>
+  </div>
+  <p class="hint">SR, RS et les bobines S et R se trouvent dans les instructions de base, dossier « Opérations logiques sur bits ». La bascule SR remplace l’auto-maintien avec arrêt prioritaire de la commande câblée.</p>
+
+  <h3 class="ls-h"><span>4</span>Essayer les bascules</h3>
+  <div class="tool-grid pp-grid">
+    <div class="panel pp-panel">
+      <div class="pp-col">
+        <h3 class="ph">Entrées</h3>
+        <div class="fields" id="bs-in">
+          <button class="btn lg-sw" type="button" data-i="0" aria-pressed="false"><span>%I0.0 · S1 marche</span><span class="bitv">0</span></button>
+          <button class="btn lg-sw" type="button" data-i="1" aria-pressed="false"><span>%I0.1 · S2 arrêt</span><span class="bitv">0</span></button>
+        </div>
+        <p class="hint">Clique pour appuyer ou relâcher. Tu peux appuyer sur les deux en même temps.</p>
+      </div>
+      <div class="pp-col">
+        <h3 class="ph">Programme</h3>
+        <label class="field"><span class="flabel">Programme</span><span class="finput"><select id="bs-mode"><option value="sr">Bascule SR · R1 prioritaire</option><option value="rs">Bascule RS · S1 prioritaire</option><option value="sr-coil">Bobines S puis R</option><option value="rs-coil">Bobines R puis S</option></select></span></label>
+        <div class="row"><button class="btn" type="button" id="bs-reset">Recommencer</button></div>
+        <p class="hint">Appuie sur S1 et S2 ensemble, puis change de programme pour comparer.</p>
+      </div>
+    </div>
+    <div class="out">
+      <figure class="schema" id="bs-prg"></figure>
+      <div class="tbl-wrap" id="bs-tt"></div>
+      <figure class="schema" id="bs-chr"></figure>
+      <div class="summary" id="bs-state"></div>
+      <p class="ls-why" id="bs-why" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <h3 class="ls-h"><span>5</span>Chronogramme à compléter</h3>
+  <div class="ft-x">
+    <div class="row">
+      <label class="field"><span class="flabel">Bloc</span><span class="finput"><select id="bs-xm"><option value="sr">SR · R1 prioritaire</option><option value="rs">RS · S1 prioritaire</option><option value="h">Au hasard</option></select></span></label>
+      <button class="btn" type="button" id="bs-xnew">Nouveau chronogramme</button>
+    </div>
+    <p class="hint" id="bs-xbloc"></p>
+    <p class="hint">S et R sont donnés. Clique sur les cases de Q pour les mettre à 1 ou à 0, puis vérifie.</p>
+    <figure class="schema" id="bs-xsvg"></figure>
+    <div class="row"><button class="btn primary" type="button" id="bs-xchk">Vérifier</button><button class="btn" type="button" id="bs-xsol">Solution</button><span class="hint" id="bs-xscore"></span></div>
+    <p class="ls-why" id="bs-xmsg" aria-live="polite"></p>
+  </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>S met la sortie à 1, R la remet à 0 ; S et R à 0 gardent l’état.</li>
+      <li>TIA Portal : SR (S, R1) donne la mise à 0 prioritaire, RS (R, S1) la mise à 1 prioritaire.</li>
+      <li>Le chiffre 1 indique toujours l’entrée prioritaire : ne te fie pas au nom seul.</li>
+      <li>Bobines S et R : le dernier réseau traité gagne.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions, avec des séquences générées au hasard.</p></div>
+    <button class="btn primary" type="button" id="bs-go">Commencer le quiz</button>
+  </div>
+  <div id="bs-quiz"></div>
+</section>
+
 <!-- ============ NIBT ============ -->
 <section class="tool" data-tool="base-legale" hidden>
   <div class="tool-head">
@@ -2770,9 +2880,9 @@ const THEMES={
   nleg:['base-legale','oibt'],
   nprot:['moyens-protection','coupure','materiel','liaison-terre'],
   nddr:['ddr','dimensionnement'],
-  // Automate (outils à venir dans Fonctions : bascules, temporisations, compteurs)
+  // Automate (outils à venir dans Fonctions : temporisations, compteurs)
   abase:['cycle','adressage'],
-  afonc:['fronts']
+  afonc:['fronts','bascules']
 };
 const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nleg','nprot','nddr'],api:['abase','afonc']};
 const themeTools=sec=>SEC_THEMES[sec].flatMap(k=>THEMES[k]);
@@ -2784,7 +2894,7 @@ const MODS={
   etoile:['tri','E','Triphasé : étoile et triangle','Génération des trois phases, relations entre tensions et courants, puissance d’une charge couplée en étoile ou en triangle.'],
   transformateur:['tri','F','Transformateur','Rapport de transformation, tensions et courants, charge du transformateur et influence de la fréquence sur la taille du noyau.']
 };
-const ALIAS={ac:'periodique',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts'};
+const ALIAS={ac:'periodique',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts',sr:'bascules',rs:'bascules'};
 const SECTIONS={
   electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:themeTools('electro')},
   commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:themeTools('commande')},
@@ -8466,6 +8576,175 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     return {enonce:Q.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
   const exo=makeExo({key:'ft',host:$('#ft-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
   $('#ft-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('ft-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
+})();
+
+/* =====================================================================
+   AUTOMATE · FONCTIONS : BASCULES SR ET RS (Siemens TIA Portal)
+   ===================================================================== */
+(function(){
+  const ON='var(--ok)', DEAD='var(--wire)', ACC='var(--accent)', NC=14;
+  const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+  // sr / sr-coil : mise à 0 prioritaire ; rs / rs-coil : mise à 1 prioritaire
+  const MODES={
+    'sr':{t:'Bascule SR',d:'R1 prioritaire',dom:0},
+    'rs':{t:'Bascule RS',d:'S1 prioritaire',dom:1},
+    'sr-coil':{t:'Bobines S puis R',d:'R dans le réseau 2',dom:0},
+    'rs-coil':{t:'Bobines R puis S',d:'S dans le réseau 2',dom:1}
+  };
+  const next=(q,s,r,dom)=>s&&r?dom:s?1:r?0:q;
+
+  /* ---------- simulateur ---------- */
+  const st={mode:'sr',s:0,r:0,q:0,hist:[{s:0,r:0,q:0}]};
+  function apply(){ st.q=next(st.q,st.s,st.r,MODES[st.mode].dom); st.hist.push({s:st.s,r:st.r,q:st.q}); if(st.hist.length>NC) st.hist.shift(); }
+  const wire=(x1,x2,y,on)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${on?ON:DEAD}" stroke-width="${on?3:2}"/>`;
+  const cont=(x,y,closed,lab,name)=>`<line x1="${x-8}" y1="${y-12}" x2="${x-8}" y2="${y+12}" stroke="${DEAD}" stroke-width="2.4"/><line x1="${x+8}" y1="${y-12}" x2="${x+8}" y2="${y+12}" stroke="${DEAD}" stroke-width="2.4"/>`+(closed?`<rect x="${x-6}" y="${y-10}" width="12" height="20" fill="${ON}" opacity=".35"/>`:'')+S.t(x,y-18,lab,'tn')+S.t(x,y+28,name,'tm');
+  const coil=(x,y,on,lab,name,letter)=>`<path d="M${x-8} ${y-12} A14 14 0 0 0 ${x-8} ${y+12}M${x+8} ${y-12} A14 14 0 0 1 ${x+8} ${y+12}" fill="none" stroke="${on?ON:DEAD}" stroke-width="2.4"/>`+(letter?S.t(x,y+5,letter,'tn'):'')+S.t(x,y-18,lab,'tn')+S.t(x,y+28,name,'tm');
+  const lamp=(x,y,on)=>`<circle cx="${x}" cy="${y}" r="13" fill="${on?'#f2c200':'var(--surface)'}" stroke="${DEAD}" stroke-width="2"/><path d="M${x-9.2} ${y-9.2}L${x+9.2} ${y+9.2}M${x+9.2} ${y-9.2}L${x-9.2} ${y+9.2}" stroke="${on?'#8a6d00':DEAD}" stroke-width="1.6"/>`;
+  function drawPrg(){
+    const m=st.mode, s=st.s, r=st.r, q=st.q; let g='';
+    if(m==='sr'||m==='rs'){
+      const top=m==='sr'?['S','R1',s,r]:['R','S1',r,s], yA=78, yB=158, bx=300, bw=110;
+      g+=`<line x1="30" y1="40" x2="30" y2="188" stroke="${ON}" stroke-width="3"/>`;
+      // entrée du haut et entrée du bas
+      const inA=m==='sr'?s:r, inB=m==='sr'?r:s, labA=m==='sr'?['%I0.0','S1 marche']:['%I0.1','S2 arrêt'], labB=m==='sr'?['%I0.1','S2 arrêt']:['%I0.0','S1 marche'];
+      g+=wire(30,102,yA,true)+cont(110,yA,inA,labA[0],labA[1])+wire(118,bx,yA,inA);
+      g+=wire(30,102,yB,true)+cont(110,yB,inB,labB[0],labB[1])+wire(118,bx,yB,inB);
+      g+=`<rect x="${bx}" y="46" width="${bw}" height="136" rx="5" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.6"/>`+S.t(bx+bw/2,32,`%M10.0 = ${q}`,'tn')+S.t(bx+bw/2,120,m.toUpperCase(),'tn');
+      const pin=(y,txt)=>S.t(bx+8,y+5,txt.endsWith('1')?txt.slice(0,-1)+'<tspan style="fill:var(--accent)">1</tspan>':txt,'tn','start');
+      g+=pin(yA,top[0])+pin(yB,top[1])+S.t(bx+bw-8,yA+5,'Q','tn','end');
+      g+=wire(bx+bw,592,yA,q)+coil(600,yA,q,'%Q0.0','H1','')+wire(608,650,yA,q)+lamp(670,yA,q);
+      return S.wrap(780,198,g,`Programme : ${MODES[m].t}`);
+    }
+    // bobines S et R : deux réseaux, le second est traité en dernier
+    const order=m==='sr-coil'?['S','R']:['R','S'];
+    let y=6;
+    order.forEach((k,i)=>{ const inp=k==='S'?s:r, lab=k==='S'?['%I0.0','S1 marche']:['%I0.1','S2 arrêt'], yy=y+56;
+      g+=`<rect x="6" y="${y}" width="660" height="90" rx="6" fill="none" stroke="var(--line)"/>`+S.t(16,y+18,`Réseau ${i+1}`,'tn','start')+S.t(92,y+18,k==='S'?'mise à 1':'mise à 0','tm','start');
+      g+=`<line x1="30" y1="${y+28}" x2="30" y2="${y+84}" stroke="${ON}" stroke-width="3"/>`+wire(30,102,yy,true)+cont(110,yy,inp,lab[0],lab[1])+wire(118,592,yy,inp)+coil(600,yy,inp,'%Q0.0','H1',k);
+      y+=98; });
+    g+=lamp(720,y/2,q)+S.t(742,y/2+5,'H1','tn','start');
+    return S.wrap(780,y,g,`Programme : ${MODES[m].t}`);
+  }
+  function drawChr(){
+    const W=780, x0=128, x1=W-12, cw=(x1-x0)/NC, rows=[['%I0.0 · S1','s',ON],['%I0.1 · S2','r','var(--amp)'],['%Q0.0 · H1','q',ACC]], rh=40, y0=10, H=st.hist, off=NC-H.length;
+    let s='';
+    for(let k=0;k<=NC;k++){ const x=(x0+k*cw).toFixed(1); s+=`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0+rows.length*rh}" stroke="var(--line)" stroke-dasharray="2 4"/>`; }
+    s+=`<rect x="${(x0+(NC-1)*cw).toFixed(1)}" y="${y0}" width="${cw.toFixed(1)}" height="${rows.length*rh}" fill="color-mix(in srgb,var(--accent) 14%,transparent)"/>`;
+    rows.forEach(([lab,k,col],i)=>{
+      const yb=y0+(i+1)*rh-8, yt=yb-22;
+      s+=S.t(10,yb-6,lab,'tm','start')+`<line x1="${x0}" y1="${yb}" x2="${x1}" y2="${yb}" stroke="var(--line)"/>`;
+      let d=''; H.forEach((h,j)=>{ const x=(x0+(off+j)*cw).toFixed(1), xe=(x0+(off+j+1)*cw).toFixed(1), Y=h[k]?yt:yb; d+=(j?`L${x} ${Y}`:`M${x} ${Y}`)+`L${xe} ${Y}`; });
+      s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    });
+    s+=S.t(10,y0+rows.length*rh+16,'étape','tm','start');
+    return S.wrap(W,y0+rows.length*rh+24,s,'Chronogramme des dernières étapes');
+  }
+  const stat=(k,v,acc)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:16px;white-space:normal${acc?';color:var(--accent)':''}">${v}</div></div>`;
+  function render(){
+    const M=MODES[st.mode], dom=M.dom;
+    $('#bs-prg').innerHTML=drawPrg(); $('#bs-chr').innerHTML=drawChr();
+    $$('#bs-in [data-i]').forEach(b=>{ const v=b.dataset.i==='0'?st.s:st.r; b.setAttribute('aria-pressed',String(!!v)); b.querySelector('.bitv').textContent=String(v); });
+    const rows=[[0,0,'inchangé','la bascule mémorise'],[1,0,'1','mise à 1'],[0,1,'0','mise à 0'],[1,1,String(dom),st.mode==='sr'?'R1 prioritaire':st.mode==='rs'?'S1 prioritaire':`la bobine ${dom?'S':'R'} du réseau 2 gagne`]];
+    $('#bs-tt').innerHTML=`<table class="ad-tbl bs-tbl"><thead><tr><th>%I0.0 · S1</th><th>%I0.1 · S2</th><th>%Q0.0 · H1</th><th>Pourquoi</th></tr></thead><tbody>`+rows.map(([a,b,q,w])=>`<tr${a===st.s&&b===st.r?' class="on"':''}><td>${a}</td><td>${b}</td><td>${q}</td><td>${w}</td></tr>`).join('')+'</tbody></table>';
+    $('#bs-state').innerHTML=stat('Programme',`${M.t} · ${M.d}`)+stat('%I0.0 · S1 marche',String(st.s))+stat('%I0.1 · S2 arrêt',String(st.r))+stat('%Q0.0 · H1',String(st.q),true);
+    let why;
+    if(st.s&&st.r) why=st.mode==='sr'?'S1 et S2 sont appuyés ensemble. Dans SR, l’entrée R1 est prioritaire (le 1 est sur R) : H1 = 0, l’arrêt l’emporte.':st.mode==='rs'?'S1 et S2 sont appuyés ensemble. Dans RS, l’entrée S1 est prioritaire (le 1 est sur S) : H1 = 1, la marche l’emporte.':`S1 et S2 sont appuyés ensemble. Les deux bobines écrivent %Q0.0 dans le même cycle. La bobine ${dom?'S':'R'} est dans le réseau 2, traité en dernier : elle gagne, H1 = ${dom}.`;
+    else if(st.s) why='S1 est appuyé : mise à 1. H1 s’allume et restera allumé après le relâchement.';
+    else if(st.r) why='S2 est appuyé : mise à 0. H1 s’éteint et restera éteint.';
+    else why=`S1 et S2 sont relâchés : la bascule garde son état. H1 = ${st.q}, c’est la mémoire.`;
+    $('#bs-why').textContent=why;
+  }
+  $('#bs-in').addEventListener('click',e=>{ const b=e.target.closest('[data-i]'); if(!b) return; if(b.dataset.i==='0') st.s^=1; else st.r^=1; apply(); render(); });
+  $('#bs-mode').addEventListener('change',e=>{ st.mode=e.target.value; st.q=next(st.q,st.s,st.r,MODES[st.mode].dom); st.hist.push({s:st.s,r:st.r,q:st.q}); if(st.hist.length>NC) st.hist.shift(); render(); });
+  $('#bs-reset').addEventListener('click',()=>{ Object.assign(st,{s:0,r:0,q:0,hist:[{s:0,r:0,q:0}]}); render(); });
+  render();
+
+  /* ---------- chronogramme à compléter ---------- */
+  const X={n:14,mode:'sr',dom:0,s:[],r:[],ans:[],checked:false,counted:false,ok:0,tot:0,msg:''};
+  const solve=(s,r,dom)=>{ let q=0; return s.map((v,i)=>q=next(q,v,r[i],dom)); };
+  const runs=(n,p0)=>{ const a=[]; let v=0; while(a.length<n){ const len=v?ri(1,3):ri(1,3); for(let i=0;i<len;i++) a.push(v); v=Math.random()<p0?0:1-v; } return a.slice(0,n); };
+  function genX(){
+    let s, r, q;
+    for(let g=0;g<200;g++){
+      s=runs(X.n,0.15); r=runs(X.n,0.15); s[0]=0; r[0]=0;
+      const both=s.some((v,i)=>v&&r[i]), so=s.some((v,i)=>v&&!r[i]), ro=r.some((v,i)=>v&&!s[i]);
+      q=solve(s,r,0); const mem=q.some((v,i)=>v&&i&&!s[i]&&!r[i]);
+      if(both&&so&&ro&&mem) break;
+    }
+    X.dom=X.mode==='rs'?1:X.mode==='sr'?0:ri(0,1); X.s=s; X.r=r; X.ans=Array(X.n).fill(0); X.checked=false; X.counted=false; X.msg='';
+  }
+  const XNAME=()=>X.dom?'RS (S1 prioritaire)':'SR (R1 prioritaire)';
+  function drawX(){
+    const x0=96, cw=38, rh=48, y0=8, W=x0+X.n*cw+12, rows=[['%I0.0 · S','s'],['%I0.1 · R','r'],['Q','q']], H=rows.length*rh;
+    let g='';
+    for(let c=0;c<=X.n;c++){ const x=x0+c*cw; g+=`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0+H}" stroke="var(--line)" stroke-dasharray="2 4"/>`; }
+    const sol=solve(X.s,X.r,X.dom);
+    rows.forEach(([lab,k],i)=>{
+      const yb=y0+(i+1)*rh-10, yt=yb-26;
+      g+=S.t(8,yb-8,lab,'tm','start');
+      if(k!=='q'){ let d=''; X[k].forEach((v,c)=>{ const x=x0+c*cw, Y=v?yt:yb; d+=(c?`L${x} ${Y}`:`M${x} ${Y}`)+`L${x+cw} ${Y}`; }); g+=`<line x1="${x0}" y1="${yb}" x2="${x0+X.n*cw}" y2="${yb}" stroke="var(--line)"/><path d="${d}" fill="none" stroke="${k==='s'?ON:'var(--amp)'}" stroke-width="2.6" stroke-linejoin="round"/>`; return; }
+      X.ans.forEach((v,c)=>{ const x=x0+c*cw, bad=X.checked&&v!==sol[c], good=X.checked&&!bad;
+        g+=`<g class="bs-cell" data-c="${c}"><rect x="${x+3}" y="${yt-2}" width="${cw-6}" height="${yb-yt+4}" rx="5" fill="${v?'color-mix(in srgb,var(--accent) 35%,transparent)':'var(--surface)'}" stroke="${bad?'var(--bad)':good?'var(--ok)':'var(--line)'}" stroke-width="${X.checked?2.4:1.2}"/>`+S.t(x+cw/2,(yt+yb)/2+5,String(v),'tn')+`<title>Q, étape ${c+1}</title></g>`; });
+    });
+    for(let c=0;c<X.n;c++) g+=S.t(x0+c*cw+cw/2,y0+H+12,String(c+1),'tm');
+    g+=S.t(8,y0+H+12,'étape','tm','start');
+    return S.wrap(W,y0+H+20,g,'Chronogramme de bascule à compléter');
+  }
+  function renderX(){
+    $('#bs-xsvg').innerHTML=drawX();
+    $('#bs-xbloc').textContent=`Bloc de TIA Portal : ${XNAME()}. Au départ, Q = 0.`;
+    $('#bs-xmsg').textContent=X.msg;
+    $('#bs-xscore').textContent=X.tot?`Justes du premier coup : ${X.ok} sur ${X.tot}`:'';
+  }
+  function check(){
+    const sol=solve(X.s,X.r,X.dom); let errs=0, both=false, mem=false, plain=false;
+    X.ans.forEach((v,c)=>{ if(v!==sol[c]){ errs++; if(X.s[c]&&X.r[c]) both=true; else if(!X.s[c]&&!X.r[c]) mem=true; else plain=true; } });
+    X.checked=true;
+    if(!X.counted){ X.counted=true; X.tot++; if(!errs) X.ok++; }
+    if(!errs) X.msg='Juste ! S seul met Q à 1, R seul le met à 0, les deux à 0 gardent l’état, et les deux à 1 donnent l’entrée prioritaire.';
+    else X.msg=`${errs} case${errs>1?'s':''} fausse${errs>1?'s':''}, en rouge. `+(both?`Quand S et R valent 1 ensemble, c’est l’entrée marquée 1 qui gagne : ici ${X.dom?'S1, donc Q = 1':'R1, donc Q = 0'}. `:'')+(mem?'Quand S et R valent 0, Q garde la valeur de l’étape précédente : c’est la mémoire. ':'')+(plain?'S seul : Q = 1. R seul : Q = 0. ':'')+'Clique sur les cases pour corriger.';
+    renderX();
+  }
+  $('#bs-xsvg').addEventListener('pointerdown',e=>{ const g=e.target.closest('.bs-cell'); if(!g) return; e.preventDefault(); X.ans[+g.dataset.c]^=1; X.checked=false; X.msg=''; renderX(); });
+  $('#bs-xm').addEventListener('change',e=>{ X.mode=e.target.value; genX(); renderX(); });
+  $('#bs-xnew').addEventListener('click',()=>{ genX(); renderX(); });
+  $('#bs-xchk').addEventListener('click',check);
+  $('#bs-xsol').addEventListener('click',()=>{ if(!X.counted){ X.counted=true; X.tot++; } X.ans=solve(X.s,X.r,X.dom); X.checked=true; X.msg='Voici la solution.'; renderX(); });
+  genX(); renderX();
+
+  /* ---------- quiz ---------- */
+  const Q2=(q,sel,why)=>({q,sel,why:why||{}});
+  const QS=[
+    Q2('À quoi sert une bascule ?',['À mémoriser un état','À détecter un front','À compter un temps'],{'À détecter un front':'c’est le rôle de R_TRIG et F_TRIG.','À compter un temps':'c’est le rôle d’une temporisation.'}),
+    Q2('Bascule SR de TIA Portal : S = 1 et R1 = 1 en même temps. Que vaut Q ?',['0','1'],{'1':'dans SR, le 1 est sur R : R1 est prioritaire, Q = 0.'}),
+    Q2('Bascule RS de TIA Portal : R = 1 et S1 = 1 en même temps. Que vaut Q ?',['1','0'],{'0':'dans RS, le 1 est sur S : S1 est prioritaire, Q = 1.'}),
+    Q2('Que signifie le 1 de R1 ou de S1 sur une bascule ?',['Cette entrée est prioritaire','Cette entrée vaut toujours 1','C’est le numéro de la bascule'],{'Cette entrée vaut toujours 1':'le 1 indique l’entrée qui gagne quand S et R valent 1 ensemble.','C’est le numéro de la bascule':'le 1 indique l’entrée prioritaire.'}),
+    Q2('Bascule SR : S passe à 1 puis revient à 0, R1 reste à 0. Que vaut Q ?',['1, la bascule mémorise','0, car S est revenu à 0'],{'0, car S est revenu à 0':'une bascule garde son état quand S et R valent 0 : Q reste à 1.'}),
+    Q2('Marche/arrêt d’un moteur : l’arrêt doit l’emporter si on appuie sur les deux boutons. Quel bloc de TIA Portal choisis-tu ?',['SR (R1 prioritaire)','RS (S1 prioritaire)'],{'RS (S1 prioritaire)':'avec RS, la marche l’emporterait : le moteur démarrerait malgré l’arrêt.'}),
+    Q2('Dans la norme CEI 61131-3, le bloc SR a l’entrée S1 prioritaire. Et le bloc SR de TIA Portal ?',['C’est l’entrée R1 qui est prioritaire','C’est aussi l’entrée S1'],{'C’est aussi l’entrée S1':'chez Siemens, SR a les entrées S et R1 : la mise à 0 est prioritaire. Les noms sont inversés par rapport à la norme.'}),
+    Q2('Comment savoir à coup sûr quelle entrée d’une bascule est prioritaire ?',['Regarder l’entrée marquée 1 sur le bloc','Se fier au nom du bloc','C’est toujours S'],{'Se fier au nom du bloc':'le nom ne suffit pas : SR n’a pas la même priorité chez Siemens et dans la norme CEI.','C’est toujours S':'cela dépend du bloc : regarde l’entrée marquée 1.'}),
+    Q2('Que fait une bobine –(S)– quand son réseau n’est plus passant ?',['Rien : l’opérande reste à 1','Elle remet l’opérande à 0'],{'Elle remet l’opérande à 0':'une bobine S ne fait que mettre à 1 ; il faut une bobine R pour remettre à 0.'}),
+    Q2('Où l’état d’une bascule SR est-il mémorisé ?',['Dans l’opérande écrit au-dessus du bloc, par exemple %M10.0','Dans l’entrée S','Nulle part'],{'Dans l’entrée S':'l’entrée S change avec le bouton ; l’état est gardé dans l’opérande du bloc.','Nulle part':'il est gardé dans l’opérande écrit au-dessus du bloc.'}),
+    Q2('Le bouton d’arrêt est câblé en contact à ouverture : %I0.1 vaut 1 au repos. Quel contact mets-tu devant R1 dans le programme ?',['Un contact à ouverture','Un contact à fermeture'],{'Un contact à fermeture':'au repos, %I0.1 = 1 : R1 serait toujours à 1 et le moteur ne démarrerait jamais.'}),
+    Q2('Pourquoi câble-t-on souvent le bouton d’arrêt en contact à ouverture ?',['Un fil coupé arrête aussi la machine','Il coûte moins cher','Il s’use moins'],{'Il coûte moins cher':'le but est la sécurité : une rupture de fil donne un arrêt.','Il s’use moins':'le but est la sécurité : une rupture de fil donne un arrêt.'}),
+    Q2('Quel montage de commande câblée la bascule SR remplace-t-elle ?',['L’auto-maintien avec arrêt prioritaire','Le verrouillage électrique','La temporisation au travail'],{'Le verrouillage électrique':'le verrouillage empêche deux contacteurs d’être enclenchés ensemble.','La temporisation au travail':'une temporisation retarde, elle ne mémorise pas.'}),
+    Q2('Bascule RS : R = 1 et S1 = 0. Que vaut Q ?',['0','1'],{'1':'seule l’entrée R vaut 1 : mise à 0.'}),
+    Q2('Dans quel dossier des instructions de base de TIA Portal trouve-t-on SR, RS et les bobines S et R ?',['Opérations logiques sur bits','Comptage','Transfert'],{'Comptage':'les compteurs sont CTU, CTD, CTUD.','Transfert':'le transfert, c’est MOVE.'})
+  ];
+  const genSeq={gen:()=>{ const sr=Math.random()<0.5, dom=sr?0:1, n=ri(4,6); let q=0, steps=[], last=null;
+    for(let i=0;i<n;i++){ const s=ri(0,1), r=ri(0,1); steps.push([s,r]); const nq=next(q,s,r,dom); if(s||r) last={i,s,r,q:nq}; q=nq; }
+    const txt=steps.map(([s,r],i)=>sr?`(S = ${s}, R1 = ${r})`:`(R = ${r}, S1 = ${s})`).join(' puis '), right=String(q), wrong=String(1-q);
+    const ex=!last?'aucune entrée n’est passée à 1 : Q reste à 0.':last.s&&last.r?`à l’étape ${last.i+1}, les deux entrées valent 1 : ${sr?'R1':'S1'} est prioritaire, Q = ${last.q}. Ensuite, rien ne change.`:`la dernière étape qui agit est l’étape ${last.i+1} : ${last.s?'mise à 1':'mise à 0'}. Les étapes suivantes gardent l’état.`;
+    return Q2(`Bascule ${sr?'SR':'RS'} de TIA Portal, Q = 0 au départ. Les entrées prennent ces valeurs : ${txt}. Que vaut Q à la fin ?`,[right,wrong],{[wrong]:ex}); }};
+  const genCoil={gen:()=>{ const a=pick(['S','R']), b=a==='S'?'R':'S', v=b==='S'?'1':'0', w=v==='1'?'0':'1';
+    return Q2(`Réseau 1 : bobine –(${a})– %Q0.0. Réseau 2 : bobine –(${b})– %Q0.0. Les deux réseaux sont passants dans le même cycle. Que vaut %Q0.0 à la fin du cycle ?`,[v,w],{[w]:`le réseau 2 est traité en dernier : sa bobine ${b} gagne, %Q0.0 = ${v}.`}); }};
+  QS.push(genSeq,genSeq,genSeq,genSeq,genCoil,genCoil);
+  let bag=[], task0=null;
+  function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; if(task0.gen) task0=task0.gen(); }
+  function task(){ const Q=task0, hint='S seul : Q = 1. R seul : Q = 0. Les deux à 0 : Q garde son état. Les deux à 1 : l’entrée marquée 1 gagne (SR de TIA : R1 ; RS : S1).';
+    return {enonce:Q.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
+  const exo=makeExo({key:'bs',host:$('#bs-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
+  $('#bs-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('bs-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
 })();
 
 route();
