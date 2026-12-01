@@ -307,6 +307,10 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 #cy-in{display:grid;gap:8px}
 #ft-s1{width:100%}
 #bs-in{display:grid;gap:8px}
+#ti-in{width:100%}
+.ti-cell{cursor:pointer}
+.ti-cell:hover rect{stroke:var(--accent)}
+#ti-xmsg:empty,#ti-xinfo:empty{display:none}
 .bs-tbl td{text-align:center}
 .bs-tbl td:last-child,.bs-tbl td:nth-child(3){font-family:var(--f-mono)}
 .bs-tbl tr.on td{background:var(--accent-soft)}
@@ -521,7 +525,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <div class="wrap toolrow" data-theme-tools="afonc">
   <a class="tab" href="#fronts"><svg viewBox="0 0 26 14"><path d="M2 11H9V3H17V11H24"/></svg>Fronts</a>
   <a class="tab" href="#bascules"><svg viewBox="0 0 26 14"><rect x="7" y="2" width="12" height="10" rx="1.5"/><path d="M2 5H7M2 9H7M19 5H24"/></svg>Bascules</a>
-  <!-- à venir : temporisations, compteurs -->
+  <a class="tab" href="#temporisations"><svg viewBox="0 0 26 14"><circle cx="13" cy="7" r="5.5"/><path d="M13 4V7H15.5"/></svg>Temporisations</a>
+  <!-- à venir : compteurs -->
 </div></nav>
 
 <main class="wrap main">
@@ -1757,6 +1762,97 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div id="bs-quiz"></div>
 </section>
 
+<section class="tool" data-tool="temporisations" hidden>
+  <div class="tool-head">
+    <h2>Temporisations TON, TOF et TP</h2>
+    <p class="lead">Une temporisation agit sur le temps : TON retarde la mise à 1 de sa sortie, TOF retarde sa retombée, TP donne une impulsion de durée fixe. La durée se règle avec PT.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Distinguer TON, TOF et TP et choisir la bonne temporisation pour une tâche.</li>
+      <li>Utiliser les paramètres IN, PT, Q et ET dans TIA Portal.</li>
+      <li>Tracer la sortie d’une temporisation sur un chronogramme.</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>Trois temporisations</h3>
+  <dl class="ls-voc">
+    <div><dt>TON · retard à l’enclenchement</dt><dd>Quand IN passe à 1, la temporisation compte. Q passe à 1 quand IN est resté à 1 pendant PT. Q retombe en même temps que IN.</dd></div>
+    <div><dt>TOF · retard au déclenchement</dt><dd>Q passe à 1 en même temps que IN. Quand IN retombe, la temporisation compte : Q retombe PT plus tard, sauf si IN revient à 1 avant.</dd></div>
+    <div><dt>TP · impulsion</dt><dd>Au front montant de IN, Q passe à 1 pendant exactement PT, même si IN retombe avant ou reste à 1 plus longtemps.</dd></div>
+    <div><dt>IN, PT, Q, ET</dt><dd>IN : l’entrée qui lance la temporisation. PT : la durée réglée. Q : la sortie. ET : le temps déjà écoulé, de 0 à PT.</dd></div>
+  </dl>
+  <figure class="schema" id="ti-ref"></figure>
+
+  <h3 class="ls-h"><span>2</span>Dans TIA Portal</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>La durée PT</h4><ul><li>Type Time, écrite avec T# : T#5s, T#500ms, T#1m30s.</li><li>ET a le même type et monte de T#0ms jusqu’à PT.</li></ul></article>
+    <article class="ls-card"><h4>Bloc de données d’instance</h4><ul><li>À l’insertion, TIA Portal crée un DB d’instance, par exemple IEC_Timer_0_DB.</li><li>Il garde le temps écoulé et l’état : un DB par temporisation, jamais partagé.</li></ul></article>
+    <article class="ls-card"><h4>Comme en commande câblée</h4><ul><li>TON fonctionne comme un relais temporisé au travail.</li><li>TOF fonctionne comme un relais temporisé au repos.</li></ul></article>
+  </div>
+  <p class="hint">TON, TOF et TP se trouvent dans les instructions de base, dossier « Temporisations ».</p>
+
+  <h3 class="ls-h"><span>3</span>Quelle temporisation choisir ?</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>TON</h4><ul><li>Démarrage étoile-triangle : passer en triangle 5 s après le démarrage.</li><li>Filtrer un capteur : il doit rester actionné 0,5 s pour compter.</li></ul></article>
+    <article class="ls-card"><h4>TOF</h4><ul><li>Ventilateur qui tourne encore 2 min après l’arrêt du moteur.</li><li>Voyant qui reste allumé un moment après la fin d’un signal.</li></ul></article>
+    <article class="ls-card"><h4>TP</h4><ul><li>Sonnerie de 3 s à chaque appui, même très bref.</li><li>Graissage pendant une durée fixe à chaque départ de cycle.</li></ul></article>
+  </div>
+
+  <h3 class="ls-h"><span>4</span>Essayer les temporisations</h3>
+  <div class="tool-grid pp-grid">
+    <div class="panel pp-panel">
+      <div class="pp-col">
+        <h3 class="ph">Entrée</h3>
+        <button class="btn lg-sw" type="button" id="ti-in" aria-pressed="false"><span>IN · %I0.0 · S1</span><span class="bitv">0</span></button>
+        <div class="row"><button class="btn" type="button" id="ti-pulse">Appui bref (0,5 s)</button></div>
+        <p class="hint">Clique sur S1 pour le mettre à 1 ou à 0, ou fais un appui bref.</p>
+      </div>
+      <div class="pp-col">
+        <h3 class="ph">Temporisation</h3>
+        <label class="field"><span class="flabel">Type</span><span class="finput"><select id="ti-type"><option value="TON">TON · retard à l’enclenchement</option><option value="TOF">TOF · retard au déclenchement</option><option value="TP">TP · impulsion</option></select></span></label>
+        <label class="field"><span class="flabel">Durée PT : <b id="ti-ptv">T#3s</b></span><input type="range" id="ti-pt" min="1" max="8" step="0.5" value="3" aria-label="Durée PT"></label>
+        <div class="row"><button class="btn" type="button" id="ti-reset">Recommencer</button></div>
+      </div>
+    </div>
+    <div class="out">
+      <figure class="schema" id="ti-prg"></figure>
+      <figure class="schema" id="ti-chr"></figure>
+      <div class="summary" id="ti-state"></div>
+      <p class="ls-why" id="ti-why" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <h3 class="ls-h"><span>5</span>Chronogramme à compléter</h3>
+  <div class="ft-x">
+    <div class="row">
+      <label class="field"><span class="flabel">Temporisation</span><span class="finput"><select id="ti-xm"><option value="TON">TON</option><option value="TOF">TOF</option><option value="TP">TP</option><option value="H">Au hasard</option></select></span></label>
+      <button class="btn" type="button" id="ti-xnew">Nouveau chronogramme</button>
+    </div>
+    <p class="hint" id="ti-xinfo"></p>
+    <p class="hint">IN est donné. Clique sur les cases de Q pour les mettre à 1 ou à 0, puis vérifie.</p>
+    <figure class="schema" id="ti-xsvg"></figure>
+    <div class="row"><button class="btn primary" type="button" id="ti-xchk">Vérifier</button><button class="btn" type="button" id="ti-xsol">Solution</button><span class="hint" id="ti-xscore"></span></div>
+    <p class="ls-why" id="ti-xmsg" aria-live="polite"></p>
+  </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>TON : Q passe à 1 quand IN est resté à 1 pendant PT ; Q retombe avec IN.</li>
+      <li>TOF : Q passe à 1 avec IN et retombe PT après la retombée de IN.</li>
+      <li>TP : Q vaut 1 pendant PT à chaque front montant de IN ; un front pendant l’impulsion est ignoré.</li>
+      <li>PT s’écrit T#… ; ET donne le temps écoulé ; chaque temporisation a son propre DB d’instance.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions, avec des durées et des instants générés au hasard.</p></div>
+    <button class="btn primary" type="button" id="ti-go">Commencer le quiz</button>
+  </div>
+  <div id="ti-quiz"></div>
+</section>
+
 <!-- ============ NIBT ============ -->
 <section class="tool" data-tool="base-legale" hidden>
   <div class="tool-head">
@@ -2880,9 +2976,9 @@ const THEMES={
   nleg:['base-legale','oibt'],
   nprot:['moyens-protection','coupure','materiel','liaison-terre'],
   nddr:['ddr','dimensionnement'],
-  // Automate (outils à venir dans Fonctions : temporisations, compteurs)
+  // Automate (outil à venir dans Fonctions : compteurs)
   abase:['cycle','adressage'],
-  afonc:['fronts','bascules']
+  afonc:['fronts','bascules','temporisations']
 };
 const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nleg','nprot','nddr'],api:['abase','afonc']};
 const themeTools=sec=>SEC_THEMES[sec].flatMap(k=>THEMES[k]);
@@ -2894,7 +2990,7 @@ const MODS={
   etoile:['tri','E','Triphasé : étoile et triangle','Génération des trois phases, relations entre tensions et courants, puissance d’une charge couplée en étoile ou en triangle.'],
   transformateur:['tri','F','Transformateur','Rapport de transformation, tensions et courants, charge du transformateur et influence de la fréquence sur la taille du noyau.']
 };
-const ALIAS={ac:'periodique',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts',sr:'bascules',rs:'bascules'};
+const ALIAS={ac:'periodique',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts',sr:'bascules',rs:'bascules',ton:'temporisations',tof:'temporisations',tp:'temporisations'};
 const SECTIONS={
   electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:themeTools('electro')},
   commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:themeTools('commande')},
@@ -8745,6 +8841,218 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     return {enonce:Q.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
   const exo=makeExo({key:'bs',host:$('#bs-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
   $('#bs-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('bs-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
+})();
+
+/* =====================================================================
+   AUTOMATE · FONCTIONS : TEMPORISATIONS TON, TOF, TP (Siemens TIA Portal)
+   ===================================================================== */
+(function(){
+  const ON='var(--ok)', DEAD='var(--wire)', ACC='var(--accent)', AMP='var(--amp)';
+  const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+  const fr=(x,d=2)=>String(Number(x.toFixed(d))).replace('.',',');
+  const T=sec=>{ const ms=Math.round(sec*10)*100, s=Math.floor(ms/1000), r=ms%1000; return s?`T#${s}s${r?r+'ms':''}`:`T#${r}ms`; };
+  const DESC={TON:'retard à l’enclenchement',TOF:'retard au déclenchement',TP:'impulsion'};
+  // un pas de calcul d’une temporisation CEI (comportement TIA Portal)
+  function tstep(o,inp,dt,PT){
+    if(o.type==='TON'){ if(inp){ o.et=Math.min(PT,o.et+dt); o.q=o.et>=PT-1e-9?1:0; } else { o.et=0; o.q=0; } o.run=inp&&!o.q; }
+    else if(o.type==='TOF'){ if(inp){ o.et=0; o.q=1; o.run=0; } else if(o.q){ o.et=Math.min(PT,o.et+dt); o.run=1; if(o.et>=PT-1e-9){ o.q=0; o.run=0; } } else o.run=0; }
+    else { const rise=inp&&!o.prev; if(rise&&!o.act){ o.act=1; o.et=0; }
+      if(o.act){ o.et=Math.min(PT,o.et+dt); o.q=1; o.run=1; if(o.et>=PT-1e-9){ o.act=0; o.q=0; o.run=0; } } else { o.q=0; o.run=0; if(!inp) o.et=0; } }
+    o.prev=inp; return o;
+  }
+  const timer=type=>({type,q:0,et:0,act:0,prev:0,run:0});
+
+  /* ---------- chronogramme de référence ---------- */
+  function drawRef(){
+    const PT=3, tmax=16, IN=t=>(t>=1&&t<6)||(t>=8&&t<9.5)||(t>=10.5&&t<11.5)?1:0, dt=0.01;
+    const W=780, x0=110, x1=W-14, X=t=>x0+t/tmax*(x1-x0), rows=['IN','TON','TOF','TP'], rh=44, y0=34;
+    const tm={TON:timer('TON'),TOF:timer('TOF'),TP:timer('TP')}, tr={IN:[],TON:[],TOF:[],TP:[]}, run={TON:[],TOF:[],TP:[]};
+    for(let k=0;k<=tmax/dt;k++){ const t=k*dt, i=IN(t); tr.IN.push(i); ['TON','TOF','TP'].forEach(n=>{ tstep(tm[n],i,dt,PT); tr[n].push(tm[n].q); run[n].push(tm[n].run); }); }
+    let s='';
+    for(let t=0;t<=tmax;t++){ const x=X(t).toFixed(1); s+=`<line x1="${x}" y1="${y0-6}" x2="${x}" y2="${y0+rows.length*rh}" stroke="var(--line)" stroke-dasharray="2 4"/>`+(t%2?'':S.t(x,y0+rows.length*rh+16,String(t),'tm')); }
+    s+=S.t(x1,y0+rows.length*rh+32,'t en s','tm','end');
+    rows.forEach((r,i)=>{
+      const yb=y0+(i+1)*rh-8, yt=yb-24, a=tr[r];
+      s+=S.t(10,yb-6,r==='IN'?'IN':`Q de ${r}`,'tm','start')+`<line x1="${x0}" y1="${yb}" x2="${x1}" y2="${yb}" stroke="var(--line)"/>`;
+      if(r!=='IN'){ let k0=-1; run[r].forEach((v,k)=>{ if(v&&k0<0) k0=k; if((!v||k===run[r].length-1)&&k0>=0){ s+=`<rect x="${X(k0*dt).toFixed(1)}" y="${yt-4}" width="${(X(k*dt)-X(k0*dt)).toFixed(1)}" height="${yb-yt+8}" fill="color-mix(in srgb,var(--accent) 16%,transparent)"/>`; k0=-1; } }); }
+      let d=`M${x0} ${a[0]?yt:yb}`; for(let k=1;k<a.length;k++) if(a[k]!==a[k-1]){ const x=X(k*dt).toFixed(1); d+=`L${x} ${a[k-1]?yt:yb}L${x} ${a[k]?yt:yb}`; } d+=`L${x1} ${a[a.length-1]?yt:yb}`;
+      s+=`<path d="${d}" fill="none" stroke="${r==='IN'?ON:ACC}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    });
+    s+=`<rect x="${x0}" y="6" width="16" height="12" fill="color-mix(in srgb,var(--accent) 16%,transparent)"/>`+S.t(x0+22,16,'ET compte','tm','start')+S.t(x0+120,16,'PT = 3 s pour les trois','tm','start');
+    return S.wrap(W,y0+rows.length*rh+38,s,'Même entrée IN, trois temporisations');
+  }
+
+  /* ---------- simulateur ---------- */
+  const st={type:'TON',PT:3,in:0,t:0,o:timer('TON'),hist:[],last:-1,pulseEnd:null};
+  function advance(dt){ let left=dt; while(left>1e-9){ const h=Math.min(0.01,left);
+      if(st.pulseEnd!=null&&st.t>=st.pulseEnd){ st.in=0; st.pulseEnd=null; }
+      tstep(st.o,st.in,h,st.PT); st.t+=h; left-=h;
+      if(st.t-st.last>=0.05){ st.last=st.t; st.hist.push({t:st.t,i:st.in,q:st.o.q,e:st.o.et}); } }
+    while(st.hist.length&&st.hist[0].t<st.t-20.5) st.hist.shift(); }
+  const wire=(x1,x2,y,on)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${on?ON:DEAD}" stroke-width="${on?3:2}"/>`;
+  const lamp=(x,y,on)=>`<circle cx="${x}" cy="${y}" r="13" fill="${on?'#f2c200':'var(--surface)'}" stroke="${DEAD}" stroke-width="2"/><path d="M${x-9.2} ${y-9.2}L${x+9.2} ${y+9.2}M${x+9.2} ${y-9.2}L${x-9.2} ${y+9.2}" stroke="${on?'#8a6d00':DEAD}" stroke-width="1.6"/>`;
+  function drawPrg(){
+    const o=st.o, y=112, bx=300, bw=130; let g='';
+    g+=`<line x1="30" y1="84" x2="30" y2="140" stroke="${ON}" stroke-width="3"/>`+wire(30,102,y,true);
+    g+=`<line x1="102" y1="${y-12}" x2="102" y2="${y+12}" stroke="${DEAD}" stroke-width="2.4"/><line x1="118" y1="${y-12}" x2="118" y2="${y+12}" stroke="${DEAD}" stroke-width="2.4"/>`+(st.in?`<rect x="104" y="${y-10}" width="12" height="20" fill="${ON}" opacity=".35"/>`:'')+S.t(110,y-18,'%I0.0','tn')+S.t(110,y+28,'S1','tm');
+    g+=wire(118,bx,y,st.in)+S.t(bx+bw/2,36,'« IEC_Timer_0_DB »','tm');
+    g+=`<rect x="${bx}" y="48" width="${bw}" height="104" rx="5" fill="var(--surface)" stroke="${o.run?ACC:'var(--ink)'}" stroke-width="${o.run?2.6:1.6}"/>`+S.t(bx+bw/2,70,st.type,'tn')+S.t(bx+bw/2,86,'Time','tm');
+    g+=S.t(bx+8,y+5,'IN','tm','start')+S.t(bx+8,y+33,'PT','tm','start')+S.t(bx+bw-8,y+5,'Q','tm','end')+S.t(bx+bw-8,y+33,'ET','tm','end');
+    g+=S.t(bx-8,y+33,T(st.PT),'tn','end')+S.t(bx+bw+8,y+33,T(o.et),'tn','start').replace('class="tn"','class="tn" style="fill:var(--accent)"');
+    const pw=bw*Math.min(1,o.et/st.PT);
+    g+=`<rect x="${bx}" y="164" width="${bw}" height="8" rx="4" fill="var(--surface-2)" stroke="var(--line)"/><rect x="${bx}" y="164" width="${pw.toFixed(1)}" height="8" rx="4" fill="${ACC}"/>`+S.t(bx+bw+8,172,'ET / PT','tm','start');
+    g+=wire(bx+bw,592,y,o.q)+`<path d="M592 ${y-12} A14 14 0 0 0 592 ${y+12}M608 ${y-12} A14 14 0 0 1 608 ${y+12}" fill="none" stroke="${o.q?ON:DEAD}" stroke-width="2.4"/>`+S.t(600,y-18,'%Q0.0','tn')+S.t(600,y+28,'H1','tm')+wire(616,656,y,o.q)+lamp(676,y,o.q);
+    return S.wrap(780,184,g,`Programme : ${st.type}`);
+  }
+  function drawChr(){
+    const W=780, x0=110, x1=W-14, t1=Math.max(20,st.t), t0=t1-20, X=t=>x0+(t-t0)/20*(x1-x0), H=st.hist, y0=10;
+    let s='';
+    for(let t=Math.ceil(t0);t<=t1;t++){ const x=X(t).toFixed(1); s+=`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0+170}" stroke="var(--line)" stroke-dasharray="2 4"/>`+(t%2?'':S.t(x,y0+188,String(t),'tm')); }
+    s+=S.t(x1,y0+204,'t en s','tm','end');
+    const step=(k,yb,yt,col)=>{ if(!H.length) return ''; let d=`M${X(H[0].t).toFixed(1)} ${H[0][k]?yt:yb}`; for(let j=1;j<H.length;j++){ const a=H[j-1][k], b=H[j][k], x=X(H[j].t).toFixed(1); if(a!==b) d+=`L${x} ${a?yt:yb}L${x} ${b?yt:yb}`; } d+=`L${X(H[H.length-1].t).toFixed(1)} ${H[H.length-1][k]?yt:yb}`; return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round"/>`; };
+    s+=S.t(10,y0+30,'IN · %I0.0','tm','start')+`<line x1="${x0}" y1="${y0+34}" x2="${x1}" y2="${y0+34}" stroke="var(--line)"/>`+step('i',y0+34,y0+12,ON);
+    s+=S.t(10,y0+74,'Q · %Q0.0','tm','start')+`<line x1="${x0}" y1="${y0+78}" x2="${x1}" y2="${y0+78}" stroke="var(--line)"/>`+step('q',y0+78,y0+56,ACC);
+    const yb=y0+166, yt=y0+102, Y=e=>yb-(yb-yt)*Math.min(1,e/st.PT);
+    s+=S.t(10,y0+138,'ET','tm','start')+`<line x1="${x0}" y1="${yb}" x2="${x1}" y2="${yb}" stroke="var(--line)"/><line x1="${x0}" y1="${yt}" x2="${x1}" y2="${yt}" stroke="${AMP}" stroke-dasharray="6 4"/>`+S.t(x0-8,yt+4,'PT','tm','end');
+    if(H.length) s+=`<polyline points="${H.map(h=>X(h.t).toFixed(1)+','+Y(h.e).toFixed(1)).join(' ')}" fill="none" stroke="${AMP}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    s+=`<line x1="${X(st.t).toFixed(1)}" y1="${y0}" x2="${X(st.t).toFixed(1)}" y2="${y0+170}" stroke="var(--ink)" stroke-width="1.2"/>`;
+    return S.wrap(W,y0+210,s,'Chronogramme des 20 dernières secondes');
+  }
+  const stat=(k,v,acc)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:16px;white-space:normal${acc?';color:var(--accent)':''}">${v}</div></div>`;
+  function render(){
+    const o=st.o;
+    $('#ti-prg').innerHTML=drawPrg(); $('#ti-chr').innerHTML=drawChr();
+    $('#ti-state').innerHTML=stat('Temporisation',`${st.type} · ${DESC[st.type]}`)+stat('IN · %I0.0',String(st.in))+stat('Q · %Q0.0',String(o.q),true)+stat('ET',T(o.et))+stat('PT',T(st.PT));
+    let why;
+    if(st.type==='TON') why=!st.in?'IN = 0 : la temporisation est à l’arrêt. ET = 0 et Q = 0.':!o.q?`IN = 1 : ET compte. Q passera à 1 quand ET atteindra PT = ${T(st.PT)}. Si IN retombe avant, ET revient à 0 et Q ne passe jamais à 1.`:'ET a atteint PT : Q = 1. Q reste à 1 tant que IN = 1 et retombe dès que IN retombe.';
+    else if(st.type==='TOF') why=st.in?'IN = 1 : Q passe à 1 tout de suite et ET reste à 0.':o.q?`IN est retombé : ET compte. Q retombera quand ET atteindra PT = ${T(st.PT)}. Si IN revient à 1 avant, ET repart de 0.`:'Q = 0 : la temporisation est retombée, ou elle n’a pas encore été lancée.';
+    else why=o.act?`Impulsion en cours : Q = 1 pendant PT = ${T(st.PT)}, quoi que fasse IN. Un nouveau front sur IN est ignoré.`:st.in?'L’impulsion est terminée. IN est encore à 1 : ET reste à PT. Pour une nouvelle impulsion, IN doit repasser à 0, puis à 1.':'Pas d’impulsion en cours : Q = 0 et ET = 0. Un front montant sur IN lance une impulsion.';
+    $('#ti-why').textContent=why;
+    const b=$('#ti-in'); b.setAttribute('aria-pressed',String(!!st.in)); b.querySelector('.bitv').textContent=String(st.in);
+    $('#ti-ptv').textContent=T(st.PT);
+  }
+  function reset(){ Object.assign(st,{in:0,t:0,o:timer(st.type),hist:[],last:-1,pulseEnd:null}); }
+  $('#ti-in').addEventListener('click',()=>{ st.in^=1; st.pulseEnd=null; render(); });
+  $('#ti-pulse').addEventListener('click',()=>{ st.in=1; st.pulseEnd=st.t+0.5; render(); });
+  $('#ti-type').addEventListener('change',e=>{ st.type=e.target.value; reset(); render(); });
+  $('#ti-pt').addEventListener('input',e=>{ st.PT=+e.target.value; render(); });
+  $('#ti-reset').addEventListener('click',()=>{ reset(); render(); });
+  const sec=$('[data-tool="temporisations"]');
+  let prevTs=null, lastDraw=0;
+  function loop(ts){
+    if(prevTs==null) prevTs=ts; const dt=Math.min(1,(ts-prevTs)/1000); prevTs=ts;
+    if(!sec.hidden){ advance(dt); if(ts-lastDraw>60){ lastDraw=ts; render(); } }
+    requestAnimationFrame(loop);
+  }
+  $('#ti-ref').innerHTML=drawRef(); render(); requestAnimationFrame(loop);
+
+  /* ---------- chronogramme à compléter ---------- */
+  const X={n:16,mode:'TON',type:'TON',PT:3,in:[],ans:[],checked:false,counted:false,ok:0,tot:0,msg:''};
+  function solveX(a,type,PT){
+    const n=a.length, q=[];
+    if(type==='TON') for(let k=0;k<n;k++){ let ok=1; for(let j=k-PT;j<=k;j++) if(j<0||!a[j]){ ok=0; break; } q.push(ok); }
+    else if(type==='TOF') for(let k=0;k<n;k++){ let ok=0; for(let j=Math.max(0,k-PT);j<=k;j++) if(a[j]){ ok=1; break; } q.push(ok); }
+    else { let until=-1; for(let k=0;k<n;k++){ const rise=a[k]&&!(k?a[k-1]:0); if(rise&&k>=until) until=k+PT; q.push(k<until?1:0); } }
+    return q;
+  }
+  const runsOf=a=>{ const r=[]; let k=0; while(k<a.length){ let j=k; while(j<a.length&&a[j]===a[k]) j++; r.push({v:a[k],len:j-k,start:k,end:j}); k=j; } return r; };
+  function genX(){
+    X.type=X.mode==='H'?pick(['TON','TOF','TP']):X.mode; X.PT=ri(2,3);
+    const P=X.PT; let a;
+    for(let g=0;g<400;g++){
+      a=[]; let v=0; a.push(...Array(ri(1,2)).fill(0)); v=1;
+      while(a.length<X.n){ const len=v?ri(1,6):ri(1,4); for(let i=0;i<len;i++) a.push(v); v^=1; }
+      a=a.slice(0,X.n);
+      const R=runsOf(a), ones=R.filter(r=>r.v&&r.end<X.n), gaps=R.filter((r,i)=>!r.v&&i>0&&r.end<X.n), tail=R.filter((r,i)=>!r.v&&i>0);
+      let ok;
+      if(X.type==='TON') ok=ones.some(r=>r.len<=P)&&ones.some(r=>r.len>P);
+      else if(X.type==='TOF') ok=gaps.some(r=>r.len<=P)&&tail.some(r=>r.len>P);
+      else ok=ones.some(r=>r.len<P)&&ones.some(r=>r.len>P);
+      if(ok) break;
+    }
+    X.in=a; X.ans=Array(X.n).fill(0); X.checked=false; X.counted=false; X.msg='';
+  }
+  function drawX(){
+    const x0=96, cw=34, rh=48, y0=8, W=x0+X.n*cw+12, H=2*rh, sol=solveX(X.in,X.type,X.PT);
+    let g='';
+    for(let c=0;c<=X.n;c++){ const x=x0+c*cw; g+=`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0+H}" stroke="var(--line)" stroke-dasharray="2 4"/>`+(c%2?'':S.t(x,y0+H+14,String(c),'tm')); }
+    let yb=y0+rh-10, yt=yb-26, d='';
+    X.in.forEach((v,c)=>{ const x=x0+c*cw, Y=v?yt:yb; d+=(c?`L${x} ${Y}`:`M${x} ${Y}`)+`L${x+cw} ${Y}`; });
+    g+=S.t(8,yb-8,'IN','tm','start')+`<line x1="${x0}" y1="${yb}" x2="${x0+X.n*cw}" y2="${yb}" stroke="var(--line)"/><path d="${d}" fill="none" stroke="${ON}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    yb=y0+2*rh-10; yt=yb-26;
+    g+=S.t(8,yb-8,'Q','tm','start');
+    X.ans.forEach((v,c)=>{ const x=x0+c*cw, bad=X.checked&&v!==sol[c], good=X.checked&&!bad;
+      g+=`<g class="ti-cell" data-c="${c}"><rect x="${x+3}" y="${yt-2}" width="${cw-6}" height="${yb-yt+4}" rx="5" fill="${v?'color-mix(in srgb,var(--accent) 35%,transparent)':'var(--surface)'}" stroke="${bad?'var(--bad)':good?'var(--ok)':'var(--line)'}" stroke-width="${X.checked?2.4:1.2}"/>`+S.t(x+cw/2,(yt+yb)/2+5,String(v),'tn')+`<title>Q, de ${c} s à ${c+1} s</title></g>`; });
+    g+=S.t(x0+X.n*cw,y0+H+28,'t en s','tm','end');
+    return S.wrap(W,y0+H+34,g,'Chronogramme de temporisation à compléter');
+  }
+  const RULE={TON:P=>`TON : Q passe à 1 seulement quand IN est resté à 1 pendant PT (ici ${P} cases). Si IN retombe avant, Q reste à 0. Q retombe en même temps que IN.`,
+    TOF:P=>`TOF : Q passe à 1 en même temps que IN. Il retombe PT après la retombée de IN (ici ${P} cases), sauf si IN revient à 1 avant.`,
+    TP:P=>`TP : au front montant de IN, Q vaut 1 pendant exactement PT (ici ${P} cases), même si IN retombe avant. Un front pendant l’impulsion est ignoré.`};
+  function renderX(){
+    $('#ti-xsvg').innerHTML=drawX();
+    $('#ti-xinfo').textContent=`${X.type} (${DESC[X.type]}) · PT = T#${X.PT}s · une case = 1 s. Au départ, Q = 0.`;
+    $('#ti-xmsg').textContent=X.msg;
+    $('#ti-xscore').textContent=X.tot?`Justes du premier coup : ${X.ok} sur ${X.tot}`:'';
+  }
+  function check(){
+    const sol=solveX(X.in,X.type,X.PT); let errs=0; X.ans.forEach((v,c)=>{ if(v!==sol[c]) errs++; });
+    X.checked=true;
+    if(!X.counted){ X.counted=true; X.tot++; if(!errs) X.ok++; }
+    X.msg=errs?`${errs} case${errs>1?'s':''} fausse${errs>1?'s':''}, en rouge. ${RULE[X.type](X.PT)} Clique sur les cases pour corriger.`:`Juste ! ${RULE[X.type](X.PT)}`;
+    renderX();
+  }
+  $('#ti-xsvg').addEventListener('pointerdown',e=>{ const g=e.target.closest('.ti-cell'); if(!g) return; e.preventDefault(); X.ans[+g.dataset.c]^=1; X.checked=false; X.msg=''; renderX(); });
+  $('#ti-xm').addEventListener('change',e=>{ X.mode=e.target.value; genX(); renderX(); });
+  $('#ti-xnew').addEventListener('click',()=>{ genX(); renderX(); });
+  $('#ti-xchk').addEventListener('click',check);
+  $('#ti-xsol').addEventListener('click',()=>{ if(!X.counted){ X.counted=true; X.tot++; } X.ans=solveX(X.in,X.type,X.PT); X.checked=true; X.msg='Voici la solution. '+RULE[X.type](X.PT); renderX(); });
+  genX(); renderX();
+
+  /* ---------- quiz ---------- */
+  const Q2=(q,sel,why)=>({q,sel,why:why||{}});
+  const QS=[
+    Q2('Quelle temporisation retarde la mise à 1 de sa sortie ?',['TON','TOF','TP'],{'TOF':'TOF retarde la retombée de la sortie.','TP':'TP donne une impulsion de durée fixe.'}),
+    Q2('Quelle temporisation retarde la retombée de sa sortie ?',['TOF','TON','TP'],{'TON':'TON retarde la mise à 1.','TP':'TP donne une impulsion de durée fixe.'}),
+    Q2('Quelle temporisation donne une impulsion de durée fixe ?',['TP','TON','TOF'],{'TON':'TON retarde la mise à 1.','TOF':'TOF retarde la retombée.'}),
+    Q2('TON avec PT = T#5s : IN reste à 1 pendant 3 s, puis retombe. Que fait Q ?',['Q reste à 0','Q passe à 1 après 3 s','Q passe à 1 pendant 2 s'],{'Q passe à 1 après 3 s':'Q ne passe à 1 que si IN reste à 1 pendant tout PT, soit 5 s.','Q passe à 1 pendant 2 s':'IN est retombé avant PT : ET revient à 0 et Q reste à 0.'}),
+    Q2('TOF : IN passe à 1. Que fait Q ?',['Q passe à 1 tout de suite','Q passe à 1 après PT','Q reste à 0'],{'Q passe à 1 après PT':'avec TOF, c’est la retombée qui est retardée ; la mise à 1 est immédiate.','Q reste à 0':'Q suit IN tout de suite à la montée.'}),
+    Q2('TON : Q est à 1, puis IN retombe. Que fait Q ?',['Q retombe tout de suite','Q reste à 1 pendant PT'],{'Q reste à 1 pendant PT':'c’est le comportement de TOF. Avec TON, Q retombe avec IN.'}),
+    Q2('TP : un nouveau front montant arrive sur IN pendant l’impulsion. Que se passe-t-il ?',['Il est ignoré, l’impulsion continue','L’impulsion recommence','Q retombe'],{'L’impulsion recommence':'TP ne se relance pas pendant une impulsion.','Q retombe':'Q reste à 1 jusqu’à la fin de PT.'}),
+    Q2('Que donne la sortie ET d’une temporisation ?',['Le temps déjà écoulé','Le temps restant','La durée réglée'],{'Le temps restant':'ET compte de 0 jusqu’à PT : c’est le temps écoulé.','La durée réglée':'la durée réglée, c’est PT.'}),
+    Q2('Comment écrit-on une durée de 1 minute et 30 secondes dans TIA Portal ?',['T#1m30s','T#1.30','T#90m'],{'T#1.30':'on écrit les unités : T#1m30s.','T#90m':'90 m, ce serait 90 minutes.'}),
+    Q2('Pourquoi chaque temporisation a-t-elle un bloc de données d’instance ?',['Pour garder son temps écoulé et son état d’un cycle à l’autre','Pour régler la durée','Pour ralentir le cycle'],{'Pour régler la durée':'la durée se règle avec PT ; le DB d’instance garde l’état de la temporisation.','Pour ralentir le cycle':'le DB d’instance sert de mémoire, il ne change pas le cycle.'}),
+    Q2('Deux temporisations TON peuvent-elles utiliser le même DB d’instance ?',['Non, chacune a besoin de sa propre mémoire','Oui, si elles ont le même PT'],{'Oui, si elles ont le même PT':'elles écraseraient le même temps écoulé : chacune a son DB d’instance.'}),
+    Q2('Quel relais de la commande câblée fonctionne comme TON ?',['Le relais temporisé au travail','Le relais temporisé au repos','Le relais thermique'],{'Le relais temporisé au repos':'il fonctionne comme TOF : la retombée est retardée.','Le relais thermique':'le relais thermique protège le moteur, il ne temporise pas.'}),
+    Q2('Quel relais de la commande câblée fonctionne comme TOF ?',['Le relais temporisé au repos','Le relais temporisé au travail'],{'Le relais temporisé au travail':'il fonctionne comme TON : la mise au travail est retardée.'}),
+    Q2('Un ventilateur doit tourner encore 2 minutes après l’arrêt du moteur. Quelle temporisation choisis-tu ?',['TOF avec PT = T#2m','TON avec PT = T#2m','TP avec PT = T#2m'],{'TON avec PT = T#2m':'TON retarderait le démarrage du ventilateur.','TP avec PT = T#2m':'TP partirait au démarrage du moteur, pas à son arrêt.'}),
+    Q2('Démarrage étoile-triangle : le passage en triangle se fait 5 s après le démarrage. Quelle temporisation choisis-tu ?',['TON','TOF','TP'],{'TOF':'TOF retarde une retombée, pas une mise à 1.','TP':'TP donne une impulsion ; ici on veut retarder l’enclenchement du triangle.'}),
+    Q2('Un capteur doit rester actionné au moins 0,5 s avant d’être pris en compte. Quelle temporisation choisis-tu ?',['TON','TOF','TP'],{'TOF':'TOF prolonge le signal au lieu de le filtrer.','TP':'TP réagirait même à un signal très bref.'}),
+    Q2('Une sonnerie doit sonner 3 s à chaque appui, même très bref. Quelle temporisation choisis-tu ?',['TP','TON','TOF'],{'TON':'avec TON, un appui bref ne donnerait rien.','TOF':'avec TOF, la sonnerie durerait l’appui plus 3 s.'}),
+    Q2('Dans quel dossier des instructions de base de TIA Portal trouve-t-on TON, TOF et TP ?',['Temporisations','Comptage','Opérations logiques sur bits'],{'Comptage':'le comptage contient CTU, CTD, CTUD.','Opérations logiques sur bits':'ce dossier contient les contacts, les bobines, SR, RS, R_TRIG, F_TRIG.'})
+  ];
+  const genQAt={gen:()=>{ const type=pick(['TON','TOF','TP']), PT=ri(2,5); let a=ri(1,8); if(a===PT) a++; const b=ri(0,Math.max(a,PT)+2)+0.5;
+    const q=type==='TON'?(a>PT&&b>=PT&&b<a?1:0):type==='TOF'?(b<a+PT?1:0):(b<PT?1:0);
+    const why=type==='TON'?(a>PT?`Q vaut 1 de t = ${PT} s (PT après la montée) à t = ${a} s (retombée de IN).`:`IN retombe avant PT : Q ne passe jamais à 1.`):type==='TOF'?`Q vaut 1 de t = 0 s jusqu’à t = ${a+PT} s : PT après la retombée de IN.`:`Q vaut 1 de t = 0 s à t = ${PT} s : une impulsion de durée PT, quelle que soit la durée de IN.`;
+    const right=String(q), wrong=String(1-q);
+    return Q2(`${type}, PT = T#${PT}s. IN passe à 1 à t = 0 s et retombe à t = ${a} s. Que vaut Q à t = ${fr(b)} s ?`,[right,wrong],{[wrong]:why}); }};
+  const genET={gen:()=>{ const PT=ri(3,8), x=pick([1,2,1.5,2.5]).valueOf()+ri(0,PT+3);
+    if(x>=PT) return {q:`TON, PT = T#${PT}s. IN est à 1 depuis ${fr(x)} s. Que vaut ET, en secondes ?`,num:{v:PT,unit:'s',errs:[[x,`ET s’arrête à PT : il ne dépasse jamais ${PT} s.`]]}};
+    return {q:`TON, PT = T#${PT}s. IN est à 1 depuis ${fr(x)} s. Dans combien de secondes Q passera-t-il à 1 ?`,num:{v:PT-x,unit:'s',errs:[[x,'c’est le temps déjà écoulé (ET) ; il faut le temps restant : PT − ET.'],[PT,'IN est déjà à 1 depuis un moment : il reste PT − ET.']]}}; }};
+  const genTP={gen:()=>{ const PT=ri(2,6); let y=pick([0.5,1,ri(PT+1,PT+5)]); if(y===PT) y++;
+    return {q:`TP, PT = T#${PT}s. IN reste à 1 pendant ${fr(y)} s. Pendant combien de secondes Q vaut-il 1 ?`,num:{v:PT,unit:'s',errs:[[y,'la durée de l’impulsion ne dépend pas de IN : c’est PT.']]}}; }};
+  const genTOF={gen:()=>{ const PT=ri(2,10), a=ri(3,20);
+    return {q:`TOF, PT = T#${PT}s. IN passe à 1 à t = 0 s et retombe à t = ${a} s. À quel instant Q retombe-t-il, en secondes ?`,num:{v:a+PT,unit:'s',errs:[[a,'avec TOF, Q ne retombe pas avec IN : il retombe PT plus tard.'],[PT,'il faut ajouter PT à l’instant où IN retombe.']].filter(([x])=>x!==a+PT)}}; }};
+  const genLit={gen:()=>{ const c=pick([['T#1m30s',90,'s'],['T#2m',120,'s'],['T#1m5s',65,'s'],['T#2s500ms',2500,'ms'],['T#1s200ms',1200,'ms'],['T#3m',180,'s']]);
+    return {q:`Combien ${c[2]==='s'?'de secondes':'de millisecondes'} vaut la durée ${c[0]} ?`,num:{v:c[1],unit:c[2],errs:[]}}; }};
+  QS.push(genQAt,genQAt,genQAt,genET,genET,genTP,genTOF,genTOF,genLit);
+  let bag=[], task0=null;
+  function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; if(task0.gen) task0=task0.gen(); }
+  function task(){ const Q=task0, hint='TON : Q passe à 1 quand IN est resté à 1 pendant PT. TOF : Q retombe PT après IN. TP : Q vaut 1 pendant PT après le front montant de IN. Tu peux vérifier avec le simulateur de la partie 4.';
+    if(Q.num) return {enonce:Q.q,hint,asks:[{short:'Réponse',label:'ta réponse',unit:Q.num.unit,v:Q.num.v,tol:0.001,errs:Q.num.errs.filter(([x])=>Math.abs(x-Q.num.v)>1e-9)}]};
+    return {enonce:Q.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
+  const exo=makeExo({key:'ti',host:$('#ti-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
+  $('#ti-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('ti-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
 })();
 
 route();
