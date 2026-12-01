@@ -274,6 +274,7 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .tr-cmp .card .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .tr-cmp .card .l{font-size:14px;color:var(--ink)}
 .tr-cmp .card .l b{font-family:var(--f-mono)}
+.schema svg text.halo{paint-order:stroke fill;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
 .acrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
 .tool>.seg{margin-top:-4px}
 .meter{position:relative;height:14px;border-radius:7px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
@@ -2002,19 +2003,23 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${color}" stroke-width="${w}"/><polygon points="${x2.toFixed(1)},${y2.toFixed(1)} ${(bx+nx).toFixed(1)},${(by+ny).toFixed(1)} ${(bx-nx).toFixed(1)},${(by-ny).toFixed(1)}" fill="${color}"/>`;
   }
   function chart(o){
-    const W=o.W||660,H=o.H||260,ml=64,mr=18,mt=o.legend?34:16,mb=34,[x0,x1]=o.x,[y0,y1]=o.y;
+    // légende : courbes nommées, puis lignes horizontales marquées legend:true (sur une ou plusieurs rangées)
+    const W=o.W||660, ml=64, mr=18, plain=t=>String(t).replace(/<[^>]*>/g,'');
+    const leg=o.legend?[...(o.series||[]).filter(x=>x.label).map(se=>({label:se.label,color:se.color,dash:se.dash,w:2.4})),...(o.hlines||[]).filter(h=>h.legend&&h.label&&h.y>=o.y[0]&&h.y<=o.y[1]).map(h=>({label:h.label,color:h.color,dash:h.dash||'6 4',w:1.8}))]:[];
+    let lx=ml, row=0; const place=leg.map(e=>{const w=36+plain(e.label).length*6.9; if(lx+w>W-mr&&lx>ml){row++; lx=ml;} const at={x:lx,y:14+row*18}; lx+=w+12; return at;});
+    const H=(o.H||260)+(row*18),mt=o.legend?34+row*18:16,mb=34,[x0,x1]=o.x,[y0,y1]=o.y;
     const X=v=>ml+(v-x0)/(x1-x0)*(W-ml-mr), Y=v=>H-mb-(v-y0)/(y1-y0)*(H-mt-mb), cid='clip-'+o.id;
     let s=`<defs><clipPath id="${cid}"><rect x="${ml}" y="${mt-3}" width="${W-ml-mr}" height="${H-mt-mb+6}"/></clipPath></defs>`;
     (o.xTicks||[]).forEach(v=>{s+=`<line class="grid" x1="${X(v).toFixed(1)}" y1="${mt}" x2="${X(v).toFixed(1)}" y2="${H-mb}"/>`+S.t(X(v),H-mb+16,o.xFmt(v),'tm');});
     (o.yTicks||[]).forEach(v=>{s+=`<line class="grid" x1="${ml}" y1="${Y(v).toFixed(1)}" x2="${W-mr}" y2="${Y(v).toFixed(1)}"/>`+S.t(ml-6,Y(v)+4,o.yFmt(v),'tm','end');});
     const ya=(y0<=0&&y1>=0)?Y(0):H-mb;
     s+=`<line class="axis" x1="${ml}" y1="${ya}" x2="${W-mr}" y2="${ya}"/><line class="axis" x1="${ml}" y1="${mt}" x2="${ml}" y2="${H-mb}"/>`;
-    (o.vlines||[]).forEach(v=>{if(v.x<x0||v.x>x1) return; s+=`<line x1="${X(v.x).toFixed(1)}" y1="${mt}" x2="${X(v.x).toFixed(1)}" y2="${H-mb}" stroke="${v.color||'var(--muted)'}" stroke-dasharray="3 3" stroke-width="1.3"/>`+(v.label?`<text x="${X(v.x)+5}" y="${mt+12}" style="fill:${v.color||'var(--muted)'}">${v.label}</text>`:'');});
+    (o.vlines||[]).forEach(v=>{if(v.x<x0||v.x>x1) return; s+=`<line x1="${X(v.x).toFixed(1)}" y1="${mt}" x2="${X(v.x).toFixed(1)}" y2="${H-mb}" stroke="${v.color||'var(--muted)'}" stroke-dasharray="3 3" stroke-width="1.3"/>`+(v.label?`<text class="halo" x="${X(v.x)+5}" y="${mt+12}" style="fill:${v.color||'var(--muted)'}">${v.label}</text>`:'');});
     (o.hlines||[]).forEach(h=>{if(h.y<y0||h.y>y1) return; const pos=h.pos||'end', tx=pos==='start'?ml+6:pos==='mid'?(ml+W-mr)/2:W-mr-6, an=pos==='start'?'start':pos==='mid'?'middle':'end';
-      s+=`<line x1="${ml}" y1="${Y(h.y).toFixed(1)}" x2="${W-mr}" y2="${Y(h.y).toFixed(1)}" stroke="${h.color}" stroke-dasharray="${h.dash||'6 4'}" stroke-width="1.6"/>`+(h.label?`<text x="${tx}" y="${(Y(h.y)-6).toFixed(1)}" text-anchor="${an}" style="fill:${h.color}">${h.label}</text>`:'');});
+      s+=`<line x1="${ml}" y1="${Y(h.y).toFixed(1)}" x2="${W-mr}" y2="${Y(h.y).toFixed(1)}" stroke="${h.color}" stroke-dasharray="${h.dash||'6 4'}" stroke-width="1.6"/>`+(h.label&&!(o.legend&&h.legend)?`<text class="halo" x="${tx}" y="${(Y(h.y)-6).toFixed(1)}" text-anchor="${an}" style="fill:${h.color}">${h.label}</text>`:'');});
     (o.series||[]).forEach(se=>{s+=`<polyline clip-path="url(#${cid})" fill="none" stroke="${se.color}" stroke-width="${se.w||2.4}" ${se.dash?`stroke-dasharray="${se.dash}"`:''} stroke-linejoin="round" points="${se.pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`;});
     (o.marks||[]).forEach(m=>{s+=`<line class="guide" x1="${X(m.x).toFixed(1)}" y1="${Y(m.y).toFixed(1)}" x2="${X(m.x).toFixed(1)}" y2="${ya}"/><circle class="mark" cx="${X(m.x).toFixed(1)}" cy="${Y(m.y).toFixed(1)}" r="6"/>`;});
-    if(o.legend){let lx=ml; (o.series||[]).filter(x=>x.label).forEach(se=>{s+=`<line x1="${lx}" y1="14" x2="${lx+22}" y2="14" stroke="${se.color}" stroke-width="2.4" ${se.dash?`stroke-dasharray="${se.dash}"`:''}/>`+S.t(lx+28,18,se.label,'tm','start'); lx+=se.lw||150;});}
+    leg.forEach((e,i)=>{const {x,y}=place[i]; s+=`<line x1="${x}" y1="${y}" x2="${x+26}" y2="${y}" stroke="${e.color}" stroke-width="${e.w}" ${e.dash?`stroke-dasharray="${e.dash}"`:''}/>`+S.t(x+32,y+4,e.label,'tm','start');});
     if(o.xTitle) s+=S.t(W-mr,H-4,o.xTitle,'tm','end');
     return S.wrap(W,H,s,o.label||'Graphique');
   }
@@ -2068,8 +2073,8 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       const t=parseFloat($('#aa-t').value)*2*T, ut=U*F.fn(2*Math.PI*f*t), a=360*t/T; last={U,f,T,t,ut,a,moy,eff,ucc,sinus};
       const pts=[]; for(let k=0;k<=720;k++){const tt=2*T*k/720; pts.push([tt,U*F.fn(2*Math.PI*f*tt)]);}
       const y=F.uni?[-0.2*U,1.3*U]:[-1.3*U,1.3*U];
-      const hl=[{y:U,color:'var(--muted)',label:'Û = '+fmt(U,'V'),pos:'start'}];
-      if(!M){hl.push({y:eff,color:'var(--accent)',label:S.lab('U','eff',' = '+fmt(eff,'V')),pos:'end',dash:'8 4'}); hl.push({y:moy,color:'var(--amp)',label:'valeur moyenne = '+fmt(moy,'V'),pos:'mid',dash:'2 3'});}
+      const hl=[{y:U,color:'var(--muted)',label:'Û = '+fmt(U,'V'),pos:'start',legend:true}];
+      if(!M){hl.push({y:eff,color:'var(--accent)',label:S.lab('U','eff',' = '+fmt(eff,'V')),pos:'end',dash:'8 4',legend:true}); hl.push({y:moy,color:'var(--amp)',label:'valeur moyenne = '+fmt(moy,'V'),pos:'mid',dash:'2 3',legend:true});}
       $('#aa-chart').innerHTML=chart({id:'aa',x:[0,2*T],y,xTicks:[0,1,2,3,4].map(k=>k*T/2),xFmt:v=>fmt(v,'s'),yTicks:ticks(y[0],y[1],5),yFmt:v=>fmt(v,'V'),
         hlines:hl,vlines:[{x:t,color:'var(--accent)',label:'t'}],series:[{pts,color:'var(--volt)',label:'u(t) · '+F.n,lw:220}],marks:M?[]:[{x:t,y:ut}],legend:true,xTitle:'t',label:'Courbe du signal sur deux périodes'});
       $('#aa-inst').textContent='u(t) = '+(M?'?':fmt(ut,'V'));
