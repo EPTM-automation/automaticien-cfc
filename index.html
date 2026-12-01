@@ -698,7 +698,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <input type="range" id="te-t" min="0" max="1" step="0.0025" value="0.1" aria-label="Instant t">
         <p id="te-ttxt"></p>
       </div>
-      <div class="acrow" id="te-figs"><figure class="schema" id="te-star"></figure><figure class="schema" id="te-chart"></figure></div>
+      <figure class="schema" id="te-chart"></figure>
       <div class="summary" id="te-sum"></div>
       <details class="steps" open><summary>Étapes de calcul</summary><ol id="te-steps"></ol></details>
     </div>
@@ -2427,30 +2427,18 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       s+=S.arrow(190,ys[0],'r')+S.t(190,ys[0]-10,'I = '+H(r.I,'A'),'ti');
       return S.wrap(640,325,s,'Charge couplée en triangle');
     }
-    function star(U,M){
-      const W=340,H=280,cx=170,cy=150,R=78,Uph=U/k3,H2=(x,u)=>M?'?':fmt(x,u);
-      const ang=[90,-30,210].map(a=>a*Math.PI/180), tip=ang.map(a=>[cx+R*Math.cos(a),cy-R*Math.sin(a)]), col=['var(--volt)','var(--amp)','var(--accent)'];
-      let s=S.t(10,18,'Tensions du réseau (Fresnel)','tm','start');
-      [[0,1,'12'],[1,2,'23'],[2,0,'31']].forEach(([a,b,n])=>{s+=vec(tip[b][0],tip[b][1],tip[a][0],tip[a][1],'var(--muted)',1.6);
-        const mx=(tip[a][0]+tip[b][0])/2, my=(tip[a][1]+tip[b][1])/2, ox=mx-cx, oy=my-cy, d=Math.hypot(ox,oy)||1;
-        s+=S.t(mx+ox/d*22,my+oy/d*22+4,S.lab('U',n,n==='12'?' = '+fmt(U,'V'):''),'tm');});
-      tip.forEach((p,k)=>{s+=vec(cx,cy,p[0],p[1],col[k],2.6); const ox=p[0]-cx, oy=p[1]-cy, d=Math.hypot(ox,oy), lx=cx+ox*0.55+oy/d*12, ly=cy+oy*0.55-ox/d*12, an=lx<cx-3?'end':lx>cx+3?'start':'middle'; s+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="${an}" style="fill:${col[k]}">${S.lab('U',k+1,k===0?' = '+H2(Uph,'V'):'')}</text>`;});
-      s+=S.dot(cx,cy)+S.t(10,H-10,'120° entre phases · U = √3 · U₁','tm','start');
-      return S.wrap(W,H,s,'Diagramme de Fresnel des tensions triphasées');
-    }
     function render(){
-      const Y=st.c==='Y', M=st.masked; $('#te-reveal').hidden=!M||!!(exo&&exo.on); $('#te-box').hidden=M; $('#te-figs').hidden=M;
+      const Y=st.c==='Y', M=st.masked; $('#te-reveal').hidden=!M||!!(exo&&exo.on); $('#te-box').hidden=M; $('#te-chart').hidden=M;
       const U=readField('te-u'), f=readField('te-f'), Z=readField('te-z'), cos=readField('te-cos');
       if(![U,f,Z,cos].every(x=>x>0)||cos>1){$('#te-steps').innerHTML=cos>1?'<li><span class="note">cos φ est compris entre 0 et 1.</span></li>':NOTE_BAD; return;}
       const Uph=Y?U/k3:U, Iph=Uph/Z, I=Y?Iph:k3*Iph, S0=k3*U*I, P=S0*cos, Qv=S0*Math.sin(Math.acos(cos)), Palt=Y?3*P:P/3;
       const r={Uph,Iph,I}; last={Y,U,Z,cos,Uph,Iph,I,P,S0};
       $('#te-svg').innerHTML=schema(U,Z,r,M);
       if(!M){
-        $('#te-star').innerHTML=star(U,M);
         const T=1/f, Uh=Math.SQRT2*U/k3, t=parseFloat($('#te-t').value)*T, w=2*Math.PI*f, sh=[0,1,2].map(k=>k*2*Math.PI/3);
         const series=sh.map((d,k)=>{const pts=[]; for(let j=0;j<=360;j++){const tt=T*j/360; pts.push([tt,Uh*Math.sin(w*tt-d)]);} return {pts,color:['var(--volt)','var(--amp)','var(--accent)'][k],label:'u'+(k+1),lw:70};});
         const vals=sh.map(d=>Uh*Math.sin(w*t-d));
-        $('#te-chart').innerHTML=chart({id:'te',W:440,H:280,x:[0,T],y:[-1.2*Uh,1.2*Uh],xTicks:[0,1,2,3,4].map(j=>j*T/4),xFmt:v=>fmt(v,'s'),yTicks:ticks(-1.2*Uh,1.2*Uh,4),yFmt:v=>fmt(v,'V'),
+        $('#te-chart').innerHTML=chart({id:'te',W:660,H:260,x:[0,T],y:[-1.2*Uh,1.2*Uh],xTicks:[0,1,2,3,4].map(j=>j*T/4),xFmt:v=>fmt(v,'s'),yTicks:ticks(-1.2*Uh,1.2*Uh,4),yFmt:v=>fmt(v,'V'),
           vlines:[{x:t,color:'var(--muted)',label:'t'}],series,marks:vals.map(v=>({x:t,y:v})),legend:true,xTitle:'t',label:'Les trois tensions de phase décalées de 120°'});
         $('#te-pill').textContent='u1 + u2 + u3 = '+fmt(Math.abs(vals[0]+vals[1]+vals[2])<1e-9?0:vals[0]+vals[1]+vals[2],'V');
         $('#te-ttxt').innerHTML=`À t = ${fmt(t,'s')} : u<sub>1</sub> = ${fmt(vals[0],'V')}, u<sub>2</sub> = ${fmt(vals[1],'V')}, u<sub>3</sub> = ${fmt(vals[2],'V')}. La somme est toujours nulle : avec une charge équilibrée, le neutre ne transporte aucun courant.`;
