@@ -293,6 +293,10 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .pp-rot{transform-box:fill-box;transform-origin:center}
 @media (prefers-reduced-motion:no-preference){.pp-rot.cw{animation:ppspin .9s linear infinite}.pp-rot.ccw{animation:ppspin .9s linear infinite reverse}.pp-rot.slow{animation-duration:1.8s}}
 @keyframes ppspin{to{transform:rotate(360deg)}}
+#pn-kind .btn{text-align:left}
+#pn-ctrl{display:grid;gap:8px}
+.pn-btn{touch-action:none;user-select:none;-webkit-user-select:none}
+.pn-act{cursor:pointer}
 .pb-slot{cursor:pointer}
 .pb-slot:hover line:first-child{stroke:var(--accent-soft)}
 .acrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
@@ -328,7 +332,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <div class="wrap sections">
   <a class="sec" href="#ohm" data-sec="electro">Électrotechnique</a>
   <a class="sec" href="#logique" data-sec="commande">Commande électrique</a>
-  <a class="sec" href="#pneumatique" data-sec="pneu">Pneumatique</a>
+  <a class="sec" href="#distributeurs" data-sec="pneu">Pneumatique</a>
   <a class="sec" href="#nibt" data-sec="nibt">NIBT</a>
 </div>
 <div class="wrap themes" data-sec-tools="electro">
@@ -380,6 +384,13 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <a class="tab" href="#bornes"><svg viewBox="0 0 26 14"><rect x="2" y="1.5" width="22" height="11" rx="2"/><circle cx="8" cy="5" r="1.3"/><circle cx="13" cy="5" r="1.3"/><circle cx="18" cy="5" r="1.3"/><circle cx="8" cy="9.5" r="1.3"/><circle cx="13" cy="9.5" r="1.3"/><circle cx="18" cy="9.5" r="1.3"/></svg>Plaque à bornes</a>
   <a class="tab" href="#plaque"><svg viewBox="0 0 26 14"><rect x="2" y="1.5" width="22" height="11" rx="2"/><path d="M5 5H13M5 8H11M15 5H21M15 8H19M5 11H21" stroke-width="1.2"/></svg>Plaque signalétique</a>
   <a class="tab" href="#puissance-moteur"><svg viewBox="0 0 26 14"><path d="M5 0V5M13 0V5M21 0V5M5 5L8 9M13 5L16 9M21 5L24 9"/><circle cx="13" cy="11" r="2.6"/></svg>Schéma de puissance</a>
+</div>
+<div class="wrap themes" data-sec-tools="pneu">
+  <a class="theme" href="#distributeurs" data-theme="pcomp">Composants</a>
+  <!-- thèmes à venir, affichés dès leur premier outil : Pneumatique, Électropneumatique -->
+</div>
+<div class="wrap toolrow" data-theme-tools="pcomp">
+  <a class="tab" href="#distributeurs"><svg viewBox="0 0 26 14"><rect x="3" y="2" width="10" height="10"/><rect x="13" y="2" width="10" height="10"/><path d="M6 11L10 4M16 4V11"/></svg>Distributeurs</a>
 </div></nav>
 
 <main class="wrap main">
@@ -1184,10 +1195,33 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 </section>
 
 <!-- ============ PNEUMATIQUE ============ -->
-<section class="tool" data-tool="pneumatique" hidden>
-  <div class="soon">
-    <h2>Pneumatique</h2>
-    <p>Les outils de cette section sont en préparation.</p>
+<section class="tool" data-tool="distributeurs" hidden>
+  <div class="tool-head">
+    <h2>Distributeurs pneumatiques</h2>
+    <p class="lead">Le distributeur aiguille l’air comprimé vers le vérin. Choisis un distributeur et sa commande, actionne-le et observe les cases basculer, l’air passer et le vérin bouger.</p>
+  </div>
+  <div class="tool-grid">
+    <div class="panel">
+      <h3 class="ph">Distributeur</h3>
+      <div class="seg" id="pn-kind" role="group" aria-label="Type de distributeur"></div>
+      <h3 class="ph">Commande</h3>
+      <div class="seg" id="pn-cmd" role="group" aria-label="Type de commande"></div>
+      <h3 class="ph">Rappel</h3>
+      <div class="seg" id="pn-mono" role="group" aria-label="Monostable ou bistable">
+        <button class="btn" type="button" data-v="1">Ressort (monostable)</button>
+        <button class="btn" type="button" data-v="0">Deux commandes (bistable)</button>
+      </div>
+      <p class="hint" id="pn-desc"></p>
+      <h3 class="ph">Actionner</h3>
+      <div class="fields" id="pn-ctrl"></div>
+      <p class="hint">Tu peux aussi appuyer directement sur le distributeur dans le schéma. Les commandes « maintenir » agissent tant que tu gardes le bouton enfoncé.</p>
+      <div class="exo"><label class="check"><input type="checkbox" id="pn-exo"> Mode exercice</label></div>
+    </div>
+    <div class="out">
+      <figure class="schema" id="pn-svg"></figure>
+      <div class="summary" id="pn-state"></div>
+      <details class="steps" open><summary>Comment ça marche</summary><ol id="pn-steps"></ol></details>
+    </div>
   </div>
 </section>
 
@@ -1401,9 +1435,11 @@ const THEMES={
   // Commande électrique (thème à venir : automatisme)
   bases:['logique','reperage'],
   schemas:['commande','tempo'],
-  moteurs:['bornes','plaque','puissance-moteur']
+  moteurs:['bornes','plaque','puissance-moteur'],
+  // Pneumatique (thèmes à venir : pneumatique, électropneumatique)
+  pcomp:['distributeurs']
 };
-const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs']};
+const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp']};
 const themeTools=sec=>SEC_THEMES[sec].flatMap(k=>THEMES[k]);
 const MODS={
   periodique:['ac','A','Grandeurs périodiques','Période, fréquence, valeurs crête, moyenne, efficace et instantanée d’un signal périodique.'],
@@ -1413,11 +1449,11 @@ const MODS={
   etoile:['tri','E','Triphasé : étoile et triangle','Génération des trois phases, relations entre tensions et courants, puissance d’une charge couplée en étoile ou en triangle.'],
   transformateur:['tri','F','Transformateur','Rapport de transformation, tensions et courants, charge du transformateur et influence de la fréquence sur la taille du noyau.']
 };
-const ALIAS={ac:'periodique',tri:'etoile'};
+const ALIAS={ac:'periodique',tri:'etoile',pneumatique:'distributeurs'};
 const SECTIONS={
   electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:themeTools('electro')},
   commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:themeTools('commande')},
-  pneu:{title:'Pneumatique',sub:'Pneumatique et électropneumatique. Section en préparation : les outils arrivent bientôt.',tools:['pneumatique']},
+  pneu:{title:'Pneumatique',sub:'Pneumatique et électropneumatique : distributeurs, vérins et commande électrique des vérins. Actionne les composants et observe le circuit.',tools:themeTools('pneu')},
   nibt:{title:'NIBT',sub:'Norme sur les installations électriques à basse tension. Section en préparation : les outils arrivent bientôt.',tools:['nibt']}
 };
 const TOOLS=Object.values(SECTIONS).flatMap(x=>x.tools);
@@ -5053,6 +5089,183 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   $('#pp-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
 
   setVar('dol');
+})();
+
+/* =====================================================================
+   PNEUMATIQUE · COMPOSANTS : DISTRIBUTEURS
+   ===================================================================== */
+(function(){
+  const SQ=56, PX=262, VY=176; // taille d'une case, abscisse de la case raccordée, haut des cases
+  const AIR='var(--accent)', DEAD='var(--wire)';
+  // orifices (position horizontale dans la case, de 0 à 1) et liaisons de chaque case
+  const KIND={
+    '32nf':{name:'3/2 NF',sub:'normalement fermé',top:{2:0.5},bot:{1:0.25,3:0.75},cyl:'se',
+      pos:[{links:[[1,2]],block:[3]},{links:[[2,3]],block:[1]}],pil:['12','10']},
+    '32no':{name:'3/2 NO',sub:'normalement ouvert',top:{2:0.5},bot:{1:0.25,3:0.75},cyl:'se',
+      pos:[{links:[[2,3]],block:[1]},{links:[[1,2]],block:[3]}],pil:['10','12']},
+    '52':{name:'5/2',sub:'vérin double effet',top:{4:0.3,2:0.7},bot:{5:0.15,1:0.5,3:0.85},cyl:'de',
+      pos:[{links:[[1,4],[2,3]],block:[5]},{links:[[1,2],[4,5]],block:[3]}],pil:['14','12']},
+    '53':{name:'5/3',sub:'centre fermé',top:{4:0.3,2:0.7},bot:{5:0.15,1:0.5,3:0.85},cyl:'de',
+      pos:[{links:[[1,4],[2,3]],block:[5]},{links:[],block:[1,2,3,4,5]},{links:[[1,2],[4,5]],block:[3]}],pil:['14','12']}
+  };
+  const CMD={man:'manuelle',galet:'par galet',elec:'électrique',pneu:'pneumatique'};
+  const st={kind:'52',cmd:'man',mono:true,act:1,held:null,pos:0,vis:1,masked:false};
+  let raf=null, exo=null, task0=null;
+  const nPos=()=>KIND[st.kind].pos.length, rest=()=>st.kind==='53'?1:nPos()-1;
+  const linked=(k,i,a,b)=>KIND[k].pos[i].links.some(([p,q])=>(p===a&&q===b)||(p===b&&q===a));
+
+  /* ---------- dessin ---------- */
+  const L=(x1,y1,x2,y2,c,w,d)=>`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c||DEAD}" stroke-width="${w||2}"${d?` stroke-dasharray="${d}"`:''} stroke-linecap="round"/>`;
+  function arrow(x1,y1,x2,y2){ const a=Math.atan2(y2-y1,x2-x1), h=8; return L(x1,y1,x2,y2,DEAD,1.8)+`<polygon points="${x2},${y2} ${(x2-h*Math.cos(a-0.4)).toFixed(1)},${(y2-h*Math.sin(a-0.4)).toFixed(1)} ${(x2-h*Math.cos(a+0.4)).toFixed(1)},${(y2-h*Math.sin(a+0.4)).toFixed(1)}" fill="${DEAD}"/>`; }
+  function actuator(x,d,part){ // x = bord extérieur ; d = -1 à gauche, +1 à droite ; renvoie [svg, largeur]
+    const y=VY+SQ/2; let s='', w=30;
+    if(part==='spring'){ s=`<polyline points="${x},${y} ${x+d*5},${y-8} ${x+d*10},${y+8} ${x+d*15},${y-8} ${x+d*20},${y+8} ${x+d*25},${y-8} ${x+d*28},${y}" fill="none" stroke="${DEAD}" stroke-width="1.8"/>`; w=30; }
+    else if(part==='man'){ s=L(x,y,x+d*20,y)+L(x+d*20,y-9,x+d*20,y+9); w=24; }
+    else if(part==='galet'){ s=L(x,y,x+d*16,y)+`<circle cx="${x+d*23}" cy="${y}" r="7" fill="none" stroke="${DEAD}" stroke-width="1.8"/>`; w=32; }
+    else if(part==='elec'){ const xa=d<0?x-16:x; s=`<rect x="${xa}" y="${y-14}" width="16" height="28" fill="var(--surface)" stroke="${DEAD}" stroke-width="1.8"/>`+L(xa,y+14,xa+16,y-14,DEAD,1.6); w=18; }
+    else if(part==='pneu'){ s=L(x,y,x+d*24,y,DEAD,1.6,'4 3')+`<polygon points="${x+d*2},${y} ${x+d*10},${y-5} ${x+d*10},${y+5}" fill="none" stroke="${DEAD}" stroke-width="1.6"/>`; w=26; }
+    return [s,w];
+  }
+  function side(x,d,parts){ let s='', xx=x; parts.forEach(p=>{ const [g,w]=actuator(xx,d,p); s+=g; xx+=d*w; }); return s; }
+  function valve(k,vis,cmd,mono,hide){
+    const K=KIND[k], n=K.pos.length, x0=PX-vis*SQ, y0=VY, y1=VY+SQ; let s='';
+    for(let i=0;i<n;i++){
+      const xa=x0+i*SQ; s+=`<rect x="${xa.toFixed(1)}" y="${y0}" width="${SQ}" height="${SQ}" fill="var(--surface)" stroke="${DEAD}" stroke-width="2"/>`;
+      const P=K.pos[i], X=f=>xa+f*SQ;
+      P.links.forEach(([a,b])=>{ const fa=K.top[a]!=null?[X(K.top[a]),y0+6]:[X(K.bot[a]),y1-6], fb=K.top[b]!=null?[X(K.top[b]),y0+6]:[X(K.bot[b]),y1-6];
+        // la flèche part de l'alimentation 1 ou de l'utilisation vers l'échappement
+        const from=(a===1||K.top[a]!=null&&b!==1)?fa:fb, to=from===fa?fb:fa; s+=arrow(from[0],from[1],to[0],to[1]); });
+      P.block.forEach(p=>{ const top=K.top[p]!=null, xp=X(top?K.top[p]:K.bot[p]), yb=top?y0+12:y1-12; s+=L(xp,top?y0:y1,xp,yb,DEAD,1.8)+L(xp-6,yb,xp+6,yb,DEAD,1.8); });
+    }
+    const L5=k==='53';
+    s+=side(x0,-1,L5?[cmd,'spring']:[cmd])+side(x0+n*SQ,1,L5?[cmd,'spring']:mono?['spring']:[cmd]);
+    return s;
+  }
+  function cylinder(K,pos,live2,live4){
+    let s=''; const bx=150, bw=230, by=52, bh=44, px=bx+8+pos*(bw-40), rodEnd=px+12+bw-20;
+    s+=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="var(--surface)" stroke="${DEAD}" stroke-width="2"/>`;
+    if(K.cyl==='de'){
+      s+=`<rect x="${bx+2}" y="${by+2}" width="${(px-bx-2).toFixed(1)}" height="${bh-4}" fill="${live4?AIR:'transparent'}" opacity=".18"/><rect x="${(px+12).toFixed(1)}" y="${by+2}" width="${(bx+bw-px-14).toFixed(1)}" height="${bh-4}" fill="${live2?AIR:'transparent'}" opacity=".18"/>`;
+    } else {
+      s+=`<rect x="${bx+2}" y="${by+2}" width="${(px-bx-2).toFixed(1)}" height="${bh-4}" fill="${live2?AIR:'transparent'}" opacity=".18"/>`;
+      const sx0=px+14, sx1=bx+bw-4, nz=8; let pts=[]; for(let i=0;i<=nz;i++){ pts.push(`${(sx0+(sx1-sx0)*i/nz).toFixed(1)},${by+bh/2+(i%2?-12:12)*(i===0||i===nz?0:1)}`); }
+      s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${DEAD}" stroke-width="1.4"/>`;
+    }
+    s+=`<rect x="${px.toFixed(1)}" y="${by+3}" width="12" height="${bh-6}" fill="${DEAD}"/><rect x="${(px+12).toFixed(1)}" y="${by+bh/2-5}" width="${(rodEnd-px-12).toFixed(1)}" height="10" fill="var(--surface)" stroke="${DEAD}" stroke-width="2"/>`;
+    s+=S.t(bx-10,by+bh/2+4,'1A1','tn','end');
+    return s;
+  }
+  function draw(hide){
+    const K=KIND[st.kind], i=st.act, P=K.pos[i], vis=st.vis, live=p=>P.links.some(([a,b])=>(a===1&&b===p)||(b===1&&a===p));
+    let s=cylinder(K,st.pos,live(2),live(4));
+    // raccordements des orifices de la case active (fixes)
+    const X=f=>PX+f*SQ, top=VY, bot=VY+SQ;
+    if(K.cyl==='de'){
+      s+=`<polyline points="${X(K.top[4])},${top} ${X(K.top[4])},130 166,130 166,96" fill="none" stroke="${live(4)?AIR:DEAD}" stroke-width="${live(4)?3:2}"/>`;
+      s+=`<polyline points="${X(K.top[2])},${top} ${X(K.top[2])},130 364,130 364,96" fill="none" stroke="${live(2)?AIR:DEAD}" stroke-width="${live(2)?3:2}"/>`;
+      s+=S.t(X(K.top[4])+6,top-6,'4','tm','start')+S.t(X(K.top[2])+6,top-6,'2','tm','start');
+    } else {
+      s+=`<polyline points="${X(K.top[2])},${top} ${X(K.top[2])},130 166,130 166,96" fill="none" stroke="${live(2)?AIR:DEAD}" stroke-width="${live(2)?3:2}"/>`+S.t(X(K.top[2])+6,top-6,'2','tm','start');
+    }
+    // alimentation 1 et échappements 3 et 5
+    s+=`<line x1="${X(K.bot[1])}" y1="${bot}" x2="${X(K.bot[1])}" y2="${bot+40}" stroke="${AIR}" stroke-width="3"/><circle cx="${X(K.bot[1])}" cy="${bot+52}" r="12" fill="var(--surface)" stroke="${DEAD}" stroke-width="2"/><polygon points="${X(K.bot[1])},${bot+44} ${X(K.bot[1])-6},${bot+55} ${X(K.bot[1])+6},${bot+55}" fill="none" stroke="${DEAD}" stroke-width="1.6"/>`+S.t(X(K.bot[1])-7,bot+16,'1','tm','end');
+    [3,5].forEach(p=>{ if(K.bot[p]==null) return; const x=X(K.bot[p]); s+=L(x,bot,x,bot+10)+`<polygon points="${x-7},${bot+10} ${x+7},${bot+10} ${x},${bot+22}" fill="none" stroke="${DEAD}" stroke-width="1.6"/>`+S.t(x+(p===5?-8:8),bot+16,String(p),'tm',p===5?'end':'start'); });
+    s+=`<g class="pn-act" data-side="L">${valve(st.kind,vis,st.cmd,st.mono,hide)}</g>`;
+    // pilotages (commande pneumatique) et nom du distributeur
+    const n=K.pos.length, x0=PX-vis*SQ;
+    if(st.cmd==='pneu'){ s+=S.t(x0-30,VY+SQ/2-14,K.pil[0],'tm','middle'); if(!st.mono||st.kind==='53') s+=S.t(x0+n*SQ+30,VY+SQ/2-14,K.pil[1],'tm','middle'); }
+    s+=S.t(PX-SQ-14,VY+SQ+22,'1V1','tn','end');
+    // cases étiquetées a, (0), b : coin supérieur gauche, en italique (les numéros de raccords restent à droite des conduites)
+    if(!hide) for(let j=0;j<n;j++) s+=S.t(x0+j*SQ+8,VY-8,n===3?['a','0','b'][j]:['a','b'][j],'tm','middle').replace('<text ','<text font-style="italic" ');
+    return S.wrap(560,300,s,'Distributeur et vérin').replace('style="','style="max-width:620px;margin-inline:auto;');
+  }
+
+  /* ---------- logique et animation ---------- */
+  function target(){
+    const K=KIND[st.kind], P=K.pos[st.act];
+    if(P.links.length===0) return st.pos; // centre fermé : le vérin reste où il est
+    if(K.cyl==='de') return P.links.some(l=>l.includes(1)&&l.includes(4))?1:0;
+    return P.links.some(l=>l.includes(1)&&l.includes(2))?1:0;
+  }
+  function step(){
+    const tp=target(), tv=st.act; let moving=false;
+    if(Math.abs(st.vis-tv)>1e-3){ st.vis+=Math.sign(tv-st.vis)*Math.min(Math.abs(tv-st.vis),0.18); moving=true; } else st.vis=tv;
+    if(Math.abs(st.pos-tp)>1e-3){ st.pos+=Math.sign(tp-st.pos)*Math.min(Math.abs(tp-st.pos),0.025); moving=true; } else st.pos=tp;
+    paint(); raf=moving?requestAnimationFrame(step):null;
+  }
+  const kick=()=>{ if(!raf) raf=requestAnimationFrame(step); };
+  function command(side,down){ // side 'L' (commande 14/12 gauche) ou 'R'
+    if(st.masked) return;
+    const n=nPos();
+    if(st.kind==='53'){ st.act=down?(side==='L'?0:2):1; }
+    else if(st.mono){ if(side==='L') st.act=down?0:n-1; }
+    else if(down) st.act=side==='L'?0:n-1;
+    st.held=down?side:null; render(); kick();
+  }
+  function paint(){ $('#pn-svg').innerHTML=draw(st.masked); }
+  function render(){
+    const K=KIND[st.kind], n=K.pos.length, M=st.masked;
+    $$('#pn-kind .btn').forEach(b=>b.setAttribute('aria-pressed',String(!M&&b.dataset.v===st.kind)));
+    $$('#pn-cmd .btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.cmd)));
+    $$('#pn-mono .btn').forEach(b=>{b.setAttribute('aria-pressed',String((b.dataset.v==='1')===st.mono)); b.disabled=st.kind==='53';});
+    const two=st.kind==='53'||!st.mono, hold=st.kind==='53'||st.mono; if(M) st.held=null;
+    $('#pn-ctrl').innerHTML=`<button class="btn lg-sw pn-btn" type="button" data-side="L" aria-pressed="${st.held==='L'}"><span>Commande ${K.pil[0]} (gauche)${hold?' · maintenir':' · impulsion'}</span></button>`+
+      (two?`<button class="btn lg-sw pn-btn" type="button" data-side="R" aria-pressed="${st.held==='R'}"><span>Commande ${K.pil[st.kind==='53'?1:1]} (droite)${hold?' · maintenir':' · impulsion'}</span></button>`:'');
+    paint();
+    const P=K.pos[st.act], tp=target();
+    const where=n===3?['a (gauche)','0 (centre)','b (droite)'][st.act]:st.mono?['a (actionnée)','b (repos)'][st.act]:['a','b'][st.act];
+    const desc=P.links.length?P.links.map(([a,b])=>`${a} → ${b}`).join(' et '):'tout fermé';
+    const mov=K.pos[st.act].links.length===0?'immobile':tp>0.5?'sort':'rentre';
+    $('#pn-state').innerHTML=M?'':`<div class="stat"><div class="k">Case active</div><div class="v" style="font-size:16px">${where}</div></div><div class="stat"><div class="k">Liaisons</div><div class="v" style="font-size:16px">${desc}</div></div><div class="stat"><div class="k">Vérin 1A1</div><div class="v" style="font-size:16px"><span class="pill ${mov==='sort'?'sat':mov==='rentre'?'off':'lin'}">${mov}</span></div></div>`;
+    const HOW={
+      '32nf':['3/2 : 3 orifices (1 alimentation, 2 utilisation, 3 échappement) et 2 positions (2 cases).','NF (normalement fermé) : au repos, l’alimentation 1 est bloquée et le vérin est relié à l’échappement 3.','Actionné, le distributeur relie 1 à 2 : le vérin simple effet sort. Relâché, le ressort ramène le distributeur et le ressort du vérin le fait rentrer.'],
+      '32no':['3/2 NO (normalement ouvert) : au repos, 1 est relié à 2, le vérin est sorti.','Actionné, 1 est bloqué et 2 est relié à l’échappement 3 : le vérin rentre.','On l’utilise quand le vérin doit être sorti au repos (par exemple un frein ou un serrage).'],
+      '52':['5/2 : 5 orifices (1 alimentation, 2 et 4 utilisations, 3 et 5 échappements) et 2 positions.','Commande 14 : relie 1 à 4 et 2 à 3. Le vérin double effet sort. Commande 12 (ou ressort) : relie 1 à 2 et 4 à 5, le vérin rentre.','Monostable : un ressort ramène le distributeur dès qu’on relâche. Bistable : deux commandes, le distributeur garde sa position (mémoire) jusqu’à l’autre commande.'],
+      '53':['5/3 centre fermé : 3 positions. Les deux ressorts ramènent le tiroir au centre quand on relâche.','Au centre, tous les orifices sont fermés : le vérin s’arrête et reste où il est (l’air est enfermé).','Commande 14 : le vérin sort ; commande 12 : il rentre. On peut l’arrêter en cours de course.']
+    }[st.kind].concat(['Repérage des orifices : 1 alimentation ; 2 et 4 utilisations ; 3 et 5 échappements ; 12 et 14 pilotages (14 relie 1 à 4, 12 relie 1 à 2).']);
+    $('#pn-steps').innerHTML=(M?['La solution s’affiche après la vérification.']:HOW).map(h=>`<li><span class="note" style="color:var(--ink);font-size:14px">${h}</span></li>`).join('');
+    $('#pn-desc').textContent=task0?'Exercice en cours. Choisis un distributeur pour revenir au mode libre.':`Distributeur ${K.name} ${K.sub}, commande ${CMD[st.cmd]}${st.kind==='53'?', rappel par ressorts au centre':st.mono?', rappel par ressort (monostable)':', deux commandes (bistable)'}.`;
+  }
+  function setKind(k){ st.kind=k; st.act=rest(); st.vis=st.act; st.held=null; st.pos=target(); render(); }
+  $('#pn-kind').innerHTML=Object.entries(KIND).map(([k,o])=>`<button class="btn" type="button" data-v="${k}">${o.name}<span class="lg-sub"> · ${o.sub}</span></button>`).join('');
+  $('#pn-cmd').innerHTML=Object.entries(CMD).map(([k,o])=>`<button class="btn" type="button" data-v="${k}">${o[0].toUpperCase()+o.slice(1)}</button>`).join('');
+  $('#pn-kind').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b) return; if(exo&&exo.on){ $('#pn-exo').checked=false; exo.stop(); } setKind(b.dataset.v);});
+  $('#pn-cmd').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b) return; st.cmd=b.dataset.v; render();});
+  $('#pn-mono').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b||st.kind==='53') return; st.mono=b.dataset.v==='1'; st.act=rest(); st.vis=st.act; render(); kick();});
+  const down=e=>{const t=e.target.closest('[data-side]'); if(!t) return; e.preventDefault(); const side=t.dataset.side==='L'?'L':'R'; command(side,true); const up=()=>{ window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up); if(st.kind==='53'||st.mono) command(side,false); else { st.held=null; render(); } }; window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up);};
+  $('#pn-ctrl').addEventListener('pointerdown',down);
+  $('#pn-svg').addEventListener('pointerdown',e=>{ const g=e.target.closest('.pn-act'); if(!g) return; const r=$('#pn-svg svg').getBoundingClientRect(), vb=$('#pn-svg svg').viewBox.baseVal, x=(e.clientX-r.left)*vb.width/r.width, side=x<PX-st.vis*SQ+nPos()*SQ/2?'L':'R'; if(side==='R'&&!(st.kind==='53'||!st.mono)) return; down({target:{closest:()=>({dataset:{side}})},preventDefault:()=>e.preventDefault()}); });
+
+  /* ---------- mode exercice ---------- */
+  const Q=[
+    {q:'Combien d’orifices et de positions a un distributeur 5/2 ?',asks:[{short:'Orifices',label:'nombre d’orifices',unit:'',v:5,tol:1e-6,errs:[[2,'le premier chiffre donne les orifices, le second les positions.']]},{short:'Positions',label:'nombre de positions',unit:'',v:2,tol:1e-6,errs:[[5,'le premier chiffre donne les orifices, le second les positions.']]}],kind:'52'},
+    {q:'Combien d’orifices et de positions a un distributeur 3/2 ?',asks:[{short:'Orifices',label:'nombre d’orifices',unit:'',v:3,tol:1e-6,errs:[[2,'le premier chiffre donne les orifices, le second les positions.']]},{short:'Positions',label:'nombre de positions',unit:'',v:2,tol:1e-6,errs:[[3,'le premier chiffre donne les orifices, le second les positions.']]}],kind:'32nf'},
+    {q:'Quel numéro porte l’orifice d’alimentation (air comprimé) ?',sel:['1','2','3','4'],v:'1',why:{'2':'2 et 4 sont les orifices d’utilisation, vers le vérin.','3':'3 et 5 sont les échappements.','4':'2 et 4 sont les orifices d’utilisation, vers le vérin.'},kind:'52'},
+    {q:'Que relie le pilotage 14 d’un distributeur 5/2 ?',sel:['1 avec 4','1 avec 2','4 avec 5','2 avec 3'],v:'1 avec 4',why:{'1 avec 2':'c’est le pilotage 12 : le numéro dit quels orifices il relie.','4 avec 5':'4 avec 5 est l’échappement de l’autre position.','2 avec 3':'2 avec 3 est un échappement : le pilotage 14 relie 1 et 4.'},kind:'52'},
+    {q:'Un 3/2 NF commande un vérin simple effet. Au repos, le vérin est…',sel:['rentré','sorti','bloqué à mi-course'],v:'rentré',why:{'sorti':'NF : au repos, 1 est fermé et le vérin est relié à l’échappement 3.','bloqué à mi-course':'il n’y a pas de position centrale fermée sur un 3/2.'},kind:'32nf'},
+    {q:'Un 5/2 bistable : on donne une impulsion sur la commande 14, puis on relâche. Le vérin…',sel:['reste sorti','rentre','s’arrête à mi-course'],v:'reste sorti',why:{'rentre':'bistable : il n’y a pas de ressort, le distributeur garde sa position jusqu’à la commande 12.','s’arrête à mi-course':'seul un distributeur à 3 positions centre fermé peut arrêter le vérin en cours de course.'},kind:'52',bi:true},
+    {q:'Un 5/3 centre fermé : on relâche les commandes pendant que le vérin sort. Le vérin…',sel:['s’arrête où il est','termine sa sortie','rentre'],v:'s’arrête où il est',why:{'termine sa sortie':'au centre, tous les orifices sont fermés : l’air est enfermé, le vérin s’arrête.','rentre':'au centre, 1 est bloqué : rien ne pousse le vérin à rentrer.'},kind:'53'},
+    {q:'Quel est le numéro des orifices d’échappement d’un 5/2 ?',sel:['3 et 5','2 et 4','1','12 et 14'],v:'3 et 5',why:{'2 et 4':'2 et 4 sont les utilisations.','1':'1 est l’alimentation.','12 et 14':'12 et 14 sont les pilotages.'},kind:'52'},
+    {q:'Observe le symbole ci-dessous. De quel distributeur s’agit-il ?',sel:['3/2 NF','3/2 NO','5/2','5/3 centre fermé'],ident:true}
+  ];
+  let bag=[];
+  function randomize(){
+    if(!bag.length) bag=Q.map((_,i)=>i).sort(()=>Math.random()-0.5);
+    task0=Q[bag.pop()];
+    if(task0.ident){ task0={...task0,kind:['32nf','32no','52','53'][Math.floor(Math.random()*4)]}; }
+    st.kind=task0.kind; st.mono=!task0.bi; st.act=rest(); st.vis=st.act; st.held=null; st.pos=target();
+  }
+  function mask(m){ st.masked=m; render(); }
+  function task(){
+    const T=task0, nm={'32nf':'3/2 NF','32no':'3/2 NO','52':'5/2','53':'5/3 centre fermé'}[T.kind];
+    if(T.asks) return {enonce:T.q,hint:'Dans « x/y », x est le nombre d’orifices et y le nombre de positions (cases).',asks:T.asks};
+    return {enonce:T.q+(T.ident?' Compte les orifices et les cases, et regarde les liaisons de la case raccordée (repos).':''),hint:'Orifices : 1 alimentation, 2 et 4 utilisations, 3 et 5 échappements, 12 et 14 pilotages. Un ressort ramène le distributeur ; sans ressort, il garde sa position.',
+      asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:T.sel.slice().sort(()=>Math.random()-0.5),v:T.ident?nm:T.v,why:raw=>T.ident?'compte les orifices (premier chiffre) et les cases (second chiffre). Au repos, un NF bloque 1, un NO relie 1 à 2.':(T.why[raw]||'ce n’est pas la bonne réponse.')}]};
+  }
+  exo=makeExo({key:'pn',host:$('#pn-svg'),randomize,mask,task,onToggle:on=>{if(!on){task0=null; st.masked=false; render();}}});
+  $('#pn-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
+
+  setKind('52');
 })();
 
 route();
