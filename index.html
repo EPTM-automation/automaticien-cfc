@@ -277,8 +277,13 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .schema svg text.halo{paint-order:stroke fill;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
 .stat.ps-sm .v{font-size:17px}
 #pp-var .btn{text-align:left}
-.pp-duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:14px}
-@media (max-width:560px){.pp-duo{grid-template-columns:1fr}}
+.pp-grid{grid-template-columns:minmax(0,1fr)}
+.pp-panel{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));align-items:start}
+.pp-col{display:grid;gap:10px;align-content:start;min-width:0}
+.pp-col .exo{border-top:0;padding-top:0}
+.pp-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.pp-duo svg{min-width:0!important}
+@media (max-width:760px){.pp-duo{grid-template-columns:minmax(0,1fr)}}
 .pp-cap{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
 #pp-ctrl{display:grid;gap:8px}
 .pp-rot{transform-box:fill-box;transform-origin:center}
@@ -1146,15 +1151,21 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <h2>Schéma de puissance du départ moteur</h2>
     <p class="lead">Le circuit principal qui alimente le moteur : interrupteur principal, fusibles, contacteurs, relais thermique et moteur. Commande-le avec les boutons et observe quels contacts se ferment et dans quel sens tourne le moteur.</p>
   </div>
-  <div class="tool-grid">
-    <div class="panel">
-      <h3 class="ph">Schéma</h3>
-      <div class="seg" id="pp-var" role="group" aria-label="Choix du départ moteur"></div>
-      <p class="hint" id="pp-desc"></p>
-      <h3 class="ph">Commandes</h3>
-      <div class="fields" id="pp-ctrl"></div>
-      <p class="msg" id="pp-msg"></p>
-      <div class="exo"><label class="check"><input type="checkbox" id="pp-exo"> Mode exercice</label></div>
+  <div class="tool-grid pp-grid">
+    <div class="panel pp-panel">
+      <div class="pp-col">
+        <h3 class="ph">Schéma</h3>
+        <div class="seg" id="pp-var" role="group" aria-label="Choix du départ moteur"></div>
+        <p class="hint" id="pp-desc"></p>
+      </div>
+      <div class="pp-col">
+        <h3 class="ph">Commandes</h3>
+        <div class="fields" id="pp-ctrl"></div>
+      </div>
+      <div class="pp-col">
+        <p class="msg" id="pp-msg"></p>
+        <div class="exo"><label class="check"><input type="checkbox" id="pp-exo"> Mode exercice</label></div>
+      </div>
     </div>
     <div class="out">
       <div class="pp-duo" id="pp-duo">
