@@ -275,6 +275,7 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .tr-cmp .card .l{font-size:14px;color:var(--ink)}
 .tr-cmp .card .l b{font-family:var(--f-mono)}
 .schema svg text.halo{paint-order:stroke fill;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.stat.ps-sm .v{font-size:17px}
 .pb-slot{cursor:pointer}
 .pb-slot:hover line:first-child{stroke:var(--accent-soft)}
 .acrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
@@ -360,6 +361,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 </div>
 <div class="wrap toolrow" data-theme-tools="moteurs">
   <a class="tab" href="#bornes"><svg viewBox="0 0 26 14"><rect x="2" y="1.5" width="22" height="11" rx="2"/><circle cx="8" cy="5" r="1.3"/><circle cx="13" cy="5" r="1.3"/><circle cx="18" cy="5" r="1.3"/><circle cx="8" cy="9.5" r="1.3"/><circle cx="13" cy="9.5" r="1.3"/><circle cx="18" cy="9.5" r="1.3"/></svg>Plaque à bornes</a>
+  <a class="tab" href="#plaque"><svg viewBox="0 0 26 14"><rect x="2" y="1.5" width="22" height="11" rx="2"/><path d="M5 5H13M5 8H11M15 5H21M15 8H19M5 11H21" stroke-width="1.2"/></svg>Plaque signalétique</a>
 </div></nav>
 
 <main class="wrap main">
@@ -1106,6 +1108,30 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
 </section>
 
+<section class="tool" data-tool="plaque" hidden>
+  <div class="tool-head">
+    <h2>Plaque signalétique : départ moteur</h2>
+    <p class="lead">À partir des données de la plaque d’un moteur asynchrone triphasé : puissance absorbée, courant nominal, couple, vitesse de synchronisme et glissement, puis réglage de la protection du départ moteur.</p>
+  </div>
+  <div class="tool-grid">
+    <div class="panel">
+      <h3 class="ph">Moteur</h3>
+      <div class="seg" id="ps-mot" role="group" aria-label="Choix d’un moteur"></div>
+      <h3 class="ph">Données de la plaque</h3>
+      <div class="fields" id="ps-fields"></div>
+      <h3 class="ph">Tensions de la plaque</h3>
+      <div class="seg" id="ps-plate" role="group" aria-label="Tensions de la plaque"></div>
+      <p class="hint">Réseau 3 × 400 V. Les valeurs proposées sont typiques de moteurs à haut rendement (IE3) ; tu peux saisir celles d’une plaque réelle.</p>
+      <div class="exo"><label class="check"><input type="checkbox" id="ps-exo"> Mode exercice</label></div>
+    </div>
+    <div class="out">
+      <figure class="schema" id="ps-svg"></figure>
+      <div class="summary" id="ps-sum"></div>
+      <details class="steps" open><summary>Étapes de calcul</summary><ol id="ps-steps"></ol></details>
+    </div>
+  </div>
+</section>
+
 <!-- ============ PNEUMATIQUE ============ -->
 <section class="tool" data-tool="pneumatique" hidden>
   <div class="soon">
@@ -1324,7 +1350,7 @@ const THEMES={
   // Commande électrique (thème à venir : automatisme)
   bases:['logique','reperage'],
   schemas:['commande','tempo'],
-  moteurs:['bornes']
+  moteurs:['bornes','plaque']
 };
 const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs']};
 const themeTools=sec=>SEC_THEMES[sec].flatMap(k=>THEMES[k]);
@@ -4639,6 +4665,94 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   $('#pb-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
 
   render();
+})();
+
+/* =====================================================================
+   COMMANDE ÉLECTRIQUE · MOTEURS : PLAQUE SIGNALÉTIQUE ET DÉPART MOTEUR
+   ===================================================================== */
+(function(){
+  const K3=Math.sqrt(3), UN=400; // réseau suisse 3 × 400 V
+  const n3=x=>String(Number(Number(x).toPrecision(3))).replace('.',',');
+  // moteurs asynchrones triphasés usuels (valeurs typiques IE3)
+  const MOT=[
+    {P:'750',cos:'0,75',eta:'82,5',n:'1435',plate:0},
+    {P:'1k5',cos:'0,79',eta:'85,3',n:'1440',plate:0},
+    {P:'2k2',cos:'0,85',eta:'86,7',n:'2880',plate:0},
+    {P:'3k',cos:'0,81',eta:'87,7',n:'1450',plate:0},
+    {P:'5k5',cos:'0,83',eta:'89,6',n:'1460',plate:1},
+    {P:'11k',cos:'0,85',eta:'91,4',n:'1465',plate:1}];
+  const PLATES=[[230,400],[400,690]];
+  // plages usuelles de disjoncteurs-moteurs (exemple de gamme courante)
+  const RANGES=[[0.1,0.16],[0.16,0.25],[0.25,0.4],[0.4,0.63],[0.63,1],[1,1.6],[1.6,2.5],[2.5,4],[4,6.3],[6,10],[9,14],[13,18],[17,23],[20,25],[24,32],[30,40],[37,50],[48,65]];
+  const st={m:3,plate:0,masked:false}; let exo=null, last=null;
+  $('#ps-fields').innerHTML=fieldHTML('ps-p',sub('P','2')+' · puissance utile (mécanique, sur l’arbre)','W','3k')+fieldHTML('ps-cos','cos φ','','0,81')+
+    fieldHTML('ps-eta','η · rendement','%','87,7')+fieldHTML('ps-n','n · vitesse nominale','min⁻¹','1450')+fieldHTML('ps-f','f · fréquence','Hz','50');
+  $('#ps-mot').innerHTML=MOT.map((m,i)=>`<button class="btn" type="button" data-i="${i}">Moteur ${i+1}<span class="lg-sub"> · ${fmt(parseVal(m.P),'W')}</span></button>`).join('');
+  $('#ps-plate').innerHTML=PLATES.map((p,i)=>`<button class="btn" type="button" data-v="${i}">${p[0]}/${p[1]} V Δ/Y</button>`).join('');
+  function loadMot(i){ const m=MOT[i]; st.m=i; st.plate=m.plate; $('#ps-p').value=m.P; $('#ps-cos').value=m.cos; $('#ps-eta').value=m.eta; $('#ps-n').value=m.n; $('#ps-f').value='50'; }
+  function calc(P2,cos,eta,n,f,plate){
+    const P1=P2/eta, I=P1/(K3*UN*cos), S0=K3*UN*I, Q=S0*Math.sin(Math.acos(cos)), loss=P1-P2, M=P2/(2*Math.PI*n/60);
+    const p=Math.max(1,Math.floor(60*f/n)), ns=60*f/p, s=(ns-n)/ns, [a,b]=PLATES[plate], coup=UN===b?'Y':UN===a?'D':null;
+    const IpD=coup==='Y'?I*K3:I, IpY=coup==='Y'?I:I/K3;
+    const R=RANGES.find(([lo,hi])=>I>=lo&&I<=hi);
+    return {P1,I,S0,Q,loss,M,p,ns,s,coup,IpD,IpY,R,a,b};
+  }
+  function plateSvg(o,M_){
+    const c=(x,y,lab,val)=>S.t(x,y,lab,'tm','start')+S.t(x+70,y,val,'tn','start');
+    let s=`<rect x="40" y="20" width="560" height="236" rx="14" fill="var(--surface-2)" stroke="var(--wire)" stroke-width="2"/>`;
+    [[58,38],[582,38],[58,238],[582,238]].forEach(([x,y])=>{s+=`<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="var(--muted)" stroke-width="1.5"/><line x1="${x-4}" y1="${y}" x2="${x+4}" y2="${y}" stroke="var(--muted)" stroke-width="1.5"/>`;});
+    s+=S.t(320,52,'Moteur asynchrone triphasé  ·  3~ Mot.','tn')+`<line x1="70" y1="64" x2="570" y2="64" stroke="var(--line)" stroke-width="1.5"/>`;
+    s+=c(80,96,'U',`${o.a}/${o.b} V  Δ/Y`)+c(340,96,'f',`${fmt(o.f,'Hz')}`);
+    s+=c(80,130,'I',`${n3(o.IpD)}/${n3(o.IpY)} A`)+c(340,130,'cos φ',n3(o.cos));
+    s+=c(80,164,'P',`${fmt(o.P2,'W')}   S1`)+c(340,164,'n',`${Math.round(o.n)} min⁻¹`);
+    s+=c(80,198,'η',`${n3(o.eta*100)} %   IE3`)+c(340,198,'IP',`55   Isol. F`);
+    s+=`<line x1="70" y1="214" x2="570" y2="214" stroke="var(--line)" stroke-width="1.5"/>`+S.t(320,236,`Réseau 3 × ${UN} V  →  couplage ${o.coup==='Y'?'étoile (Y)':o.coup==='D'?'triangle (Δ)':'impossible'}${M_?'':'  ·  I = '+fmt(o.I,'A')}`,'tv');
+    return S.wrap(640,270,s,'Plaque signalétique du moteur');
+  }
+  function render(){
+    $$('#ps-mot .btn').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===st.m)));
+    $$('#ps-plate .btn').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===st.plate)));
+    const P2=readField('ps-p'), cos=readField('ps-cos'), etaP=readField('ps-eta'), n=readField('ps-n'), f=readField('ps-f'), eta=etaP/100;
+    if(![P2,cos,etaP,n,f].every(x=>x>0)||cos>1||etaP>100){ $('#ps-steps').innerHTML='<li><span class="note">Vérifie les données : valeurs positives, cos φ ≤ 1 et η ≤ 100 %.</span></li>'; return; }
+    const r=calc(P2,cos,eta,n,f,st.plate), M_=st.masked, Q=(x,u)=>M_?'<span class="q">?</span>':fmt(x,u);
+    last={P2,cos,eta,n,f,...r};
+    $('#ps-svg').innerHTML=plateSvg({...r,P2,cos,eta,n,f},M_);
+    const stat=(k,v,cl='')=>`<div class="stat ${cl}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+    $('#ps-sum').innerHTML=stat('Puissance absorbée P<sub>1</sub>',Q(r.P1,'W'))+stat('Pertes P<sub>1</sub> − P<sub>2</sub>',Q(r.loss,'W'))+stat('Courant nominal I<sub>N</sub>',Q(r.I,'A'),'i')+
+      stat('Puissance apparente S',Q(r.S0,'VA'))+stat('Couple nominal M',M_?'<span class="q">?</span>':n3(r.M)+' N·m','ps-sm')+stat('Vitesse de synchronisme n<sub>s</sub>',M_?'<span class="q">?</span>':Math.round(r.ns)+' min⁻¹','ps-sm')+
+      stat('Glissement s',M_?'<span class="q">?</span>':n3(r.s*100)+' %')+stat('Réglage du relais thermique',Q(r.I,'A'))+stat('Disjoncteur-moteur (plage)',M_?'<span class="q">?</span>':r.R?`${String(r.R[0]).replace('.',',')} … ${String(r.R[1]).replace('.',',')} A`:'—','ps-sm');
+    if(M_){ $('#ps-steps').innerHTML='<li><span class="note">Les étapes s’affichent avec la solution.</span></li>'; return; }
+    const pS=n3(r.p), sPct=r.s*100;
+    $('#ps-steps').innerHTML=[
+      step(`P_1=\\dfrac{P_2}{\\eta}=\\dfrac{${tv(P2,'W')}}{${tn(Number(eta.toPrecision(3)))}}=${tr(r.P1,'W')}`,`Puissance électrique absorbée. Les pertes (${fmt(r.loss,'W')}) chauffent le moteur.`),
+      step(`I_N=\\dfrac{P_1}{\\sqrt{3}\\cdot U\\cdot\\cos\\varphi}=\\dfrac{${tv(r.P1,'W')}}{\\sqrt{3}\\cdot ${tv(UN,'V')}\\cdot ${tn(Number(cos.toPrecision(3)))}}=${tr(r.I,'A')}`,`Courant absorbé sur le réseau 3 × ${UN} V. On peut aussi écrire I<sub>N</sub> = P<sub>2</sub> / (√3 · U · cos φ · η). Sur la plaque : ${n3(r.IpD)}/${n3(r.IpY)} A pour ${r.a}/${r.b} V.`),
+      step(`S=\\sqrt{3}\\cdot U\\cdot I_N=\\sqrt{3}\\cdot ${tv(UN,'V')}\\cdot ${tv(r.I,'A')}=${tr(r.S0,'VA')}`),
+      step(`M=\\dfrac{P_2}{\\omega}=\\dfrac{9550\\cdot P_2\\,[\\text{kW}]}{n}=\\dfrac{9550\\cdot ${tn(Number((P2/1000).toPrecision(3)))}}{${Math.round(n)}}=${rq(n3(r.M))}\\,\\text{N}\\cdot\\text{m}`,'Couple nominal sur l’arbre (P<sub>2</sub> en kW, n en min⁻¹).'),
+      step([`n_s=\\dfrac{60\\cdot f}{p}=\\dfrac{60\\cdot ${tv(f,'Hz')}}{${pS}}=${rq(String(Math.round(r.ns)))}\\,\\text{min}^{-1}`,`s=\\dfrac{n_s-n}{n_s}=\\dfrac{${Math.round(r.ns)}-${Math.round(n)}}{${Math.round(r.ns)}}=${rq(n3(sPct))}\\,\\%`],`p = ${pS} paire${r.p>1?'s':''} de pôles (${2*r.p} pôles) : n<sub>s</sub> est la vitesse juste au-dessus de n. Le rotor tourne un peu moins vite que le champ : c’est le glissement.`),
+      `<li><span class="note" style="color:var(--ink);font-size:14px">Protection : le relais thermique (ou le disjoncteur-moteur) se règle sur I<sub>N</sub> = ${fmt(r.I,'A')}.${r.R?` Un disjoncteur-moteur de plage ${String(r.R[0]).replace('.',',')} … ${String(r.R[1]).replace('.',',')} A convient (exemple de gamme courante, voir le catalogue du fabricant).`:''}${r.coup==='D'?` Ce moteur est couplé en triangle sur ${UN} V : il peut démarrer en étoile-triangle. Le relais thermique placé dans les enroulements se règle alors sur I<sub>N</sub> / √3 = ${fmt(r.I/K3,'A')}.`:''}</span></li>`,
+      `<li><span class="note" style="color:var(--ink);font-size:14px">Couplage : plaque ${r.a}/${r.b} V sur un réseau 3 × ${UN} V → ${r.coup==='Y'?'étoile (Y)':r.coup==='D'?'triangle (Δ)':'aucun couplage ne convient'} (voir l’onglet Plaque à bornes).</span></li>`
+    ].join('');
+  }
+  $('#ps-mot').addEventListener('click',e=>{const b=e.target.closest('[data-i]'); if(!b||(exo&&exo.on)) return; loadMot(+b.dataset.i); render();});
+  $('#ps-plate').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b||(exo&&exo.on)) return; st.plate=+b.dataset.v; render();});
+  $('#ps-fields').addEventListener('input',()=>{st.m=-1; render();});
+
+  /* ---------- mode exercice ---------- */
+  function randomize(){ loadMot(Math.floor(Math.random()*MOT.length)); render(); }
+  function task(){
+    const L=last, sPct=L.s*100;
+    return {enonce:`Lis la plaque signalétique ci-dessous. Le moteur est branché sur un réseau 3 × ${UN} V. Calcule la puissance absorbée P<sub>1</sub>, le courant nominal I<sub>N</sub>, le couple nominal M et le glissement s.`,
+      hint:'P<sub>1</sub> = P<sub>2</sub> / η · I<sub>N</sub> = P<sub>1</sub> / (√3 · U · cos φ) · M = 9550 · P<sub>2</sub>[kW] / n · n<sub>s</sub> = 60 · f / p (la vitesse juste au-dessus de n), puis s = (n<sub>s</sub> − n) / n<sub>s</sub>.',
+      asks:[{short:'P<sub>1</sub>',label:'la puissance absorbée P<sub>1</sub>',unit:'W',v:L.P1,errs:[[L.P2*L.eta,'P<sub>1</sub> est plus grande que P<sub>2</sub> : divise par η au lieu de multiplier.'],[L.P2,'P<sub>2</sub> est la puissance utile ; la puissance absorbée tient compte des pertes : P<sub>1</sub> = P<sub>2</sub> / η.']]},
+        {short:'I<sub>N</sub>',label:'le courant nominal I<sub>N</sub>',unit:'A',v:L.I,errs:[[L.P2/(K3*UN*L.cos),'n’oublie pas le rendement η (ou pars de P<sub>1</sub>).'],[L.P1/(UN*L.cos),'en triphasé, n’oublie pas √3 : I = P<sub>1</sub> / (√3 · U · cos φ).'],[L.P1/(K3*UN),'n’oublie pas cos φ au dénominateur.'],[L.P1/(K3*230*L.cos),'utilise la tension entre phases du réseau : U = 400 V.']]},
+        {short:'M',label:'le couple nominal M (en N·m)',unit:'',v:L.M,errs:[[L.P2/L.n,'utilise M = 9550 · P<sub>2</sub> / n, avec P<sub>2</sub> en kW et n en min⁻¹.'],[L.P1/(2*Math.PI*L.n/60),'le couple se calcule avec la puissance utile P<sub>2</sub>, pas P<sub>1</sub>.']]},
+        {short:'s',label:'le glissement s',unit:'%',v:sPct,errs:[[L.s,'exprime le glissement en % : multiplie par 100.'],[L.ns-L.n,'c’est la différence de vitesse ; divise-la par n<sub>s</sub> pour obtenir le glissement.'],[(L.ns-L.n)/L.n*100,'divise par n<sub>s</sub> (vitesse de synchronisme), pas par n.']]}]};
+  }
+  exo=makeExo({key:'ps',host:$('#ps-svg'),randomize,mask:m=>{st.masked=m; render();},task,
+    onToggle:on=>{$$('#ps-fields input').forEach(i=>{i.disabled=on;}); $$('#ps-mot .btn,#ps-plate .btn').forEach(b=>{b.disabled=on;});}});
+  $('#ps-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
+
+  loadMot(3); render();
 })();
 
 route();
