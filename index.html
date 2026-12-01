@@ -6159,9 +6159,11 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   function render(){
     $$('#pp-var .btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));
     const B=(a,t,on,cls='')=>`<button class="btn lg-sw ${cls}" type="button" data-a="${a}" aria-pressed="${!!on}"><span>${t}</span></button>`;
-    $('#pp-ctrl').innerHTML=B('q1','-Q1 · interrupteur principal '+(z.q1?'(fermé)':'(ouvert)'),z.q1)+B('s1','-S1 · arrêt',false)+
+    // on ne redessine les boutons que s'ils changent : pendant la temporisation étoile-triangle, render() tourne 10 fois par seconde et un clic serait perdu
+    const ctrl=B('q1','-Q1 · interrupteur principal '+(z.q1?'(fermé)':'(ouvert)'),z.q1)+B('s1','-S1 · arrêt',false)+
       (v==='inv'?B('s2','-S2 · marche à droite',false)+B('s3','-S3 · marche à gauche',false):B('s2','-S2 · marche',false))+
       B('trip',z.trip?'-F2 · réarmer le relais thermique':'-F2 · simuler une surcharge',z.trip);
+    if($('#pp-ctrl').dataset.html!==ctrl){ $('#pp-ctrl').innerHTML=ctrl; $('#pp-ctrl').dataset.html=ctrl; }
     $('#pp-svg').innerHTML=draw(v,z); $('#pp-cmd').innerHTML=drawCmd(v,z); fitDuo();
     $('#pp-msg').textContent=msg;
     const pill=(on,a,b)=>`<span class="pill ${on?'sat':'off'}">${on?a:b}</span>`, st=(k,val)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:17px">${val}</div></div>`;
@@ -7900,8 +7902,12 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     $('#cy-msg').textContent=st.n3?'Double affectation : %Q0.0 est écrit dans les réseaux 1 et 3. Seule la dernière écriture compte, l’auto-maintien du réseau 1 ne sert plus à rien.':st.msg;
     $('#cy-tv').textContent=fr(st.T)+' s';
     $$('#cy-in [data-i]').forEach(b=>{ const i=+b.dataset.i; b.setAttribute('aria-pressed',String(!!st.phys[i])); });
-    $('#cy-run').innerHTML=`<button class="btn" type="button" data-r="run">${st.run?'Pause':'Reprendre'}</button><button class="btn" type="button" data-r="step"${st.run?' disabled':''}>Étape suivante</button><button class="btn" type="button" data-r="reset">Recommencer</button>`;
+    // les boutons sont créés une seule fois : on ne change que leur texte, sinon un clic serait perdu pendant que le cycle tourne
+    const rb=$('#cy-run [data-r="run"]'), lab=st.run?'Pause':'Reprendre';
+    if(rb.textContent!==lab) rb.textContent=lab;
+    $('#cy-run [data-r="step"]').disabled=st.run;
   }
+  $('#cy-run').innerHTML=`<button class="btn" type="button" data-r="run">Pause</button><button class="btn" type="button" data-r="step" disabled>Étape suivante</button><button class="btn" type="button" data-r="reset">Recommencer</button>`;
   $('#cy-in').innerHTML=IN.map((d,i)=>`<button class="btn lg-sw${d.kind==='hold'?' pn-btn':''}" type="button" data-i="${i}" aria-pressed="false"><span>${d.a} · ${d.n} ${d.t}${d.kind==='hold'?' (maintenir)':d.kind==='pulse'?' : impulsion brève':' (bascule)'}</span></button>`).join('');
   $('#cy-in').addEventListener('pointerdown',e=>{ const b=e.target.closest('[data-i]'); if(!b) return; const i=+b.dataset.i, d=IN[i]; e.preventDefault();
     if(d.kind==='hold'){ st.phys[i]=1; rec(); render(); const up=()=>{ window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up); st.phys[i]=0; rec(); render(); }; window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up); }
