@@ -305,6 +305,11 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 #rc-down{grid-template-columns:repeat(3,minmax(0,1fr))}
 #rc-gauge{padding:8px 12px}
 #mp-curve .btn{text-align:left}
+#oi-type{width:100%;min-width:0;text-overflow:ellipsis}
+.bl-diag svg{width:100%;max-width:420px;display:block;margin:2px 0 6px}
+.bl-tbl td{font-family:var(--f-body)}
+#bl-state .v,#oi-per .v{font-size:15px!important}
+.oi-cases .row .btn{font-size:13px;padding:6px 10px}
 #mp-in,#mp-s,#mt-d1,#mt-d2,#mt-let,#mt-ik{width:100%;min-width:0;text-overflow:ellipsis}
 .mp-classes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
 .mp-sym{width:56px;height:56px;color:var(--accent)}
@@ -396,7 +401,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <a class="sec" href="#ohm" data-sec="electro">Électrotechnique</a>
   <a class="sec" href="#logique" data-sec="commande">Commande électrique</a>
   <a class="sec" href="#distributeurs" data-sec="pneu">Pneumatique</a>
-  <a class="sec" href="#moyens-protection" data-sec="nibt">NIBT</a>
+  <a class="sec" href="#base-legale" data-sec="nibt">NIBT</a>
 </div>
 <div class="wrap themes" data-sec-tools="electro">
   <a class="theme" href="#ohm" data-theme="cc">Courant continu</a>
@@ -460,9 +465,13 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <a class="tab" href="#electrodistributeur"><svg viewBox="0 0 26 14"><rect x="2" y="3" width="6" height="8"/><path d="M2 11L8 3"/><rect x="8" y="2" width="8" height="10"/><rect x="16" y="2" width="8" height="10"/></svg>Électrodistributeur</a>
 </div>
 <div class="wrap themes" data-sec-tools="nibt">
-  <!-- thème à venir, affiché dès sa première leçon : Cadre légal (avant Protection et matériel) -->
+  <a class="theme" href="#base-legale" data-theme="nleg">Cadre légal</a>
   <a class="theme" href="#moyens-protection" data-theme="nprot">Protection et matériel</a>
   <a class="theme" href="#ddr" data-theme="nddr">DDR et dimensionnement</a>
+</div>
+<div class="wrap toolrow" data-theme-tools="nleg">
+  <a class="tab" href="#base-legale"><svg viewBox="0 0 26 14"><path d="M13 1V13M7 13H19M5 3H21M5 3L2 9H8ZM21 3L18 9H24Z"/></svg>Base légale</a>
+  <a class="tab" href="#oibt"><svg viewBox="0 0 26 14"><rect x="6" y="1" width="14" height="12" rx="1.5"/><path d="M9 5H17M9 8H17M9 11H14"/></svg>OIBT</a>
 </div>
 <div class="wrap toolrow" data-theme-tools="nprot">
   <a class="tab" href="#moyens-protection"><svg viewBox="0 0 26 14"><path d="M13 1L22 4V8C22 11 18 13 13 13C8 13 4 11 4 8V4Z"/></svg>Moyens de protection</a>
@@ -1341,6 +1350,236 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 </section>
 
 <!-- ============ NIBT ============ -->
+<section class="tool" data-tool="base-legale" hidden>
+  <div class="tool-head">
+    <h2>Base légale et but de la NIBT</h2>
+    <p class="lead">Pourquoi la NIBT existe, où elle s’applique et qui peut la compléter. La NIBT 2025 est entrée en vigueur le 1<sup>er</sup> janvier 2025.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Comprendre pourquoi la NIBT existe : la sécurité.</li>
+      <li>Savoir où elle s’applique : les installations intérieures et leurs limites.</li>
+      <li>Identifier qui peut compléter la norme : le distributeur et les autres instances.</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>Le cadre légal</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>La loi</h4><ul><li>La Confédération a édicté une loi sur les installations électriques à courant fort et à courant faible. Elle sert de base légale à tout le reste.</li></ul></article>
+    <article class="ls-card"><h4>Les ordonnances</h4><ul><li>Elles précisent la loi. L’OIBT règle qui a le droit d’installer et de contrôler les installations à basse tension.</li></ul></article>
+    <article class="ls-card"><h4>La norme NIBT</h4><ul><li>NIBT : norme sur les installations à basse tension. Elle donne les règles techniques à appliquer pour que les installations soient sûres.</li></ul></article>
+  </div>
+
+  <h3 class="ls-h"><span>2</span>Le but : la sécurité</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Protéger</h4><ul>
+      <li>Les personnes, les animaux et les biens, lors d’une utilisation appropriée des installations.</li>
+      <li>Dangers visés : courants de choc, températures trop élevées, inflammation d’une atmosphère explosible, baisse de tension, surtension, influences électromagnétiques, coupures d’alimentation, arcs électriques.</li></ul>
+    </article>
+    <article class="ls-card"><h4>L’électricité blesse, brûle, tue</h4><ul>
+      <li>Environ 60 accidents dus à l’électricité chaque année (Suva).</li>
+      <li>Un accident sur quatre concerne des apprentis ou des personnes sans qualification.</li>
+      <li>Accidents du travail : environ 1 mort pour 100 accidents ; accidents électriques : 1 mort pour 29.</li></ul>
+    </article>
+  </div>
+
+  <h3 class="ls-h"><span>3</span>Où s’applique la NIBT ?</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>L’installation intérieure</h4>
+      <div class="bl-diag" id="bl-diag"><svg viewBox="0 0 360 100" role="img" aria-label="Du réseau du distributeur à l’installation intérieure">
+        <rect x="4" y="30" width="80" height="34" rx="6" fill="var(--surface-2)" stroke="var(--wire)" stroke-width="2"/><text x="44" y="51" text-anchor="middle" class="tm">Réseau GRD</text>
+        <line x1="84" y1="47" x2="196" y2="47" stroke="var(--wire)" stroke-width="2.4"/><text x="140" y="38" text-anchor="middle" class="tm">ligne d’amenée</text>
+        <line x1="196" y1="18" x2="196" y2="82" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <rect x="196" y="36" width="26" height="22" rx="3" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.4"/><text x="209" y="74" text-anchor="middle" class="tn">CSG</text><text x="196" y="96" text-anchor="middle" class="tm">point A</text>
+        <line x1="222" y1="47" x2="262" y2="47" stroke="var(--wire)" stroke-width="2.4"/>
+        <rect x="262" y="22" width="94" height="50" rx="6" fill="color-mix(in srgb,var(--accent) 14%,transparent)" stroke="var(--accent)" stroke-width="2"/><text x="309" y="44" text-anchor="middle" class="tn">installation</text><text x="309" y="60" text-anchor="middle" class="tn">intérieure</text>
+      </svg></div>
+      <ul><li>Elle commence aux bornes d’entrée du coupe-surintensité général (CSG), en aval de la ligne d’amenée du distributeur (point A). Le CSG en fait partie.</li></ul>
+    </article>
+    <article class="ls-card"><h4>La NIBT s’applique</h4><ul>
+      <li>Aux bâtiments de tous genres : habitation, public, industriel, agricole, commercial, médical.</li>
+      <li>Aux installations photovoltaïques, mobiles et transportables, temporaires et provisoires (chantiers).</li>
+      <li>Aux installations neuves, aux transformations et aux extensions.</li>
+      <li>Aux circuits jusqu’à 1000 V AC, très basse tension comprise.</li></ul>
+    </article>
+    <article class="ls-card"><h4>Elle ne s’applique pas</h4><ul>
+      <li>Au matériel de traction électrique.</li>
+      <li>À l’équipement électrique des automobiles.</li>
+      <li>Aux installations à bord des navires et des aéronefs.</li>
+      <li>À l’éclairage public qui fait partie du réseau de distribution.</li>
+      <li>Aux matériels de réduction des perturbations radioélectriques.</li></ul>
+    </article>
+  </div>
+
+  <h3 class="ls-h"><span>4</span>Tension et courant : quelle installation ?</h3>
+  <div class="tool-grid">
+    <div class="panel">
+      <div class="seg" id="bl-ac" role="group" aria-label="Genre de courant">
+        <button class="btn" type="button" data-v="ac">Alternatif (AC)</button>
+        <button class="btn" type="button" data-v="dc">Continu (DC)</button>
+      </div>
+      <label class="field"><span class="flabel">Tension</span><span class="finput"><input id="bl-u" value="230" inputmode="decimal"><span class="unit">V</span></span></label>
+      <label class="field"><span class="flabel">Courant</span><span class="finput"><input id="bl-i" value="10" inputmode="decimal"><span class="unit">A</span></span></label>
+      <h3 class="ph">Exemples</h3>
+      <div class="row" id="bl-ex">
+        <button class="btn" type="button" data-t="dc" data-u="24" data-i="0.5">Interphone 24 V DC</button>
+        <button class="btn" type="button" data-t="ac" data-u="12" data-i="8">Halogène 12 V AC</button>
+        <button class="btn" type="button" data-t="ac" data-u="400" data-i="16">Moteur 400 V</button>
+      </div>
+    </div>
+    <div class="out">
+      <div class="summary" id="bl-state"></div>
+      <p class="ls-why" id="bl-why"></p>
+      <div class="tbl-wrap"><table class="bl-tbl"><thead><tr><th>Plage</th><th>Alternatif</th><th>Continu</th></tr></thead><tbody>
+        <tr><td>Haute tension</td><td>&gt; 1000 V</td><td>&gt; 1500 V</td></tr>
+        <tr><td>Basse tension (plage II)</td><td>&gt; 50 V à 1000 V</td><td>&gt; 120 V à 1500 V</td></tr>
+        <tr><td>Très basse tension (plage I)</td><td>≤ 50 V</td><td>≤ 120 V</td></tr>
+        <tr><td>Courant faible</td><td>≤ 50 V et ≤ 2 A</td><td>≤ 120 V et ≤ 2 A</td></tr>
+      </tbody></table></div>
+      <p class="hint">Même au-dessous de 50 V AC ou 120 V DC, une installation peut être dangereuse pour les personnes, les animaux ou les biens.</p>
+    </div>
+  </div>
+
+  <h3 class="ls-h"><span>5</span>Qui peut compléter la NIBT ?</h3>
+  <dl class="ls-voc">
+    <div><dt>Le distributeur (GRD)</dt><dd>Par ses prescriptions (PDIE), seulement pour protéger ses installations, augmenter la sécurité de l’alimentation ou protéger son personnel lors de l’entretien.</dd></div>
+    <div><dt>Des tiers</dt><dd>Ils peuvent compléter la norme, mais jamais descendre sous le niveau de protection de la NIBT.</dd></div>
+    <div><dt>Le propriétaire</dt><dd>Il peut seulement exiger davantage de sécurité, par exemple un degré IP plus élevé ou des sections plus grandes.</dd></div>
+    <div><dt>AEAI, Suva, ESTI, fabricants</dt><dd>Ils édictent des directives complémentaires : protection incendie, sécurité au travail, surveillance des installations, instructions de montage.</dd></div>
+  </dl>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>La NIBT protège les personnes, les animaux et les biens. NIBT 2025 en vigueur depuis le 1<sup>er</sup> janvier 2025.</li>
+      <li>L’installation intérieure commence aux bornes d’entrée du coupe-surintensité général, CSG compris.</li>
+      <li>Très basse tension : ≤ 50 V AC ou ≤ 120 V DC. Courant faible : en plus, ≤ 2 A.</li>
+      <li>On peut compléter la NIBT, jamais réduire son niveau de sécurité.</li>
+    </ul>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Où le chercher dans ta NIBT 2025</h3>
+    <ul class="ls-refs">
+      <li><span class="ls-art">1.0</span><span>But, prescriptions des distributeurs, compléments par des tiers, entrée en vigueur</span></li>
+      <li><span class="ls-art">1.1.1</span><span>Domaine d’application : où la NIBT s’applique et où elle ne s’applique pas</span></li>
+      <li><span class="ls-art">1.3.1</span><span>Dangers à prévenir</span></li>
+      <li><span class="ls-art">F2.1</span><span>Partie technique : plages de tension, courant fort et courant faible (tableaux 1 et 2)</span></li>
+      <li><span class="ls-art">F2.2.4</span><span>Partie technique : prescriptions des distributeurs et autres directives</span></li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions, avec un indice et l’article de la NIBT où chercher.</p></div>
+    <button class="btn primary" type="button" id="bl-go">Commencer le quiz</button>
+  </div>
+  <div id="bl-quiz"></div>
+</section>
+
+<section class="tool" data-tool="oibt" hidden>
+  <div class="tool-head">
+    <h2>OIBT</h2>
+    <p class="lead">L’ordonnance sur les installations électriques à basse tension règle qui a le droit d’intervenir sur les installations, et comment elles sont contrôlées.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Savoir à quelles installations l’OIBT s’applique et qui en est responsable.</li>
+      <li>Distinguer les autorisations d’installer et les travaux permis sans autorisation.</li>
+      <li>Connaître les contrôles, leur périodicité et le rapport de sécurité.</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>Champ d’application et responsabilité</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Champ d’application</h4><ul>
+      <li>Installations alimentées en courant fort, jusqu’à 1000 V AC et 1500 V DC.</li>
+      <li>Installations intérieures, installations alimentées par celles-ci sur le même terrain, installations spéciales : camping, chantiers, marchés, cirques, panneaux lumineux, etc.</li>
+      <li>Point de transition avec le réseau public : les bornes d’entrée du coupe-surintensité général.</li></ul>
+    </article>
+    <article class="ls-card"><h4>Le propriétaire</h4><ul>
+      <li>Il veille à ce que l’installation soit sûre en tout temps.</li>
+      <li>Il conserve la documentation technique (schémas, plans).</li>
+      <li>Il fait réparer les défauts sans délai et présente un rapport de sécurité sur demande.</li></ul>
+    </article>
+  </div>
+
+  <h3 class="ls-h"><span>2</span>Les autorisations</h3>
+  <dl class="ls-voc">
+    <div><dt>Autorisation générale d’installer</dt><dd>Pour une entreprise qui emploie au moins une personne du métier (installateur-électricien avec examen supérieur ou formation équivalente avec pratique et examen). Une personne du métier à plein temps pour 20 collaborateurs ; à temps partiel, au moins 40 % et au plus deux entreprises.</dd></div>
+    <div><dt>Autorisation limitée</dt><dd>Entretien, dépannage et modifications au sein de l’entreprise, en aval d’un coupe-surintensité divisionnaire ; sur les chantiers, en aval du tableau principal. Conditions : CFC de monteur-électricien et 3 ans de pratique, ou profession apparentée et 5 ans, sous la surveillance d’une personne du métier.</dd></div>
+    <div><dt>Autorisation spéciale</dt><dd>Travaux demandant des connaissances spéciales : monte-charges, alarmes, panneaux solaires… Elle permet les travaux qu’elle décrit.</dd></div>
+    <div><dt>Autorisation de raccordement</dt><dd>Raccorder et remplacer des matériels raccordés à demeure. Mêmes conditions que l’autorisation limitée.</dd></div>
+    <div><dt>Sans autorisation</dt><dd>Dans le logement occupé en propre : circuits monophasés de luminaires et de prises en aval d’un coupe-surintensité divisionnaire, protégés par un DDR 30 mA ; raccorder des luminaires ; remplacer des interrupteurs.</dd></div>
+    <div><dt>Surveillance</dt><dd>Une personne du métier ou un collaborateur peut surveiller au plus cinq apprentis ou auxiliaires.</dd></div>
+  </dl>
+
+  <h3 class="ls-h"><span>3</span>Qui a le droit ?</h3>
+  <p class="hint">Pour chaque travail, choisis ce qu’il faut. L’explication s’affiche tout de suite.</p>
+  <p class="hint" id="oi-score" style="color:var(--ink);font-weight:600"></p>
+  <div class="cu-cases oi-cases" id="oi-cases"></div>
+
+  <h3 class="ls-h"><span>4</span>Les contrôles</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Types de contrôle</h4><ul>
+      <li>Première vérification : pendant les travaux, par le monteur (matériel conforme, sections, dispositifs de coupure).</li>
+      <li>Contrôle final : à la fin des travaux, par l’entreprise ; il donne le rapport de sécurité remis à l’exploitant du réseau et au propriétaire.</li>
+      <li>Contrôle de réception : pour une périodicité de moins de 20 ans, par un organe indépendant, dans les six mois.</li>
+      <li>Contrôles périodiques : selon la périodicité, par un organe indépendant.</li></ul>
+    </article>
+    <article class="ls-card"><h4>Organes de contrôle</h4><ul>
+      <li>Les organes de contrôle indépendants : ni étude ni travaux sur l’installation contrôlée.</li>
+      <li>Les organismes d’inspection accrédités.</li>
+      <li>Les exploitants de réseau.</li>
+      <li>L’Inspection fédérale des installations à courant fort (ESTI).</li></ul>
+    </article>
+    <article class="ls-card"><h4>Rapport de sécurité</h4><ul>
+      <li>Nouvelle installation à 20 ans : rapport de sécurité à l’exploitant du réseau.</li>
+      <li>Moins de 20 ans : contrôle de réception dans les six mois.</li>
+      <li>Changement de propriétaire : rapport de sécurité si le dernier contrôle date de plus de 5 ans.</li></ul>
+    </article>
+  </div>
+  <div class="tool-grid">
+    <div class="panel">
+      <label class="field"><span class="flabel">Genre d’installation</span><span class="finput"><select id="oi-type"></select></span></label>
+    </div>
+    <div class="out">
+      <div class="summary" id="oi-per"></div>
+      <p class="ls-why" id="oi-perwhy"></p>
+    </div>
+  </div>
+
+  <h3 class="ls-h"><span>5</span>L’Inspection fédérale (ESTI)</h3>
+  <ul class="ls-list">
+    <li>Elle surveille et assiste les autres organes de contrôle et les exploitants de réseau.</li>
+    <li>Elle contrôle les installations quand le propriétaire n’a pas mandaté d’organisme accrédité.</li>
+    <li>Elle récolte les rapports de sécurité et en vérifie certains.</li>
+    <li>En cas de litige, elle décide si une installation est conforme.</li>
+    <li>Elle tient un registre public des autorisations d’installer et de contrôler (esti.admin.ch).</li>
+  </ul>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>OIBT : courant fort jusqu’à 1000 V AC et 1500 V DC. Le propriétaire est responsable de son installation.</li>
+      <li>Autorisations : générale, limitée, spéciale, de raccordement. Peu de travaux sont permis sans autorisation, et seulement dans son propre logement.</li>
+      <li>Périodicité : 20 ans pour l’habitat, 1 an pour un chantier ; moins de 20 ans : contrôle de réception par un organe indépendant.</li>
+      <li>Apprenti : seulement si l’entreprise a l’autorisation correspondante, et sous surveillance.</li>
+    </ul>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Où le trouver</h3>
+    <ul class="ls-refs">
+      <li><span class="ls-art">OIBT</span><span>Le texte complet de l’ordonnance (RS 734.27) est publié sur fedlex.admin.ch</span></li>
+      <li><span class="ls-art">ESTI</span><span>Registre des autorisations d’installer et de contrôler : esti.admin.ch</span></li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions sur l’OIBT.</p></div>
+    <button class="btn primary" type="button" id="oi-go">Commencer le quiz</button>
+  </div>
+  <div id="oi-quiz"></div>
+</section>
+
 <section class="tool" data-tool="moyens-protection" hidden>
   <div class="tool-head">
     <h2>Moyens de protection</h2>
@@ -2229,11 +2468,12 @@ const THEMES={
   // Pneumatique (thèmes à venir : pneumatique, électropneumatique)
   pcomp:['distributeurs'],
   epneu:['electrodistributeur'],
-  // NIBT (thème à venir : cadre légal)
+  // NIBT
+  nleg:['base-legale','oibt'],
   nprot:['moyens-protection','coupure','materiel','liaison-terre'],
   nddr:['ddr','dimensionnement']
 };
-const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nprot','nddr']};
+const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nleg','nprot','nddr']};
 const themeTools=sec=>SEC_THEMES[sec].flatMap(k=>THEMES[k]);
 const MODS={
   periodique:['ac','A','Grandeurs périodiques','Période, fréquence, valeurs crête, moyenne, efficace et instantanée d’un signal périodique.'],
@@ -2243,7 +2483,7 @@ const MODS={
   etoile:['tri','E','Triphasé : étoile et triangle','Génération des trois phases, relations entre tensions et courants, puissance d’une charge couplée en étoile ou en triangle.'],
   transformateur:['tri','F','Transformateur','Rapport de transformation, tensions et courants, charge du transformateur et influence de la fréquence sur la taille du noyau.']
 };
-const ALIAS={ac:'periodique',tri:'etoile',pneumatique:'distributeurs',nibt:'moyens-protection'};
+const ALIAS={ac:'periodique',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale'};
 const SECTIONS={
   electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:themeTools('electro')},
   commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:themeTools('commande')},
@@ -7065,6 +7305,135 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     return {enonce:Q.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
   const exo=makeExo({key:'mt',host:$('#mt-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
   $('#mt-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('mt-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
+})();
+
+/* =====================================================================
+   NIBT · CADRE LÉGAL : BASE LÉGALE ET BUT DE LA NIBT (fiche de cours)
+   ===================================================================== */
+(function(){
+  const stat=(k,v,acc)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:16px;white-space:normal${acc?';color:var(--accent)':''}">${v}</div></div>`;
+  const fr=x=>String(x).replace('.',',');
+  /* ---------- classer une installation (NIBT 2025, partie technique F2.1) ---------- */
+  const st={ac:true,U:230,I:10};
+  function classify(){
+    const ac=st.ac, U=st.U, I=st.I, lim=ac?50:120, ht=ac?1000:1500;
+    const plage=U>ht?'haute tension':U>lim?'basse tension (plage II)':'très basse tension (plage I)';
+    const fort=U>lim||I>2;
+    let ex='';
+    if(U>ht) ex='Exemples : lignes et postes à haute tension, installation radiologique.';
+    else if(U>lim) ex='Exemples : installations des bâtiments d’habitation, commerciaux, industriels, chantiers.';
+    else if(fort) ex='Très basse tension à courant fort : éclairage halogène, galvanisation, alimentation par PoE.';
+    else ex='Très basse tension à courant faible : détection incendie, anti-intrusion, interphones.';
+    return {plage,fort,ex,lim,ht};
+  }
+  function render(){
+    $$('#bl-ac .btn').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.v==='ac')===st.ac)));
+    const r=classify(), u=st.ac?'V AC':'V DC';
+    $('#bl-state').innerHTML=stat('Plage de tension',r.plage,true)+stat('Courant fort ou faible',r.fort?'courant fort (dangereux)':'courant faible (en général non dangereux)',true);
+    $('#bl-why').innerHTML=`Tension : ${fr(st.U)} ${u}, courant : ${fr(st.I)} A. `+(r.fort?`C’est du courant fort, car ${st.U>r.lim?`la tension dépasse ${r.lim} ${u}`:'le courant dépasse 2 A'}.`:`C’est du courant faible : tension au plus ${r.lim} ${u} et courant au plus 2 A.`)+` ${r.ex}`;
+  }
+  const num=v=>{ const x=parseFloat(String(v).replace(',','.')); return isFinite(x)&&x>=0?x:NaN; };
+  $('#bl-ac').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b) return; st.ac=b.dataset.v==='ac'; render();});
+  $('#bl-u').addEventListener('input',e=>{ const v=num(e.target.value); if(!isNaN(v)){ st.U=v; render(); } });
+  $('#bl-i').addEventListener('input',e=>{ const v=num(e.target.value); if(!isNaN(v)){ st.I=v; render(); } });
+  $('#bl-ex').addEventListener('click',e=>{ const b=e.target.closest('[data-u]'); if(!b) return; st.ac=b.dataset.t==='ac'; st.U=+b.dataset.u; st.I=+b.dataset.i; $('#bl-u').value=fr(st.U); $('#bl-i').value=fr(st.I); render(); });
+  render();
+
+  /* ---------- quiz ---------- */
+  const SEL=(q,sel,ref,why)=>({q,sel,ref,why:why||{}});
+  const QS=[
+    SEL('Quel est le but principal de la NIBT ?',['La sécurité des personnes, des animaux et des biens lors d’une utilisation appropriée des installations','Réduire la consommation d’énergie','Fixer les tarifs de l’électricité'],'1.0',{'Réduire la consommation d’énergie':'ce n’est pas le but de la NIBT : elle vise la sécurité.','Fixer les tarifs de l’électricité':'les tarifs ne relèvent pas de la NIBT.'}),
+    SEL('Où commence l’installation intérieure ?',['Aux bornes d’entrée du coupe-surintensité général, celui-ci compris','Au compteur','À la première prise du bâtiment'],'1.1',{'Au compteur':'le coupe-surintensité général fait déjà partie de l’installation intérieure.','À la première prise du bâtiment':'elle commence bien avant, au coupe-surintensité général.'}),
+    SEL('À laquelle de ces installations la NIBT ne s’applique-t-elle pas ?',['L’équipement électrique d’une automobile','Une installation photovoltaïque','Une installation de chantier','Un bâtiment agricole'],'1.1.1',{'Une installation photovoltaïque':'les installations photovoltaïques font partie du domaine de la NIBT.','Une installation de chantier':'les installations temporaires et de chantier font partie du domaine de la NIBT.','Un bâtiment agricole':'tous les genres de bâtiments sont concernés.'}),
+    SEL('Pourquoi un distributeur d’énergie (GRD) peut-il édicter des prescriptions particulières ?',['Pour protéger ses installations, la sécurité de l’alimentation ou son personnel','Pour abaisser le niveau de sécurité de la NIBT','Pour choisir les marques de matériel'],'1.0',{'Pour abaisser le niveau de sécurité de la NIBT':'personne ne peut descendre sous le niveau de protection de la NIBT.','Pour choisir les marques de matériel':'ce n’est pas le rôle de ses prescriptions.'}),
+    SEL('Un tiers complète la NIBT par ses propres règles. Que doit-il respecter ?',['Ne jamais descendre sous le niveau de protection de la NIBT','Rien, il peut tout changer','Seulement demander l’accord du client'],'1.0',{'Rien, il peut tout changer':'les compléments ne peuvent qu’augmenter la sécurité.','Seulement demander l’accord du client':'même avec l’accord du client, on ne descend pas sous la NIBT.'}),
+    SEL('Depuis quand la NIBT 2025 est-elle en vigueur ?',['1er janvier 2025','1er janvier 2020','1er juillet 2026'],null,{'1er janvier 2020':'c’est la date de la NIBT 2020.','1er juillet 2026':'non : elle est entrée en vigueur au 1er janvier 2025.'}),
+    SEL('Une installation fonctionne en 230 V AC. Dans quelle plage de tension se trouve-t-elle ?',['Basse tension','Très basse tension','Haute tension'],'F2.1',{'Très basse tension':'la très basse tension s’arrête à 50 V AC.','Haute tension':'la haute tension commence au-delà de 1000 V AC.'}),
+    SEL('Un interphone fonctionne en 24 V DC et consomme 0,5 A. Courant fort ou faible ?',['Courant faible','Courant fort'],'F2.1',{'Courant fort':'24 V DC ≤ 120 V et 0,5 A ≤ 2 A : c’est du courant faible.'}),
+    SEL('Un éclairage halogène est alimenté en 12 V AC et consomme 8 A. Courant fort ou faible ?',['Courant fort, car le courant dépasse 2 A','Courant faible, car la tension est très basse'],'F2.1',{'Courant faible, car la tension est très basse':'la tension est basse, mais le courant dépasse 2 A : c’est du courant fort.'}),
+    {q:'Jusqu’à quelle tension continue parle-t-on de très basse tension ?',num:{v:120,unit:'V',tol:0.001,errs:[[50,'50 V est la limite en alternatif. En continu, c’est 120 V.'],[1500,'1500 V DC est la limite de la basse tension.']]},ref:'F2.1'},
+    SEL('Lequel de ces dangers figure parmi ceux dont la NIBT veut protéger ?',['L’inflammation d’une atmosphère explosible','La hausse du prix de l’énergie','Le bruit des machines'],'1.3.1',{'La hausse du prix de l’énergie':'ce n’est pas un danger électrique.','Le bruit des machines':'ce n’est pas un danger lié à l’installation électrique.'})
+  ];
+  let bag=[], task0=null;
+  function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; }
+  function task(){ const Q=task0, hint=(Q.ref?`Cherche dans ta NIBT 2025, ${Q.ref.startsWith('F')?'partie technique':'art.'} ${Q.ref}. `:'Relis la fiche. ')+'L’outil de la partie 4 peut t’aider.';
+    if(Q.num) return {enonce:Q.q,hint,asks:[{short:'Réponse',label:'ta réponse',unit:Q.num.unit,v:Q.num.v,tol:Q.num.tol,errs:Q.num.errs}]};
+    return {enonce:Q.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
+  const exo=makeExo({key:'bl',host:$('#bl-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
+  $('#bl-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('bl-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
+})();
+
+/* =====================================================================
+   NIBT · CADRE LÉGAL : OIBT (fiche de cours)
+   ===================================================================== */
+(function(){
+  /* ---------- qui a le droit ? ---------- */
+  const OPT={sans:'Sans autorisation',racc:'Autorisation de raccordement',lim:'Autorisation limitée',spec:'Autorisation spéciale',gen:'Autorisation générale'};
+  const CASES=[
+    ['Tu remplaces un interrupteur dans l’appartement que tu habites.','sans','Remplacer des interrupteurs ou raccorder des luminaires dans le logement occupé en propre ne demande pas d’autorisation.'],
+    ['Tu poses les luminaires dans l’appartement d’un ami.','gen','Ce n’est pas ton logement : le travail doit être fait par une entreprise au bénéfice d’une autorisation d’installer.'],
+    ['Tu ajoutes une prise sur un circuit monophasé protégé par un DDR 30 mA, dans le logement que tu habites.','sans','Admis sans autorisation : circuit monophasé de prises ou de luminaires, en aval d’un coupe-surintensité divisionnaire, protégé par un DDR 30 mA, dans le logement occupé en propre.'],
+    ['Tu raccordes un four 400 V dans ton logement.','gen','Un récepteur triphasé n’entre pas dans les travaux admis sans autorisation : il faut une entreprise d’installation.'],
+    ['Le service d’entretien d’une usine modifie un circuit en aval d’un coupe-surintensité divisionnaire de l’usine.','lim','Entretien, dépannage et modifications en aval d’un coupe-surintensité divisionnaire au sein de l’entreprise : autorisation d’installer limitée.'],
+    ['Une entreprise raccorde et remplace des chauffe-eau raccordés à demeure chez ses clients.','racc','Raccorder et remplacer des matériels raccordés à demeure : autorisation de raccordement.'],
+    ['Une entreprise installe des systèmes d’alarme.','spec','Travaux demandant des connaissances spéciales (alarmes, monte-charges, panneaux solaires) : autorisation d’installer spéciale.'],
+    ['Une entreprise câble des tableaux électriques dans son atelier, sans intervenir chez les clients.','sans','Fabriquer un tableau dans un atelier n’est pas un travail d’installation selon ton cours. Pour intervenir chez un client, il faudrait une autorisation.'],
+    ['Une entreprise d’installation électrique réalise l’installation complète d’une villa neuve.','gen','Installation complète : autorisation générale d’installer, avec au moins une personne du métier.']
+  ];
+  const ans={};
+  function cases(){
+    let ok=0, done=0;
+    $('#oi-cases').innerHTML=CASES.map(([t,a,why],i)=>{
+      const g=ans[i]; if(g){ done++; if(g===a) ok++; }
+      const btn=k=>`<button class="btn${g===k?(k===a?' cu-ok':' cu-ko'):''}" type="button" data-i="${i}" data-k="${k}"${g?' disabled':''}>${OPT[k]}</button>`;
+      return `<article class="cu-case"><p>${t}</p><div class="row">${Object.keys(OPT).map(btn).join('')}</div>${g?`<p class="hint" style="color:var(--ink)"><b style="color:${g===a?'var(--ok)':'var(--bad)'}">${g===a?'Juste':'Non'} :</b> ${OPT[a]}. ${why}</p>`:''}</article>`;
+    }).join('');
+    $('#oi-score').innerHTML=`${ok} juste${ok>1?'s':''} sur ${done}`+(done===CASES.length?' · <button class="btn" type="button" id="oi-again">Recommencer</button>':'');
+  }
+  $('#oi-cases').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(!b||b.disabled) return; ans[b.dataset.i]=b.dataset.k; cases(); });
+  $('#oi-score').addEventListener('click',e=>{ if(e.target.id==='oi-again'){ Object.keys(ans).forEach(k=>delete ans[k]); cases(); } });
+  cases();
+
+  /* ---------- périodicité des contrôles ---------- */
+  const PER=[
+    ['Installation domestique : villa, appartement, immeuble locatif',20],
+    ['Atelier commercial, bâtiment agricole, local humide à usage professionnel',10],
+    ['Installation de protection civile avec génératrice, bateau, site d’essais à haute tension',10],
+    ['Laboratoire, magasin, local avec danger de corrosion, corps de scène',5],
+    ['Installation militaire, installation non ferroviaire des chemins de fer',5],
+    ['Certaines installations avec danger d’explosion',3],
+    ['Chantier, local à usage médical, installation de munitions, citerne',1]
+  ];
+  $('#oi-type').innerHTML=PER.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('');
+  const stat=(k,v,acc)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:16px;white-space:normal${acc?';color:var(--accent)':''}">${v}</div></div>`;
+  function per(){
+    const [t,P]=PER[+$('#oi-type').value];
+    $('#oi-per').innerHTML=stat('Périodicité',`${P} an${P>1?'s':''}`,true)+stat('Contrôle de réception',P<20?'oui, par un organe indépendant, dans les 6 mois':'non : rapport de sécurité à la prise en possession');
+    $('#oi-perwhy').innerHTML=(P<20?`Période inférieure à 20 ans : après le contrôle final de l’entreprise, un organe de contrôle indépendant (qui n’a participé ni à l’étude ni aux travaux) fait le contrôle de réception dans les six mois. `:`Période de 20 ans : à la prise en possession, le propriétaire remet à l’exploitant du réseau un rapport de sécurité qui atteste la conformité. `)+`Ensuite, un contrôle périodique a lieu tous les ${P} an${P>1?'s':''}, par un organe de contrôle indépendant.`;
+  }
+  $('#oi-type').addEventListener('change',per); per();
+
+  /* ---------- quiz ---------- */
+  const SEL=(q,sel,why)=>({q,sel,why:why||{}});
+  const QS=[
+    SEL('Que signifie OIBT ?',['Ordonnance sur les installations électriques à basse tension','Office des installations à basse tension','Organisation internationale de la basse tension'],{}),
+    SEL('À quelles installations l’OIBT s’applique-t-elle ?',['Aux installations à courant fort jusqu’à 1000 V AC et 1500 V DC','À toutes les installations, haute tension comprise','Seulement aux installations à courant faible'],{'À toutes les installations, haute tension comprise':'l’OIBT s’arrête à 1000 V AC et 1500 V DC.','Seulement aux installations à courant faible':'elle concerne le courant fort.'}),
+    SEL('Qui est responsable de la sécurité d’une installation électrique ?',['Le propriétaire','L’installateur, pour toujours','L’exploitant du réseau'],{'L’installateur, pour toujours':'le propriétaire veille à ce que l’installation reste conforme et fait réparer les défauts.','L’exploitant du réseau':'il demande les rapports de sécurité, mais la responsabilité reste au propriétaire.'}),
+    SEL('Que doit présenter un nouveau propriétaire si le dernier contrôle date de plus de 5 ans ?',['Un rapport de sécurité','Rien','Une nouvelle autorisation d’installer'],{'Rien':'au changement de propriétaire, un rapport de sécurité est demandé si le dernier contrôle a plus de 5 ans.','Une nouvelle autorisation d’installer':'l’autorisation concerne les entreprises, pas les propriétaires.'}),
+    SEL('Quelle est la périodicité de contrôle d’une villa ?',['20 ans','10 ans','5 ans'],{'10 ans':'10 ans concerne par exemple les ateliers commerciaux ou les bâtiments agricoles.','5 ans':'5 ans concerne par exemple les laboratoires ou les magasins.'}),
+    SEL('Quelle est la périodicité de contrôle d’une installation de chantier ?',['1 an','5 ans','20 ans'],{'5 ans':'un chantier est contrôlé chaque année.','20 ans':'20 ans concerne les installations domestiques.'}),
+    SEL('Combien d’apprentis ou d’auxiliaires une personne du métier peut-elle surveiller au plus ?',['5','10','20'],{'10':'la limite est de 5 apprentis ou auxiliaires.','20':'20 est le nombre de collaborateurs pour lesquels il faut une personne du métier à plein temps.'}),
+    SEL('Un monteur-électricien CFC veut obtenir une autorisation d’installer limitée pour son entreprise. Combien d’années de pratique lui faut-il ?',['3 ans sous la surveillance d’une personne du métier','Aucune','10 ans'],{'Aucune':'il faut 3 ans de pratique sous la surveillance d’une personne du métier.','10 ans':'3 ans suffisent avec un CFC de monteur-électricien (5 ans pour une profession apparentée).'}),
+    SEL('Qui tranche en cas de litige sur la conformité d’une installation ?',['L’Inspection fédérale des installations à courant fort (ESTI)','L’exploitant du réseau','Le propriétaire'],{'L’exploitant du réseau':'en cas de litige, c’est l’Inspection qui décide.','Le propriétaire':'en cas de litige, c’est l’Inspection qui décide.'}),
+    SEL('Comment vérifier qu’une entreprise a une autorisation d’installer ?',['Dans le registre public de l’ESTI','En demandant au client','Ce n’est pas possible'],{'En demandant au client':'le registre des autorisations de l’Inspection est public.','Ce n’est pas possible':'le registre des autorisations de l’Inspection est public.'}),
+    SEL('Apprenti automaticien, à quelles conditions peux-tu faire des raccordements électriques ?',['Ton entreprise a l’autorisation correspondante et tu travailles sous surveillance','Jamais','Toujours, dès la 1re année'],{'Jamais':'c’est possible si l’entreprise a l’autorisation et que tu es surveillé.','Toujours, dès la 1re année':'il faut que l’entreprise ait l’autorisation et que tu sois surveillé.'})
+  ];
+  let bag=[], task0=null;
+  function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; }
+  function task(){ const Q=task0;
+    return {enonce:Q.q,hint:'Relis la fiche : champ d’application, autorisations, contrôles et périodicités. Le texte de l’OIBT est aussi sur fedlex.admin.ch (RS 734.27).',asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
+  const exo=makeExo({key:'oi',host:$('#oi-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
+  $('#oi-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('oi-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
 })();
 
 route();
