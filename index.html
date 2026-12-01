@@ -304,6 +304,29 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 #rc-idn .btn,#rc-var .btn{text-align:left}
 #rc-down{grid-template-columns:repeat(3,minmax(0,1fr))}
 #rc-gauge{padding:8px 12px}
+#mp-curve .btn{text-align:left}
+#mp-in,#mp-s,#mt-d1,#mt-d2,#mt-let,#mt-ik{width:100%;min-width:0;text-overflow:ellipsis}
+.mp-classes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.mp-sym{width:56px;height:56px;color:var(--accent)}
+.mp-sym svg{width:100%;height:100%;display:block}
+.mp-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted)}
+.mp-legend span{display:inline-flex;align-items:center;gap:6px}
+.mp-legend i{display:inline-block;width:18px;height:6px;border-radius:3px}
+.cu-icon{width:64px;height:64px}
+.cu-icon svg{width:100%;height:100%;display:block}
+.cu-cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px}
+.cu-case{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:8px;align-content:start}
+.cu-case p{margin:0}
+.cu-case .btn:disabled{opacity:.6;cursor:default}
+.cu-case .btn.cu-ok{opacity:1;border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.cu-case .btn.cu-ko{opacity:1;border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,transparent)}
+.mt-wires{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.mt-wire{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px}
+.mt-sw{display:grid;gap:4px}
+.mt-sw svg{width:120px;height:22px;display:block}
+.mt-sock svg{width:100%;max-width:240px;margin:auto;display:block}
+.mt-ipres .v{font-size:15px!important}
+#mp-state .v{white-space:normal;font-size:15px!important}
 #dc-net .btn,#dc-know .btn{text-align:left}
 #dc-mode,#dc-tab{width:100%;min-width:0;text-overflow:ellipsis}
 .dc-modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
@@ -373,7 +396,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <a class="sec" href="#ohm" data-sec="electro">Électrotechnique</a>
   <a class="sec" href="#logique" data-sec="commande">Commande électrique</a>
   <a class="sec" href="#distributeurs" data-sec="pneu">Pneumatique</a>
-  <a class="sec" href="#liaison-terre" data-sec="nibt">NIBT</a>
+  <a class="sec" href="#moyens-protection" data-sec="nibt">NIBT</a>
 </div>
 <div class="wrap themes" data-sec-tools="electro">
   <a class="theme" href="#ohm" data-theme="cc">Courant continu</a>
@@ -438,10 +461,13 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 </div>
 <div class="wrap themes" data-sec-tools="nibt">
   <!-- thème à venir, affiché dès sa première leçon : Cadre légal (avant Protection et matériel) -->
-  <a class="theme" href="#liaison-terre" data-theme="nprot">Protection et matériel</a>
+  <a class="theme" href="#moyens-protection" data-theme="nprot">Protection et matériel</a>
   <a class="theme" href="#ddr" data-theme="nddr">DDR et dimensionnement</a>
 </div>
 <div class="wrap toolrow" data-theme-tools="nprot">
+  <a class="tab" href="#moyens-protection"><svg viewBox="0 0 26 14"><path d="M13 1L22 4V8C22 11 18 13 13 13C8 13 4 11 4 8V4Z"/></svg>Moyens de protection</a>
+  <a class="tab" href="#coupure"><svg viewBox="0 0 26 14"><circle cx="13" cy="7" r="5.5"/><path d="M13 1.5V7"/></svg>Dispositifs de coupure</a>
+  <a class="tab" href="#materiel"><svg viewBox="0 0 26 14"><rect x="4" y="2" width="18" height="10" rx="2"/><path d="M9 5V9M13 5V9M17 5V9"/></svg>Choix du matériel</a>
   <a class="tab" href="#liaison-terre"><svg viewBox="0 0 26 14"><path d="M13 1V6M5 6H21M8.5 9.5H17.5M11.5 13H14.5"/></svg>Liaison à la terre</a>
 </div>
 <div class="wrap toolrow" data-theme-tools="nddr">
@@ -1315,6 +1341,287 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 </section>
 
 <!-- ============ NIBT ============ -->
+<section class="tool" data-tool="moyens-protection" hidden>
+  <div class="tool-head">
+    <h2>Moyens de protection</h2>
+    <p class="lead">Protéger les personnes contre les chocs électriques, et les canalisations contre les surintensités : classes de protection, fusibles et disjoncteurs.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Distinguer le contact direct et le contact indirect.</li>
+      <li>Expliquer les deux niveaux de protection : la protection principale et la protection en cas de défaut.</li>
+      <li>Distinguer surcharge et court-circuit, et associer un dispositif de protection adapté.</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>Le choc électrique</h3>
+  <p class="hint" style="color:var(--ink)">Un choc électrique, ce sont les effets ressentis et les atteintes au corps quand un courant le traverse après un contact avec une partie sous tension.</p>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Contact direct</h4><ul>
+      <li>On touche une partie active : borne, fil nu, barrette sous tension.</li>
+      <li>Le risque existe même sans défaut, en conditions normales.</li>
+      <li>Protection principale : les parties actives sont dans des enveloppes ou derrière des barrières, au moins hors de portée du doigt. Elles sont solides, durables et bien fixées.</li></ul>
+    </article>
+    <article class="ls-card"><h4>Contact indirect</h4><ul>
+      <li>On touche une masse métallique devenue dangereuse à cause d’un défaut d’isolement.</li>
+      <li>Protection en cas de défaut : elle dépend de la classe de protection du matériel, et vise la coupure automatique de l’alimentation.</li></ul>
+    </article>
+  </div>
+
+  <h3 class="ls-h"><span>2</span>Classes de protection</h3>
+  <div class="mp-classes">
+    <article class="ls-card"><div class="mp-sym" data-mp-sym="0"></div><h4>Classe 0</h4><p class="hint" style="color:var(--ink)">Pas de protection prévue en cas de défaut : les masses ne doivent pas être accessibles.</p></article>
+    <article class="ls-card"><div class="mp-sym" data-mp-sym="I"></div><h4>Classe I</h4><p class="hint" style="color:var(--ink)">Les masses sont raccordées au conducteur de protection PE de l’installation.</p></article>
+    <article class="ls-card"><div class="mp-sym" data-mp-sym="II"></div><h4>Classe II</h4><p class="hint" style="color:var(--ink)">Double isolation ou isolation renforcée. Aucun raccordement du PE n’est prévu.</p></article>
+    <article class="ls-card"><div class="mp-sym" data-mp-sym="III"></div><h4>Classe III</h4><p class="hint" style="color:var(--ink)">Très basse tension uniquement : au plus 50 V AC ou 120 V DC.</p></article>
+  </div>
+  <p class="hint">Ces classes décrivent la conception des matériels électriques.</p>
+
+  <h3 class="ls-h"><span>3</span>Surcharge et court-circuit</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Surcharge</h4><ul>
+      <li>Le courant dépasse le courant nominal, jusqu’à environ 3 fois, pendant longtemps.</li>
+      <li>Les conducteurs chauffent : risque d’incendie.</li>
+      <li>Protection thermique : elle agit avec un retard, d’autant plus court que la surcharge est grande.</li></ul>
+    </article>
+    <article class="ls-card"><h4>Court-circuit</h4><ul>
+      <li>Liaison d’impédance presque nulle entre deux conducteurs actifs ou plus.</li>
+      <li>Le courant est très élevé.</li>
+      <li>Protection magnétique : elle coupe instantanément.</li></ul>
+    </article>
+    <article class="ls-card"><h4>Règles</h4><ul>
+      <li>Tous les conducteurs polaires sont protégés contre les surintensités.</li>
+      <li>Le neutre ne doit pas être coupé avant les phases, ni reconnecté après elles.</li>
+      <li>Le PE n’a jamais de dispositif de protection ni de coupure.</li>
+      <li>Déclenchement : L1-L2-L3-N-PE. Enclenchement : PE-N-L1-L2-L3.</li></ul>
+    </article>
+  </div>
+
+  <h3 class="ls-h"><span>4</span>Les dispositifs de protection</h3>
+  <dl class="ls-voc">
+    <div><dt>Fusibles DI, DII, DIII (Diazed)</dt><dd>Cartouche remplaçable aussi par une personne ordinaire. Pièce de calibrage obligatoire dès 6 A.</dd></div>
+    <div><dt>Fusibles HPC</dt><dd>Pour les forts courants. Remplacement par une personne avertie. Le courant assigné maximal admis doit être indiqué.</dd></div>
+    <div><dt>Fusibles miniatures</dt><dd>Seulement dans les circuits de commande : fusibles cylindriques, opaques, remplis de sable.</dd></div>
+    <div><dt>Disjoncteur de canalisation</dt><dd>Déclencheur thermique (surcharges) et magnétique (courts-circuits). Courbes B, C et D. Le pouvoir de coupure est le plus grand courant de court-circuit qu’il peut interrompre.</dd></div>
+  </dl>
+
+  <h3 class="ls-h"><span>5</span>Courbes de déclenchement B, C et D</h3>
+  <div class="tool-grid">
+    <div class="panel">
+      <h3 class="ph">Disjoncteur</h3>
+      <div class="seg" id="mp-curve" role="group" aria-label="Courbe">
+        <button class="btn" type="button" data-v="B">B<span class="lg-sub"> · 3 à 5 In</span></button>
+        <button class="btn" type="button" data-v="C">C<span class="lg-sub"> · 5 à 10 In</span></button>
+        <button class="btn" type="button" data-v="D">D<span class="lg-sub"> · 10 à 20 In</span></button>
+      </div>
+      <label class="field"><span class="flabel">Courant nominal I<sub>n</sub></span><span class="finput"><select id="mp-in"></select></span></label>
+      <label class="field"><span class="flabel">Courant dans le circuit</span><span class="finput"><input id="mp-i" inputmode="decimal"><span class="unit">A</span></span></label>
+      <div class="row" id="mp-quick">
+        <button class="btn" type="button" data-k="1.1">1,1 In</button>
+        <button class="btn" type="button" data-k="1.5">1,5 In</button>
+        <button class="btn" type="button" data-k="6">6 In · démarrage</button>
+        <button class="btn" type="button" data-k="25">25 In</button>
+      </div>
+      <label class="check"><input type="checkbox" id="mp-sc"> Vérifier un câble PVC en court-circuit</label>
+      <label class="field" id="mp-scw" hidden><span class="flabel">Section du câble</span><span class="finput"><select id="mp-s"></select></span></label>
+      <p class="hint" id="mp-desc"></p>
+    </div>
+    <div class="out">
+      <figure class="schema" id="mp-svg"></figure>
+      <div class="mp-legend"><span><i style="background:var(--accent);opacity:.5"></i>zone de déclenchement</span><span><i style="background:var(--amp)"></i>courant choisi</span><span><i style="background:var(--bad)"></i>temps admissible du câble</span></div>
+      <div class="summary" id="mp-state"></div>
+      <p class="ls-why" id="mp-why"></p>
+      <p class="hint">Allure simplifiée selon la norme des disjoncteurs (EN 60898) : 1,13 I<sub>n</sub> ne déclenche pas en 1 h, 1,45 I<sub>n</sub> déclenche en moins d’1 h, 2,55 I<sub>n</sub> entre 1 et 60 s. Les temps réels sont dans les courbes du fabricant.</p>
+    </div>
+  </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Contact direct : partie active ; contact indirect : masse en défaut.</li>
+      <li>Classe I : PE ; classe II : double isolation ; classe III : très basse tension.</li>
+      <li>Surcharge : protection thermique, avec retard. Court-circuit : protection magnétique, instantanée.</li>
+      <li>Courbe B : circuits résistifs ; C : prises et éclairage ; D : moteurs.</li>
+      <li>I<sub>b</sub> ≤ I<sub>n</sub> ≤ I<sub>z</sub>, et le court-circuit doit être coupé avant que le câble ne soit endommagé : t ≤ (k · S / I)².</li>
+      <li>Temps de coupure maximal en TN pour un circuit terminal (jusqu’à 63 A avec prises) : 0,4 s.</li>
+    </ul>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Où le chercher dans ta NIBT 2025</h3>
+    <ul class="ls-refs">
+      <li><span class="ls-art">4.1</span><span>Protection contre les chocs électriques ; tableau 1 de 4.1.0 : temps de coupure maximal</span></li>
+      <li><span class="ls-art">4.3.1</span><span>Conducteurs à protéger, protection du neutre</span></li>
+      <li><span class="ls-art">4.3.2</span><span>Tableau 1 : dispositifs de protection admis (fusibles, disjoncteurs)</span></li>
+      <li><span class="ls-art">4.3.3</span><span>Protection contre les surcharges, cas où on peut y renoncer</span></li>
+      <li><span class="ls-art">4.3.4</span><span>Protection contre les courts-circuits, temps de coupure t = (k · S / I)²</span></li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions, avec un indice et l’article de la NIBT où chercher.</p></div>
+    <button class="btn primary" type="button" id="mp-go">Commencer le quiz</button>
+  </div>
+  <div id="mp-quiz"></div>
+</section>
+
+<section class="tool" data-tool="coupure" hidden>
+  <div class="tool-head">
+    <h2>Dispositifs de coupure</h2>
+    <p class="lead">Dans une installation ou une machine, il ne suffit pas de pouvoir couper : il faut savoir pourquoi on coupe. Intervenir en sécurité, supprimer un danger ou faire fonctionner l’installation ne demandent pas les mêmes appareils.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Définir la coupure fonctionnelle, la coupure pour entretien mécanique et la coupure d’urgence.</li>
+      <li>Choisir un dispositif adapté à la fonction demandée.</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>Trois coupures, trois buts</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><div class="cu-icon" data-cu-icon="fonc"></div><h4>Coupure fonctionnelle</h4>
+      <div class="k">Sert à</div><ul><li>Mettre en service ou hors service dans le fonctionnement normal. Tout récepteur doit pouvoir être coupé.</li></ul>
+      <div class="k">Appareils admis</div><ul><li>Interrupteurs.</li><li>Prises jusqu’à 16 A.</li><li>Dispositifs de coupure à semi-conducteurs.</li><li>Disjoncteurs tri- ou tétrapolaires.</li></ul>
+      <div class="k">Exigences</div><ul><li>Accessible, loin des matières combustibles, si possible là où l’on voit l’appareil commandé.</li><li>Pas d’interrupteur unipolaire dans le seul neutre.</li><li>Commande à distance ou état invisible : position de couplage indiquée ou signalisation (voyant), avec une étiquette.</li></ul>
+    </article>
+    <article class="ls-card"><div class="cu-icon" data-cu-icon="ent"></div><h4>Coupure pour entretien mécanique</h4>
+      <div class="k">Sert à</div><ul><li>Mettre hors service pour éviter des dangers non électriques pendant l’entretien : mouvement, mise en route intempestive, partie chaude ou en rotation.</li></ul>
+      <div class="k">Appareils admis</div><ul><li>Interrupteur d’entretien (rotatif sous certaines conditions), cadenassable.</li><li>Prises cadenassables jusqu’à 16 A.</li></ul>
+      <div class="k">Exigences</div><ul><li>Dans le circuit principal, près du lieu d’intervention ; sinon cadenassable.</li><li>Couleur noire ou grise.</li><li>Personne ne doit pouvoir remettre en service par erreur.</li></ul>
+    </article>
+    <article class="ls-card"><div class="cu-icon" data-cu-icon="urg"></div><h4>Coupure d’urgence</h4>
+      <div class="k">Sert à</div><ul><li>Supprimer ou réduire un danger au plus vite. L’arrêt d’urgence d’une machine en est la forme la plus connue.</li></ul>
+      <div class="k">Appareils admis</div><ul><li>Organe de commande rouge sur fond jaune, qui se verrouille en position de coupure.</li></ul>
+      <div class="k">Exigences</div><ul><li>À côté de chaque poste de commande dangereux, prioritaire sur toutes les autres fonctions.</li><li>Jamais à clé, ne pas le confondre avec l’interrupteur d’entretien.</li><li>Reste verrouillé ; le déverrouillage ne remet pas la machine en marche.</li><li>Ne remplace ni les coupe-surintensités, ni le relais thermique, ni le DDR.</li></ul>
+    </article>
+  </div>
+
+  <h3 class="ls-h"><span>2</span>Quelle coupure ?</h3>
+  <p class="hint">Pour chaque situation, choisis la coupure qui convient. L’explication s’affiche tout de suite.</p>
+  <p class="hint" id="cu-score" style="color:var(--ink);font-weight:600"></p>
+  <div class="cu-cases" id="cu-cases"></div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>On coupe pour faire fonctionner (fonctionnelle), pour intervenir en sécurité (entretien) ou pour supprimer un danger (urgence).</li>
+      <li>Entretien : noir ou gris, près du lieu d’intervention, sinon cadenassable.</li>
+      <li>Urgence : rouge sur fond jaune, verrouillable, prioritaire, jamais à clé, pas de redémarrage au déverrouillage.</li>
+      <li>Une prise jusqu’à 16 A peut servir de coupure fonctionnelle, jamais de coupure d’urgence.</li>
+    </ul>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Où le chercher dans ta NIBT 2025</h3>
+    <ul class="ls-refs">
+      <li><span class="ls-art">4.6.3</span><span>Coupure fonctionnelle</span></li>
+      <li><span class="ls-art">4.6.4</span><span>Coupure pour entretien mécanique</span></li>
+      <li><span class="ls-art">4.6.5</span><span>Coupure d’urgence et arrêt d’urgence</span></li>
+      <li><span class="ls-art">5.1.4</span><span>Signalisation quand l’appareil commandé n’est pas visible</span></li>
+      <li><span class="ls-art">5.3.7</span><span>Dispositifs de sectionnement et de coupure : emplacement de l’interrupteur d’entretien</span></li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions, avec un indice et l’article de la NIBT où chercher.</p></div>
+    <button class="btn primary" type="button" id="cu-go">Commencer le quiz</button>
+  </div>
+  <div id="cu-quiz"></div>
+</section>
+
+<section class="tool" data-tool="materiel" hidden>
+  <div class="tool-head">
+    <h2>Choix du matériel</h2>
+    <p class="lead">Un matériel ne se choisit pas seulement d’après sa fonction : il faut aussi tenir compte des conditions d’utilisation, de l’environnement et des exigences de sécurité.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Expliquer pourquoi la fonction seule ne suffit pas pour choisir un matériel.</li>
+      <li>Identifier les critères liés à l’accessibilité et à l’exploitation.</li>
+      <li>Appliquer les règles de repérage des conducteurs.</li>
+      <li>Lire les codes IP et IK.</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>Accessibilité</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Facilement accessible</h4><ul>
+      <li>Le matériel doit pouvoir être manœuvré, vérifié, entretenu et réglé sans difficulté.</li>
+      <li>Son montage dans une enveloppe ne doit pas gêner sa manœuvre.</li>
+      <li>Dans un ensemble d’appareillage, les coupe-surintensités se montent en principe entre 0,4 m et 2,0 m.</li></ul>
+    </article>
+    <article class="ls-card"><h4>Identifiable</h4><ul>
+      <li>Les câbles et canalisations sont disposés ou marqués de façon à être reconnus lors des essais, de l’entretien ou des modifications.</li></ul>
+    </article>
+  </div>
+
+  <h3 class="ls-h"><span>2</span>Repérage des conducteurs</h3>
+  <div class="mt-wires" id="mt-wires"></div>
+  <ul class="ls-list" style="margin-top:4px">
+    <li>Le vert-jaune est réservé au conducteur de protection.</li>
+    <li>Les conducteurs numérotés ne doivent pas servir de conducteur de protection.</li>
+    <li>Monoconducteurs de plus de 25 mm² : un marquage aux extrémités suffit.</li>
+  </ul>
+
+  <h3 class="ls-h"><span>3</span>Prises et dispositifs conjoncteurs</h3>
+  <div class="tool-grid">
+    <div class="panel mt-sock" id="mt-socket"></div>
+    <div class="ls-cards">
+      <article class="ls-card"><h4>Règles</h4><ul>
+        <li>Non réversibles et aussi simples que possible à utiliser.</li>
+        <li>Prise triphasée vue de face : L1, L2, L3 dans le sens des aiguilles d’une montre. Un ordre faux inverse le sens de rotation des moteurs.</li>
+        <li>Jamais comme coupure d’urgence.</li>
+        <li>Les prises ne sont pas faites pour être chargées en permanence à leur courant assigné : on raccorde de façon fixe les radiateurs et chauffe-eau.</li></ul>
+      </article>
+      <article class="ls-card"><h4>À savoir</h4><ul>
+        <li>Prises T12 : plus mises sur le marché depuis le 1<sup>er</sup> janvier 2017 ; on ne peut plus les réinstaller, seulement remplacer une plaque ou un cadre défectueux.</li>
+        <li>Prises au format étranger : seulement avec une prise suisse à proximité immédiate.</li>
+        <li>Le système suisse a été complété par un degré de protection IP55 pour les milieux humides domestiques.</li></ul>
+      </article>
+    </div>
+  </div>
+
+  <h3 class="ls-h"><span>4</span>Influences externes : codes IP et IK</h3>
+  <div class="tool-grid">
+    <div class="panel">
+      <label class="field"><span class="flabel">1<sup>er</sup> chiffre IP · corps solides</span><span class="finput"><select id="mt-d1"></select></span></label>
+      <label class="field"><span class="flabel">2<sup>e</sup> chiffre IP · eau</span><span class="finput"><select id="mt-d2"></select></span></label>
+      <label class="field"><span class="flabel">Lettre additionnelle · protection des personnes</span><span class="finput"><select id="mt-let"></select></span></label>
+      <label class="field"><span class="flabel">Code IK · résistance aux chocs</span><span class="finput"><select id="mt-ik"></select></span></label>
+    </div>
+    <div class="out">
+      <div class="summary mt-ipres" id="mt-ip"></div>
+      <p class="ls-why" id="mt-ipnote"></p>
+      <p class="hint">Les matériels à usage domestique ont en général au moins IK02 (0,2 J). Les degrés minimaux selon le type de local sont dans ta NIBT.</p>
+    </div>
+  </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Fonction, environnement, exploitation et sécurité décident ensemble du choix du matériel.</li>
+      <li>N bleu, PE vert-jaune sur toute la longueur ; phases brun, noir, gris ou numérotées.</li>
+      <li>IP : 1<sup>er</sup> chiffre solides, 2<sup>e</sup> chiffre eau. IK : énergie de choc.</li>
+      <li>Local sec : IP20 ; station de lavage : IP65.</li>
+      <li>Prise triphasée vue de face : sens horaire. Jamais de prise comme coupure d’urgence.</li>
+    </ul>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Où le chercher dans ta NIBT 2025</h3>
+    <ul class="ls-refs">
+      <li><span class="ls-art">5.1.1</span><span>Exigences générales ; 5.1.1.2 : prises et dispositifs conjoncteurs</span></li>
+      <li><span class="ls-art">5.1.2</span><span>Conditions de service et influences externes, codes IP ; 5.1.2.2 : charge des prises</span></li>
+      <li><span class="ls-art">5.1.3.1</span><span>Accessibilité</span></li>
+      <li><span class="ls-art">5.1.4.3</span><span>Couleurs du neutre et du conducteur de protection</span></li>
+      <li><span class="ls-art">5.1.4.5</span><span>Marquage aux extrémités des monoconducteurs de plus de 25 mm²</span></li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions, avec un indice et l’article de la NIBT où chercher.</p></div>
+    <button class="btn primary" type="button" id="mt-go">Commencer le quiz</button>
+  </div>
+  <div id="mt-quiz"></div>
+</section>
+
 <section class="tool" data-tool="liaison-terre" hidden>
   <div class="tool-head">
     <h2>Systèmes de liaison à la terre</h2>
@@ -1923,7 +2230,7 @@ const THEMES={
   pcomp:['distributeurs'],
   epneu:['electrodistributeur'],
   // NIBT (thème à venir : cadre légal)
-  nprot:['liaison-terre'],
+  nprot:['moyens-protection','coupure','materiel','liaison-terre'],
   nddr:['ddr','dimensionnement']
 };
 const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nprot','nddr']};
@@ -1936,7 +2243,7 @@ const MODS={
   etoile:['tri','E','Triphasé : étoile et triangle','Génération des trois phases, relations entre tensions et courants, puissance d’une charge couplée en étoile ou en triangle.'],
   transformateur:['tri','F','Transformateur','Rapport de transformation, tensions et courants, charge du transformateur et influence de la fréquence sur la taille du noyau.']
 };
-const ALIAS={ac:'periodique',tri:'etoile',pneumatique:'distributeurs',nibt:'liaison-terre'};
+const ALIAS={ac:'periodique',tri:'etoile',pneumatique:'distributeurs',nibt:'moyens-protection'};
 const SECTIONS={
   electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:themeTools('electro')},
   commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:themeTools('commande')},
@@ -6518,6 +6825,246 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   }
   const exo=makeExo({key:'dc',host:$('#dc-quiz'),randomize,mask,task,onToggle:on=>{ if(!on) task0=null; }});
   $('#dc-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('dc-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
+})();
+
+/* =====================================================================
+   NIBT · PROTECTION ET MATÉRIEL : MOYENS DE PROTECTION (fiche de cours)
+   ===================================================================== */
+(function(){
+  const fr=(x,d=2)=>String(Number(Number(x).toFixed(d))).replace('.',',');
+  const stat=(k,v,acc)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:16px${acc?';color:var(--accent)':''}">${v}</div></div>`;
+  const pill=(cls,t)=>`<span class="pill ${cls}">${t}</span>`;
+  const MAG={B:[3,5],C:[5,10],D:[10,20]};
+  const USE={B:'circuits résistifs (radiateur, chauffe-eau)',C:'prises et éclairage',D:'moteurs et transformateurs, gros courants d’enclenchement'};
+  const INS=[6,8,10,13,16,20,25,32,40,50,63];
+  const SEC=[1.5,2.5,4,6,10,16,25,35];
+  // allure simplifiée (EN 60898) : 1,13 In ne déclenche pas en 1 h, 1,45 In déclenche en moins d’1 h, 2,55 In entre 1 s et 60 s
+  const tMax=m=>m<1.45?Infinity:m<2.55?3600*Math.pow(1.45/m,7.25):60*Math.pow(2.55/m,2);
+  const tMin=m=>m<=1.13?Infinity:m<2.55?3600*Math.pow(1.13/m,10.06):Math.pow(2.55/m,2);
+  const st={curve:'C',In:16,I:24,sc:false,S:2.5};
+
+  /* ---------- symboles des classes de protection ---------- */
+  const SYM={
+    I:`<circle cx="30" cy="30" r="22" fill="none" stroke="currentColor" stroke-width="3"/><path d="M30 14V30M18 30H42M22 37H38M26 44H34" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+    II:`<rect x="8" y="8" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3"/><rect x="19" y="19" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3"/>`,
+    III:`<path d="M30 6L54 30L30 54L6 30Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M22 22V38M30 22V38M38 22V38M19 22H41M19 38H41" stroke="currentColor" stroke-width="2.6" fill="none"/>`,
+    0:`<circle cx="30" cy="30" r="22" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><text x="30" y="36" text-anchor="middle" style="fill:currentColor;font-size:18px;font-family:var(--f-mono)">—</text>`
+  };
+  $$('[data-mp-sym]').forEach(el=>{ el.innerHTML=`<svg viewBox="0 0 60 60" role="img" aria-label="Symbole de la classe ${el.dataset.mpSym}">${SYM[el.dataset.mpSym]}</svg>`; });
+
+  /* ---------- courbes de déclenchement ---------- */
+  const W=640, H=330, x0=62, x1=620, y0=18, y1=286, M1=1, M2=50, T1=0.005, T2=10000;
+  const X=m=>x0+(Math.log10(m)-Math.log10(M1))/(Math.log10(M2)-Math.log10(M1))*(x1-x0);
+  const Y=t=>y0+(Math.log10(T2)-Math.log10(Math.min(T2,Math.max(T1,t))))/(Math.log10(T2)-Math.log10(T1))*(y1-y0);
+  const f1=v=>Math.round(v*10)/10;
+  function chart(r){
+    const [klo,khi]=MAG[st.curve];
+    let s='';
+    [0.01,0.1,1,10,100,1000,3600].forEach(t=>{ s+=`<line x1="${x0}" y1="${f1(Y(t))}" x2="${x1}" y2="${f1(Y(t))}" class="grid"/>`+S.t(x0-6,f1(Y(t))+4,t===3600?'1 h':String(t).replace('.',',')+' s','tm','end'); });
+    [1,1.13,1.45,2,3,5,10,20,50].forEach(m=>{ s+=`<line x1="${f1(X(m))}" y1="${y0}" x2="${f1(X(m))}" y2="${y1}" class="grid"/>`+(m===1.13||m===1.45?'':S.t(f1(X(m)),y1+16,String(m),'tm')); });
+    s+=S.t((x0+x1)/2,y1+34,'courant en multiples de In','tm');
+    // zone de déclenchement
+    const up=[], lo=[];
+    for(let m=1.13;m<=khi+1e-9;m*=1.02){ up.push([X(m),Y(Math.min(T2,tMax(m)))]); }
+    up.push([X(khi),Y(0.1)],[X(M2),Y(0.1)]);
+    lo.push([X(M2),Y(T1)],[X(klo),Y(T1)]);
+    for(let m=klo;m>=1.13;m/=1.02){ lo.push([X(m),Y(Math.min(T2,tMin(m)))]); }
+    lo.push([X(1.13),Y(T2)]);
+    s+=`<polygon points="${up.concat(lo).map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="var(--accent)" fill-opacity=".22" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>`;
+    // courant choisi et temps admissible du câble
+    if(r.m>=M1&&r.m<=M2) s+=`<line x1="${f1(X(r.m))}" y1="${y0}" x2="${f1(X(r.m))}" y2="${y1}" stroke="var(--amp)" stroke-width="2.4" stroke-dasharray="6 4"/>`;
+    if(st.sc&&isFinite(r.tadm)) s+=`<line x1="${x0}" y1="${f1(Y(r.tadm))}" x2="${x1}" y2="${f1(Y(r.tadm))}" stroke="var(--bad)" stroke-width="2.2" stroke-dasharray="3 3"/>`;
+    s+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="none" stroke="var(--line)"/>`;
+    return S.wrap(W,H+20,s,'Courbe de déclenchement du disjoncteur, allure simplifiée');
+  }
+  function evaluate(){
+    const [klo,khi]=MAG[st.curve], m=st.I/st.In, r={m,zone:'',t:'',tadm:NaN,ok:null};
+    if(m<=1.13){ r.zone='pas de déclenchement'; r.t='—'; }
+    else if(m<1.45){ r.zone='surcharge faible'; r.t='peut déclencher après plus d’une heure'; }
+    else if(m<klo){ r.zone='surcharge : déclencheur thermique'; r.t=`≈ ${fr(tMin(m),tMin(m)<1?2:0)} s à ${fr(tMax(m),tMax(m)<10?1:0)} s`; }
+    else if(m<khi){ r.zone='zone magnétique incertaine'; r.t=`instantané (< 0,1 s) ou thermique jusqu’à ≈ ${fr(tMax(m),1)} s`; }
+    else { r.zone='court-circuit : déclencheur magnétique'; r.t='instantané, < 0,1 s'; }
+    if(st.sc){ r.tadm=Math.pow(115*st.S/st.I,2); const worst=m>=khi?0.1:m>1.13?tMax(m):Infinity; r.ok=worst<=r.tadm; }
+    return r;
+  }
+  function render(){
+    $$('#mp-curve .btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.curve)));
+    $('#mp-in').value=String(st.In); $('#mp-s').value=String(st.S); $('#mp-scw').hidden=!st.sc;
+    const r=evaluate();
+    $('#mp-svg').innerHTML=chart(r);
+    let out=stat('Rapport I / I<sub>n</sub>',fr(r.m,2))+stat('Zone',r.zone)+stat('Temps de déclenchement',r.t);
+    if(st.sc) out+=stat('Temps admissible du câble',fr(r.tadm,r.tadm<1?3:1)+' s')+stat('Protection contre les courts-circuits',r.ok?pill('sat','assurée'):pill('bad','pas garantie'));
+    $('#mp-state').innerHTML=out;
+    const [klo,khi]=MAG[st.curve];
+    $('#mp-why').innerHTML=`Courbe ${st.curve} (${USE[st.curve]}) : le déclencheur magnétique agit entre ${klo} et ${khi} × I<sub>n</sub>, soit entre ${klo*st.In} A et ${khi*st.In} A pour ${st.In} A.`+(st.sc?` Le câble de ${fr(st.S,1)} mm² (PVC, k = 115) supporte ${fr(st.I,0)} A pendant t = (k · S / I)² = (115 · ${fr(st.S,1)} / ${fr(st.I,0)})² = ${fr(r.tadm,r.tadm<1?3:1)} s. `+(r.ok?'Le disjoncteur coupe avant : c’est bon.':'Le disjoncteur risque de couper trop tard : il faut une autre courbe, un calibre plus petit ou une section plus grande.'):'');
+    $('#mp-desc').textContent=`Disjoncteur ${st.curve}${st.In}. Courant : ${fr(st.I,1)} A.`;
+  }
+  $('#mp-curve').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b) return; st.curve=b.dataset.v; render();});
+  $('#mp-in').innerHTML=INS.map(v=>`<option value="${v}">${v} A</option>`).join('');
+  $('#mp-s').innerHTML=SEC.map(v=>`<option value="${v}">${fr(v,1)} mm²</option>`).join('');
+  $('#mp-in').addEventListener('change',e=>{ st.In=+e.target.value; render(); });
+  $('#mp-s').addEventListener('change',e=>{ st.S=+e.target.value; render(); });
+  $('#mp-i').addEventListener('input',e=>{ const v=parseFloat(String(e.target.value).replace(',','.')); if(v>0){ st.I=v; render(); } });
+  $('#mp-sc').addEventListener('change',e=>{ st.sc=e.target.checked; render(); });
+  $('#mp-quick').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(!b) return; st.I=+b.dataset.k*st.In; $('#mp-i').value=fr(st.I,1); render(); });
+  $('#mp-i').value=fr(st.I,1);
+  render();
+
+  /* ---------- quiz ---------- */
+  const SEL=(q,sel,ref,why)=>({q,sel,ref,why:why||{}});
+  const QS=[
+    SEL('Un apprenti touche une borne sous tension dans une boîte de dérivation ouverte. De quel contact s’agit-il ?',['Un contact direct','Un contact indirect','Un court-circuit'],null,{'Un contact indirect':'le contact indirect concerne une masse devenue dangereuse à cause d’un défaut.','Un court-circuit':'un court-circuit est une liaison entre conducteurs actifs, pas un contact avec une personne.'}),
+    SEL('La carcasse métallique d’une machine est sous tension à cause d’un défaut d’isolement. Une personne la touche. De quel contact s’agit-il ?',['Un contact indirect','Un contact direct','Une surcharge'],null,{'Un contact direct':'le contact direct concerne une partie active, en conditions normales.','Une surcharge':'une surcharge est un courant trop grand dans un circuit, pas un contact.'}),
+    SEL('Un appareil porte un carré dans un carré. Quelle est sa classe de protection ?',['Classe II : double isolation','Classe I : raccordement au PE','Classe III : très basse tension'],null,{'Classe I : raccordement au PE':'le symbole de la classe I est le symbole de terre dans un cercle.','Classe III : très basse tension':'le symbole de la classe III est un III dans un losange.'}),
+    SEL('Peut-on raccorder un conducteur de protection à un appareil de classe II ?',['Non, la classe II ne prévoit aucun raccordement du PE','Oui, c’est obligatoire','Oui, si l’appareil est métallique'],null,{'Oui, c’est obligatoire':'c’est la classe I qui se raccorde au PE.','Oui, si l’appareil est métallique':'la classe II protège par double isolation ou isolation renforcée, sans PE.'}),
+    SEL('Quelle protection réagit à une surcharge ?',['Le déclencheur thermique, avec un retard','Le déclencheur magnétique, instantanément','Le DDR'],'4.3',{'Le déclencheur magnétique, instantanément':'le magnétique réagit aux courts-circuits.','Le DDR':'le DDR réagit à un courant différentiel, pas à une surcharge.'}),
+    SEL('Dans quel ordre les conducteurs doivent-ils se déconnecter ?',['L1-L2-L3-N-PE','PE-N-L1-L2-L3','N-L1-L2-L3-PE'],null,{'PE-N-L1-L2-L3':'c’est l’ordre d’enclenchement.','N-L1-L2-L3-PE':'le neutre ne doit pas être interrompu avant les phases.'}),
+    SEL('Peut-on placer un fusible dans le conducteur de protection PE ?',['Non, jamais','Oui, s’il est de même calibre que la phase','Oui, en TN-S'],'5.4.3.3',{'Oui, s’il est de même calibre que la phase':'le PE ne doit jamais être interrompu par un dispositif de protection.','Oui, en TN-S':'le PE ne doit jamais être interrompu, quel que soit le système.'}),
+    SEL('Quel disjoncteur choisis-tu pour un moteur avec un fort courant de démarrage ?',['Courbe D','Courbe B','Courbe C'],null,{'Courbe B':'la courbe B déclenche magnétiquement dès 3 à 5 In : le démarrage la ferait déclencher.','Courbe C':'la courbe C peut déclencher au démarrage (5 à 10 In). Essaie dans le graphique avec 6 In.'}),
+    {q:'Jusqu’à quel courant un disjoncteur de 16 A ne doit-il jamais déclencher (pendant 1 h) ?',num:{v:1.13*16,unit:'A',tol:0.01,errs:[[1.45*16,'1,45 In est le courant pour lequel il doit déclencher en moins d’1 h. La limite de non-déclenchement est 1,13 In.'],[16,'il ne déclenche pas non plus un peu au-dessus de In : jusqu’à 1,13 In.']]},ref:null},
+    {q:'À partir de quel courant un disjoncteur D 10 A doit-il déclencher par son déclencheur magnétique ?',num:{v:100,unit:'A',tol:0.01,errs:[[200,'20 In est la limite haute ; il doit déclencher magnétiquement au plus tard à 20 In, mais la zone commence à 10 In.'],[50,'5 In est la limite de la courbe B ou le début de la courbe C.']]},ref:null},
+    {q:'Un câble PVC (k = 115) de 6 mm² doit supporter un courant de court-circuit de 800 A. En combien de temps au plus faut-il couper ? (t = (k · S / I)²)',num:{v:Math.pow(115*6/800,2),unit:'s',tol:0.02,errs:[[115*6/800,'n’oublie pas le carré : t = (k · S / I)².']]},ref:'4.3.4'},
+    SEL('Quel est le temps de coupure maximal pour un circuit terminal jusqu’à 63 A avec prises, en TN ?',['0,4 s','5 s','0,04 s'],'4.1.0, tableau 1',{'5 s':'5 s est bien trop long pour un circuit de prises.','0,04 s':'0,04 s est le temps d’un DDR général à 5 IΔn.'})
+  ];
+  let bag=[], task0=null;
+  function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; }
+  function task(){
+    const Q=task0, hint=(Q.ref?`Cherche dans ta NIBT 2025, art. ${Q.ref}. `:'Relis la fiche. ')+'Le graphique de la partie 5 peut t’aider.';
+    if(Q.num) return {enonce:Q.q,hint,asks:[{short:'Réponse',label:'ta réponse',unit:Q.num.unit,v:Q.num.v,tol:Q.num.tol,errs:Q.num.errs}]};
+    return {enonce:Q.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]};
+  }
+  const exo=makeExo({key:'mp',host:$('#mp-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
+  $('#mp-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('mp-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
+})();
+
+/* =====================================================================
+   NIBT · PROTECTION ET MATÉRIEL : DISPOSITIFS DE COUPURE (fiche de cours)
+   ===================================================================== */
+(function(){
+  /* ---------- pictogrammes des trois coupures ---------- */
+  const ICON={
+    fonc:`<rect x="14" y="10" width="52" height="60" rx="6" fill="var(--surface-2)" stroke="var(--wire)" stroke-width="2.4"/><rect x="28" y="22" width="24" height="36" rx="4" fill="var(--surface)" stroke="var(--wire)" stroke-width="2.2"/><path d="M30 40L50 30" stroke="var(--wire)" stroke-width="2.4"/><text x="40" y="20" text-anchor="middle" class="tm" style="font-size:9px">I / 0</text>`,
+    ent:`<rect x="10" y="10" width="60" height="60" rx="6" fill="#3a3f45" stroke="var(--wire)" stroke-width="2.2"/><circle cx="40" cy="40" r="18" fill="#22262b" stroke="#9aa3ad" stroke-width="2"/><rect x="36" y="18" width="8" height="44" rx="3" fill="#15181c" stroke="#9aa3ad" stroke-width="1.6"/><path d="M58 50 h12 v14 h-12 z" fill="none" stroke="var(--accent)" stroke-width="2.2"/><path d="M60 50 v-5 a4 4 0 0 1 8 0 v5" fill="none" stroke="var(--accent)" stroke-width="2.2"/>`,
+    urg:`<rect x="8" y="8" width="64" height="64" rx="8" fill="#f2c200" stroke="#a98700" stroke-width="2"/><circle cx="40" cy="40" r="20" fill="#d62828" stroke="#8f1515" stroke-width="2.4"/><circle cx="40" cy="40" r="11" fill="#e85151" opacity=".75"/>`
+  };
+  $$('[data-cu-icon]').forEach(el=>{ el.innerHTML=`<svg viewBox="0 0 80 80" role="img" aria-label="Pictogramme">${ICON[el.dataset.cuIcon]}</svg>`; });
+
+  /* ---------- quelle coupure ? ---------- */
+  const NAME={fonc:'Coupure fonctionnelle',ent:'Coupure pour entretien mécanique',urg:'Coupure d’urgence'};
+  const CASES=[
+    ['Allumer et éteindre l’éclairage d’un atelier.','fonc','C’est le fonctionnement normal : un interrupteur fonctionnel suffit.'],
+    ['Changer la courroie d’un convoyeur. Le moteur ne doit pas redémarrer pendant l’intervention.','ent','Le danger est mécanique (mouvement) : il faut un interrupteur d’entretien, près du lieu d’intervention ou cadenassable.'],
+    ['Un opérateur a la main coincée dans une presse : il faut tout arrêter immédiatement.','urg','Danger imprévu : arrêt d’urgence rouge sur fond jaune, prioritaire, d’une seule action.'],
+    ['Arrêter une pompe depuis une salle de commande, sans la voir.','fonc','C’est une commande normale, mais l’état de la pompe n’est pas visible : interrupteur fonctionnel avec position de couplage ou signalisation (voyant).'],
+    ['Nettoyer les lames d’un broyeur. L’interrupteur est à plusieurs mètres, hors de vue.','ent','Coupure pour entretien mécanique ; comme on ne la voit pas depuis le lieu d’intervention, elle doit être cadenassable.'],
+    ['Un convoyeur entraîne le vêtement d’un opérateur.','urg','Danger imprévisible pour une personne : coupure d’urgence.'],
+    ['Débrancher le soir la fiche 16 A d’une machine pour la mettre hors service.','fonc','Une prise jusqu’à 16 A est admise pour la coupure fonctionnelle.'],
+    ['Remplacer un élément chauffant dans un four industriel.','ent','Danger non électrique (partie chaude) pendant l’entretien : coupure pour entretien mécanique.'],
+    ['Mettre en marche un ventilateur de toiture depuis un local technique.','fonc','Coupure fonctionnelle commandée à distance : il faut une signalisation de l’état du ventilateur.'],
+    ['De la fumée sort d’une armoire de commande : couper la machine au plus vite.','urg','Supprimer un danger au plus vite : coupure d’urgence.']
+  ];
+  const ans={};
+  function cases(){
+    let ok=0, done=0;
+    $('#cu-cases').innerHTML=CASES.map(([t,a,why],i)=>{
+      const g=ans[i]; if(g){ done++; if(g===a) ok++; }
+      const btn=k=>`<button class="btn${g===k?(k===a?' cu-ok':' cu-ko'):''}" type="button" data-i="${i}" data-k="${k}"${g?' disabled':''}>${k==='fonc'?'Fonctionnelle':k==='ent'?'Entretien':'Urgence'}</button>`;
+      return `<article class="cu-case"><p>${t}</p><div class="row">${btn('fonc')}${btn('ent')}${btn('urg')}</div>${g?`<p class="hint" style="color:var(--ink)"><b style="color:${g===a?'var(--ok)':'var(--bad)'}">${g===a?'Juste':'Non'} :</b> ${NAME[a]}. ${why}</p>`:''}</article>`;
+    }).join('');
+    $('#cu-score').innerHTML=`${ok} juste${ok>1?'s':''} sur ${done}`+(done===CASES.length?' · <button class="btn" type="button" id="cu-again">Recommencer</button>':'');
+  }
+  $('#cu-cases').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(!b||b.disabled) return; ans[b.dataset.i]=b.dataset.k; cases(); });
+  $('#cu-score').addEventListener('click',e=>{ if(e.target.id==='cu-again'){ Object.keys(ans).forEach(k=>delete ans[k]); cases(); } });
+  cases();
+
+  /* ---------- quiz ---------- */
+  const SEL=(q,sel,ref,why)=>({q,sel,ref,why:why||{}});
+  const QS=[
+    SEL('Une machine n’a qu’un bouton noir « STOP » pour la commande normale. Peut-il servir d’arrêt d’urgence ?',['Non : un arrêt d’urgence est rouge sur fond jaune et se verrouille en position arrêt','Oui, s’il est bien visible','Oui, s’il coupe tous les conducteurs'],'4.6.5',{'Oui, s’il est bien visible':'la couleur et le verrouillage sont obligatoires pour un arrêt d’urgence.','Oui, s’il coupe tous les conducteurs':'il lui manque la couleur rouge sur fond jaune et le verrouillage.'}),
+    SEL('On déverrouille un arrêt d’urgence et la machine redémarre toute seule. Est-ce conforme ?',['Non : le déverrouillage ne doit pas remettre la machine en marche','Oui, c’est le but du déverrouillage','Oui, si la machine est petite'],'4.6.5',{'Oui, c’est le but du déverrouillage':'le redémarrage doit demander une nouvelle action volontaire.','Oui, si la machine est petite':'la règle vaut pour toutes les machines.'}),
+    SEL('Quelle couleur doit avoir un interrupteur pour entretien mécanique ?',['Noir ou gris','Rouge sur fond jaune','Vert'],null,{'Rouge sur fond jaune':'c’est la couleur de l’arrêt d’urgence : il ne faut pas les confondre.','Vert':'vert est une couleur de mise en marche.'}),
+    SEL('L’interrupteur d’entretien est hors de vue du lieu d’intervention. Que faut-il ?',['Qu’il soit cadenassable','Qu’il soit rouge','Rien de particulier'],'5.3.7',{'Qu’il soit rouge':'le rouge est réservé à l’arrêt d’urgence.','Rien de particulier':'sans cadenas, quelqu’un pourrait le réenclencher pendant l’intervention.'}),
+    SEL('Jusqu’à quel courant une prise peut-elle servir de coupure fonctionnelle ?',['16 A','32 A','63 A'],'4.6.3',{'32 A':'la limite est 16 A.','63 A':'la limite est 16 A.'}),
+    SEL('Un interrupteur fonctionnel peut-il couper seulement le neutre ?',['Non, un interrupteur unipolaire dans le neutre est interdit','Oui, c’est plus sûr','Oui, en monophasé'],'4.6.3',{'Oui, c’est plus sûr':'au contraire : l’appareil resterait sous tension par la phase.','Oui, en monophasé':'même en monophasé, couper seulement le neutre est interdit.'}),
+    SEL('Quand faut-il un interrupteur fonctionnel avec position de couplage (ou une signalisation) ?',['Quand l’état de l’appareil n’est pas visible depuis la commande','Toujours','Seulement pour l’éclairage'],'5.1.4',{'Toujours':'seulement si l’état ne peut pas être constaté depuis le point de commande.','Seulement pour l’éclairage':'pour l’éclairage, on voit en général si c’est allumé.'}),
+    SEL('Un arrêt d’urgence peut-il être actionné par une clé ?',['Non','Oui, pour éviter les fausses manœuvres','Oui, dans les ateliers'],'4.6.5',{'Oui, pour éviter les fausses manœuvres':'en cas de danger, il faut agir tout de suite, sans chercher une clé.','Oui, dans les ateliers':'jamais de clé pour un arrêt d’urgence.'}),
+    SEL('L’arrêt d’urgence peut-il remplacer le disjoncteur ou le DDR ?',['Non, il ne remplace pas les autres mesures de protection','Oui, s’il coupe tous les conducteurs','Oui, dans les machines'],'4.6.5',{'Oui, s’il coupe tous les conducteurs':'il complète les protections, il ne les remplace pas.','Oui, dans les machines':'il complète les protections, il ne les remplace pas.'}),
+    SEL('Où place-t-on en général l’interrupteur pour entretien mécanique ?',['Dans le circuit principal, près du lieu d’intervention','Au tableau principal uniquement','Dans le circuit de commande'],'5.3.7',{'Au tableau principal uniquement':'il doit être près du lieu d’intervention, sinon cadenassable.','Dans le circuit de commande':'il coupe le circuit principal (l’énergie), pas seulement la commande.'})
+  ];
+  let bag=[], task0=null;
+  function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; }
+  function task(){ const Q=task0, hint=(Q.ref?`Cherche dans ta NIBT 2025, art. ${Q.ref}. `:'Relis les trois cartes. ')+'Demande-toi : on coupe pour quoi ?';
+    return {enonce:Q.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
+  const exo=makeExo({key:'cu',host:$('#cu-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
+  $('#cu-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('cu-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
+})();
+
+/* =====================================================================
+   NIBT · PROTECTION ET MATÉRIEL : CHOIX DU MATÉRIEL (fiche de cours)
+   ===================================================================== */
+(function(){
+  const stat=(k,v,acc)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:16px;white-space:normal${acc?';color:var(--accent)':''}">${v}</div></div>`;
+  /* ---------- couleurs des conducteurs ---------- */
+  const wire=(c1,c2,ends)=>`<svg viewBox="0 0 120 22" aria-hidden="true"><rect x="2" y="5" width="116" height="12" rx="6" fill="${c1}" stroke="var(--muted)" stroke-width="1"/>${c2?[0,1,2,3,4,5,6,7].map(i=>`<rect x="${8+i*14}" y="5" width="7" height="12" fill="${c2}"/>`).join(''):''}${ends?`<rect x="2" y="5" width="12" height="12" rx="3" fill="${ends}"/><rect x="106" y="5" width="12" height="12" rx="3" fill="${ends}"/>`:''}</svg>`;
+  $('#mt-wires').innerHTML=[
+    ['Phases L1, L2, L3','brun, noir, gris (ou numéros)',wire('#8b5a2b')+wire('#1c1c1c')+wire('#8a8f96')],
+    ['Neutre N','bleu sur toute la longueur',wire('#3b82f6')],
+    ['Protection PE','vert-jaune sur toute la longueur ; cette combinaison ne sert à rien d’autre',wire('#2f9e44','#e8c51a')],
+    ['PEN','vert-jaune avec un marquage bleu aux extrémités',wire('#2f9e44','#e8c51a','#3b82f6')]
+  ].map(([n,t,w])=>`<div class="mt-wire"><div class="mt-sw">${w}</div><div><b>${n}</b><br><span class="hint" style="color:var(--ink)">${t}</span></div></div>`).join('');
+
+  /* ---------- décodeurs IP et IK ---------- */
+  const D1=['aucune protection','corps solides de plus de 50 mm (le dos de la main)','corps solides de plus de 12,5 mm (le doigt)','corps solides de plus de 2,5 mm (un outil)','corps solides de plus de 1 mm (un fil)','protégé contre la poussière','étanche à la poussière'];
+  const D2=['aucune protection','chute verticale de gouttes d’eau','chute de gouttes d’eau jusqu’à 15° d’inclinaison','pluie (jusqu’à 60° de la verticale)','projections d’eau de toutes les directions','jets d’eau','jets d’eau puissants','immersion temporaire','immersion prolongée','jets d’eau à haute pression et à haute température'];
+  const LET={'':'',A:'accès avec le dos de la main',B:'accès avec un doigt',C:'accès avec un outil',D:'accès avec un fil'};
+  const IK=['non protégé','0,14 J','0,2 J','0,35 J','0,5 J','0,7 J','1 J','2 J','5 J','10 J','20 J'];
+  const EX={'20':'minimum usuel pour un local sec (séjour, chambre).','55':'degré ajouté au système suisse de prises pour les milieux humides domestiques.','65':'minimum pour une station de lavage de voitures.'};
+  $('#mt-d1').innerHTML=D1.map((t,i)=>`<option value="${i}"${i===2?' selected':''}>${i} · ${t}</option>`).join('');
+  $('#mt-d2').innerHTML=D2.map((t,i)=>`<option value="${i}">${i} · ${t}</option>`).join('');
+  $('#mt-let').innerHTML=Object.keys(LET).map(k=>`<option value="${k}">${k||'— aucune —'}</option>`).join('');
+  $('#mt-ik').innerHTML=IK.map((t,i)=>`<option value="${i}"${i===2?' selected':''}>IK${String(i).padStart(2,'0')}</option>`).join('');
+  function ip(){
+    const a=+$('#mt-d1').value, b=+$('#mt-d2').value, l=$('#mt-let').value, k=+$('#mt-ik').value, code=`IP${a}${b}${l}`;
+    $('#mt-ip').innerHTML=stat('Code',code,true)+stat('1<sup>er</sup> chiffre · solides',D1[a])+stat('2<sup>e</sup> chiffre · eau',D2[b])+(l?stat('Lettre · personnes',LET[l]):'')+stat(`IK${String(k).padStart(2,'0')} · chocs`,IK[k]);
+    const ex=EX[`${a}${b}`];
+    $('#mt-ipnote').innerHTML=ex?`<b>${code}</b> : ${ex}`:'Choisis par exemple IP20, IP55 ou IP65 pour voir des exemples tirés de ton cours.';
+  }
+  ['#mt-d1','#mt-d2','#mt-let','#mt-ik'].forEach(id=>$(id).addEventListener('change',ip));
+  ip();
+
+  /* ---------- prise triphasée vue de face ---------- */
+  $('#mt-socket').innerHTML=`<svg viewBox="0 0 200 170" role="img" aria-label="Prise triphasée vue de face : L1, L2, L3 dans le sens des aiguilles d’une montre">
+    <circle cx="100" cy="82" r="70" fill="var(--surface-2)" stroke="var(--wire)" stroke-width="2.4"/>
+    ${[[100,30,'L1'],[148,98,'L2'],[52,98,'L3']].map(([x,y,t])=>`<circle cx="${x}" cy="${y}" r="9" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/>`+S.t(x,y+(y<50?-14:24),t,'tn')).join('')}
+    <circle cx="100" cy="88" r="7" fill="var(--surface)" stroke="#3b82f6" stroke-width="2"/>${S.t(100,110,'N','tm')}
+    <path d="M118 40 A50 50 0 0 1 146 74" fill="none" stroke="var(--accent)" stroke-width="2.4"/><polygon points="146,74 139,66 150,64" fill="var(--accent)"/>
+    <path d="M136 114 A50 50 0 0 1 64 114" fill="none" stroke="var(--accent)" stroke-width="2.4"/><polygon points="64,114 72,108 74,119" fill="var(--accent)"/>
+    ${S.t(100,166,'vue de face : sens horaire','tm')}</svg>`;
+
+  /* ---------- quiz ---------- */
+  const SEL=(q,sel,ref,why)=>({q,sel,ref,why:why||{}});
+  const QS=[
+    SEL('Que décrit le premier chiffre du code IP ?',['La protection contre les corps solides (et l’accès aux parties dangereuses)','La protection contre l’eau','La résistance aux chocs'],'5.1.2',{'La protection contre l’eau':'c’est le deuxième chiffre.','La résistance aux chocs':'c’est le code IK.'}),
+    SEL('Un luminaire est marqué IP54. Contre quoi est-il protégé du côté de l’eau ?',['Les projections d’eau de toutes les directions','Les jets d’eau puissants','L’immersion temporaire'],'5.1.2',{'Les jets d’eau puissants':'c’est le chiffre 6.','L’immersion temporaire':'c’est le chiffre 7.'}),
+    SEL('Quel est l’indice IP minimal usuel pour un local sec comme une chambre ?',['IP20','IP44','IP65'],'5.1.2',{'IP44':'IP44 est utile dans des locaux plus exposés, mais pas nécessaire dans un local sec.','IP65':'IP65 est demandé pour une station de lavage, pas pour une chambre.'}),
+    SEL('Quel indice IP minimal faut-il dans une station de lavage de voitures ?',['IP65','IP20','IP44'],'5.1.2',{'IP20':'IP20 ne protège pas contre l’eau.','IP44':'les jets d’eau d’une station de lavage demandent au moins IP65.'}),
+    {q:'Quelle énergie de choc correspond au code IK08 ?',num:{v:5,unit:'J',tol:0.01,errs:[[8,'le chiffre n’est pas l’énergie : IK08 correspond à 5 J.'],[2,'2 J correspond à IK07.']]},ref:'5.1.2'},
+    SEL('Quelle couleur doit avoir le conducteur de neutre ?',['Bleu sur toute sa longueur','Bleu aux extrémités seulement','Gris'],'5.1.4.3',{'Bleu aux extrémités seulement':'le marquage aux extrémités ne suffit que pour les monoconducteurs de plus de 25 mm².','Gris':'le gris est une couleur de phase.'}),
+    SEL('Un conducteur numéroté peut-il servir de conducteur de protection ?',['Non','Oui, s’il porte le numéro 0','Oui, dans un tableau'],'5.1.4.3',{'Oui, s’il porte le numéro 0':'le PE doit être vert-jaune ; les conducteurs numérotés ne peuvent pas servir de PE.','Oui, dans un tableau':'même dans un tableau, le PE doit être vert-jaune.'}),
+    SEL('Un monoconducteur de 35 mm² sert de neutre. Un marquage bleu aux extrémités suffit-il ?',['Oui, au-delà de 25 mm² le marquage aux extrémités suffit','Non, il doit être bleu sur toute sa longueur','Non, il doit être gris'],'5.1.4.5',{'Non, il doit être bleu sur toute sa longueur':'pour les monoconducteurs de plus de 25 mm², le marquage aux extrémités suffit.','Non, il doit être gris':'le gris est une couleur de phase.'}),
+    SEL('Dans quel sens doivent se suivre L1, L2 et L3 sur une prise triphasée vue de face ?',['Dans le sens des aiguilles d’une montre','Dans le sens inverse','Peu importe'],'5.1.1.2',{'Dans le sens inverse':'vu de face, l’ordre normal L1-L2-L3 suit les aiguilles d’une montre.','Peu importe':'non : un ordre faux inverse le sens de rotation des moteurs.'}),
+    SEL('Une prise peut-elle servir de coupure d’urgence ?',['Non','Oui, jusqu’à 16 A','Oui, si elle est rouge'],'5.1.1.2',{'Oui, jusqu’à 16 A':'jusqu’à 16 A, une prise peut servir de coupure fonctionnelle, pas de coupure d’urgence.','Oui, si elle est rouge':'la couleur ne change rien : jamais pour la coupure d’urgence.'}),
+    SEL('Peut-on encore installer une prise T12 ?',['Non : seules les plaques et cadres défectueux peuvent être remplacés','Oui, comme prise de rechange','Oui, dans une installation existante'],'5.1.1.2',{'Oui, comme prise de rechange':'depuis 2017, il est interdit de les réinstaller ou de les utiliser comme rechange.','Oui, dans une installation existante':'on ne peut ni les déplacer ni les réinstaller.'}),
+    SEL('Pourquoi recommande-t-on de raccorder un chauffe-eau de façon fixe plutôt que par une prise ?',['Les prises ne sont pas faites pour être chargées en permanence à leur courant assigné','Pour économiser une prise','Parce que la fiche coûte cher'],'5.1.2.2',{'Pour économiser une prise':'la raison est l’échauffement de la prise en service continu.','Parce que la fiche coûte cher':'la raison est l’échauffement de la prise en service continu.'}),
+    SEL('Entre quelles hauteurs monte-t-on en principe les coupe-surintensités dans un ensemble d’appareillage ?',['Entre 0,4 m et 2,0 m','Entre 0 et 1 m','Au-dessus de 2 m'],'5.1.3.1',{'Entre 0 et 1 m':'trop bas : ils doivent être faciles à manœuvrer et à contrôler.','Au-dessus de 2 m':'trop haut pour être facilement accessible.'})
+  ];
+  let bag=[], task0=null;
+  function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; }
+  function task(){ const Q=task0, hint=(Q.ref?`Cherche dans ta NIBT 2025, art. ${Q.ref}. `:'')+'Le décodeur IP et IK de la partie 4 peut t’aider.';
+    if(Q.num) return {enonce:Q.q,hint,asks:[{short:'Réponse',label:'ta réponse',unit:Q.num.unit,v:Q.num.v,tol:Q.num.tol,errs:Q.num.errs}]};
+    return {enonce:Q.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
+  const exo=makeExo({key:'mt',host:$('#mt-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
+  $('#mt-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('mt-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
 })();
 
 route();
