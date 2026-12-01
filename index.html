@@ -1669,7 +1669,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     </div>
     <div class="out">
       <figure class="schema" id="mp-svg"></figure>
-      <div class="mp-legend"><span><i style="background:var(--accent);opacity:.5"></i>zone de déclenchement</span><span><i style="background:var(--amp)"></i>courant choisi</span><span><i style="background:var(--bad)"></i>temps admissible du câble</span></div>
+      <div class="mp-legend"><span><i style="background:var(--accent);opacity:.5"></i>zone de déclenchement</span><span><i style="background:var(--amp)"></i>courant choisi</span><span id="mp-leg-sc" hidden><i style="background:var(--bad)"></i>temps admissible du câble en court-circuit</span></div>
       <div class="summary" id="mp-state"></div>
       <p class="ls-why" id="mp-why"></p>
       <p class="hint">Allure simplifiée selon la norme des disjoncteurs (EN 60898) : 1,13 I<sub>n</sub> ne déclenche pas en 1 h, 1,45 I<sub>n</sub> déclenche en moins d’1 h, 2,55 I<sub>n</sub> entre 1 et 60 s. Les temps réels sont dans les courbes du fabricant.</p>
@@ -7223,19 +7223,19 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     else if(m<klo){ r.zone='surcharge : déclencheur thermique'; r.t=`≈ ${fr(tMin(m),tMin(m)<1?2:0)} s à ${fr(tMax(m),tMax(m)<10?1:0)} s`; }
     else if(m<khi){ r.zone='zone magnétique incertaine'; r.t=`instantané (< 0,1 s) ou thermique jusqu’à ≈ ${fr(tMax(m),1)} s`; }
     else { r.zone='court-circuit : déclencheur magnétique'; r.t='instantané, < 0,1 s'; }
-    if(st.sc){ r.tadm=Math.pow(115*st.S/st.I,2); const worst=m>=khi?0.1:m>1.13?tMax(m):Infinity; r.ok=worst<=r.tadm; }
+    if(st.sc){ r.tadm=Math.pow(115*st.S/st.I,2); const worst=m>=khi?0.1:m>1.13?tMax(m):Infinity; r.ok=r.tadm>5?null:worst<=r.tadm; } // au-delà de 5 s, la formule ne s’applique plus (surcharge)
     return r;
   }
   function render(){
     $$('#mp-curve .btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.curve)));
-    $('#mp-in').value=String(st.In); $('#mp-s').value=String(st.S); $('#mp-scw').hidden=!st.sc;
+    $('#mp-in').value=String(st.In); $('#mp-s').value=String(st.S); $('#mp-scw').hidden=!st.sc; $('#mp-leg-sc').hidden=!st.sc;
     const r=evaluate();
     $('#mp-svg').innerHTML=chart(r);
     let out=stat('Rapport I / I<sub>n</sub>',fr(r.m,2))+stat('Zone',r.zone)+stat('Temps de déclenchement',r.t);
-    if(st.sc) out+=stat('Temps admissible du câble',fr(r.tadm,r.tadm<1?3:1)+' s')+stat('Protection contre les courts-circuits',r.ok?pill('sat','assurée'):pill('bad','pas garantie'));
+    if(st.sc) out+=stat('Temps admissible du câble',fr(r.tadm,r.tadm<1?3:1)+' s')+stat('Protection contre les courts-circuits',r.ok===null?pill('off','pas un court-circuit'):r.ok?pill('sat','assurée'):pill('bad','pas garantie'));
     $('#mp-state').innerHTML=out;
     const [klo,khi]=MAG[st.curve];
-    $('#mp-why').innerHTML=`Courbe ${st.curve} (${USE[st.curve]}) : le déclencheur magnétique agit entre ${klo} et ${khi} × I<sub>n</sub>, soit entre ${klo*st.In} A et ${khi*st.In} A pour ${st.In} A.`+(st.sc?` Le câble de ${fr(st.S,1)} mm² (PVC, k = 115) supporte ${fr(st.I,0)} A pendant t = (k · S / I)² = (115 · ${fr(st.S,1)} / ${fr(st.I,0)})² = ${fr(r.tadm,r.tadm<1?3:1)} s. `+(r.ok?'Le disjoncteur coupe avant : c’est bon.':'Le disjoncteur risque de couper trop tard : il faut une autre courbe, un calibre plus petit ou une section plus grande.'):'');
+    $('#mp-why').innerHTML=`Courbe ${st.curve} (${USE[st.curve]}) : le déclencheur magnétique agit entre ${klo} et ${khi} × I<sub>n</sub>, soit entre ${klo*st.In} A et ${khi*st.In} A pour ${st.In} A.`+(st.sc?` Le câble de ${fr(st.S,1)} mm² (PVC, k = 115) supporte ${fr(st.I,0)} A pendant t = (k · S / I)² = (115 · ${fr(st.S,1)} / ${fr(st.I,0)})² = ${fr(r.tadm,r.tadm<1?3:1)} s. `+(r.ok===null?'Attention : cette formule vaut pour les courts-circuits brefs (jusqu’à 5 s). Ici, c’est une surcharge : c’est la condition I<sub>n</sub> ≤ I<sub>z</sub> qui protège le câble. Choisis plutôt un courant de court-circuit, par exemple 25 In.':r.ok?'Le disjoncteur coupe avant : c’est bon.':'Le disjoncteur risque de couper trop tard : il faut une autre courbe, un calibre plus petit ou une section plus grande.'):'');
     $('#mp-desc').textContent=`Disjoncteur ${st.curve}${st.In}. Courant : ${fr(st.I,1)} A.`;
   }
   $('#mp-curve').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b) return; st.curve=b.dataset.v; render();});
