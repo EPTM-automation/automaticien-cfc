@@ -305,6 +305,15 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 #rc-down{grid-template-columns:repeat(3,minmax(0,1fr))}
 #rc-gauge{padding:8px 12px}
 #cy-in{display:grid;gap:8px}
+#ad-addr,#ad-val{font-family:var(--f-mono)}
+#ad-type{width:100%}
+#ad-ex .btn{font-family:var(--f-mono);font-size:13px;padding:5px 9px}
+#ad-ex .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.ad-bit{cursor:pointer}
+.ad-bit:hover rect{stroke:var(--accent)}
+.ad-tbl td,.ad-tbl th{text-align:left;white-space:normal}
+.ad-tbl td{font-family:var(--f-body)}
+.ad-tbl td:first-child{font-family:var(--f-mono);font-weight:600;white-space:nowrap}
 #mp-curve .btn{text-align:left}
 #oi-type{width:100%;min-width:0;text-overflow:ellipsis}
 .bl-diag svg{width:100%;max-width:420px;display:block;margin:2px 0 6px}
@@ -492,6 +501,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 </div>
 <div class="wrap toolrow" data-theme-tools="abase">
   <a class="tab" href="#cycle"><svg viewBox="0 0 26 14"><path d="M19 3.5A6 6 0 1 0 19.5 9"/><path d="M19 1V4H16"/></svg>Cycle</a>
+  <a class="tab" href="#adressage"><svg viewBox="0 0 26 14"><rect x="2" y="2" width="22" height="10" rx="1.5"/><path d="M7.5 2V12M13 2V12M18.5 2V12"/></svg>Adressage</a>
 </div></nav>
 
 <main class="wrap main">
@@ -1441,6 +1451,100 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <button class="btn primary" type="button" id="cy-go">Commencer le quiz</button>
   </div>
   <div id="cy-quiz"></div>
+</section>
+
+<section class="tool" data-tool="adressage" hidden>
+  <div class="tool-head">
+    <h2>Adressage et types de données</h2>
+    <p class="lead">Chaque information de l’automate a une adresse : une zone de mémoire, un numéro d’octet et, pour un bit, un numéro de bit. Son type indique combien de bits elle occupe et comment les lire.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Lire une adresse : zone, octet, bit, mot, double mot.</li>
+      <li>Savoir quels octets forment un mot ou un double mot, et éviter les chevauchements.</li>
+      <li>Choisir le bon type de données : Bool, Int, DInt, Real, Time…</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>Les zones de mémoire</h3>
+  <dl class="ls-voc">
+    <div><dt>%I · entrées</dt><dd>L’image des entrées. %I0.0 est la première entrée de l’automate.</dd></div>
+    <div><dt>%Q · sorties</dt><dd>L’image des sorties. %Q0.0 est la première sortie.</dd></div>
+    <div><dt>%M · mémentos</dt><dd>Des bits et des octets internes, sans lien avec une borne : pour mémoriser un état ou un résultat intermédiaire.</dd></div>
+    <div><dt>DB · blocs de données</dt><dd>Des blocs qui rangent les données du programme (valeurs, réglages, temporisations…), chacune avec un nom.</dd></div>
+  </dl>
+  <p class="hint">Exemple : une CPU S7-1200 1214C a 14 entrées intégrées, de %I0.0 à %I1.5, et 10 sorties, de %Q0.0 à %Q1.1.</p>
+
+  <h3 class="ls-h"><span>2</span>Bit, octet, mot, double mot</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Bit : %M10.3</h4><ul><li>Zone M, octet 10, bit 3.</li><li>Un octet a 8 bits, numérotés de 0 à 7. Après %I0.7 vient %I1.0.</li></ul></article>
+    <article class="ls-card"><h4>Octet : %MB10</h4><ul><li>B = byte : les 8 bits de l’octet 10, de %M10.7 à %M10.0.</li></ul></article>
+    <article class="ls-card"><h4>Mot : %MW10</h4><ul><li>W = word : 16 bits, soit les octets %MB10 et %MB11.</li><li>Chez Siemens, %MB10 est l’octet de poids fort.</li><li>On place les mots à des adresses paires, espacées de 2 : %MW10, %MW12…</li></ul></article>
+    <article class="ls-card"><h4>Double mot : %MD10</h4><ul><li>D = double word : 32 bits, soit les octets %MB10 à %MB13.</li><li>Les doubles mots s’espacent de 4 : %MD10, %MD14…</li></ul></article>
+  </div>
+
+  <h3 class="ls-h"><span>3</span>Les types de données</h3>
+  <div class="tbl-wrap"><table class="ad-tbl"><thead><tr><th>Type</th><th>Taille</th><th>Valeurs</th><th>Exemple d’usage</th></tr></thead><tbody>
+    <tr><td>Bool</td><td>1 bit</td><td>FALSE (0) ou TRUE (1)</td><td>un capteur, une sortie</td></tr>
+    <tr><td>Byte</td><td>8 bits</td><td>16#00 à 16#FF</td><td>un octet d’entrées</td></tr>
+    <tr><td>Word</td><td>16 bits</td><td>16#0000 à 16#FFFF</td><td>un mot d’état</td></tr>
+    <tr><td>DWord</td><td>32 bits</td><td>16#0000_0000 à 16#FFFF_FFFF</td><td>32 bits d’état</td></tr>
+    <tr><td>SInt · USInt</td><td>8 bits</td><td>−128 à 127 · 0 à 255</td><td>un petit nombre</td></tr>
+    <tr><td>Int · UInt</td><td>16 bits</td><td>−32 768 à 32 767 · 0 à 65 535</td><td>un compteur</td></tr>
+    <tr><td>DInt · UDInt</td><td>32 bits</td><td>−2 147 483 648 à 2 147 483 647 · 0 à 4 294 967 295</td><td>un grand compteur</td></tr>
+    <tr><td>Real</td><td>32 bits</td><td>nombre à virgule, environ 7 chiffres significatifs</td><td>une température : 23,5</td></tr>
+    <tr><td>Time</td><td>32 bits</td><td>durée en millisecondes, jusqu’à environ 24 jours</td><td>T#5s pour une temporisation</td></tr>
+    <tr><td>Char · String</td><td>8 bits · jusqu’à 254 caractères</td><td>un caractère · un texte</td><td>'A' · 'Défaut moteur'</td></tr>
+  </tbody></table></div>
+  <p class="hint">Écriture des valeurs : 16#FF en hexadécimal, 2#1010 en binaire, T#2s500ms pour une durée. Le U de UInt veut dire « non signé » : pas de nombres négatifs.</p>
+
+  <h3 class="ls-h"><span>4</span>Explorer la mémoire</h3>
+  <div class="tool-grid">
+    <div class="panel">
+      <label class="field"><span class="flabel">Adresse</span><span class="finput"><input id="ad-addr" value="%MW10" spellcheck="false" autocomplete="off"></span></label>
+      <p class="msg" id="ad-err"></p>
+      <div class="row" id="ad-ex">
+        <button class="btn" type="button" data-x="%M10.3">%M10.3</button>
+        <button class="btn" type="button" data-x="%MB11">%MB11</button>
+        <button class="btn" type="button" data-x="%MW10">%MW10</button>
+        <button class="btn" type="button" data-x="%MW11">%MW11</button>
+        <button class="btn" type="button" data-x="%MD10">%MD10</button>
+        <button class="btn" type="button" data-x="%I1.5">%I1.5</button>
+      </div>
+      <h3 class="ph">Écrire une valeur</h3>
+      <label class="field"><span class="flabel">Type</span><span class="finput"><select id="ad-type"></select></span></label>
+      <label class="field"><span class="flabel">Valeur</span><span class="finput"><input id="ad-val" value="1000" spellcheck="false" autocomplete="off"></span></label>
+      <div class="row"><button class="btn primary" type="button" id="ad-write">Écrire</button><button class="btn" type="button" id="ad-clear">Tout effacer</button></div>
+      <p class="hint">Clique sur un bit pour le changer. Essaie d’écrire 40000 dans un Int, ou 23,5 dans un Real.</p>
+    </div>
+    <div class="out">
+      <figure class="schema" id="ad-svg"></figure>
+      <div class="summary" id="ad-state"></div>
+      <p class="ls-why" id="ad-why" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <h3 class="ls-h"><span>5</span>Adresses et noms dans TIA Portal</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Table des variables API</h4><ul><li>Chaque adresse reçoit un nom et un type : par exemple S1_marche, Bool, %I0.0.</li><li>Le programme affiche le nom : c’est l’adressage symbolique. %I0.0 est l’adresse absolue.</li></ul></article>
+    <article class="ls-card"><h4>Blocs de données optimisés</h4><ul><li>Dans un DB à accès optimisé, les variables n’ont pas d’adresse fixe.</li><li>On y accède par leur nom : "Réglages".Temps_lavage, par exemple.</li></ul></article>
+  </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>%I entrées, %Q sorties, %M mémentos, DB blocs de données.</li>
+      <li>Bit : %M10.3 (bits 0 à 7). Octet : %MB10. Mot : %MW10 = %MB10 + %MB11. Double mot : %MD10 = %MB10 à %MB13.</li>
+      <li>Mots aux adresses paires espacées de 2, doubles mots espacés de 4 : pas de chevauchement.</li>
+      <li>Bool pour un état, Int ou DInt pour un nombre entier, Real pour un nombre à virgule, Time pour une durée.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions, avec des adresses et des valeurs générées au hasard.</p></div>
+    <button class="btn primary" type="button" id="ad-go">Commencer le quiz</button>
+  </div>
+  <div id="ad-quiz"></div>
 </section>
 
 <!-- ============ NIBT ============ -->
@@ -2567,7 +2671,7 @@ const THEMES={
   nprot:['moyens-protection','coupure','materiel','liaison-terre'],
   nddr:['ddr','dimensionnement'],
   // Automate (thème à venir : fonctions)
-  abase:['cycle']
+  abase:['cycle','adressage']
 };
 const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nleg','nprot','nddr'],api:['abase']};
 const themeTools=sec=>SEC_THEMES[sec].flatMap(k=>THEMES[k]);
@@ -7959,6 +8063,133 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     return {enonce:Q.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
   const exo=makeExo({key:'cy',host:$('#cy-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
   $('#cy-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('cy-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
+})();
+
+/* =====================================================================
+   AUTOMATE · BASES : ADRESSAGE ET TYPES DE DONNÉES (Siemens TIA Portal)
+   ===================================================================== */
+(function(){
+  const ACC='var(--accent)', ON='var(--ok)';
+  const AREA={I:'entrées',Q:'sorties',M:'mémentos'};
+  const mem={I:{},Q:{},M:{}};
+  const getB=(a,n)=>mem[a][n]||0, setB=(a,n,v)=>{ mem[a][n]=v&255; };
+  const st={addr:'%MW10',err:'',msg:''};
+  const hex=(v,n)=>'16#'+(v>>>0).toString(16).toUpperCase().padStart(n,'0').replace(/^(.{4})(.{4})$/,'$1_$2');
+  const bin=(v,n)=>'2#'+(v>>>0).toString(2).padStart(n,'0').replace(/(.{4})(?=.)/g,'$1_');
+  const grp=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,' ').replace('-','−');
+  function parse(txt){
+    const m=String(txt).trim().toUpperCase().replace(/\s+/g,'').match(/^%?([IQM])([BWD]?)(\d{1,4})(?:\.(\d+))?$/);
+    if(!m) return {err:'Adresse illisible. Exemples : %M10.3, %MB10, %MW10, %MD10, %I0.0, %QW2.'};
+    const area=m[1], k=m[2], byte=+m[3], bit=m[4]!=null?+m[4]:null;
+    if(!k&&bit==null) return {err:'Il manque le numéro du bit : par exemple %'+area+byte+'.0, ou un format : %'+area+'B'+byte+'.'};
+    if(k&&bit!=null) return {err:'Un octet, un mot ou un double mot n’a pas de numéro de bit : écris %'+area+k+byte+'.'};
+    if(bit!=null&&bit>7) return {err:'Un octet a 8 bits, numérotés de 0 à 7 : %'+area+byte+'.'+bit+' n’existe pas.'};
+    const size=k==='B'?1:k==='W'?2:k==='D'?4:0;
+    return {area,byte,bit,size,k};
+  }
+  const nameOf=p=>p.size?`%${p.area}${p.k}${p.byte}`:`%${p.area}${p.byte}.${p.bit}`;
+  function read(p){ if(!p.size) return (getB(p.area,p.byte)>>p.bit)&1; let v=0; for(let i=0;i<p.size;i++) v=v*256+getB(p.area,p.byte+i); return v; }
+  function write(p,bytes){ bytes.forEach((b,i)=>setB(p.area,p.byte+i,b)); }
+
+  /* ---------- explorateur ---------- */
+  function draw(p){
+    const base=!p||p.err?10:p.size===4?p.byte:p.byte-(p.byte%2), area=!p||p.err?'M':p.area;
+    const x0=64, cw=44, y0=40, rh=42, xv=x0+8*cw+40, xw=x0+8*cw+70, xd=xw+66;
+    let s=S.t(x0-32,24,'octet','tm','middle');
+    for(let b=0;b<8;b++) s+=S.t(x0+b*cw+cw/2,24,'bit '+(7-b),'tm');
+    s+=S.t(xv,24,'valeur','tm');
+    for(let r=0;r<4;r++){
+      const n=base+r, v=getB(area,n), y=y0+r*rh;
+      const inByte=p&&!p.err&&p.size&&n>=p.byte&&n<p.byte+p.size;
+      s+=S.t(x0-32,y+rh/2+4,`%${area}B${n}`,inByte?'tn':'tm');
+      for(let b=0;b<8;b++){
+        const bitNo=7-b, on=(v>>bitNo)&1, x=x0+b*cw;
+        const hl=p&&!p.err&&(p.size?inByte:(n===p.byte&&bitNo===p.bit));
+        s+=`<g class="ad-bit" data-a="${area}" data-n="${n}" data-b="${bitNo}"><rect x="${x+3}" y="${y+4}" width="${cw-6}" height="${rh-8}" rx="6" fill="${on?'color-mix(in srgb,var(--ok) 32%,transparent)':'var(--surface)'}" stroke="${hl?ACC:'var(--line)'}" stroke-width="${hl?2.6:1.2}"/>`+S.t(x+cw/2,y+rh/2+5,on?'1':'0','tn')+`<title>%${area}${n}.${bitNo}</title></g>`;
+      }
+      s+=S.t(xv,y+rh/2-2,hex(v,2),'tm')+S.t(xv,y+rh/2+12,String(v),'tm');
+    }
+    // accolades des mots et du double mot
+    const br=(r0,r1,x,lab,on)=>{ const ya=y0+r0*rh+6, yb=y0+(r1+1)*rh-6; return `<path d="M${x} ${ya} h8 v${yb-ya} h-8" fill="none" stroke="${on?ACC:'var(--muted)'}" stroke-width="${on?2.4:1.4}"/>`+S.t(x+14,(ya+yb)/2+4,lab,on?'tn':'tm','start'); };
+    const wOn=k=>p&&!p.err&&p.size===2&&p.byte===k, dOn=p&&!p.err&&p.size===4&&p.byte===base;
+    s+=br(0,1,xw,`%${area}W${base}`,wOn(base))+br(2,3,xw,`%${area}W${base+2}`,wOn(base+2))+br(0,3,xd,`%${area}D${base}`,dOn);
+    if(p&&!p.err&&p.size===2&&p.byte===base+1) s+=br(1,2,xw,'',true).replace('<path','<path stroke-dasharray="4 3"')+S.t(xw+14,y0+2*rh+4,`%${area}W${base+1}`,'tn','start');
+    return S.wrap(620,y0+4*rh+14,s,'Explorateur de mémoire : octets et bits');
+  }
+  const stat=(k,v,acc)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:16px;white-space:normal;overflow-wrap:anywhere${acc?';color:var(--accent)':''}">${v}</div></div>`;
+  function render(){
+    const p=parse(st.addr);
+    $('#ad-svg').innerHTML=draw(p);
+    $('#ad-err').textContent=p.err||'';
+    $$('#ad-ex [data-x]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.x.toUpperCase()===String(st.addr).trim().toUpperCase())));
+    const types=p.err?[]:p.size===0?['Bool']:p.size===1?['Byte','SInt','USInt']:p.size===2?['Word','Int','UInt']:['DWord','DInt','UDInt','Real'];
+    const cur=$('#ad-type').value; $('#ad-type').innerHTML=types.map(t=>`<option${t===cur?' selected':''}>${t}</option>`).join('');
+    if(p.err){ $('#ad-state').innerHTML=''; $('#ad-why').textContent=''; return; }
+    const v=read(p), nm=nameOf(p), out=[stat('Adresse',nm,true)];
+    let why='';
+    if(!p.size){ out.push(stat('Format','bit (Bool)'),stat('Valeur',v?'1 · TRUE':'0 · FALSE'),stat('Se trouve dans',`l’octet %${p.area}B${p.byte}, bit ${p.bit}`)); why=`${nm} : bit ${p.bit} de l’octet ${p.byte} dans la zone des ${AREA[p.area]}. Un octet contient 8 bits, numérotés de 0 (à droite) à 7 (à gauche).`; }
+    else if(p.size===1){ out.push(stat('Format','octet (8 bits)'),stat('Byte · USInt',String(v)),stat('SInt (signé)',String(v>127?v-256:v)),stat('Hexadécimal',hex(v,2)),stat('Binaire',bin(v,8))); why=`${nm} : l’octet ${p.byte} complet, du bit %${p.area}${p.byte}.7 au bit %${p.area}${p.byte}.0.`; }
+    else if(p.size===2){ const sv=v>32767?v-65536:v; out.push(stat('Format','mot (16 bits)'),stat('Word · UInt',grp(v)),stat('Int (signé)',grp(sv)),stat('Hexadécimal',hex(v,4)),stat('Binaire',bin(v,16))); why=`${nm} se compose de deux octets : %${p.area}B${p.byte} (octet de poids fort, à gauche) et %${p.area}B${p.byte+1} (octet de poids faible).`+(p.byte%2?` Attention : ${nm} commence à une adresse impaire. Il chevauche %${p.area}W${p.byte-1} et %${p.area}W${p.byte+1}, qui utilisent aussi ces octets. On choisit des mots aux adresses paires, espacées de 2.`:' Le mot suivant est '+`%${p.area}W${p.byte+2}`+' : les mots sont espacés de 2 octets.'); }
+    else { const sv=v>2147483647?v-4294967296:v, dv=new DataView(new ArrayBuffer(4)); dv.setUint32(0,v); const rv=dv.getFloat32(0); out.push(stat('Format','double mot (32 bits)'),stat('DWord · UDInt',grp(v)),stat('DInt (signé)',grp(sv)),stat('Real',!isFinite(rv)?'—':rv!==0&&Math.abs(rv)<1e-4?'≈ 0':Math.abs(rv)>=1e9?(m=>m[0].replace('.',',').replace('-','−')+' · 10'+[...m[1]].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join(''))(rv.toExponential(3).replace('+','').split('e')):String(Number(rv.toPrecision(7))).replace('.',',')),stat('Hexadécimal',hex(v,8))); why=`${nm} se compose de quatre octets, de %${p.area}B${p.byte} à %${p.area}B${p.byte+3}, soit les mots %${p.area}W${p.byte} et %${p.area}W${p.byte+2}. Les mêmes 32 bits donnent une autre valeur selon le type : DInt ou Real.`; }
+    $('#ad-state').innerHTML=out.join('');
+    $('#ad-why').textContent=why+(st.msg?' '+st.msg:'');
+  }
+  $('#ad-addr').addEventListener('input',e=>{ st.addr=e.target.value; st.msg=''; render(); });
+  $('#ad-ex').addEventListener('click',e=>{ const b=e.target.closest('[data-x]'); if(!b) return; st.addr=b.dataset.x; $('#ad-addr').value=st.addr; st.msg=''; render(); });
+  $('#ad-svg').addEventListener('pointerdown',e=>{ const g=e.target.closest('.ad-bit'); if(!g) return; e.preventDefault(); const a=g.dataset.a, n=+g.dataset.n, b=+g.dataset.b; setB(a,n,getB(a,n)^(1<<b)); st.msg=''; render(); });
+  $('#ad-write').addEventListener('click',()=>{
+    const p=parse(st.addr); if(p.err) return;
+    const t=$('#ad-type').value, raw=String($('#ad-val').value).trim().replace(',','.').replace(/\s|_/g,'');
+    let v;
+    if(/^16#[0-9A-F]+$/i.test(raw)) v=parseInt(raw.slice(3),16); else if(/^2#[01]+$/.test(raw)) v=parseInt(raw.slice(2),2); else if(/^(TRUE|FALSE)$/i.test(raw)) v=/TRUE/i.test(raw)?1:0; else v=Number(raw);
+    if(!isFinite(v)){ st.msg='Valeur illisible : écris un nombre, 16#… (hexadécimal) ou 2#… (binaire).'; render(); return; }
+    const R={Bool:[0,1],Byte:[0,255],USInt:[0,255],SInt:[-128,127],Word:[0,65535],UInt:[0,65535],Int:[-32768,32767],DWord:[0,4294967295],UDInt:[0,4294967295],DInt:[-2147483648,2147483647]};
+    if(t!=='Real'&&(!Number.isInteger(v)||v<R[t][0]||v>R[t][1])){ st.msg=`${grp(v)} n’entre pas dans le type ${t} (de ${grp(R[t][0])} à ${grp(R[t][1])})`+(t==='Int'?' : il faudrait un DInt.':t==='Byte'||t==='USInt'?' : il faudrait un mot.':'.'); render(); return; }
+    if(!p.size){ const b=getB(p.area,p.byte); setB(p.area,p.byte,v?b|(1<<p.bit):b&~(1<<p.bit)); }
+    else { const dv=new DataView(new ArrayBuffer(4)); if(t==='Real') dv.setFloat32(0,v); else if(p.size===4) dv.setUint32(0,v>>>0); else if(p.size===2) dv.setUint16(2,v&65535); else dv.setUint8(3,v&255); const all=[dv.getUint8(0),dv.getUint8(1),dv.getUint8(2),dv.getUint8(3)]; write(p,all.slice(4-p.size)); }
+    st.msg=`${t} ${String(raw).replace('.',',')} écrit dans ${nameOf(p)}.`; render();
+  });
+  $('#ad-clear').addEventListener('click',()=>{ mem.I={}; mem.Q={}; mem.M={}; st.msg=''; render(); });
+  render();
+
+  /* ---------- quiz ---------- */
+  const Q2=(q,sel,why)=>({q,sel,why:why||{}}), pick=a=>a[Math.floor(Math.random()*a.length)], ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+  const QS=[
+    Q2('Quelle zone de mémoire contient les entrées ?',['%I','%Q','%M'],{'%Q':'%Q, ce sont les sorties.','%M':'%M, ce sont les mémentos (bits internes).'}),
+    Q2('Quelle zone de mémoire contient les sorties ?',['%Q','%I','%M'],{'%I':'%I, ce sont les entrées.','%M':'%M, ce sont les mémentos.'}),
+    Q2('Que sont les mémentos (%M) ?',['Des bits et des octets internes, sans lien avec une borne','Les entrées analogiques','Les sorties à relais'],{'Les entrées analogiques':'les mémentos sont des variables internes du programme.','Les sorties à relais':'les sorties sont dans la zone %Q.'}),
+    Q2('Combien de bits contient un octet ?',['8','10','16'],{'10':'un octet a 8 bits, numérotés de 0 à 7.','16':'16 bits, c’est un mot.'}),
+    Q2('Combien de bits contient un mot (Word) ?',['16','8','32'],{'8':'8 bits, c’est un octet.','32':'32 bits, c’est un double mot.'}),
+    Q2('Combien de bits contient un double mot (DWord) ?',['32','16','64'],{'16':'16 bits, c’est un mot.','64':'un double mot a 32 bits.'}),
+    Q2('L’adresse %I0.8 existe-t-elle ?',['Non, les bits vont de 0 à 7','Oui'],{'Oui':'un octet a 8 bits, numérotés de 0 à 7 : après %I0.7 vient %I1.0.'}),
+    Q2('Après %I0.7, quelle est l’entrée suivante ?',['%I1.0','%I0.8','%I0.10'],{'%I0.8':'le bit 8 n’existe pas : on passe à l’octet suivant, %I1.0.','%I0.10':'le bit 10 n’existe pas : on passe à l’octet suivant, %I1.0.'}),
+    Q2('Dans %MW10, quel octet est l’octet de poids fort ?',['%MB10','%MB11','%MB12'],{'%MB11':'chez Siemens, le premier octet (le plus petit numéro) est l’octet de poids fort.','%MB12':'%MB12 n’appartient pas à %MW10.'}),
+    Q2('Pourquoi évite-t-on d’utiliser à la fois %MW10 et %MW11 ?',['Ils se chevauchent : l’octet %MB11 appartient aux deux','%MW11 n’existe pas','C’est interdit par TIA Portal'],{'%MW11 n’existe pas':'il existe, mais il utilise %MB11 et %MB12 : il chevauche %MW10.','C’est interdit par TIA Portal':'TIA Portal l’accepte, mais les deux mots se perturbent.'}),
+    Q2('Quel type choisis-tu pour une température de 23,5 °C ?',['Real','Int','Bool'],{'Int':'un Int ne contient que des nombres entiers.','Bool':'un Bool ne vaut que 0 ou 1.'}),
+    Q2('Quel type choisis-tu pour l’état d’un capteur (présent ou absent) ?',['Bool','Int','Real'],{'Int':'un seul bit suffit : Bool.','Real':'un seul bit suffit : Bool.'}),
+    Q2('Quel type choisis-tu pour un compteur de pièces qui peut dépasser 40 000 ?',['DInt','Int','Byte'],{'Int':'un Int s’arrête à 32 767.','Byte':'un Byte s’arrête à 255.'}),
+    Q2('Quelle est la plage d’un Int ?',['−32 768 à 32 767','0 à 255','0 à 65 535'],{'0 à 255':'c’est la plage d’un Byte (USInt).','0 à 65 535':'c’est la plage d’un Word (UInt), non signé.'}),
+    Q2('Comment écrit-on une durée de 5 secondes dans TIA Portal ?',['T#5s','5s','16#5'],{'5s':'une durée s’écrit avec le préfixe T# : T#5s.','16#5':'16# indique un nombre hexadécimal.'}),
+    Q2('Que signifie le préfixe 16# ?',['Un nombre hexadécimal','Un nombre binaire','Une durée'],{'Un nombre binaire':'le binaire s’écrit avec 2#.','Une durée':'une durée s’écrit avec T#.'}),
+    Q2('Dans TIA Portal, où donne-t-on un nom aux adresses (S1_marche pour %I0.0) ?',['Dans la table des variables API','Dans l’OB1','Dans le chronogramme'],{'Dans l’OB1':'l’OB1 contient le programme ; les noms sont dans la table des variables API.','Dans le chronogramme':'les noms sont dans la table des variables API.'}),
+    Q2('Un bloc de données à accès optimisé : comment accède-t-on à ses variables ?',['Par leur nom (adressage symbolique)','Seulement par leur adresse absolue','On ne peut pas y accéder'],{'Seulement par leur adresse absolue':'avec l’accès optimisé, les variables n’ont pas d’adresse fixe : on utilise leur nom.','On ne peut pas y accéder':'on y accède par le nom de la variable.'}),
+    Q2('Les mêmes 32 bits sont lus comme DInt puis comme Real. Les valeurs sont-elles identiques ?',['Non, le type change l’interprétation des bits','Oui, toujours'],{'Oui, toujours':'un Real code les bits autrement (virgule flottante) : la valeur est différente.'})
+  ];
+  const genBit={gen:()=>{ const a=pick(['I','Q','M']), n=ri(0,40), b=ri(0,7), right=`%${a}B${n}`, w=[...new Set([`%${a}B${n+1}`,`%${a}W${n}`,`%${a}B${b}`,`%${a}B${n+2}`])].filter(x=>x!==right); return Q2(`Dans quel octet se trouve le bit %${a}${n}.${b} ?`,[right,...w.slice(0,2)],Object.fromEntries(w.map(x=>[x,`%${a}${n}.${b} est le bit ${b} de l’octet ${n} : ${right}.`]))); }};
+  const genWord={gen:()=>{ const a=pick(['I','Q','M']), n=2*ri(0,30); const right=`%${a}B${n} et %${a}B${n+1}`, w1=`%${a}B${n+1} et %${a}B${n+2}`, w2=`%${a}B${n} seulement`; return Q2(`Quels octets forment le mot %${a}W${n} ?`,[right,w1,w2],{[w1]:`un mot commence à l’octet indiqué : %${a}W${n} = %${a}B${n} + %${a}B${n+1}.`,[w2]:'un mot a 16 bits, soit deux octets.'}); }};
+  const genDW={gen:()=>{ const n=4*ri(0,15); const right=`%MB${n} à %MB${n+3}`, w1=`%MB${n} et %MB${n+1}`, w2=`%MB${n} à %MB${n+7}`; return Q2(`Quels octets forment le double mot %MD${n} ?`,[right,w1,w2],{[w1]:'deux octets forment un mot ; un double mot en a quatre.',[w2]:'un double mot a 32 bits, soit quatre octets.'}); }};
+  const genHex={gen:()=>{ const v=ri(10,255); return {q:`Quelle est la valeur décimale de l’octet ${hex(v,2)} ?`,num:{v,unit:'',errs:[]}}; }};
+  const genBin={gen:()=>{ const v=ri(5,255); return {q:`Quelle est la valeur décimale de l’octet ${bin(v,8)} ?`,num:{v,unit:'',errs:[]}}; }};
+  const genFit={gen:()=>{ const v=pick([200,300,40000,70000,-500,-40000,32767,32768]), fits=v>=-32768&&v<=32767; return Q2(`La valeur ${grp(v)} peut-elle être rangée dans un Int ?`,fits?['Oui','Non']:['Non','Oui'],fits?{'Non':`${grp(v)} est entre −32 768 et 32 767 : elle entre dans un Int.`}:{'Oui':`un Int va de −32 768 à 32 767 : ${grp(v)} n’y entre pas, il faut un DInt.`}); }};
+  const genTime={gen:()=>{ const s=pick([2,5,10,30,90]); return {q:`Une temporisation est réglée sur T#${s}s. Combien de millisecondes cela fait-il ?`,num:{v:s*1000,unit:'ms',errs:[[s,'la valeur demandée est en millisecondes : 1 s = 1000 ms.']]}}; }};
+  QS.push(genBit,genBit,genWord,genWord,genDW,genHex,genHex,genBin,genFit,genFit,genTime);
+  let bag=[], task0=null;
+  function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; if(task0.gen) task0=task0.gen(); }
+  function task(){ const Q=task0, hint='Un octet = 8 bits (0 à 7), un mot = 2 octets, un double mot = 4 octets. Tu peux vérifier avec l’explorateur de la partie 4.';
+    if(Q.num) return {enonce:Q.q,hint,asks:[{short:'Réponse',label:'ta réponse',unit:Q.num.unit,v:Q.num.v,tol:0.001,errs:Q.num.errs}]};
+    return {enonce:Q.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
+  const exo=makeExo({key:'ad',host:$('#ad-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
+  $('#ad-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('ad-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
 })();
 
 route();
