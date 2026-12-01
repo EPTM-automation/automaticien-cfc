@@ -1513,7 +1513,8 @@ function route(){
   $$('.sec').forEach(a=>{a.setAttribute('aria-current',a.dataset.sec===sec?'page':'false'); const lt=lastTool['§'+a.dataset.sec]; if(lt) a.setAttribute('href','#'+lt);});
   $$('.theme').forEach(a=>{a.setAttribute('aria-current',a.dataset.theme===theme?'page':'false'); const lt=lastTool[a.dataset.theme]; if(lt) a.setAttribute('href','#'+lt);});
   $$('[data-sec-tools]').forEach(r=>{r.hidden=r.dataset.secTools!==sec;});
-  $$('[data-theme-tools]').forEach(r=>{r.hidden=r.dataset.themeTools!==theme;});
+  // la rangée des sous-onglets n'apparaît que si le thème a au moins deux outils
+  $$('[data-theme-tools]').forEach(r=>{r.hidden=r.dataset.themeTools!==theme||THEMES[theme].length<2;});
   $('#sec-title').textContent=info.title; $('#sec-sub').textContent=info.sub;
   $('#foot-electro').hidden=sec!=='electro';
   document.title=mod?mod[2]+' · '+info.title:info.title;
