@@ -431,8 +431,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <a class="sec" href="#ohm" data-sec="electro">Électrotechnique</a>
   <a class="sec" href="#logique" data-sec="commande">Commande électrique</a>
   <a class="sec" href="#distributeurs" data-sec="pneu">Pneumatique</a>
+  <a class="sec" href="#cycle" data-sec="api">API</a>
   <a class="sec" href="#base-legale" data-sec="nibt">NIBT</a>
-  <a class="sec" href="#cycle" data-sec="api">Automate</a>
 </div>
 <div class="wrap themes" data-sec-tools="electro">
   <a class="theme" href="#ohm" data-theme="cc">Courant continu</a>
@@ -2996,7 +2996,7 @@ const SECTIONS={
   commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:themeTools('commande')},
   pneu:{title:'Pneumatique',sub:'Pneumatique et électropneumatique : distributeurs, vérins et commande électrique des vérins. Actionne les composants et observe le circuit.',tools:themeTools('pneu')},
   nibt:{title:'NIBT',sub:'Norme sur les installations électriques à basse tension (NIBT 2025). Fiches de cours, schémas interactifs et quiz, à utiliser avec ton classeur NIBT.',tools:themeTools('nibt')},
-  api:{title:'Automate',sub:'Automate programmable (API) avec Siemens TIA Portal : cycle, adressage et fonctions de base. Manipule les entrées et observe le programme cycle par cycle.',tools:themeTools('api')}
+  api:{title:'API',sub:'Automate programmable (API) avec Siemens TIA Portal : cycle, adressage et fonctions de base. Manipule les entrées et observe le programme cycle par cycle.',tools:themeTools('api')}
 };
 const TOOLS=Object.values(SECTIONS).flatMap(x=>x.tools);
 const lastTool={};
