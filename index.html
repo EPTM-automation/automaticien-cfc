@@ -300,7 +300,11 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 #ep-var .btn{text-align:left}
 /* fiches de cours (NIBT) */
 #lt-sys .btn{text-align:left}
-#lt-prot,#lt-def{display:grid;gap:8px}
+#lt-prot,#lt-def,#rc-tog,#rc-err,#rc-down{display:grid;gap:8px}
+#rc-idn .btn,#rc-var .btn{text-align:left}
+#rc-down{grid-template-columns:repeat(3,minmax(0,1fr))}
+#rc-gauge{padding:8px 12px}
+#rc-rec,#rc-up,#rc-down select{width:100%;min-width:0;text-overflow:ellipsis}
 .ls-box{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 16px;display:grid;gap:8px}
 .ls-key{background:var(--accent-soft)}
 .ls-list{margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px}
@@ -424,11 +428,15 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <a class="tab" href="#electrodistributeur"><svg viewBox="0 0 26 14"><rect x="2" y="3" width="6" height="8"/><path d="M2 11L8 3"/><rect x="8" y="2" width="8" height="10"/><rect x="16" y="2" width="8" height="10"/></svg>Électrodistributeur</a>
 </div>
 <div class="wrap themes" data-sec-tools="nibt">
-  <!-- thèmes à venir, affichés dès leur première leçon : Cadre légal (avant), DDR et dimensionnement (après) -->
+  <!-- thème à venir, affiché dès sa première leçon : Cadre légal (avant Protection et matériel) -->
   <a class="theme" href="#liaison-terre" data-theme="nprot">Protection et matériel</a>
+  <a class="theme" href="#ddr" data-theme="nddr">DDR et dimensionnement</a>
 </div>
 <div class="wrap toolrow" data-theme-tools="nprot">
   <a class="tab" href="#liaison-terre"><svg viewBox="0 0 26 14"><path d="M13 1V6M5 6H21M8.5 9.5H17.5M11.5 13H14.5"/></svg>Liaison à la terre</a>
+</div>
+<div class="wrap toolrow" data-theme-tools="nddr">
+  <a class="tab" href="#ddr"><svg viewBox="0 0 26 14"><ellipse cx="13" cy="7" rx="4" ry="6"/><path d="M2 4H24M2 10H24"/></svg>RCD / DDR</a>
 </div></nav>
 
 <main class="wrap main">
@@ -1431,6 +1439,167 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
 </section>
 
+<section class="tool" data-tool="ddr" hidden>
+  <div class="tool-head">
+    <h2>RCD / DDR</h2>
+    <p class="lead">Le dispositif de protection à courant différentiel-résiduel compare le courant qui entre et celui qui ressort. S’il manque du courant, c’est qu’il s’échappe ailleurs : par le PE, par la terre ou par une personne. Le DDR coupe alors l’alimentation.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Expliquer le fonctionnement d’un DDR.</li>
+      <li>Identifier et caractériser les types de DDR.</li>
+      <li>Choisir et dimensionner un DDR.</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>Principe de fonctionnement</h3>
+  <dl class="ls-voc">
+    <div><dt>Transformateur d’intensité (tore)</dt><dd>La phase et le neutre traversent le tore. Si tout le courant qui entre ressort (1<sup>re</sup> loi de Kirchhoff), leurs champs magnétiques s’annulent.</dd></div>
+    <div><dt>Bobine de déclenchement</dt><dd>En cas de défaut, une partie du courant s’écoule par la terre : il apparaît un déséquilibre dans le tore et un courant est induit dans la bobine. Il est proportionnel au courant de défaut.</dd></div>
+    <div><dt>Mécanisme de déclenchement</dt><dd>Il coupe tous les conducteurs actifs : phases et neutre. Le déclenchement libre agit même si la manette est bloquée sur ON.</dd></div>
+    <div><dt>Dispositif d’essai</dt><dd>Le bouton test crée un courant de défaut à travers une résistance, en dehors du tore. Il ne fonctionne qu’avec la tension du réseau. À tester selon le fabricant (souvent tous les 6 mois), sinon au moins une fois par an. Sur les installations mobiles, chaque jour ouvrable est recommandé.</dd></div>
+  </dl>
+
+  <h3 class="ls-h"><span>2</span>Le DDR en action</h3>
+  <div class="tool-grid pp-grid">
+    <div class="panel pp-panel">
+      <div class="pp-col">
+        <h3 class="ph">Sensibilité I<sub>Δn</sub></h3>
+        <div class="seg" id="rc-idn" role="group" aria-label="Courant différentiel assigné">
+          <button class="btn" type="button" data-v="30">30 mA<span class="lg-sub"> · personnes</span></button>
+          <button class="btn" type="button" data-v="300">300 mA<span class="lg-sub"> · incendie</span></button>
+        </div>
+        <p class="hint" id="rc-desc"></p>
+        <div class="row" id="rc-act"></div>
+      </div>
+      <div class="pp-col">
+        <h3 class="ph">Défauts</h3>
+        <label class="field"><span class="flabel">Fuite vers le PE : <b id="rc-leakv">0 mA</b></span><input type="range" id="rc-leak" min="0" max="400" step="5" value="0" aria-label="Courant de fuite vers le PE"></label>
+        <div class="fields" id="rc-tog"></div>
+        <p class="hint">Tu peux aussi cliquer dans le schéma : sur le bouton test, sur la personne ou sur le DDR pour le réarmer.</p>
+      </div>
+      <div class="pp-col">
+        <h3 class="ph">Erreurs de câblage</h3>
+        <div class="fields" id="rc-err"></div>
+        <div class="exo"><label class="check"><input type="checkbox" id="rc-exo"> Mode exercice</label></div>
+      </div>
+    </div>
+    <div class="out">
+      <figure class="schema" id="rc-svg"></figure>
+      <div class="schema" id="rc-gauge"></div>
+      <div class="summary" id="rc-state"></div>
+      <p class="ls-why" id="rc-why" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <h3 class="ls-h"><span>3</span>Conditions d’utilisation et courant différentiel</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Conditions</h4><ul>
+      <li>Le point neutre de la source est mis à la terre.</li>
+      <li>En aval du DDR, le neutre est isolé de la terre et du PE (TN-S). Un DDR ne peut pas être utilisé en TN-C.</li>
+      <li>Le PE ne passe pas par le DDR.</li>
+      <li>Le DDR coupe tous les conducteurs actifs : phases et neutre.</li>
+      <li>Un DDR ne remplace pas le disjoncteur : il ne protège ni contre les surcharges ni contre les courts-circuits (sauf le disjoncteur différentiel FI-LS).</li></ul>
+    </article>
+    <article class="ls-card"><h4>30 mA · personnes</h4><ul>
+      <li>Protection complémentaire, si la protection principale ou la protection en cas de défaut fait défaut, ou en cas d’inattention.</li>
+      <li>Non réglable. Déclenche en 0,3 s au plus au courant I<sub>Δn</sub>.</li>
+      <li>Obligatoire pour les circuits de prises à libre emploi jusqu’à 32 A.</li>
+      <li>Obligatoire pour les installations provisoires (chantiers) jusqu’à 32 A.</li></ul>
+    </article>
+    <article class="ls-card"><h4>300 mA · incendie</h4><ul>
+      <li>Protection des choses contre l’incendie : type A, F ou B avec I<sub>Δn</sub> ≤ 300 mA.</li>
+      <li>Peut être réglable. Souvent sélectif (retardé, marqué S) quand il est placé en amont d’autres DDR : jusqu’à 0,5 s.</li>
+      <li>Locaux à risque d’incendie : 300 mA au maximum, sauf si une autre valeur est obligatoire (une prise T13 demande 30 mA).</li></ul>
+    </article>
+  </div>
+
+  <h3 class="ls-h"><span>4</span>Formes et types de DDR</h3>
+  <dl class="ls-voc">
+    <div><dt>RCCB · interrupteur différentiel</dt><dd>Détecte seulement le courant différentiel : à combiner avec un coupe-surintensité.</dd></div>
+    <div><dt>RCBO · disjoncteur FI-LS</dt><dd>DDR et disjoncteur dans un seul appareil : protection contre les surintensités intégrée.</dd></div>
+    <div><dt>PRCD · FI mobile</dt><dd>DDR transportable. Le câble entre la fiche et le DDR ne doit pas dépasser 3 m.</dd></div>
+    <div><dt>SRCD · prise FI</dt><dd>Prise avec DDR intégré, posée à demeure. Pratique en rénovation.</dd></div>
+    <div><dt>CBR · disjoncteur de puissance avec FI</dt><dd>Pour les forts courants. Courant différentiel souvent réglable.</dd></div>
+  </dl>
+  <dl class="ls-voc">
+    <div><dt>Type AC</dt><dd>Ne détecte que les courants de défaut alternatifs sinusoïdaux. Interdit.</dd></div>
+    <div><dt>Type A</dt><dd>Courants de défaut alternatifs et continus pulsés. Le minimum, par exemple pour les prises à libre emploi.</dd></div>
+    <div><dt>Type A-HI</dt><dd>Type A à déclenchement retardé, contre les déclenchements intempestifs : éclairage, alimentation de secours, laboratoire.</dd></div>
+    <div><dt>Type F</dt><dd>Comme le type A, plus les fréquences mixtes jusqu’à 1 kHz : convertisseurs monophasés (machine à laver, pompe à chaleur, ventilation).</dd></div>
+    <div><dt>Type B</dt><dd>Tous les courants de défaut, aussi continus lisses, jusqu’à 100 kHz : convertisseurs de fréquence, recharge de véhicules, photovoltaïque, appareils médicaux.</dd></div>
+  </dl>
+
+  <h3 class="ls-h"><span>5</span>Choisir le type</h3>
+  <div class="tool-grid">
+    <div class="panel">
+      <label class="field"><span class="flabel">Récepteur en aval</span><span class="finput"><select id="rc-rec"></select></span></label>
+    </div>
+    <div class="out">
+      <div class="summary" id="rc-type"></div>
+      <details class="steps" open><summary>Pourquoi</summary><ol id="rc-typewhy"></ol></details>
+    </div>
+  </div>
+
+  <h3 class="ls-h"><span>6</span>Dimensionner un DDR</h3>
+  <div class="ls-box">
+    <ol class="ls-list">
+      <li>Choisir le courant différentiel : 30 mA pour les personnes, 300 mA pour les choses. Pour les personnes et les choses, un disjoncteur FI-LS 30 mA.</li>
+      <li>Choisir le type selon le récepteur en aval.</li>
+      <li>Choisir le calibre (courant nominal) selon la variante A ou B.</li>
+    </ol>
+  </div>
+  <div class="tool-grid">
+    <div class="panel">
+      <h3 class="ph">Variante</h3>
+      <div class="seg" id="rc-var" role="group" aria-label="Variante de dimensionnement">
+        <button class="btn" type="button" data-v="A">Variante A<span class="lg-sub"> · coupe-surintensité en amont</span></button>
+        <button class="btn" type="button" data-v="B">Variante B<span class="lg-sub"> · plusieurs circuits en aval</span></button>
+      </div>
+      <div id="rc-va"><label class="field"><span class="flabel">Coupe-surintensité en amont</span><span class="finput"><select id="rc-up"></select></span></label></div>
+      <div id="rc-vb" hidden>
+        <div class="fields" id="rc-down"></div>
+        <label class="field"><span class="flabel">Facteur de simultanéité</span><span class="finput"><input id="rc-g" value="0,8" inputmode="decimal"></span></label>
+      </div>
+    </div>
+    <div class="out">
+      <div class="summary" id="rc-dim"></div>
+      <details class="steps" open><summary>Calcul</summary><ol id="rc-dimsteps"></ol></details>
+    </div>
+  </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Le DDR compare le courant qui entre et celui qui ressort. Une différence veut dire qu’une partie du courant s’échappe : par le PE, par la terre ou par une personne.</li>
+      <li>30 mA protège les personnes, 300 mA protège contre l’incendie.</li>
+      <li>Le PE ne passe jamais par le DDR. Pas de DDR en TN-C.</li>
+      <li>Type AC interdit, type A au minimum, type F pour les convertisseurs monophasés, type B pour les courants continus. Jamais un type A ou F en amont d’un type B.</li>
+      <li>Le bouton test contrôle le mécanisme du DDR, pas la terre ni le PE.</li>
+      <li>Calibre : variante A, au moins le coupe-surintensité en amont ; variante B, somme des courants nominaux en aval × simultanéité, et au moins le plus grand coupe-surintensité en aval.</li>
+    </ul>
+  </div>
+
+  <div class="ls-box">
+    <h3 class="ph">Où le chercher dans ta NIBT 2025</h3>
+    <ul class="ls-refs">
+      <li><span class="ls-art">4.1.5.1</span><span>Protection complémentaire par DDR de 30 mA au plus</span></li>
+      <li><span class="ls-art">4.1.0</span><span>Tableau 1 : valeurs typiques en TN (tension de contact, temps de coupure, DDR général et sélectif)</span></li>
+      <li><span class="ls-art">5.3.1.3</span><span>Désignations (RCCB, RCBO, PRCD, SRCD, CBR), choix du type, mise en œuvre</span></li>
+      <li><span class="ls-art">5.3.1.3.3</span><span>Éviter les déclenchements intempestifs (DDR retardés)</span></li>
+      <li><span class="ls-art">5.3.1.3.4</span><span>Dispositif d’essai et fréquence du test</span></li>
+      <li><span class="ls-art">5.3.1.3.5</span><span>Pas de DDR dans les systèmes TN-C</span></li>
+      <li><span class="ls-art">5.3.2.2</span><span>DDR pour la protection incendie (300 mA au plus)</span></li>
+    </ul>
+  </div>
+
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions, avec un indice et l’article de la NIBT où chercher. Le quiz s’ouvre au-dessus du schéma de la partie 2.</p></div>
+    <button class="btn primary" type="button" id="rc-go">Commencer le quiz</button>
+  </div>
+</section>
+
 </main>
 
 <footer class="wrap foot" id="foot-electro">
@@ -1637,10 +1806,11 @@ const THEMES={
   // Pneumatique (thèmes à venir : pneumatique, électropneumatique)
   pcomp:['distributeurs'],
   epneu:['electrodistributeur'],
-  // NIBT (thèmes à venir : cadre légal, DDR et dimensionnement)
-  nprot:['liaison-terre']
+  // NIBT (thème à venir : cadre légal)
+  nprot:['liaison-terre'],
+  nddr:['ddr']
 };
-const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nprot']};
+const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nprot','nddr']};
 const themeTools=sec=>SEC_THEMES[sec].flatMap(k=>THEMES[k]);
 const MODS={
   periodique:['ac','A','Grandeurs périodiques','Période, fréquence, valeurs crête, moyenne, efficace et instantanée d’un signal périodique.'],
@@ -5895,6 +6065,218 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   $('#lt-go').addEventListener('click',()=>{ const c=$('#lt-exo'); if(!c.checked){ c.checked=true; exo.start(); } const card=document.getElementById('lt-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
 
   setSys('tncs');
+})();
+
+/* =====================================================================
+   NIBT · DDR ET DIMENSIONNEMENT : RCD / DDR (fiche de cours)
+   ===================================================================== */
+(function(){
+  const LIVE='var(--volt)', DEAD='var(--wire)', CUR='var(--amp)', BAD='var(--bad)';
+  const CN='#3b82f6', CG='#2f9e44', CY='#e8c51a';
+  const W=740, H=290, yL=70, yN=130, yP=214, yG=262, xS=100, xT=230, xK=318, xTL=300, xTN=194, xA=560, xA2=680, xR=620, xJ=568, xH=724;
+  const I0=1000/230, PERSON=0.23; // récepteur de 1 kW ; personne : 230 V / 1000 Ω (valeur de référence NIBT 4.1.0)
+  const f1=x=>Math.round(x*10)/10;
+  const PL=(pts,c,w,ex)=>`<polyline points="${pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="none" stroke="${c}" stroke-width="${w||2.2}" stroke-linejoin="round" stroke-linecap="round"${ex||''}/>`;
+  const PE=pts=>PL(pts,CG,3.2)+PL(pts,CY,3.2,' stroke-dasharray="6 6" stroke-linecap="butt"');
+  const NN=pts=>PL(pts,CN,2.6);
+  const dot=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="3.4" fill="${c||DEAD}"/>`;
+  const red=t=>t.replace('<text ','<text style="fill:var(--bad)" ');
+  const ZIG=[[640,yL],[648,80],[642,84],[656,92],[650,96],[xA2,102]];
+  const st={idn:30,leak:0,person:false,peTore:false,npe:false,test:false,trip:false,masked:false};
+  let timer=null, exo=null, task0=null;
+  const fA=x=>String(Number(x.toPrecision(3))).replace('.',',')+' A';
+  const fmA=x=>String(Math.round(x*1000)).replace('.',',')+' mA';
+
+  /* ---------- ce que voit le tore ---------- */
+  function evaluate(){
+    const on=!st.trip, idn=st.idn/1000, leak=on?st.leak/1000:0, pers=on&&st.person?PERSON:0, test=on&&st.test?2*idn:0, k=on&&st.npe?0.3:0;
+    const IL=on?I0+leak+pers+test:0, IN=on?I0*(1-k):0, IPE=leak+(on?I0*k:0);
+    const back=IN+(st.peTore?IPE:0); // courant qui revient à travers le tore
+    const dI=Math.max(0,IL-test-back)+test; // le courant d'essai contourne le tore au retour
+    const r={IL,IN,IPE,dI,idn,trip:false,why:'',paths:[]};
+    if(!on){ r.why=(st.cause?st.cause+' ':'')+'Le DDR a coupé la phase et le neutre : tout est hors tension en aval. Supprime la cause, puis réarme.'; return r; }
+    r.paths.push([[84,yL],[xR,yL],[xR,yN],[84,yN]]);
+    const peRet=st.peTore?[[xJ,yP],[255,yP],[255,112],[205,112],[205,yP],[xS,yP],[xS,yN],[84,yN]]:[[xJ,yP],[xS,yP],[xS,yN],[84,yN]];
+    if(leak>0) r.paths.push([[84,yL],...ZIG,[xA2,yP+6],[xJ,yP+6],[xJ,yP],...peRet.slice(1)]);
+    if(k>0) r.paths.push([[xR,yN],[xJ,yN],...[[xJ,yP]],...peRet.slice(1)]);
+    if(pers) r.paths.push([[84,yL],[xR,yL],[xR,48],[700,48],[xH-10,96],[xH,150],[xH,yG],[xS,yG],[xS,yN],[84,yN]]);
+    if(test) r.paths.push([[84,yL],[xTL,yL],[xTL,44],[xTN,44],[xTN,yN],[84,yN]]);
+    r.trip=dI>=0.8*idn;
+    const lim=dI>=5*idn?'0,04 s':'0,3 s';
+    const parts=[];
+    if(test) parts.push('Le bouton test fait passer un courant à travers une résistance, en contournant le tore. Le DDR voit une différence et déclenche : la bobine et le mécanisme fonctionnent. Le test ne contrôle ni le PE ni la prise de terre.');
+    if(pers) parts.push(`La personne est traversée par environ 230 mA (230 V / 1000 Ω, la valeur de référence du corps de la main au pied). Ce courant revient par la terre, pas par le neutre.`);
+    if(leak>0&&st.peTore) parts.push(`La fuite de ${fmA(leak)} revient par le PE, qui passe dans le tore : le DDR ne voit aucune différence. C’est une erreur grave, le PE ne doit jamais passer par le DDR.`);
+    else if(leak>0) parts.push(`Une fuite de ${fmA(leak)} s’écoule par le PE, hors du tore.`);
+    if(k>0) parts.push(`Le neutre est relié au PE en aval du DDR : environ ${fA(I0*k)} du courant de service revient par le PE, hors du tore.`+(st.peTore?' Ici le PE passe aussi dans le tore, ce qui masque l’erreur.':' C’est pour cela qu’un DDR ne fonctionne pas en TN-C, où N et PE sont réunis.'));
+    if(!parts.length) parts.push('Tout le courant qui entre par L ressort par N : dans le tore, les champs magnétiques s’annulent. Le DDR ne fait rien.');
+    if(dI>0) parts.push(r.trip?`Différence vue par le tore : ${fmA(dI)}, au-dessus du seuil : le DDR ${st.idn} mA coupe L et N en ${lim} au plus.`:`Différence vue par le tore : ${fmA(dI)}, en dessous du seuil : le DDR ${st.idn} mA ne déclenche pas.`+(pers&&st.idn===300?' Un DDR 300 mA protège contre l’incendie, pas les personnes.':dI<0.5*idn?' Un DDR ne doit pas déclencher en dessous de la moitié de IΔn.':''));
+    r.why=parts.join(' ');
+    return r;
+  }
+
+  /* ---------- schéma ---------- */
+  function draw(r){
+    const on=!st.trip, hide=st.masked&&task0&&task0.hideIdn;
+    let s=`<rect x="8" y="${yG}" width="${W-16}" height="18" rx="4" fill="var(--surface-2)" stroke="var(--line)"/>`+S.t(16,yG+13,'Terre','tm','start');
+    r.paths.forEach(p=>{ s+=PL(p,CUR,10,' opacity=".30"'); });
+    // source
+    s+=`<rect x="24" y="48" width="60" height="104" rx="6" fill="var(--surface)" stroke="${DEAD}" stroke-width="2"/>`+S.t(54,96,'Réseau','tn')+S.t(54,112,'230 V','tm');
+    s+=PE([[xS,yN],[xS,yG]])+dot(xS,yN);
+    // conducteurs jusqu'au DDR, puis jusqu'à l'appareil
+    s+=PL([[84,yL],[xK-8,yL]],LIVE,2.6)+PL([[xK+10,yL],[xA,yL]],on?LIVE:DEAD,2.6);
+    s+=NN([[84,yN],[xK-8,yN]])+NN([[xK+10,yN],[xA,yN]]);
+    s+=S.t(120,yL-7,'L','tm','start')+S.t(120,yN-7,'N','tm','start')+S.t(120,yP-7,'PE','tm','start');
+    // PE : hors du DDR (correct) ou à travers le tore (erreur)
+    if(st.peTore) s+=PE([[xS,yN],[xS,yP],[205,yP],[205,112],[255,112],[255,yP],[xJ,yP]]);
+    else s+=PE([[xS,yN],[xS,yP],[xJ,yP]]);
+    // boîtier du DDR
+    s+=`<rect x="170" y="30" width="170" height="138" rx="10" fill="none" stroke="var(--line)" stroke-width="1.6"/>`+S.t(170,22,'DDR'+(hide?'':' '+st.idn+' mA'),'tn','start');
+    s+=`<ellipse cx="${xT}" cy="100" rx="11" ry="44" fill="none" stroke="var(--accent)" stroke-width="5" opacity=".85"/>`+S.t(xT,154,'tore','tm');
+    // bobine de déclenchement et liaison mécanique
+    s+=PL([[xT+11,100],[268,100]],DEAD,1.4)+`<rect x="268" y="92" width="24" height="16" rx="2" fill="${r.trip&&on?'var(--accent)':'var(--surface)'}" stroke="${DEAD}" stroke-width="1.6"/>`+PL([[292,100],[xK+4,100]],'var(--muted)',1.4,' stroke-dasharray="3 3"');
+    // contacts L et N
+    const contact=y=>on?PL([[xK-8,y],[xK+10,y]],DEAD,2.6):PL([[xK-8,y],[xK+8,y-12]],BAD,2.6);
+    s+=contact(yL)+contact(yN)+dot(xK-8,yL)+dot(xK+10,yL)+dot(xK-8,yN)+dot(xK+10,yN)+PL([[xK+2,yL-4],[xK+2,yN]],'var(--muted)',1.2,' stroke-dasharray="3 3"');
+    // circuit d'essai : de L après le tore vers N avant le tore
+    s+=PL([[xTL,yL],[xTL,44],[262,44]],DEAD,1.6)+`<rect x="226" y="38" width="36" height="12" rx="2" fill="var(--surface)" stroke="${DEAD}" stroke-width="1.6"/>`+PL([[226,44],[xTN,44],[xTN,64]],DEAD,1.6)+`<path d="M${xTN} 64 A6 6 0 0 0 ${xTN} 76" fill="none" stroke="${DEAD}" stroke-width="1.6"/>`+PL([[xTN,76],[xTN,yN]],DEAD,1.6)+dot(xTL,yL)+dot(xTN,yN)+S.t(244,34,'test','tm');
+    // appareil de classe I
+    s+=S.t(620,24,'Appareil de classe I (1 kW)','tm');
+    s+=`<rect x="${xA}" y="46" width="${xA2-xA}" height="${yP+6-46}" rx="4" fill="none" stroke="${DEAD}" stroke-width="3"/>`;
+    s+=PL([[xA,yL],[xR,yL],[xR,82]],on?LIVE:DEAD,2.6)+`<rect x="${xR-6}" y="82" width="12" height="36" fill="${on?'var(--accent)':'var(--surface)'}" stroke="${DEAD}" stroke-width="2"/>`+NN([[xR,118],[xR,yN],[xA,yN]]);
+    s+=dot(xA,yL)+dot(xA,yN)+dot(xJ,yP);
+    if(st.npe) s+=PE([[xJ,yN],[xJ,yP]])+dot(xJ,yN)+red(S.t(xJ+6,172,'pont N-PE','tm','start'));
+    if(st.leak>0) s+=PL(ZIG,BAD,2.4)+red(S.t(626,150,'fuite '+st.leak+' mA','tm'));
+    // personne qui touche un fil dénudé
+    const pc=on&&st.person?BAD:'var(--muted)';
+    if(st.person) s+=PL([[xR,yL],[xR,48],[700,48],[xH-12,92]],on?BAD:DEAD,2.2)+red(S.t(736,40,'fil dénudé','tm','end'));
+    s+=`<circle cx="${xH}" cy="112" r="9" fill="none" stroke="${pc}" stroke-width="2.2"/>`+PL([[xH,121],[xH,200]],pc,2.4)+PL([[xH,136],[xH-12,92]],pc,2.4)+PL([[xH,140],[xH+8,170]],pc,2.4)+PL([[xH,200],[xH-8,yG]],pc,2.4)+PL([[xH,200],[xH+8,yG]],pc,2.4);
+    const act=(a,x,y,w,h,t)=>`<g class="pp-act" data-a="${a}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="transparent"/><title>${t}</title></g>`;
+    s+=act('test',218,30,52,24,'Appuyer sur le bouton test');
+    s+=act('person',xH-20,90,40,120,'Une personne touche le fil dénudé');
+    if(st.trip) s+=act('reset',xK-14,yL-20,32,yN-yL+30,'Réarmer le DDR');
+    return S.wrap(W,H,s,'Principe du DDR');
+  }
+
+  /* ---------- affichage ---------- */
+  const stat=(k,v)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:16px">${v}</div></div>`;
+  const pill=(cls,t)=>`<span class="pill ${cls}">${t}</span>`;
+  function gauge(r){ // échelle du courant différentiel en multiples de IΔn
+    const w=640, x0=14, sc=w/2, cl=Math.min(2,r.dI/r.idn), X=v=>x0+v*sc;
+    let s=`<rect x="${X(0)}" y="16" width="${sc*0.5}" height="14" fill="var(--ok)" opacity=".22"/><rect x="${X(0.5)}" y="16" width="${sc*0.5}" height="14" fill="var(--warn)" opacity=".25"/><rect x="${X(1)}" y="16" width="${sc}" height="14" fill="var(--bad)" opacity=".22"/>`;
+    s+=S.t(X(0.25),12,'ne déclenche pas','tm')+S.t(X(0.75),12,'peut déclencher','tm')+S.t(X(1.5),12,'doit déclencher','tm');
+    s+=[0,0.5,1,1.5,2].map(v=>S.t(X(v),46,v===0?'0':v===2?'2 IΔn':(String(v).replace('.',',')+' IΔn'),'tm',v===0?'start':v===2?'end':'middle')).join('');
+    s+=`<polygon points="${f1(X(cl))},32 ${f1(X(cl)-6)},40 ${f1(X(cl)+6)},40" fill="var(--ink)"/>`+`<line x1="${f1(X(cl))}" y1="14" x2="${f1(X(cl))}" y2="32" stroke="var(--ink)" stroke-width="2"/>`;
+    return `<svg viewBox="0 0 668 52" role="img" aria-label="Courant différentiel par rapport à IΔn" style="display:block;width:100%;height:auto">${s}</svg>`;
+  }
+  function render(){
+    const r=evaluate();
+    if(r.trip&&!timer) timer=setTimeout(()=>{ timer=null; const r2=evaluate(); if(r2.trip&&!st.trip){ st.cause=r2.why; st.trip=true; st.test=false; } render(); },1100);
+    if(!r.trip&&timer){ clearTimeout(timer); timer=null; }
+    const hide=st.masked&&task0&&task0.hideIdn;
+    $$('#rc-idn .btn').forEach(b=>b.setAttribute('aria-pressed',String(!hide&&+b.dataset.v===st.idn)));
+    $('#rc-leakv').textContent=st.leak+' mA';
+    const B=(a,t,on)=>`<button class="btn lg-sw" type="button" data-a="${a}" aria-pressed="${!!on}"><span>${t}</span></button>`;
+    $('#rc-tog').innerHTML=B('person','Une personne touche un fil dénudé',st.person);
+    $('#rc-err').innerHTML=B('peTore','Le PE passe dans le tore',st.peTore)+B('npe','Neutre relié au PE en aval',st.npe);
+    $('#rc-act').innerHTML=`<button class="btn" type="button" data-a="test"${st.trip?' disabled':''}>Bouton test</button>`+(st.trip?`<button class="btn primary" type="button" data-a="reset">Réarmer</button>`:'');
+    $('#rc-svg').innerHTML=draw(r);
+    $('#rc-gauge').innerHTML=gauge(r);
+    const ddr=st.trip?pill('lin','déclenché'):r.trip?pill('lin','déclenchement…'):pill('sat','enclenché');
+    $('#rc-state').innerHTML=stat('Courant dans L',fA(r.IL))+stat('Courant dans N',fA(r.IN))+stat('Différence vue par le tore',`<span style="color:var(--accent)">${fmA(r.dI)}</span>`)+stat('DDR',ddr);
+    $('#rc-why').textContent=r.why;
+    $('#rc-desc').textContent=task0?'Exercice en cours. Choisis une sensibilité pour revenir au mode libre.':`DDR ${st.idn} mA. Le tore compare le courant de L et celui de N. La simulation déclenche à 80 % de IΔn : un vrai DDR doit déclencher au plus tard à IΔn.`;
+  }
+  function act(a){
+    if(a==='reset'){ st.trip=false; st.test=false; st.cause=''; }
+    else if(a==='test'){ if(!st.trip) st.test=true; }
+    else st[a]=!st[a];
+    render();
+  }
+  $('#rc-idn').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b) return; if(exo&&exo.on){ $('#rc-exo').checked=false; exo.stop(); } st.idn=+b.dataset.v; st.trip=false; st.test=false; render();});
+  $('#rc-leak').addEventListener('input',e=>{ st.leak=+e.target.value; render(); });
+  ['#rc-tog','#rc-err','#rc-act'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-a]'); if(b&&!b.disabled) act(b.dataset.a);}));
+  $('#rc-svg').addEventListener('pointerdown',e=>{const g=e.target.closest('.pp-act'); if(!g) return; e.preventDefault(); act(g.dataset.a);});
+
+  /* ---------- choisir le type ---------- */
+  const REC=[
+    ['Circuit de prises à libre emploi','A','Le type A détecte les courants de défaut alternatifs et continus pulsés : c’est le minimum admis. Les circuits de prises à libre emploi jusqu’à 32 A demandent un DDR 30 mA.'],
+    ['Éclairage, alimentation de secours, équipement de laboratoire','A-HI','Type A à déclenchement retardé (haute immunité) : il évite les déclenchements intempestifs dus aux courants pulsés lors des commutations.'],
+    ['Machine à laver, pompe à chaleur, climatiseur, ventilation','F','Ces appareils contiennent un convertisseur de fréquence monophasé : courants de défaut à fréquences mixtes jusqu’à 1 kHz. Le type F fait tout ce que fait le type A, et détecte aussi ces courants.'],
+    ['Convertisseur de fréquence triphasé','B','Il peut produire des courants de défaut continus lisses et à haute fréquence. Seul le type B les détecte (jusqu’à 100 kHz).'],
+    ['Borne de recharge pour véhicule électrique','B','Des courants de défaut continus sont possibles. Le type B les détecte.'],
+    ['Installation photovoltaïque','B','Courants de défaut continus possibles côté onduleur. Si un DDR est nécessaire : type B.'],
+    ['Appareils médicaux','B','Électronique de puissance : courants de défaut continus possibles. Type B.']
+  ];
+  $('#rc-rec').innerHTML=REC.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('');
+  function typeShow(){ const x=REC[+$('#rc-rec').value]; $('#rc-type').innerHTML=stat('Type de DDR',`<span style="color:var(--accent)">${x[1]}</span>`); $('#rc-typewhy').innerHTML=[x[2],'Le type AC, qui ne détecte que les courants alternatifs sinusoïdaux, est interdit.','Un DDR de type A ou F ne doit jamais être placé en amont d’un DDR de type B (NIBT 5.3.1.3).'].map(h=>`<li><span class="note" style="color:var(--ink);font-size:14px">${h}</span></li>`).join(''); }
+  $('#rc-rec').addEventListener('change',typeShow); typeShow();
+
+  /* ---------- calibre : variantes A et B ---------- */
+  const RATE=[16,20,25,32,40,50,63,80,100,125], LS=[0,6,8,10,13,16,20,25,32,40];
+  const frn=x=>String(Math.round(x*100)/100).replace('.',',');
+  const up=x=>RATE.find(v=>v>=x-1e-9);
+  $('#rc-up').innerHTML=RATE.map(v=>`<option value="${v}"${v===40?' selected':''}>${v} A</option>`).join('');
+  const DEF=[13,13,16,0,0,0];
+  $('#rc-down').innerHTML=DEF.map((d,i)=>`<label class="field"><span class="flabel">Circuit ${i+1}</span><span class="finput"><select data-i="${i}">${LS.map(v=>`<option value="${v}"${v===d?' selected':''}>${v?v+' A':'—'}</option>`).join('')}</select></span></label>`).join('');
+  let variant='A';
+  function dimCalc(){
+    $$('#rc-var .btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===variant)));
+    $('#rc-va').hidden=variant!=='A'; $('#rc-vb').hidden=variant!=='B';
+    let steps=[], res;
+    if(variant==='A'){
+      const In=+$('#rc-up').value; res=up(In);
+      steps=['Variante A : le courant nominal du DDR est au moins égal à celui du coupe-surintensité placé en amont.',`Coupe-surintensité en amont : ${In} A, donc DDR d’au moins ${In} A.`,`Calibre normalisé : ${res} A.`];
+    } else {
+      const v=$$('#rc-down select').map(x=>+x.value).filter(x=>x>0), g=Math.min(1,Math.max(0.1,parseFloat(String($('#rc-g').value).replace(',','.'))||0.8));
+      if(!v.length){ $('#rc-dim').innerHTML=stat('Calibre du DDR','—'); $('#rc-dimsteps').innerHTML='<li><span class="note" style="color:var(--ink);font-size:14px">Choisis au moins un circuit en aval.</span></li>'; return; }
+      const sum=v.reduce((a,b)=>a+b,0), mx=Math.max(...v), calc=v.length>1?sum*g:sum, need=Math.max(calc,mx); res=up(need);
+      steps=['Variante B : un DDR en amont de plusieurs coupe-surintensités, dans la même distribution ou relié par un câble de 3 m au plus.',
+        v.length>1?`Somme des courants nominaux en aval × facteur de simultanéité : (${v.join(' + ')}) × ${frn(g)} = ${frn(sum)} × ${frn(g)} = ${frn(calc)} A.`:`Un seul circuit en aval : on prend son courant nominal, ${mx} A.`,
+        `Le DDR doit aussi être au moins égal au plus grand coupe-surintensité en aval : ${mx} A.`,
+        `Il faut donc au moins ${frn(need)} A : calibre normalisé ${res} A.`,
+        'Si les courants réellement absorbés sont connus, on les additionne sans facteur. En triphasé, on prend le conducteur polaire le plus chargé.'];
+    }
+    $('#rc-dim').innerHTML=stat('Calibre du DDR',`<span style="color:var(--accent)">${res} A</span>`);
+    $('#rc-dimsteps').innerHTML=steps.map(h=>`<li><span class="note" style="color:var(--ink);font-size:14px">${h}</span></li>`).join('');
+  }
+  $('#rc-var').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b) return; variant=b.dataset.v; dimCalc();});
+  ['#rc-up','#rc-down','#rc-g'].forEach(id=>{ $(id).addEventListener('change',dimCalc); $(id).addEventListener('input',dimCalc); });
+  dimCalc();
+
+  /* ---------- quiz ---------- */
+  const QS=[
+    {q:'Que compare un DDR pour décider de déclencher ?',sel:['Le courant qui entre et celui qui ressort (L et N)','La tension entre L et N','Le courant de court-circuit','La résistance de la prise de terre'],ref:'5.3.1.3',why:{'La tension entre L et N':'le DDR mesure des courants, pas une tension.','Le courant de court-circuit':'c’est le rôle du disjoncteur : le DDR ne voit pas les courts-circuits entre L et N.','La résistance de la prise de terre':'le DDR ne mesure pas la terre : il compare les courants dans le tore.'}},
+    {q:'Pourquoi le PE ne doit-il jamais passer dans le tore du DDR ?',sel:['Le courant de défaut reviendrait par le tore : le DDR ne verrait aucune différence','Le PE serait coupé lors du déclenchement','Le DDR déclencherait sans arrêt','Le PE chaufferait'],ref:'5.3.1.3',why:{'Le PE serait coupé lors du déclenchement':'c’est aussi interdit, mais la raison principale est la mesure : essaie-le dans le simulateur.','Le DDR déclencherait sans arrêt':'au contraire : le courant de défaut serait compensé et le DDR ne déclencherait plus.','Le PE chaufferait':'le courant dans le PE ne change pas. Essaie-le dans le simulateur.'}},
+    {q:'Une personne touche la phase. Avec la résistance de référence du corps de 1000 Ω, quel courant la traverse sous 230 V ?',num:{v:230,unit:'mA',errs:[[23,'230 V / 1000 Ω = 0,23 A, soit 230 mA.'],[0.23,'0,23 A est juste, mais la réponse est demandée en mA : 230 mA.']]},ref:'4.1.0, tableau 1'},
+    {q:'Un DDR 300 mA protège-t-il une personne qui touche la phase ?',sel:['Non, il est prévu pour la protection contre l’incendie','Oui, il coupe en moins de 0,3 s','Oui, si la prise de terre est bonne'],ref:'5.3.2.2',idn:300,why:{'Oui, il coupe en moins de 0,3 s':'environ 230 mA traversent la personne : c’est moins que 300 mA, il peut ne pas déclencher. Essaie-le.','Oui, si la prise de terre est bonne':'la prise de terre ne change rien au seuil de 300 mA.'}},
+    {q:'Quel type de DDR choisis-tu pour une borne de recharge de véhicule électrique ?',sel:['Type B','Type A','Type F','Type AC'],ref:'5.3.1.3',why:{'Type A':'le type A ne détecte pas les courants de défaut continus lisses.','Type F':'le type F va jusqu’à 1 kHz, mais ne détecte pas les courants continus lisses.','Type AC':'le type AC est interdit.'}},
+    {q:'Quel type de DDR choisis-tu pour une pompe à chaleur avec convertisseur de fréquence monophasé ?',sel:['Type F','Type AC','Type A','Type B obligatoire'],ref:'5.3.1.3',why:{'Type AC':'le type AC est interdit.','Type A':'le type A ne détecte pas les fréquences mixtes du convertisseur.','Type B obligatoire':'le type B fonctionnerait, mais le type F suffit pour un convertisseur monophasé.'}},
+    {q:'Dans un ancien tableau, un DDR ne détecte que les courants de défaut alternatifs sinusoïdaux. Que fais-tu ?',sel:['C’est un type AC, interdit : je le remplace','C’est un type A, je le garde','C’est un type B, je le garde'],ref:'5.3.1.3',why:{'C’est un type A, je le garde':'le type A détecte aussi les courants continus pulsés.','C’est un type B, je le garde':'le type B détecte tous les courants de défaut.'}},
+    {q:'Variante B : un DDR alimente trois disjoncteurs de 13 A, 13 A et 16 A. Facteur de simultanéité 0,8. Quel calibre normalisé choisis-tu ?',num:{v:40,unit:'A',errs:[[33.6,'33,6 A est le courant calculé : choisis le calibre normalisé supérieur.'],[50,'tu as oublié le facteur de simultanéité : (13 + 13 + 16) × 0,8 = 33,6 A.'],[32,'32 A est plus petit que 33,6 A : trop faible.']]},ref:null},
+    {q:'Variante A : le coupe-surintensité en amont du DDR est de 63 A. Quel est le courant nominal minimal du DDR ?',num:{v:63,unit:'A',errs:[[50,'le DDR doit être au moins égal au coupe-surintensité en amont.']]},ref:null},
+    {q:'Peut-on placer un DDR de type A en amont d’un DDR de type B ?',sel:['Non, jamais','Oui, s’il est sélectif','Oui, s’il est de 300 mA'],ref:'5.3.1.3',why:{'Oui, s’il est sélectif':'la sélectivité ne change rien : un type A en amont d’un type B est interdit.','Oui, s’il est de 300 mA':'la sensibilité ne change rien : un type A en amont d’un type B est interdit.'}},
+    {q:'Que contrôle le bouton test d’un DDR ?',sel:['Le fonctionnement de la bobine et du mécanisme de déclenchement','La prise de terre','La continuité du PE','La résistance d’isolement'],ref:'5.3.1.3.4',why:{'La prise de terre':'le courant de test passe par une résistance interne, pas par la terre.','La continuité du PE':'le courant de test ne passe pas par le PE.','La résistance d’isolement':'le test ne mesure rien dans l’installation : il crée une fuite à travers une résistance interne.'}},
+    {q:'Une fuite de 10 mA apparaît en aval d’un DDR 30 mA. Le DDR doit-il déclencher ?',sel:['Non : en dessous de la moitié de IΔn, il ne doit pas déclencher','Oui : toute fuite doit être coupée','Oui, en moins de 0,3 s'],ref:null,why:{'Oui : toute fuite doit être coupée':'de petites fuites sont normales. Un DDR ne doit pas déclencher en dessous de IΔn / 2, ici 15 mA.','Oui, en moins de 0,3 s':'10 mA, c’est moins que la moitié de 30 mA : il ne doit pas déclencher.'}},
+    {q:'Dans quel système de liaison à la terre un DDR ne peut-il pas être utilisé ?',sel:['TN-C','TN-S','TN-C-S, dans la partie TN-S'],ref:'5.3.1.3.5',why:{'TN-S':'en TN-S, N et PE sont séparés : c’est le cas normal pour un DDR.','TN-C-S, dans la partie TN-S':'dans la partie TN-S, le DDR est possible.'}}
+  ];
+  let bag=[];
+  function randomize(){
+    if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5);
+    task0=QS[bag.pop()];
+    st.idn=task0.idn||30; st.leak=0; st.person=st.peTore=st.npe=st.test=st.trip=false; $('#rc-leak').value=0;
+  }
+  function mask(m){ st.masked=m; render(); }
+  function task(){
+    const T=task0, hint=(T.ref?`Cherche dans ta NIBT 2025, art. ${T.ref}. `:'Relis la partie sur le dimensionnement. ')+'Tu peux aussi essayer dans le simulateur.';
+    if(T.num) return {enonce:T.q,hint,asks:[{short:'Réponse',label:'ta réponse',unit:T.num.unit,v:T.num.v,tol:0.01,errs:T.num.errs}]};
+    return {enonce:T.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:T.sel.slice().sort(()=>Math.random()-0.5),v:T.sel[0],why:raw=>(T.why&&T.why[raw])||'ce n’est pas la bonne réponse.'}]};
+  }
+  exo=makeExo({key:'rc',host:$('#rc-svg'),randomize,mask,task,onToggle:on=>{if(!on){task0=null; st.masked=false; render();}}});
+  $('#rc-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
+  $('#rc-go').addEventListener('click',()=>{ const c=$('#rc-exo'); if(!c.checked){ c.checked=true; exo.start(); } const card=document.getElementById('rc-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
+
+  render();
 })();
 
 route();
