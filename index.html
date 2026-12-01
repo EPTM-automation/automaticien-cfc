@@ -283,6 +283,8 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .pp-col .exo{border-top:0;padding-top:0}
 .pp-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 .pp-duo svg{min-width:0!important}
+.pp-act{cursor:pointer}
+.pp-act:hover rect:first-child{fill:var(--accent-soft);fill-opacity:.35}
 @media (max-width:760px){.pp-duo{grid-template-columns:minmax(0,1fr)}}
 .pp-cap{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
 #pp-ctrl{display:grid;gap:8px}
@@ -1161,6 +1163,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="pp-col">
         <h3 class="ph">Commandes</h3>
         <div class="fields" id="pp-ctrl"></div>
+        <p class="hint">Tu peux aussi cliquer sur -Q1, -S1, -S2, -S3 et -F2 directement dans les schémas.</p>
       </div>
       <div class="pp-col">
         <p class="msg" id="pp-msg"></p>
@@ -4830,7 +4833,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   }
   function thermal(xs,y,live){
     let s=''; xs.forEach((x,i)=>{s+=`<rect x="${x-10}" y="${y}" width="20" height="30" fill="var(--surface)" stroke="${DEAD}" stroke-width="2"/><path d="M${x} ${y} v8 h-5 v14 h5 v8" fill="none" stroke="${live[i]?LIVE:DEAD}" stroke-width="${live[i]?2.4:1.8}"/>`+S.t(x+13,y+9,String(2*i+1),'tm','start')+S.t(x+13,y+30,String(2*i+2),'tm','start');});
-    return s+S.t(xs[0]-26,y+19,'-F2','tn','end');
+    return `<g class="pp-act" data-a="trip"><rect x="${xs[0]-44}" y="${y-6}" width="${xs[2]-xs[0]+80}" height="42" rx="6" fill="transparent"/>`+s+S.t(xs[0]-26,y+19,'-F2','tn','end')+'</g>';
   }
   function motor(cy,live,run,six){
     const cx=190, r=46; let s='';
@@ -4851,7 +4854,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     const q=!!z.q1, L=[q,q,q], none=[false,false,false];
     let s=S.t(XS[0],18,'L1','tn')+S.t(XS[1],18,'L2','tn')+S.t(XS[2],18,'L3','tn');
     XS.forEach(x=>{s+=ln(x,24,x,50,true)+dot(x,24,true);});
-    s+=contacts(XS,50,q,'-Q1',[true,true,true],L,true);
+    s+=`<g class="pp-act" data-a="q1"><rect x="${XS[0]-70}" y="44" width="${XS[2]-XS[0]+100}" height="48" rx="6" fill="transparent"/>`+contacts(XS,50,q,'-Q1',[true,true,true],L,true)+'</g>';
     XS.forEach((x,i)=>{s+=ln(x,86,x,104,L[i]);});
     s+=fuses(XS,104,L);
     let H;
@@ -4938,7 +4941,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     let s=`<line x1="24" y1="${RT}" x2="${W-14}" y2="${RT}" stroke="${sup?LIVE:DEAD}" stroke-width="${sup?2.6:2}"/><line x1="24" y1="${railB}" x2="${W-14}" y2="${railB}" stroke="${DEAD}" stroke-width="2"/>`+S.t(16,RT+4,'L','tn','end')+S.t(16,railB+4,'N','tn','end');
     segs.forEach(([x1,y1,x2,y2,n])=>{s+=ln(x1,y1,x2,y2,live(n));});
     cts.forEach(({it,x,r,top,bot,cl})=>{
-      const cy=rowTop(r)+RH/2, y1=cy-15, y2=cy+15, lt=live(top), lb=live(bot), nf=it.nf;
+      const s0=s.length, cy=rowTop(r)+RH/2, y1=cy-15, y2=cy+15, lt=live(top), lb=live(bot), nf=it.nf;
       s+=ln(x,rowTop(r),x,y1,lt)+ln(x,y2,x,rowTop(r+1),lb);
       if(nf) s+=`<line x1="${x}" y1="${y1}" x2="${x+9}" y2="${y1}" stroke="${lt?LIVE:DEAD}" stroke-width="2"/>`;
       const bx=cl?(nf?x+9:x):(nf?x-9:x-11), by=cl?y1:y1+4, mx=(x+bx)/2, my=(y2+by)/2;
@@ -4948,6 +4951,8 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       if(it.act==='timed'){ const ax=mx-12; s+=`<line x1="${mx}" y1="${my-2.5}" x2="${ax}" y2="${my-2.5}" stroke="${DEAD}" stroke-width="1.4"/><line x1="${mx}" y1="${my+2.5}" x2="${ax}" y2="${my+2.5}" stroke="${DEAD}" stroke-width="1.4"/><path d="M${ax} ${my-7} A7 7 0 0 0 ${ax} ${my+7}" fill="none" stroke="${DEAD}" stroke-width="1.6"/>`; }
       const [t1,t2]=it.term.split('-');
       s+=S.t(x+13,y1+4,t1,'tm','start')+S.t(x+13,y2+4,t2,'tm','start')+S.t(x-(it.act==='btn'||it.act==='trip'?38:it.act==='timed'?32:16),cy+4,'-'+it.dev,'tn','end');
+      const A={S1:'s1',S2:'s2',S3:'s3',F2:'trip'}[it.dev];
+      if(A) s=s.slice(0,s0)+`<g class="pp-act" data-a="${A}"><rect x="${x-62}" y="${cy-24}" width="92" height="48" rx="6" fill="transparent"/>`+s.slice(s0)+'</g>';
     });
     loads.forEach(({it,x,n})=>{
       const cy=rowTop(R)+RH/2, on=live(n), tm=it.t==='timer';
@@ -5010,6 +5015,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   $('#pp-var').innerHTML=Object.entries(VAR).map(([k,o])=>`<button class="btn" type="button" data-v="${k}">${o.name}<span class="lg-sub"> · ${o.sub}</span></button>`).join('');
   $('#pp-var').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b) return; if(exo&&exo.on){ $('#pp-exo').checked=false; exo.stop(); } setVar(b.dataset.v);});
   $('#pp-ctrl').addEventListener('click',e=>{const b=e.target.closest('[data-a]'); if(b) act(b.dataset.a);});
+  $('#pp-duo').addEventListener('pointerdown',e=>{const g=e.target.closest('.pp-act'); if(!g) return; e.preventDefault(); act(g.dataset.a);});
 
   /* ---------- mode exercice : questions sur le circuit de puissance ---------- */
   const QS=[
