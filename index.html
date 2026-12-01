@@ -305,6 +305,13 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 #rc-down{grid-template-columns:repeat(3,minmax(0,1fr))}
 #rc-gauge{padding:8px 12px}
 #cy-in{display:grid;gap:8px}
+#ft-s1{width:100%}
+.ft-x{display:grid;gap:10px;margin-bottom:8px}
+.ft-x .row{align-items:end}
+.ft-x .field{min-width:220px}
+.ft-cell{cursor:pointer}
+.ft-cell:hover rect{stroke:var(--accent)}
+#ft-xmsg:empty{display:none}
 #ad-addr,#ad-val{font-family:var(--f-mono)}
 #ad-type{width:100%}
 #ad-ex .btn{font-family:var(--f-mono);font-size:13px;padding:5px 9px}
@@ -497,11 +504,15 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 </div>
 <div class="wrap themes" data-sec-tools="api">
   <a class="theme" href="#cycle" data-theme="abase">Bases</a>
-  <!-- thème à venir, affiché dès son premier outil : Fonctions (bascules, temporisations, compteurs, fronts) -->
+  <a class="theme" href="#fronts" data-theme="afonc">Fonctions</a>
 </div>
 <div class="wrap toolrow" data-theme-tools="abase">
   <a class="tab" href="#cycle"><svg viewBox="0 0 26 14"><path d="M19 3.5A6 6 0 1 0 19.5 9"/><path d="M19 1V4H16"/></svg>Cycle</a>
   <a class="tab" href="#adressage"><svg viewBox="0 0 26 14"><rect x="2" y="2" width="22" height="10" rx="1.5"/><path d="M7.5 2V12M13 2V12M18.5 2V12"/></svg>Adressage</a>
+</div>
+<div class="wrap toolrow" data-theme-tools="afonc">
+  <a class="tab" href="#fronts"><svg viewBox="0 0 26 14"><path d="M2 11H9V3H17V11H24"/></svg>Fronts</a>
+  <!-- à venir : bascules, temporisations, compteurs -->
 </div></nav>
 
 <main class="wrap main">
@@ -1545,6 +1556,95 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <button class="btn primary" type="button" id="ad-go">Commencer le quiz</button>
   </div>
   <div id="ad-quiz"></div>
+</section>
+
+<section class="tool" data-tool="fronts" hidden>
+  <div class="tool-head">
+    <h2>Fronts montants et descendants</h2>
+    <p class="lead">Un front, c’est le moment où un signal change d’état. R_TRIG détecte le passage de 0 à 1, F_TRIG le passage de 1 à 0. Leur sortie vaut 1 pendant un seul cycle : de quoi compter un appui une seule fois.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Distinguer un état (0 ou 1) d’un front (un changement d’état).</li>
+      <li>Utiliser R_TRIG et F_TRIG, ou les contacts P et N, dans TIA Portal.</li>
+      <li>Compléter un chronogramme cycle par cycle.</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>État et front</h3>
+  <dl class="ls-voc">
+    <div><dt>Front montant</dt><dd>Le signal passe de 0 à 1. Exemple : on appuie sur le bouton S1, câblé en contact à fermeture.</dd></div>
+    <div><dt>Front descendant</dt><dd>Le signal passe de 1 à 0. Exemple : on relâche S1.</dd></div>
+    <div><dt>Impulsion d’un cycle</dt><dd>R_TRIG et F_TRIG mettent leur sortie Q à 1 pendant un seul cycle : celui où le changement est lu. Au cycle suivant, Q revient à 0, même si le signal ne change plus.</dd></div>
+    <div><dt>Mémoire de front</dt><dd>Pour voir un changement, l’automate compare l’état actuel à celui du cycle précédent. Il garde cet état précédent dans une mémoire : le bloc de données d’instance pour R_TRIG et F_TRIG, un mémento pour les contacts P et N.</dd></div>
+  </dl>
+
+  <h3 class="ls-h"><span>2</span>Les instructions de TIA Portal</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>R_TRIG · front montant</h4><ul><li>Entrée CLK : le signal surveillé. Sortie Q : 1 pendant un cycle quand CLK passe de 0 à 1.</li><li>À chaque cycle : Q = CLK ET NON (CLK du cycle précédent).</li></ul></article>
+    <article class="ls-card"><h4>F_TRIG · front descendant</h4><ul><li>Q vaut 1 pendant un cycle quand CLK passe de 1 à 0.</li><li>Avec un bouton à ouverture (NF), c’est F_TRIG qui détecte l’appui.</li></ul></article>
+    <article class="ls-card"><h4>Bloc de données d’instance</h4><ul><li>À l’insertion, TIA Portal crée un DB d’instance, par exemple R_TRIG_DB, qui garde l’état précédent de CLK.</li><li>Un DB d’instance par bloc : ne jamais le partager.</li></ul></article>
+    <article class="ls-card"><h4>Contacts P et N</h4><ul><li>En CONT, le contact P détecte le front montant de sa variable, le contact N le front descendant.</li><li>Sous le contact, un mémento de front (par exemple %M20.0), différent pour chaque contact.</li></ul></article>
+  </div>
+  <p class="hint">Dans TIA Portal, R_TRIG, F_TRIG et les contacts P et N se trouvent dans les instructions de base, dossier « Opérations logiques sur bits ».</p>
+
+  <h3 class="ls-h"><span>3</span>À quoi sert un front ?</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Compter</h4><ul><li>Un INC sans front ajoute 1 à chaque cycle tant que le capteur est actionné : des centaines par seconde.</li><li>Avec un front, une pièce compte pour 1.</li></ul></article>
+    <article class="ls-card"><h4>Un seul bouton marche/arrêt</h4><ul><li>À chaque front montant, on inverse la sortie (télérupteur).</li><li>Sans front, la sortie changerait à chaque cycle tant qu’on appuie.</li></ul></article>
+    <article class="ls-card"><h4>Une action unique</h4><ul><li>Copier une valeur, enregistrer un défaut ou lancer un cycle une seule fois, au moment du changement.</li></ul></article>
+  </div>
+
+  <h3 class="ls-h"><span>4</span>Les fronts cycle par cycle</h3>
+  <div class="tool-grid pp-grid">
+    <div class="panel pp-panel">
+      <div class="pp-col">
+        <h3 class="ph">Entrée</h3>
+        <button class="btn lg-sw pn-btn" type="button" id="ft-s1" aria-pressed="false"><span>%I0.0 · S1 (maintenir)</span><span class="bitv">0</span></button>
+        <p class="hint">Appuie, maintiens quelques cycles, puis relâche.</p>
+      </div>
+      <div class="pp-col">
+        <h3 class="ph">Cycle au ralenti</h3>
+        <label class="field"><span class="flabel">Durée d’un cycle : <b id="ft-tv">0,5 s</b></span><input type="range" id="ft-t" min="0.25" max="2" step="0.25" value="0.5" aria-label="Durée d’un cycle"></label>
+        <div class="row" id="ft-run"></div>
+        <p class="hint">En pause, un clic sur S1 l’enfonce ou le relâche ; avance ensuite cycle par cycle.</p>
+      </div>
+    </div>
+    <div class="out">
+      <figure class="schema" id="ft-prg"></figure>
+      <figure class="schema" id="ft-chr"></figure>
+      <div class="summary" id="ft-state"></div>
+      <p class="ls-why" id="ft-why" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <h3 class="ls-h"><span>5</span>Chronogramme à compléter</h3>
+  <div class="ft-x">
+    <div class="row">
+      <label class="field"><span class="flabel">À compléter</span><span class="finput"><select id="ft-xm"><option value="r">R_TRIG.Q</option><option value="f">F_TRIG.Q</option><option value="b">R_TRIG.Q et F_TRIG.Q</option></select></span></label>
+      <button class="btn" type="button" id="ft-xnew">Nouveau chronogramme</button>
+    </div>
+    <p class="hint">%I0.0 est donné, lu à chaque cycle. Clique sur les cases pour mettre la sortie à 1 ou à 0, puis vérifie.</p>
+    <figure class="schema" id="ft-xsvg"></figure>
+    <div class="row"><button class="btn primary" type="button" id="ft-xchk">Vérifier</button><button class="btn" type="button" id="ft-xsol">Solution</button><span class="hint" id="ft-xscore"></span></div>
+    <p class="ls-why" id="ft-xmsg" aria-live="polite"></p>
+  </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Front montant : 0 → 1. Front descendant : 1 → 0.</li>
+      <li>R_TRIG et F_TRIG donnent une impulsion d’un seul cycle, au cycle où le changement est lu.</li>
+      <li>Un front a besoin d’une mémoire de l’état précédent : DB d’instance ou mémento de front, propre à chaque front.</li>
+      <li>Pour compter ou pour un bouton marche/arrêt unique, toujours passer par un front.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions, avec des signaux générés au hasard.</p></div>
+    <button class="btn primary" type="button" id="ft-go">Commencer le quiz</button>
+  </div>
+  <div id="ft-quiz"></div>
 </section>
 
 <!-- ============ NIBT ============ -->
@@ -2670,10 +2770,11 @@ const THEMES={
   nleg:['base-legale','oibt'],
   nprot:['moyens-protection','coupure','materiel','liaison-terre'],
   nddr:['ddr','dimensionnement'],
-  // Automate (thème à venir : fonctions)
-  abase:['cycle','adressage']
+  // Automate (outils à venir dans Fonctions : bascules, temporisations, compteurs)
+  abase:['cycle','adressage'],
+  afonc:['fronts']
 };
-const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nleg','nprot','nddr'],api:['abase']};
+const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nleg','nprot','nddr'],api:['abase','afonc']};
 const themeTools=sec=>SEC_THEMES[sec].flatMap(k=>THEMES[k]);
 const MODS={
   periodique:['ac','A','Grandeurs périodiques','Période, fréquence, valeurs crête, moyenne, efficace et instantanée d’un signal périodique.'],
@@ -2683,7 +2784,7 @@ const MODS={
   etoile:['tri','E','Triphasé : étoile et triangle','Génération des trois phases, relations entre tensions et courants, puissance d’une charge couplée en étoile ou en triangle.'],
   transformateur:['tri','F','Transformateur','Rapport de transformation, tensions et courants, charge du transformateur et influence de la fréquence sur la taille du noyau.']
 };
-const ALIAS={ac:'periodique',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle'};
+const ALIAS={ac:'periodique',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts'};
 const SECTIONS={
   electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:themeTools('electro')},
   commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:themeTools('commande')},
@@ -8190,6 +8291,181 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     return {enonce:Q.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
   const exo=makeExo({key:'ad',host:$('#ad-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
   $('#ad-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('ad-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
+})();
+
+/* =====================================================================
+   AUTOMATE · FONCTIONS : FRONTS MONTANTS ET DESCENDANTS (R_TRIG, F_TRIG)
+   ===================================================================== */
+(function(){
+  const ON='var(--ok)', DEAD='var(--wire)', ACC='var(--accent)', NC=16;
+  const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+  const fr=(x,d=2)=>String(Number(x.toFixed(d))).replace('.',',');
+  const sum=a=>a.reduce((s,v)=>s+v,0);
+  const edges=(a,k)=>a.map((v,i)=>{ const p=i?a[i-1]:0; return k==='r'?(v&&!p?1:0):(!v&&p?1:0); });
+
+  /* ---------- simulateur ---------- */
+  const st={T:0.5,acc:0,run:true,phys:0,prev:0,n:0,c:[0,0,0],hist:[],last:null};
+  function cycle(){
+    const clk=st.phys, prev=st.prev, r=clk&&!prev?1:0, f=!clk&&prev?1:0;
+    st.prev=clk; st.n++; st.c[0]+=r; st.c[1]+=f; st.c[2]+=clk;
+    st.last={n:st.n,clk,r,f,prev}; st.hist.push(st.last); if(st.hist.length>NC) st.hist.shift();
+  }
+  const bit=(x,y,v,hl)=>`<rect x="${x-13}" y="${y-12}" width="26" height="24" rx="4" fill="${v?'color-mix(in srgb,var(--ok) 30%,transparent)':'var(--surface)'}" stroke="${hl?ACC:'var(--line)'}" stroke-width="${hl?2.4:1.4}"/>`+S.t(x,y+5,v?'1':'0','tn');
+  const wire=(x1,x2,y,on)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${on?ON:DEAD}" stroke-width="${on?3:2}"/>`;
+  function drawPrg(){
+    const L=st.last||{clk:0,r:0,f:0,prev:0}, rh=92; let s='', y=6;
+    const box=(x,yy,w,title,hl)=>`<rect x="${x}" y="${yy-30}" width="${w}" height="60" rx="5" fill="var(--surface)" stroke="${hl?ACC:'var(--ink)'}" stroke-width="${hl?2.6:1.6}"/>`+S.t(x+w/2,yy-12,title,'tn');
+    const inc=(yy,en,addr,val,plus)=>box(560,yy,104,'INC',plus)+S.t(568,yy+5,'EN','tm','start')+S.t(612,yy+22,addr,'tn')+S.t(676,yy+5,`= ${val}`,'tn','start')+(plus?S.t(676,yy+22,'+1','tn','start').replace('class="tn"','class="tn" style="fill:var(--accent)"'):'');
+    const net=(i,title,body)=>{ const g=`<rect x="6" y="${y}" width="768" height="${rh-8}" rx="6" fill="none" stroke="var(--line)"/>`+S.t(16,y+18,`Réseau ${i}`,'tn','start')+S.t(92,y+18,title,'tm','start')+body(y+52); y+=rh; return g; };
+    const input=yy=>bit(52,yy,L.clk,false)+S.t(52,yy+28,'%I0.0','tm');
+    const trig=(yy,name,q,hl)=>wire(66,330,yy,L.clk)+box(330,yy,130,name,hl)+S.t(395,yy-36,`« ${name}_DB »`,'tm')+S.t(338,yy+5,'CLK','tm','start')+S.t(452,yy+5,'Q','tm','end')+S.t(395,yy+22,`précédent : ${L.prev}`,'tm')+wire(460,560,yy,q);
+    s+=net(1,'R_TRIG : compter les appuis',yy=>input(yy)+trig(yy,'R_TRIG',L.r,L.r)+inc(yy,L.r,'%MW10',st.c[0],L.r));
+    s+=net(2,'F_TRIG : compter les relâchements',yy=>input(yy)+trig(yy,'F_TRIG',L.f,L.f)+inc(yy,L.f,'%MW12',st.c[1],L.f));
+    s+=net(3,'sans front : INC à chaque cycle',yy=>input(yy)+wire(66,560,yy,L.clk)+inc(yy,L.clk,'%MW14',st.c[2],L.clk));
+    return S.wrap(780,y,s,'Programme simplifié : R_TRIG, F_TRIG et compteurs');
+  }
+  function drawChr(){
+    const W=780, x0=128, x1=W-12, cw=(x1-x0)/NC, rows=[['%I0.0 · S1','clk',ON],['R_TRIG.Q','r',ACC],['F_TRIG.Q','f','var(--amp)']], rh=40, y0=10, H=st.hist, off=NC-H.length;
+    let s='';
+    for(let k=0;k<=NC;k++){ const x=(x0+k*cw).toFixed(1); s+=`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0+rows.length*rh}" stroke="var(--line)" stroke-dasharray="2 4"/>`; }
+    if(H.length) s+=`<rect x="${(x0+(NC-1)*cw).toFixed(1)}" y="${y0}" width="${cw.toFixed(1)}" height="${rows.length*rh}" fill="color-mix(in srgb,var(--accent) 14%,transparent)"/>`;
+    rows.forEach(([lab,k,col],i)=>{
+      const yb=y0+(i+1)*rh-8, yt=yb-22;
+      s+=S.t(10,yb-6,lab,'tm','start')+`<line x1="${x0}" y1="${yb}" x2="${x1}" y2="${yb}" stroke="var(--line)"/>`;
+      if(H.length){ let d=''; H.forEach((h,j)=>{ const x=(x0+(off+j)*cw).toFixed(1), xe=(x0+(off+j+1)*cw).toFixed(1), Y=h[k]?yt:yb; d+=(j?`L${x} ${Y}`:`M${x} ${Y}`)+`L${xe} ${Y}`; }); s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round"/>`; }
+    });
+    s+=S.t(10,y0+rows.length*rh+16,'cycle','tm','start');
+    H.forEach((h,j)=>{ s+=S.t((x0+(off+j)*cw+cw/2).toFixed(1),y0+rows.length*rh+16,String(h.n),'tm'); });
+    return S.wrap(W,y0+rows.length*rh+24,s,'Chronogramme des derniers cycles');
+  }
+  const stat=(k,v,acc)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:16px;white-space:normal${acc?';color:var(--accent)':''}">${v}</div></div>`;
+  function render(){
+    const L=st.last;
+    $('#ft-prg').innerHTML=drawPrg(); $('#ft-chr').innerHTML=drawChr();
+    $('#ft-state').innerHTML=stat('Cycle',String(st.n))+stat('%I0.0 lu',L?String(L.clk):'—')+stat('R_TRIG.Q',L?String(L.r):'—',L&&L.r)+stat('F_TRIG.Q',L?String(L.f):'—',L&&L.f)+stat('%MW10 · appuis',String(st.c[0]))+stat('%MW12 · relâchements',String(st.c[1]))+stat('%MW14 · sans front',String(st.c[2]));
+    let why;
+    if(!L) why='Appuie sur S1 et maintiens-le un moment, puis relâche. Observe R_TRIG.Q et F_TRIG.Q.';
+    else if(L.r) why=`Cycle ${L.n} : %I0.0 passe de 0 à 1 (au cycle précédent, il valait 0). Front montant : R_TRIG.Q vaut 1 pendant ce cycle seulement, et %MW10 augmente de 1.`;
+    else if(L.f) why=`Cycle ${L.n} : %I0.0 passe de 1 à 0. Front descendant : F_TRIG.Q vaut 1 pendant ce cycle seulement, et %MW12 augmente de 1.`;
+    else if(L.clk) why=`Cycle ${L.n} : %I0.0 reste à 1, comme au cycle précédent. Pas de front : R_TRIG.Q est revenu à 0. Seul %MW14, sans front, augmente encore à chaque cycle.`;
+    else why=`Cycle ${L.n} : %I0.0 reste à 0. Pas de front, rien ne change.`;
+    $('#ft-why').textContent=why;
+    const b=$('#ft-s1'); b.setAttribute('aria-pressed',String(!!st.phys)); b.querySelector('.bitv').textContent=st.phys?'1':'0';
+    $('#ft-tv').textContent=fr(st.T)+' s';
+    const rb=$('#ft-run [data-r="run"]'), lab=st.run?'Pause':'Reprendre'; if(rb.textContent!==lab) rb.textContent=lab;
+    $('#ft-run [data-r="step"]').disabled=st.run;
+  }
+  $('#ft-run').innerHTML='<button class="btn" type="button" data-r="run">Pause</button><button class="btn" type="button" data-r="step" disabled>Cycle suivant</button><button class="btn" type="button" data-r="reset">Recommencer</button>';
+  const press=()=>{ st.phys=1; render(); }, release=()=>{ st.phys=0; render(); };
+  $('#ft-s1').addEventListener('pointerdown',e=>{ e.preventDefault();
+    if(!st.run){ st.phys=st.phys?0:1; render(); return; }
+    press(); const up=()=>{ window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up); if(st.run) release(); }; window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up); });
+  $('#ft-s1').addEventListener('keydown',e=>{ if((e.key===' '||e.key==='Enter')&&!e.repeat){ e.preventDefault(); if(st.run) press(); else { st.phys=st.phys?0:1; render(); } } });
+  $('#ft-s1').addEventListener('keyup',e=>{ if((e.key===' '||e.key==='Enter')&&st.run){ e.preventDefault(); release(); } });
+  $('#ft-run').addEventListener('click',e=>{ const b=e.target.closest('[data-r]'); if(!b||b.disabled) return; const r=b.dataset.r;
+    if(r==='run'){ st.run=!st.run; st.acc=0; }
+    else if(r==='step') cycle();
+    else Object.assign(st,{acc:0,phys:0,prev:0,n:0,c:[0,0,0],hist:[],last:null});
+    render(); });
+  $('#ft-t').addEventListener('input',e=>{ st.T=+e.target.value; render(); });
+  const sec=$('[data-tool="fronts"]');
+  let prevTs=null;
+  function loop(ts){
+    if(prevTs==null) prevTs=ts; const dt=Math.min(0.25,(ts-prevTs)/1000); prevTs=ts;
+    if(!sec.hidden&&st.run){ st.acc+=dt; let ch=false; while(st.acc>=st.T){ st.acc-=st.T; cycle(); ch=true; } if(ch) render(); }
+    requestAnimationFrame(loop);
+  }
+  render(); requestAnimationFrame(loop);
+
+  /* ---------- chronogramme à compléter ---------- */
+  const X={n:14,mode:'r',clk:[],ans:{r:[],f:[]},checked:false,counted:false,ok:0,tot:0,msg:''};
+  function genX(){
+    let a;
+    do{ a=[]; let v=0; while(a.length<X.n){ const len=v?ri(1,4):ri(1,3); for(let i=0;i<len;i++) a.push(v); v^=1; } a=a.slice(0,X.n); }
+    while(sum(edges(a,'r'))<2||sum(edges(a,'f'))<2);
+    X.clk=a; X.ans={r:Array(X.n).fill(0),f:Array(X.n).fill(0)}; X.checked=false; X.counted=false; X.msg='';
+  }
+  const asked=()=>X.mode==='b'?['r','f']:[X.mode];
+  const NAME={r:'R_TRIG.Q',f:'F_TRIG.Q'};
+  function drawX(){
+    const rows=[['%I0.0','clk']].concat(asked().map(k=>[NAME[k],k])), x0=96, cw=38, rh=48, y0=8, W=x0+X.n*cw+12, H=rows.length*rh;
+    let s='';
+    for(let c=0;c<=X.n;c++){ const x=x0+c*cw; s+=`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0+H}" stroke="var(--line)" stroke-dasharray="2 4"/>`; }
+    rows.forEach(([lab,k],i)=>{
+      const yb=y0+(i+1)*rh-10, yt=yb-26;
+      s+=S.t(8,yb-8,lab,'tm','start');
+      if(k==='clk'){ let d=''; X.clk.forEach((v,c)=>{ const x=x0+c*cw, Y=v?yt:yb; d+=(c?`L${x} ${Y}`:`M${x} ${Y}`)+`L${x+cw} ${Y}`; }); s+=`<line x1="${x0}" y1="${yb}" x2="${x0+X.n*cw}" y2="${yb}" stroke="var(--line)"/><path d="${d}" fill="none" stroke="${ON}" stroke-width="2.6" stroke-linejoin="round"/>`; return; }
+      const sol=edges(X.clk,k);
+      X.ans[k].forEach((v,c)=>{ const x=x0+c*cw, bad=X.checked&&v!==sol[c], good=X.checked&&!bad;
+        s+=`<g class="ft-cell" data-k="${k}" data-c="${c}"><rect x="${x+3}" y="${yt-2}" width="${cw-6}" height="${yb-yt+4}" rx="5" fill="${v?'color-mix(in srgb,var(--accent) 35%,transparent)':'var(--surface)'}" stroke="${bad?'var(--bad)':good?'var(--ok)':'var(--line)'}" stroke-width="${X.checked?2.4:1.2}"/>`+S.t(x+cw/2,(yt+yb)/2+5,String(v),'tn')+`<title>${NAME[k]}, cycle ${c+1}</title></g>`; });
+    });
+    for(let c=0;c<X.n;c++) s+=S.t(x0+c*cw+cw/2,y0+H+12,String(c+1),'tm');
+    s+=S.t(8,y0+H+12,'cycle','tm','start');
+    return S.wrap(W,y0+H+20,s,'Chronogramme à compléter');
+  }
+  function renderX(){
+    $('#ft-xsvg').innerHTML=drawX();
+    $('#ft-xmsg').textContent=X.msg;
+    $('#ft-xscore').textContent=X.tot?`Justes du premier coup : ${X.ok} sur ${X.tot}`:'';
+  }
+  function check(){
+    let errs=0, stay=false, late=false;
+    asked().forEach(k=>{ const sol=edges(X.clk,k), lvl=k==='r'?1:0;
+      X.ans[k].forEach((v,c)=>{ if(v!==sol[c]){ errs++; if(v&&c>0){ if(sol[c-1]&&!X.ans[k][c-1]) late=true; else if(X.clk[c]===lvl&&X.clk[c-1]===lvl) stay=true; } } }); });
+    X.checked=true;
+    if(!X.counted){ X.counted=true; X.tot++; if(!errs) X.ok++; }
+    if(!errs){ const where=asked().map(k=>{ const c=edges(X.clk,k).map((v,i)=>v?i+1:0).filter(Boolean); return `${NAME[k]} vaut 1 aux cycles ${c.join(', ')}`; }).join(' ; '); X.msg=`Juste ! ${where}.`; }
+    else X.msg=`${errs} case${errs>1?'s':''} fausse${errs>1?'s':''}, en rouge. `+(stay?'Q ne reste pas à 1 tant que le signal garde le même état : il vaut 1 seulement au premier cycle du changement. ':'')+(late?'Q vaut 1 dans le cycle même où le changement est lu, pas au cycle suivant. ':'')+(!stay&&!late?'R_TRIG.Q : 1 au cycle où %I0.0 passe de 0 à 1. F_TRIG.Q : 1 au cycle où %I0.0 passe de 1 à 0. ':'')+'Clique sur les cases pour corriger.';
+    renderX();
+  }
+  $('#ft-xsvg').addEventListener('pointerdown',e=>{ const g=e.target.closest('.ft-cell'); if(!g) return; e.preventDefault(); const k=g.dataset.k, c=+g.dataset.c; X.ans[k][c]^=1; X.checked=false; X.msg=''; renderX(); });
+  $('#ft-xm').addEventListener('change',e=>{ X.mode=e.target.value; genX(); renderX(); });
+  $('#ft-xnew').addEventListener('click',()=>{ genX(); renderX(); });
+  $('#ft-xchk').addEventListener('click',check);
+  $('#ft-xsol').addEventListener('click',()=>{ if(!X.counted){ X.counted=true; X.tot++; } asked().forEach(k=>{ X.ans[k]=edges(X.clk,k); }); X.checked=true; X.msg='Voici la solution : chaque 1 correspond à un changement de %I0.0 lu à ce cycle.'; renderX(); });
+  genX(); renderX();
+
+  /* ---------- quiz ---------- */
+  const Q2=(q,sel,why)=>({q,sel,why:why||{}});
+  const QS=[
+    Q2('Qu’est-ce qu’un front montant ?',['Le passage d’un signal de 0 à 1','Le passage d’un signal de 1 à 0','Un signal qui reste à 1'],{'Le passage d’un signal de 1 à 0':'c’est un front descendant.','Un signal qui reste à 1':'un front est un changement d’état, pas un état.'}),
+    Q2('Quel bloc détecte un front descendant ?',['F_TRIG','R_TRIG','TON'],{'R_TRIG':'R_TRIG détecte le front montant (R pour « rising », montant).','TON':'TON est une temporisation.'}),
+    Q2('Pendant combien de temps la sortie Q d’un R_TRIG vaut-elle 1 ?',['Un seul cycle','Tant que CLK vaut 1','Une seconde'],{'Tant que CLK vaut 1':'Q revient à 0 au cycle suivant, même si CLK reste à 1.','Une seconde':'la durée ne dépend pas d’un temps réglé : c’est un cycle.'}),
+    Q2('Le bouton S1 est maintenu enfoncé pendant 3 s. Combien de fois R_TRIG.Q passe-t-il à 1 ?',['Une fois','À chaque cycle','Trois fois'],{'À chaque cycle':'il n’y a qu’un passage de 0 à 1, au moment de l’appui.','Trois fois':'la durée de l’appui ne compte pas : un appui, un front.'}),
+    Q2('Pourquoi R_TRIG a-t-il un bloc de données d’instance ?',['Pour garder l’état de CLK au cycle précédent','Pour compter les fronts','Pour ralentir le cycle'],{'Pour compter les fronts':'R_TRIG ne compte pas : il compare l’état actuel à l’état précédent, qu’il garde dans son DB.','Pour ralentir le cycle':'le DB d’instance sert de mémoire, il ne change pas le cycle.'}),
+    Q2('Deux blocs R_TRIG peuvent-ils utiliser le même bloc de données d’instance ?',['Non, chaque bloc a besoin de sa propre mémoire','Oui, sans problème'],{'Oui, sans problème':'les deux blocs écraseraient le même état précédent : les fronts seraient faux.'}),
+    Q2('Un compteur INC est commandé directement par un capteur, sans front. Que se passe-t-il quand une pièce passe devant le capteur ?',['Le compteur augmente à chaque cycle tant que le capteur est actionné','Le compteur augmente de 1','Le compteur ne bouge pas'],{'Le compteur augmente de 1':'sans front, INC est exécuté à chaque cycle où le capteur vaut 1.','Le compteur ne bouge pas':'INC est exécuté à chaque cycle où son entrée vaut 1.'}),
+    Q2('Le bouton d’arrêt S0 est câblé en contact à ouverture : %I0.1 vaut 1 au repos. Quel bloc détecte le moment où on appuie ?',['F_TRIG','R_TRIG'],{'R_TRIG':'quand on appuie, le contact s’ouvre : %I0.1 passe de 1 à 0. C’est un front descendant.'}),
+    Q2('S1 est appuyé puis relâché. Quand F_TRIG.Q vaut-il 1 ?',['Au cycle où S1 est relâché','Au cycle où S1 est appuyé','Pendant tout l’appui'],{'Au cycle où S1 est appuyé':'à l’appui, le signal passe de 0 à 1 : c’est R_TRIG qui réagit.','Pendant tout l’appui':'F_TRIG donne une impulsion d’un cycle au relâchement.'}),
+    Q2('En CONT, quel contact détecte le front montant d’une variable ?',['Le contact P','Le contact N','Le contact à ouverture'],{'Le contact N':'le contact N détecte le front descendant.','Le contact à ouverture':'un contact à ouverture lit l’état inversé, pas un changement.'}),
+    Q2('Sous un contact P, on écrit un mémento, par exemple %M20.0. À quoi sert-il ?',['À garder l’état de la variable au cycle précédent','À compter les fronts','À commander une sortie'],{'À compter les fronts':'le mémento garde seulement l’état précédent, pour voir le changement.','À commander une sortie':'c’est le rôle d’une bobine.'}),
+    Q2('Deux contacts P peuvent-ils utiliser le même mémento de front ?',['Non, chaque contact a besoin de son propre mémento','Oui'],{'Oui':'les deux contacts écraseraient le même état précédent : un des fronts serait raté.'}),
+    Q2('Un seul bouton doit allumer puis éteindre une lampe à chaque appui (télérupteur). Pourquoi faut-il un front ?',['Sans front, la lampe changerait d’état à chaque cycle tant qu’on appuie','Pour protéger la lampe','Ce n’est pas nécessaire'],{'Pour protéger la lampe':'le front sert à ne changer d’état qu’une fois par appui.','Ce n’est pas nécessaire':'sans front, la lampe clignoterait très vite tant qu’on appuie.'}),
+    Q2('Quel calcul fait R_TRIG à chaque cycle ?',['Q = CLK ET NON (CLK du cycle précédent)','Q = CLK OU (CLK du cycle précédent)','Q = NON CLK'],{'Q = CLK OU (CLK du cycle précédent)':'avec un OU, Q resterait à 1 tant que CLK vaut 1.','Q = NON CLK':'NON CLK est seulement l’inverse du signal.'}),
+    Q2('Une impulsion sur %I0.0 dure moins qu’un cycle et tombe entre deux lectures des entrées. R_TRIG la voit-il ?',['Non, le programme ne voit jamais l’entrée à 1','Oui, R_TRIG détecte tous les fronts'],{'Oui, R_TRIG détecte tous les fronts':'R_TRIG travaille avec l’image des entrées : si l’impulsion n’est pas lue, il n’y a pas de front.'}),
+    Q2('CLK vaut 1 au cycle 5 et encore 1 au cycle 6. Que vaut R_TRIG.Q au cycle 6 ?',['0','1'],{'1':'CLK valait déjà 1 au cycle 5 : pas de changement, donc pas de front.'}),
+    Q2('Dans TIA Portal, dans quel dossier des instructions de base trouve-t-on R_TRIG et F_TRIG ?',['Opérations logiques sur bits','Temporisations','Comptage'],{'Temporisations':'les temporisations sont TON, TOF, TP.','Comptage':'les compteurs sont CTU, CTD, CTUD.'})
+  ];
+  const seqTxt=a=>a.join(' ');
+  function genSeqArr(n){ let a; do{ a=[]; let v=0; while(a.length<n){ const len=v?ri(1,4):ri(1,3); for(let i=0;i<len;i++) a.push(v); v^=1; } a=a.slice(0,n); }while(sum(edges(a,'r'))<2); return a; }
+  const errsOf=(v,list)=>list.filter(([x])=>x!==v);
+  const genCount={gen:()=>{ const a=genSeqArr(ri(10,12)), R=sum(edges(a,'r')), F=sum(edges(a,'f')), O=sum(a), k=pick(['r','f','inc']), pre=`Voici %I0.0 lu à chaque cycle : ${seqTxt(a)}. `;
+    if(k==='r') return {q:pre+'Combien de fois R_TRIG.Q vaut-il 1 ?',num:{v:R,unit:'',errs:errsOf(R,[[O,'tu as compté les cycles où %I0.0 vaut 1 ; R_TRIG donne 1 seulement au passage de 0 à 1.'],[F,'tu as compté les fronts descendants : c’est F_TRIG.']])}};
+    if(k==='f') return {q:pre+'Combien de fois F_TRIG.Q vaut-il 1 ?',num:{v:F,unit:'',errs:errsOf(F,[[O,'tu as compté les cycles où %I0.0 vaut 1 ; F_TRIG donne 1 seulement au passage de 1 à 0.'],[R,'tu as compté les fronts montants : c’est R_TRIG.']])}};
+    return {q:pre+'Un INC sans front est commandé par %I0.0. De combien augmente-t-il ?',num:{v:O,unit:'',errs:errsOf(O,[[R,'avec un front, ce serait le nombre d’appuis ; sans front, INC ajoute 1 à chaque cycle où %I0.0 vaut 1.']])}}; }};
+  const genFirst={gen:()=>{ const a=genSeqArr(ri(9,11)), k=pick(['r','f']), e=edges(a,k), i=e.indexOf(1);
+    return {q:`Voici %I0.0 lu à chaque cycle, du cycle 1 au cycle ${a.length} : ${seqTxt(a)}. À quel cycle ${NAME[k]} vaut-il 1 pour la première fois ?`,num:{v:i+1,unit:'',errs:errsOf(i+1,[[i+2,'Q vaut 1 dans le cycle même où le changement est lu, pas au cycle suivant.'],[i,'à ce cycle, le changement n’a pas encore eu lieu.']])}}; }};
+  const genHold={gen:()=>{ const T=pick([5,10,20]), d=pick([200,500,1000,2000]), dt=d<1000?`${d} ms`:`${d/1000} s`, n=d/T;
+    if(Math.random()<0.6) return {q:`Temps de cycle : ${T} ms. On maintient S1 (%I0.0) enfoncé pendant ${dt}. De combien augmente un compteur INC commandé sans front ?`,num:{v:n,unit:'',errs:[[1,'1, c’est avec un front. Sans front, INC ajoute 1 à chaque cycle : durée ÷ temps de cycle.']]}};
+    return {q:`Temps de cycle : ${T} ms. On maintient S1 (%I0.0) enfoncé pendant ${dt}. De combien augmente un compteur INC commandé par R_TRIG ?`,num:{v:1,unit:'',errs:[[n,'avec R_TRIG, il n’y a qu’une impulsion par appui, quelle que soit sa durée.']]}}; }};
+  QS.push(genCount,genCount,genCount,genFirst,genFirst,genHold,genHold);
+  let bag=[], task0=null;
+  function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; if(task0.gen) task0=task0.gen(); }
+  function task(){ const Q=task0, hint='R_TRIG : Q = 1 pendant un cycle quand CLK passe de 0 à 1. F_TRIG : quand CLK passe de 1 à 0. Tu peux vérifier avec le simulateur de la partie 4.';
+    if(Q.num) return {enonce:Q.q,hint,asks:[{short:'Réponse',label:'ta réponse',unit:Q.num.unit,v:Q.num.v,tol:0.001,errs:Q.num.errs}]};
+    return {enonce:Q.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
+  const exo=makeExo({key:'ft',host:$('#ft-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
+  $('#ft-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('ft-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
 })();
 
 route();
