@@ -1709,7 +1709,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
         blocks.forEach(([a,b,k])=>{
           const cx=(a+b)/2;
           s+=S.wire([[a,55],[a,125]])+S.wire([[b,55],[b,125]])+S.wire([[a,55],[b,55]])+S.wire([[a,125],[b,125]]);
-          s+=S.dot(a,Y)+S.dot(b,Y);
+          s+=S.dot(a,Y)+S.dot(b,Y)+S.arrow(a+18,55,'r')+S.arrow(a+18,125,'r');
           s+=S.resH(cx,55)+S.t(cx,41,S.lab('R',k+1,' · '+fmt(R[k],'Ω')),'tn')+S.t(cx,77,S.lab('I',k+1,' = '+V(r.rows[k].I,'A')),'ti');
           s+=S.resH(cx,125)+S.t(cx,111,S.lab('R',k+2,' · '+fmt(R[k+1],'Ω')),'tn')+S.t(cx,147,S.lab('I',k+2,' = '+V(r.rows[k+1].I,'A')),'ti');
           s+=S.t(cx,175,S.lab('U',k===0?'12':'34',' = '+V(r.rows[k].U,'V')),'tv');
@@ -1739,6 +1739,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
         [n1,a,b,n2].forEach(x=>{s+=S.dot(x,y);});
         s+=S.resH(190,y)+S.t(190,y-14,S.lab('R',1,' · '+fmt(R[0],'Ω')),'tn')+S.t(190,y+22,S.lab('I',1,' = '+V(r.rows[0].I,'A')),'ti');
         s+=S.resH(190,125)+S.t(190,111,S.lab('R',2,' · '+fmt(R[1],'Ω')),'tn')+S.t(190,147,S.lab('I',2,' = '+V(r.rows[1].I,'A')),'ti');
+        s+=S.arrow(148,y,'r')+S.arrow(148,125,'r');
         s+=S.t(190,172,S.lab('U',12,' = '+V(r.rows[0].U,'V')),'tv');
         s+=S.resH(330,y)+S.t(330,y-14,S.lab('R',3,' · '+fmt(R[2],'Ω')),'tn')+S.t(330,y+22,S.lab('U',3,' = '+V(r.rows[2].U,'V')),'tv');
         s+=S.resH(450,y)+S.t(450,y-14,S.lab('R',4,' · '+fmt(R[3],'Ω')),'tn')+S.t(450,y+22,S.lab('U',4,' = '+V(r.rows[3].U,'V')),'tv');
@@ -1785,7 +1786,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
         s+=S.arrow(xC,76,'d')+S.t(xC+12,80,S.lab('I',23,' = '+V(r.rows[1].I,'A')),'ti','start');
         s+=S.arrow(xF,84,'d')+S.t(xF+12,88,S.lab('I',4,' = '+V(r.rows[3].I,'A')),'ti','start');
         s+=S.arrow(xG,220,'d')+S.t(xG+14,226,S.lab('I',56,' = '+V(r.rows[4].I,'A')),'ti','start');
-        s+=S.t(xI+14,252,S.lab('I',7,' = '+V(r.rows[6].I,'A')),'ti','start');
+        s+=S.arrow(xI,239,'d')+S.t(xI+14,252,S.lab('I',7,' = '+V(r.rows[6].I,'A')),'ti','start');
         return S.wrap(640,335,s,'Réseau de sept résistances alimenté en 15 V, nœuds A à J');
       }}
   };
