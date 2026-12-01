@@ -275,6 +275,8 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .tr-cmp .card .l{font-size:14px;color:var(--ink)}
 .tr-cmp .card .l b{font-family:var(--f-mono)}
 .schema svg text.halo{paint-order:stroke fill;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.pb-slot{cursor:pointer}
+.pb-slot:hover line:first-child{stroke:var(--accent-soft)}
 .acrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
 .tool>.seg{margin-top:-4px}
 .meter{position:relative;height:14px;border-radius:7px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
@@ -345,7 +347,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <div class="wrap themes" data-sec-tools="commande">
   <a class="theme" href="#logique" data-theme="bases">Bases</a>
   <a class="theme" href="#commande" data-theme="schemas">Schémas de commande</a>
-  <!-- thèmes à venir, affichés dès leur premier outil : Moteurs, Automatisme -->
+  <a class="theme" href="#bornes" data-theme="moteurs">Moteurs</a>
+  <!-- thème à venir, affiché dès son premier outil : Automatisme -->
 </div>
 <div class="wrap toolrow" data-theme-tools="bases">
   <a class="tab" href="#logique"><svg viewBox="0 0 26 14"><path d="M0 4H7M0 10H7M7 1H18V13H7ZM18 7H26"/></svg>Logique à contacts</a>
@@ -354,6 +357,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <div class="wrap toolrow" data-theme-tools="schemas">
   <a class="tab" href="#commande"><svg viewBox="0 0 26 14"><path d="M0 7H8M18 7H26M8 7L17 2M18 4V7"/></svg>Simulateur de schémas</a>
   <a class="tab" href="#tempo"><svg viewBox="0 0 26 14"><path d="M1 12H6V3H16V12H25"/><path d="M6 1V3M16 1V3" stroke-dasharray="1.5 1.5"/></svg>Temporisations</a>
+</div>
+<div class="wrap toolrow" data-theme-tools="moteurs">
+  <a class="tab" href="#bornes"><svg viewBox="0 0 26 14"><rect x="2" y="1.5" width="22" height="11" rx="2"/><circle cx="8" cy="5" r="1.3"/><circle cx="13" cy="5" r="1.3"/><circle cx="18" cy="5" r="1.3"/><circle cx="8" cy="9.5" r="1.3"/><circle cx="13" cy="9.5" r="1.3"/><circle cx="18" cy="9.5" r="1.3"/></svg>Plaque à bornes</a>
 </div></nav>
 
 <main class="wrap main">
@@ -1071,6 +1077,35 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
 </section>
 
+<section class="tool" data-tool="bornes" hidden>
+  <div class="tool-head">
+    <h2>Plaque à bornes : couplage étoile ou triangle</h2>
+    <p class="lead">Choisis le réseau et la plaque du moteur, puis pose les barrettes sur la plaque à bornes. L’outil vérifie que chaque enroulement reçoit sa tension nominale.</p>
+  </div>
+  <div class="tool-grid">
+    <div class="panel">
+      <h3 class="ph">Réseau</h3>
+      <div class="seg" id="pb-net" role="group" aria-label="Tension du réseau"></div>
+      <h3 class="ph">Plaque du moteur</h3>
+      <div class="seg" id="pb-plate" role="group" aria-label="Tensions de la plaque signalétique"></div>
+      <h3 class="ph">Barrettes</h3>
+      <div class="seg" id="pb-set" role="group" aria-label="Poser les barrettes">
+        <button class="btn" type="button" data-v="Y">Étoile (Y)</button>
+        <button class="btn" type="button" data-v="D">Triangle (Δ)</button>
+        <button class="btn" type="button" data-v="0">Retirer les barrettes</button>
+      </div>
+      <p class="hint">Clique sur un emplacement de la plaque pour poser ou retirer une barrette. Les traits pointillés en diagonale sont les enroulements, à l’intérieur du moteur : U1–U2, V1–V2, W1–W2.</p>
+      <div class="exo"><label class="check"><input type="checkbox" id="pb-exo"> Mode exercice</label></div>
+    </div>
+    <div class="out">
+      <figure class="schema" id="pb-svg"></figure>
+      <div class="simbox" id="pb-box"><div class="top"><strong>Verdict</strong><span class="pill" id="pb-pill"></span></div><p id="pb-txt" style="color:var(--ink)"></p></div>
+      <div class="summary" id="pb-sum"></div>
+      <details class="steps" open><summary>Comment choisir le couplage</summary><ol id="pb-steps"></ol></details>
+    </div>
+  </div>
+</section>
+
 <!-- ============ PNEUMATIQUE ============ -->
 <section class="tool" data-tool="pneumatique" hidden>
   <div class="soon">
@@ -1286,11 +1321,12 @@ const THEMES={
   ac:['periodique','condensateur','oscillants','puissance'],
   tri:['etoile','transformateur'],
   semi:['diode','led','transistor','thyristor','triac'],
-  // Commande électrique (thèmes à venir : moteurs, automatisme)
+  // Commande électrique (thème à venir : automatisme)
   bases:['logique','reperage'],
-  schemas:['commande','tempo']
+  schemas:['commande','tempo'],
+  moteurs:['bornes']
 };
-const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas']};
+const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs']};
 const themeTools=sec=>SEC_THEMES[sec].flatMap(k=>THEMES[k]);
 const MODS={
   periodique:['ac','A','Grandeurs périodiques','Période, fréquence, valeurs crête, moyenne, efficace et instantanée d’un signal périodique.'],
@@ -4460,6 +4496,149 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   $('#tp-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
 
   setFn(0);
+})();
+
+/* =====================================================================
+   COMMANDE ÉLECTRIQUE · MOTEURS : PLAQUE À BORNES (COUPLAGE ÉTOILE / TRIANGLE)
+   ===================================================================== */
+(function(){
+  const NETS=[230,400,690], PLATES=[[230,400],[400,690]], K3=Math.sqrt(3);
+  const POS={U1:[130,112],V1:[205,112],W1:[280,112],W2:[130,212],U2:[205,212],V2:[280,212]};
+  const SLOTS=[['U1','W2'],['V1','U2'],['W1','V2'],['W2','U2'],['U2','V2']]; // 3 verticales (triangle), 2 horizontales (étoile)
+  const STAR=[0,0,0,1,1], DELTA=[1,1,1,0,0];
+  const st={net:400,plate:0,bars:STAR.slice(),masked:false};
+  let exo=null, task0=null;
+  const M=t=>mathInline(t), V=x=>fmt(x,'V'), n3=x=>String(Number(Number(x).toPrecision(3))).replace('.',',');
+  function analyse(bars){
+    const par={}; Object.keys(POS).forEach(k=>{par[k]=k;}); const f=x=>par[x]===x?x:(par[x]=f(par[x]));
+    bars.forEach((b,i)=>{ if(b){ const [a,c]=SLOTS[i]; par[f(a)]=f(c); } });
+    const ph=['U1','V1','W1'];
+    if(ph.some((a,i)=>ph.some((b,j)=>j>i&&f(a)===f(b)))) return 'short';
+    const k=bars.join('');
+    return k==='00011'?'Y':k==='11100'?'D':bars.some(Boolean)?'inc':'none';
+  }
+  function verdict(net,plate,kind){
+    const Uw=PLATES[plate][0];
+    if(kind!=='Y'&&kind!=='D') return {kind,Uw};
+    const Ue=kind==='Y'?net/K3:net, ratio=Ue/Uw;
+    return {kind,Uw,Ue,ratio,state:Math.abs(ratio-1)<0.06?'ok':ratio>1?'over':'under'};
+  }
+  const right=(net,plate)=>{const [a,b]=PLATES[plate]; return net===a?'D':net===b?'Y':null;};
+
+  /* ---------- dessin ---------- */
+  function coil(x1,y1,x2,y2,col,lab){
+    const mx=(x1+x2)/2, my=(y1+y2)/2, a=Math.atan2(y2-y1,x2-x1)*180/Math.PI;
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--wire)" stroke-width="2"/><g transform="translate(${mx.toFixed(1)},${my.toFixed(1)}) rotate(${a.toFixed(1)})"><rect x="-17" y="-7" width="34" height="14" fill="var(--surface)" stroke="${col}" stroke-width="2.2"/></g>`+(lab?S.t(mx+lab[0],my+lab[1],lab[2],'tm'):'');
+  }
+  function draw(v,hide){
+    let s='';
+    s+=`<rect x="78" y="74" width="254" height="176" rx="12" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.5"/>`+S.t(205,270,'Plaque à bornes du moteur -M1','tm');
+    const LC=['#9a6a3a','var(--ink)','#9aa3aa'];
+    ['U1','V1','W1'].forEach((t,i)=>{const [x,y]=POS[t]; s+=`<line x1="${x}" y1="30" x2="${x}" y2="${y-12}" stroke="${LC[i]}" stroke-width="3"/>`+S.t(x,22,'L'+(i+1),'tn');});
+    // enroulements, à l'intérieur du moteur
+    [['U1','U2'],['V1','V2'],['W1','W2']].forEach(([a,b])=>{const [x1,y1]=POS[a],[x2,y2]=POS[b]; s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3 5" opacity=".7"/>`;});
+    // emplacements de barrettes
+    SLOTS.forEach(([a,b],i)=>{
+      const [x1,y1]=POS[a],[x2,y2]=POS[b], on=!!st.bars[i];
+      s+=`<g class="pb-slot" data-i="${i}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="26" stroke-linecap="round"/>`;
+      s+=on?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#7a5d12" stroke-width="16" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d4ac2b" stroke-width="12" stroke-linecap="round"/>`
+            :`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="2 4" stroke-linecap="round"/>`;
+      s+='</g>';
+    });
+    // bornes
+    Object.entries(POS).forEach(([t,[x,y]])=>{
+      s+=`<circle cx="${x}" cy="${y}" r="11" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/><circle cx="${x}" cy="${y}" r="4" fill="var(--wire)"/>`;
+      s+=y<150?S.t(x+15,y-12,t,'tn','start'):S.t(x+15,y+24,t,'tn','start');
+    });
+    // schéma équivalent
+    const cx=505, cy=160;
+    if(hide){ s+=S.t(cx,cy,'?','tn q'); }
+    else if(v.kind==='Y'||v.kind==='D'){
+      const col=v.state==='ok'?'var(--ok)':v.state==='over'?'var(--bad)':'var(--amp)';
+      if(v.kind==='Y'){
+        const R=78, tips=[90,210,330].map(a=>[cx+R*Math.cos(a*Math.PI/180),cy-R*Math.sin(a*Math.PI/180)]);
+        tips.forEach((p,i)=>{s+=coil(cx,cy,p[0],p[1],col,null)+S.t(p[0]+(i===0?0:i===1?-14:14),p[1]+(i===0?-8:16),['U1','V1','W1'][i],'tm');});
+        s+=S.dot(cx,cy)+S.t(cx+12,cy+4,'point étoile','tm','start')+S.t(cx,40,'Étoile (Y)','tn');
+      } else {
+        const R=80, P=[90,210,330].map(a=>[cx+R*Math.cos(a*Math.PI/180),cy-R*Math.sin(a*Math.PI/180)]);
+        [[0,1],[1,2],[2,0]].forEach(([a,b])=>{s+=coil(P[a][0],P[a][1],P[b][0],P[b][1],col,null);});
+        P.forEach((p,i)=>{s+=S.dot(p[0],p[1])+S.t(p[0]+(i===0?0:i===1?-16:16),p[1]+(i===0?-10:18),'L'+(i+1),'tm');});
+        s+=S.t(cx,40,'Triangle (Δ)','tn');
+      }
+      s+=S.t(cx,268,S.lab('U','enr',' = '+V(v.Ue)),'tv');
+    } else if(v.kind==='short'){
+      s+=S.t(cx,cy-6,'Court-circuit','tn')+S.t(cx,cy+14,'entre phases !','tn');
+    } else {
+      s+=S.t(cx,cy-6,v.kind==='none'?'Aucune barrette':'Couplage incomplet','tn')+S.t(cx,cy+14,'enroulements non alimentés','tm');
+    }
+    return S.wrap(640,290,s,'Plaque à bornes et couplage du moteur');
+  }
+
+  /* ---------- affichage ---------- */
+  function render(){
+    const [a,b]=PLATES[st.plate], kind=analyse(st.bars), v=verdict(st.net,st.plate,kind), M_=st.masked, good=right(st.net,st.plate);
+    $$('#pb-net .btn').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.v===st.net)));
+    $$('#pb-plate .btn').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.v===st.plate)));
+    $('#pb-svg').innerHTML=draw(v,M_);
+    $('#pb-box').hidden=M_; $('#pb-sum').hidden=M_;
+    const pill=$('#pb-pill'), txt=$('#pb-txt');
+    if(kind==='short'){ pill.className='pill bad'; pill.textContent='Court-circuit'; txt.innerHTML='Une barrette relie deux bornes U1, V1 ou W1 : deux phases du réseau sont en court-circuit. Le disjoncteur déclenche immédiatement.'; }
+    else if(kind==='none'||kind==='inc'){ pill.className='pill off'; pill.textContent=kind==='none'?'Pas de barrette':'Incomplet'; txt.innerHTML=kind==='none'?'Sans barrette, les enroulements ne sont pas reliés entre eux : aucun courant ne circule, le moteur ne démarre pas. Pose 2 barrettes horizontales (étoile) ou 3 barrettes verticales (triangle).':'Les barrettes ne forment ni une étoile ni un triangle : un enroulement est court-circuité ou n’est pas alimenté, le moteur ne démarre pas correctement. Pose 2 barrettes horizontales (étoile) ou 3 barrettes verticales (triangle).'; }
+    else if(v.state==='ok'){ pill.className='pill sat'; pill.textContent='Couplage correct'; txt.innerHTML=`Chaque enroulement reçoit ${V(v.Ue)}, sa tension nominale (${V(v.Uw)}). Le moteur fonctionne normalement.`; }
+    else if(v.state==='over'){ pill.className='pill bad'; pill.textContent='Surtension'; txt.innerHTML=`Chaque enroulement reçoit ${V(v.Ue)} au lieu de ${V(v.Uw)}. Le courant est beaucoup trop grand : le moteur chauffe et grille.${good?` Il faut le coupler en ${good==='Y'?'étoile':'triangle'}.`:' Aucun couplage ne convient : ce moteur n’est pas fait pour ce réseau.'}`; }
+    else { pill.className='pill lin'; pill.textContent='Sous-tension'; txt.innerHTML=`Chaque enroulement ne reçoit que ${V(v.Ue)} au lieu de ${V(v.Uw)}. Le couple tombe à environ ${Math.round(100*v.ratio*v.ratio)} % : le moteur démarre mal et chauffe en charge.${good?` Il faut le coupler en ${good==='Y'?'étoile':'triangle'}.`:' Aucun couplage ne convient : ce moteur n’est pas fait pour ce réseau.'}`; }
+    $('#pb-sum').innerHTML=`<div class="stat u"><div class="k">Réseau (entre phases)</div><div class="v">${V(st.net)}</div></div>`+
+      `<div class="stat"><div class="k">Plaque du moteur</div><div class="v">${a}/${b} V</div></div>`+
+      `<div class="stat u"><div class="k">Tension nominale d’un enroulement</div><div class="v">${V(a)}</div></div>`+
+      `<div class="stat u"><div class="k">Tension reçue par enroulement</div><div class="v">${kind==='Y'||kind==='D'?V(v.Ue):'—'}</div></div>`;
+    $('#pb-steps').innerHTML=(M_?['La solution s’affiche après la vérification.']:[
+      `Plaque ${a}/${b} V Δ/Y : un enroulement supporte <b>${a} V</b>, la plus petite des deux tensions. La plus grande (${b} V) est la tension du réseau pour laquelle il faut coupler en étoile.`,
+      `En étoile, chaque enroulement est entre une phase et le point étoile : ${M('U_{\\text{enr}}=\\dfrac{U}{\\sqrt{3}}='+'\\dfrac{'+st.net+'\\,\\text{V}}{\\sqrt{3}}='+n3(st.net/K3).replace(',','{,}')+'\\,\\text{V}')}.`,
+      `En triangle, chaque enroulement est entre deux phases : ${M('U_{\\text{enr}}=U='+st.net+'\\,\\text{V}')}.`,
+      good?`Réseau 3 × ${st.net} V et plaque ${a}/${b} V : il faut coupler en <b>${good==='Y'?'étoile (Y)':'triangle (Δ)'}</b>. Règle : réseau = petite tension de la plaque → triangle ; réseau = grande tension → étoile.`
+          :`Réseau 3 × ${st.net} V et plaque ${a}/${b} V : <b>aucun couplage ne convient</b>, il faut un moteur adapté à ce réseau.`,
+      'Pour les barrettes : 2 barrettes horizontales W2–U2–V2 forment l’étoile ; 3 barrettes verticales U1–W2, V1–U2, W1–V2 forment le triangle.'
+    ]).map(h=>`<li><span class="note" style="color:var(--ink);font-size:14px">${h}</span></li>`).join('');
+  }
+  $('#pb-net').innerHTML=NETS.map(n=>`<button class="btn" type="button" data-v="${n}">3 × ${n} V</button>`).join('');
+  $('#pb-plate').innerHTML=PLATES.map((p,i)=>`<button class="btn" type="button" data-v="${i}">${p[0]}/${p[1]} V Δ/Y</button>`).join('');
+  $('#pb-net').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b||task0) return; st.net=+b.dataset.v; render();});
+  $('#pb-plate').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b||task0) return; st.plate=+b.dataset.v; render();});
+  $('#pb-set').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b) return; st.bars=b.dataset.v==='Y'?STAR.slice():b.dataset.v==='D'?DELTA.slice():[0,0,0,0,0]; render();});
+  $('#pb-svg').addEventListener('click',e=>{const g=e.target.closest('.pb-slot'); if(!g) return; const i=+g.dataset.i; st.bars[i]=st.bars[i]?0:1; render();});
+
+  /* ---------- mode exercice ---------- */
+  const CASES=[[400,0],[400,0],[230,0],[400,1],[400,1],[690,1],[690,0],[230,1]];
+  let last=-1;
+  function randomize(){
+    let i; do{ i=Math.floor(Math.random()*CASES.length); }while(i===last); last=i;
+    const [net,plate]=CASES[i]; task0={net,plate}; st.net=net; st.plate=plate; st.bars=[0,0,0,0,0];
+    $$('#pb-net .btn,#pb-plate .btn').forEach(b=>{b.disabled=true;});
+  }
+  function mask(m){
+    st.masked=m;
+    if(!m&&task0){ // solution : le bon couplage, ou, s'il n'y en a pas, le moins mauvais pour montrer pourquoi aucun ne convient
+      const g=right(task0.net,task0.plate)||(task0.net<PLATES[task0.plate][0]?'D':'Y'); st.bars=g==='Y'?STAR.slice():DELTA.slice(); }
+    render();
+  }
+  function task(){
+    const {net,plate}=task0, [a,b]=PLATES[plate], g=right(net,plate);
+    const OPT=['Étoile (Y)','Triangle (Δ)','Aucun : le moteur ne convient pas'], v=g==='Y'?OPT[0]:g==='D'?OPT[1]:OPT[2];
+    const why=raw=>{
+      if(raw===OPT[2]) return `la plus petite tension de la plaque (${a} V) est celle d’un enroulement : compare-la avec U = ${net} V et U / √3 = ${n3(net/K3)} V.`;
+      if(!g) return `ni l’étoile (${n3(net/K3)} V) ni le triangle (${net} V) ne donnent ${a} V par enroulement : ce moteur n’est pas fait pour ce réseau.`;
+      return raw===OPT[1]?`en triangle, chaque enroulement reçoit toute la tension du réseau : ${net} V au lieu de ${a} V${net>a?', le moteur grillerait':''}.`
+                         :`en étoile, chaque enroulement ne reçoit que U / √3 = ${n3(net/K3)} V au lieu de ${a} V${net/K3<a?' : le moteur manquerait de couple':''}.`;
+    };
+    const asks=[{type:'select',short:'Couplage',label:'Couplage à réaliser',options:OPT,v,why}];
+    if(g) asks.push({short:'U<sub>enr</sub>',label:'tension sur un enroulement avec ce couplage',unit:'V',v:g==='Y'?net/K3:net,errs:[[g==='Y'?net:net/K3,g==='Y'?'en étoile, divise la tension du réseau par √3.':'en triangle, l’enroulement reçoit toute la tension du réseau.']]});
+    return {enonce:`Le réseau est 3 × ${net} V. La plaque signalétique du moteur indique ${a}/${b} V Δ/Y. Quel couplage faut-il réaliser sur la plaque à bornes${g?', et quelle tension reçoit alors chaque enroulement':''} ? Tu peux poser les barrettes sur la plaque pour réfléchir.`,
+      hint:'La plus petite tension de la plaque est celle d’un enroulement. En étoile, U<sub>enr</sub> = U / √3 ; en triangle, U<sub>enr</sub> = U. Réseau = petite tension → triangle ; réseau = grande tension → étoile.',asks};
+  }
+  exo=makeExo({key:'pb',host:$('#pb-svg'),randomize,mask,task,onToggle:on=>{if(!on){task0=null; st.masked=false; $$('#pb-net .btn,#pb-plate .btn').forEach(b=>{b.disabled=false;}); render();}}});
+  $('#pb-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
+
+  render();
 })();
 
 route();
