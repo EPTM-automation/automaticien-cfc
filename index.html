@@ -269,6 +269,11 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .bits-h th,.bits-h td{padding:3px 3px;font-size:12.5px;text-align:center}
 .bits-h th:first-child{text-align:left;white-space:nowrap}
 .bits-h .bit{min-width:1.9em;padding:2px 1px}
+.tr-cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.tr-cmp .card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:4px;background:var(--surface-2)}
+.tr-cmp .card .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tr-cmp .card .l{font-size:14px;color:var(--ink)}
+.tr-cmp .card .l b{font-family:var(--f-mono)}
 .acrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
 .tool>.seg{margin-top:-4px}
 .meter{position:relative;height:14px;border-radius:7px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
@@ -754,6 +759,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <div class="top"><strong>Simulation : fais varier U<sub>e</sub></strong><span class="pill" id="tr-state"></span></div>
         <input type="range" id="tr-sim" min="0" max="5" step="0.01" value="5" aria-label="Tension de commande Ue">
         <p id="tr-simtxt"></p>
+      </div>
+      <div class="simbox" id="tr-why">
+        <div class="top"><strong>Pourquoi un facteur de sursaturation ?</strong></div>
+        <p>Le gain B de la fiche technique est mesuré dans des conditions précises. Avec un autre exemplaire, à basse température ou près de la saturation, le gain réel peut être plus faible. Baisse-le et compare R<sub>B</sub> calculée sans marge (ü = 1) et avec ta marge.</p>
+        <label class="field" for="tr-breal"><span class="flabel">Gain réel du transistor : B = <b id="tr-brealv">150</b></span><input type="range" id="tr-breal" min="10" max="300" step="1" value="150"></label>
+        <div class="tr-cmp" id="tr-cmp"></div>
       </div>
       <figure class="schema" id="tr-chart"></figure>
       <div class="summary" id="tr-sum"></div>
@@ -2851,7 +2862,22 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     ['tr-k','ü · facteur de sursaturation','','3']];
   $('#tr-fields').innerHTML=F.map(f=>fieldHTML(f[0],f[1],f[2],f[3])).join('');
   $('#tr-rb-field').innerHTML=fieldHTML('tr-rb',sub('R','B')+' · montée sur la carte','Ω','');
-  let rbTouched=false, lastUe=null, masked=false, exo=null, last=null;
+  let rbTouched=false, lastUe=null, masked=false, exo=null, last=null, lastB=null;
+  // démonstration : même montage, gain réel plus faible que prévu
+  function whyUpdate(){
+    if(!(p.ibmin>0)) return;
+    const Br=+$('#tr-breal').value; $('#tr-brealv').textContent=String(Br)+(Br===p.B?' (valeur prévue)':Br<p.B?' (plus faible que prévu)':' (plus grand que prévu)');
+    const rb1=eSerie((p.ue-p.ube)/p.ibmin,'down');
+    const card=(title,R)=>{
+      const ib=(p.ue-p.ube)/R, icMax=Br*ib, sat=icMax>=p.icSat-1e-12, ic=sat?p.icSat:icMax, uce=sat?p.ucesat:p.ucc-p.rc*ic, pt=uce*ic, bNeed=p.icSat/ib;
+      return `<div class="card"><div class="k">${title}</div><div class="l">R<sub>B</sub> = <b>${fmt(R,'Ω')}</b> · I<sub>B</sub> = <b>${fmt(ib,'A')}</b></div>`+
+        `<div><span class="pill ${sat?'sat':'lin'}">${sat?'Saturé':'Zone active : il chauffe'}</span></div>`+
+        `<div class="l">I<sub>C</sub> = <b>${fmt(ic,'A')}</b>${sat?'':` au lieu de ${fmt(p.icSat,'A')}`} · U<sub>CE</sub> = <b>${fmt(uce,'V')}</b></div>`+
+        `<div class="l">Le transistor dissipe <b>${fmt(pt,'W')}</b></div>`+
+        `<div class="l" style="color:var(--muted)">Reste saturé tant que B ≥ ${Math.ceil(bNeed-1e-9)}</div></div>`;
+    };
+    $('#tr-cmp').innerHTML=card('Sans marge · ü = 1',rb1)+card(`Avec ta marge · ü = ${String(p.k).replace('.',',')}`,p.rb);
+  }
   const p={};
   function sim(ue){
     if(ue<=p.ube) return {ib:0,ic:0,uce:p.ucc,state:'off'};
@@ -2938,6 +2964,9 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       step([`I_B=\\dfrac{U_e-U_{BE}}{R_B}=\\dfrac{${tv(p.ue,'V')}-${tv(p.ube,'V')}}{${tv(rb,'Ω')}}=${tv(ibReal,'A')}`,`\\ddot{u}_{\\text{réel}}=\\dfrac{I_B}{I_{B\\,\\min}}=\\dfrac{${tv(ibReal,'A')}}{${tv(ibmin,'A')}}=${rq(String(Number(kReal.toFixed(1))).replace('.',','))}`],kReal>=1?OK+' Saturé avec R<sub>B</sub> = '+fmt(rb,'Ω')+'.':'<span style="color:var(--bad);font-weight:600">✗ Pas saturé : diminue R<sub>B</sub>.</span>'),
       step(`P_T=U_{CE\\,\\text{sat}}\\cdot I_C=${tv(p.ucesat,'V')}\\cdot ${tv(p.icSat,'A')}=${tr(p.ucesat*p.icSat,'W')}`,'Puissance dissipée par le transistor saturé.')
     ].join('');
+    $('#tr-why').hidden=M;
+    const bs=$('#tr-breal'); if(lastB!==p.B){ lastB=p.B; bs.min=String(Math.max(5,Math.round(p.B/5))); bs.max=String(Math.round(p.B*1.5)); bs.value=String(p.B); }
+    p.ibmin=ibmin; whyUpdate();
     const sl=$('#tr-sim'); const oldMax=parseFloat(sl.max);
     sl.max=String(p.ue); sl.step=String(p.ue/400);
     if(M||lastUe===null||Math.abs(oldMax-p.ue)>1e-9) sl.value=String(p.ue);
@@ -2968,6 +2997,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   $('#tr-rb').addEventListener('input',()=>{rbTouched=true;render();});
   $('#tr-rb-reset').addEventListener('click',()=>{rbTouched=false;render();});
   $('#tr-sim').addEventListener('input',simUpdate);
+  $('#tr-breal').addEventListener('input',whyUpdate);
   render();
 })();
 
