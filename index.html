@@ -871,7 +871,6 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <p id="dd-txt"></p>
       </div>
       <div class="acrow" id="dd-figs"><figure class="schema" id="dd-tri"></figure><figure class="schema" id="dd-chart-ui"></figure></div>
-      <figure class="schema" id="dd-chart-p"></figure>
       <div class="summary" id="dd-sum"></div>
       <details class="steps" open><summary>Étapes de calcul</summary><ol id="dd-steps"></ol></details>
     </div>
@@ -971,7 +970,6 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <p id="dt-txt"></p>
       </div>
       <div class="acrow" id="dt-figs"><figure class="schema" id="dt-tri"></figure><figure class="schema" id="dt-chart-ui"></figure></div>
-      <figure class="schema" id="dt-chart-p"></figure>
       <div class="summary" id="dt-sum"></div>
       <details class="steps" open><summary>Étapes de calcul</summary><ol id="dt-steps"></ol></details>
     </div>
@@ -4312,11 +4310,11 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       $('#dd-svg').innerHTML=schema(U,I,P,M,knownP);
       if(cos>1+1e-9){
         msg.textContent=`Mesures incohérentes : P = ${fmt(P,'W')} est plus grande que S = ${tri?'√3·':''}U·I = ${fmt(S0,'VA')}. Vérifie les mesures ou le branchement du wattmètre.`;
-        $('#dd-box').hidden=true; $('#dd-figs').hidden=true; $('#dd-chart-p').hidden=true; $('#dd-sum').innerHTML='';
+        $('#dd-box').hidden=true; $('#dd-figs').hidden=true; $('#dd-sum').innerHTML='';
         $('#dd-steps').innerHTML=step([`S=${tri?'\\sqrt{3}\\cdot ':''}U\\cdot I=${tr(S0,'VA')}`,`\\dfrac{P}{S}=${n3T(cos)}>1`],'Impossible : la puissance active ne peut pas dépasser la puissance apparente.');
         return;
       }
-      $('#dd-box').hidden=M; $('#dd-figs').hidden=M; $('#dd-chart-p').hidden=M;
+      $('#dd-box').hidden=M; $('#dd-figs').hidden=M;
       const phi=Math.acos(Math.min(1,cos)), Qv=S0*Math.sin(phi), sg=st.nat==='ind'?1:-1, ang=phi*180/Math.PI; last={tri,knownP,U,I,P,cos,S0,Qv,ang,phi};
       const pill=$('#dd-state'); pill.className='pill '+(cos>=0.9?'sat':'lin'); pill.textContent='cos φ = '+n3(cos);
       $('#dd-txt').innerHTML=`Le réseau fournit S = ${fmt(S0,'VA')} pour P = ${fmt(P,'W')} réellement utilisés. `+(st.nat==='ind'?'Charge inductive : le courant est en retard sur la tension.':'Charge capacitive : le courant est en avance sur la tension.')+' Plus cos φ est petit, plus le courant est grand pour la même puissance utile.'+(tri?' En triphasé équilibré, la puissance totale instantanée est constante.':'');
@@ -4326,14 +4324,6 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
         for(let j=0;j<=400;j++){const t=2*T*j/400; pu.push([t,Math.sin(w*t)]); pi.push([t,Math.sin(w*t-ps)]);}
         $('#dd-chart-ui').innerHTML=chart({id:'ddui',W:440,H:270,x:[0,2*T],y:[-1.3,1.3],xTicks:[0,1,2,3,4].map(j=>j*T/2),xFmt:v=>fmt(v,'s'),yTicks:[-1,0,1],yFmt:v=>v===0?'0':v>0?'max':'−max',
           series:[{pts:pu,color:'var(--volt)',label:'u'+(tri?' (phase 1)':''),lw:110},{pts:pi,color:'var(--amp)',label:'i '+(st.nat==='ind'?'en retard':'en avance')+' de '+deg(ang),lw:200}],legend:true,xTitle:'t (50 Hz, échelles relatives)',label:'Tension et courant déphasés'});
-        const pp=[]; let yMin,yMax,ser;
-        if(!tri){for(let j=0;j<=400;j++){const t=2*T*j/400; pp.push([t,S0*(cos-Math.cos(2*w*t-ps))]);} yMin=Math.min(0,S0*(cos-1))*1.12; yMax=S0*(cos+1)*1.12;
-          ser=[{pts:pp,color:'var(--accent)',label:'p(t) = u·i',lw:130}];}
-        else{const ph=[0,1,2].map(n=>{const a=[]; for(let j=0;j<=400;j++){const t=2*T*j/400; a.push([t,S0/3*(cos-Math.cos(2*w*t-ps-n*4*Math.PI/3))]);} return a;});
-          const tot=ph[0].map((p,j)=>[p[0],p[1]+ph[1][j][1]+ph[2][j][1]]); yMin=Math.min(0,S0/3*(cos-1))*1.12; yMax=Math.max(P,S0/3*(cos+1))*1.15;
-          ser=[{pts:ph[0],color:'var(--muted)',w:1.4,dash:'4 3',label:'p de chaque phase',lw:160},{pts:ph[1],color:'var(--muted)',w:1.4,dash:'4 3'},{pts:ph[2],color:'var(--muted)',w:1.4,dash:'4 3'},{pts:tot,color:'var(--accent)',label:'p totale (constante)',lw:160}];}
-        $('#dd-chart-p').innerHTML=chart({id:'ddp',H:250,x:[0,2*T],y:[yMin,yMax],xTicks:[0,1,2,3,4].map(j=>j*T/2),xFmt:v=>fmt(v,'s'),yTicks:ticks(yMin,yMax,4),yFmt:v=>fmt(v,'W'),
-          hlines:[{y:P,color:'var(--amp)',label:'P = '+fmt(P,'W')+(tri?'':' = moyenne de p(t)'),pos:'end',dash:'8 4'}],series:ser,legend:true,xTitle:'t',label:'Puissance instantanée'});
       }
       const Q=(x,u)=>M?qq:fmt(x,u);
       $('#dd-sum').innerHTML=stat('Puissance apparente S',Q(S0,'VA'))+stat('Puissance active P',knownP?fmt(P,'W'):Q(P,'W'))+stat('Puissance réactive Q',Q(Qv,'var'))+stat('cos φ',knownP?(M?qq:n3(cos)):n3(cos))+stat('Déphasage φ',M?qq:deg(ang));
@@ -4414,11 +4404,11 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       $('#dt-svg').innerHTML=schema(U,I,P,M,knownP);
       if(cos>1+1e-9){
         msg.textContent=`Mesures incohérentes : P = ${fmt(P,'W')} est plus grande que S = ${tri?'√3·':''}U·I = ${fmt(S0,'VA')}. Vérifie les mesures ou le branchement du wattmètre.`;
-        $('#dt-box').hidden=true; $('#dt-figs').hidden=true; $('#dt-chart-p').hidden=true; $('#dt-sum').innerHTML='';
+        $('#dt-box').hidden=true; $('#dt-figs').hidden=true; $('#dt-sum').innerHTML='';
         $('#dt-steps').innerHTML=step([`S=${tri?'\\sqrt{3}\\cdot ':''}U\\cdot I=${tr(S0,'VA')}`,`\\dfrac{P}{S}=${n3T(cos)}>1`],'Impossible : la puissance active ne peut pas dépasser la puissance apparente.');
         return;
       }
-      $('#dt-box').hidden=M; $('#dt-figs').hidden=M; $('#dt-chart-p').hidden=M;
+      $('#dt-box').hidden=M; $('#dt-figs').hidden=M;
       const phi=Math.acos(Math.min(1,cos)), Qv=S0*Math.sin(phi), sg=st.nat==='ind'?1:-1, ang=phi*180/Math.PI; last={tri,knownP,U,I,P,cos,S0,Qv,ang,phi};
       const pill=$('#dt-state'); pill.className='pill '+(cos>=0.9?'sat':'lin'); pill.textContent='cos φ = '+n3(cos);
       $('#dt-txt').innerHTML=`Le réseau fournit S = ${fmt(S0,'VA')} pour P = ${fmt(P,'W')} réellement utilisés. `+(st.nat==='ind'?'Charge inductive : le courant est en retard sur la tension.':'Charge capacitive : le courant est en avance sur la tension.')+' Plus cos φ est petit, plus le courant est grand pour la même puissance utile.'+(tri?' En triphasé équilibré, la puissance totale instantanée est constante.':'');
@@ -4426,16 +4416,8 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
         $('#dt-tri').innerHTML=fresnel([{x:P,y:0,label:'P = '+fmt(P,'W'),color:'var(--ok)'},{x:0,y:sg*Qv,label:'Q = '+fmt(Qv,'var'),color:'var(--accent)'}],{label:'S = '+fmt(S0,'VA'),color:'var(--volt)'},null,'Triangle des puissances');
         const T=0.02, w=2*Math.PI*50, ps=sg*phi, pu=[],pi=[];
         for(let j=0;j<=400;j++){const t=2*T*j/400; pu.push([t,Math.sin(w*t)]); pi.push([t,Math.sin(w*t-ps)]);}
-        $('#dt-chart-ui').innerHTML=chart({id:'ddui',W:440,H:270,x:[0,2*T],y:[-1.3,1.3],xTicks:[0,1,2,3,4].map(j=>j*T/2),xFmt:v=>fmt(v,'s'),yTicks:[-1,0,1],yFmt:v=>v===0?'0':v>0?'max':'−max',
+        $('#dt-chart-ui').innerHTML=chart({id:'dtui',W:440,H:270,x:[0,2*T],y:[-1.3,1.3],xTicks:[0,1,2,3,4].map(j=>j*T/2),xFmt:v=>fmt(v,'s'),yTicks:[-1,0,1],yFmt:v=>v===0?'0':v>0?'max':'−max',
           series:[{pts:pu,color:'var(--volt)',label:'u'+(tri?' (phase 1)':''),lw:110},{pts:pi,color:'var(--amp)',label:'i '+(st.nat==='ind'?'en retard':'en avance')+' de '+deg(ang),lw:200}],legend:true,xTitle:'t (50 Hz, échelles relatives)',label:'Tension et courant déphasés'});
-        const pp=[]; let yMin,yMax,ser;
-        if(!tri){for(let j=0;j<=400;j++){const t=2*T*j/400; pp.push([t,S0*(cos-Math.cos(2*w*t-ps))]);} yMin=Math.min(0,S0*(cos-1))*1.12; yMax=S0*(cos+1)*1.12;
-          ser=[{pts:pp,color:'var(--accent)',label:'p(t) = u·i',lw:130}];}
-        else{const ph=[0,1,2].map(n=>{const a=[]; for(let j=0;j<=400;j++){const t=2*T*j/400; a.push([t,S0/3*(cos-Math.cos(2*w*t-ps-n*4*Math.PI/3))]);} return a;});
-          const tot=ph[0].map((p,j)=>[p[0],p[1]+ph[1][j][1]+ph[2][j][1]]); yMin=Math.min(0,S0/3*(cos-1))*1.12; yMax=Math.max(P,S0/3*(cos+1))*1.15;
-          ser=[{pts:ph[0],color:'var(--muted)',w:1.4,dash:'4 3',label:'p de chaque phase',lw:160},{pts:ph[1],color:'var(--muted)',w:1.4,dash:'4 3'},{pts:ph[2],color:'var(--muted)',w:1.4,dash:'4 3'},{pts:tot,color:'var(--accent)',label:'p totale (constante)',lw:160}];}
-        $('#dt-chart-p').innerHTML=chart({id:'ddp',H:250,x:[0,2*T],y:[yMin,yMax],xTicks:[0,1,2,3,4].map(j=>j*T/2),xFmt:v=>fmt(v,'s'),yTicks:ticks(yMin,yMax,4),yFmt:v=>fmt(v,'W'),
-          hlines:[{y:P,color:'var(--amp)',label:'P = '+fmt(P,'W')+(tri?'':' = moyenne de p(t)'),pos:'end',dash:'8 4'}],series:ser,legend:true,xTitle:'t',label:'Puissance instantanée'});
       }
       const Q=(x,u)=>M?qq:fmt(x,u);
       $('#dt-sum').innerHTML=stat('Puissance apparente S',Q(S0,'VA'))+stat('Puissance active P',knownP?fmt(P,'W'):Q(P,'W'))+stat('Puissance réactive Q',Q(Qv,'var'))+stat('cos φ',knownP?(M?qq:n3(cos)):n3(cos))+stat('Déphasage φ',M?qq:deg(ang));
