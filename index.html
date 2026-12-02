@@ -8386,19 +8386,19 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   }
   function drawLad(){
     const N=nNet(); let s='', y=26;
-    const ci=(i,x,yy,svg)=>`<g class="api-ct" data-i="${i}"><rect class="api-hit" x="${x-34}" y="${yy-34}" width="68" height="72" rx="6" fill="transparent" stroke="transparent"/>${svg}</g>`;
+    const ci=(i,x,yy,svg)=>`<g class="api-ct" data-i="${i}"><rect class="api-hit" x="${x-26}" y="${yy-31}" width="52" height="64" rx="6" fill="transparent" stroke="transparent"/>${svg}</g>`;
     const cont=(x,yy,flowL,closed,nc,lab,name)=>{ return `<line x1="${x-30}" y1="${yy}" x2="${x-8}" y2="${yy}" stroke="${flowL?ON:DEAD}" stroke-width="${flowL?3:2}"/><line x1="${x-8}" y1="${yy-12}" x2="${x-8}" y2="${yy+12}" stroke="${DEAD}" stroke-width="2.4"/><line x1="${x+8}" y1="${yy-12}" x2="${x+8}" y2="${yy+12}" stroke="${DEAD}" stroke-width="2.4"/>`+(nc?`<line x1="${x-10}" y1="${yy+12}" x2="${x+10}" y2="${yy-12}" stroke="${DEAD}" stroke-width="2"/>`:'')+(closed?`<rect x="${x-6}" y="${yy-10}" width="12" height="20" fill="${ON}" opacity=".35"/>`:'')+S.t(x,yy-18,lab,'tn')+S.t(x,yy+28,name,'tm'); };
     const coil=(x,yy,on,lab,name)=>`<path d="M${x-8} ${yy-12} A14 14 0 0 0 ${x-8} ${yy+12}M${x+8} ${yy-12} A14 14 0 0 1 ${x+8} ${yy+12}" fill="none" stroke="${on?ON:DEAD}" stroke-width="2.4"/>`+S.t(x,yy-18,lab,'tn')+S.t(x,yy+28,name,'tm');
     const wire=(x1,x2,yy,on)=>`<line x1="${x1}" y1="${yy}" x2="${x2}" y2="${yy}" stroke="${on?ON:DEAD}" stroke-width="${on?3:2}"/>`;
     const net=(i,title,h,body)=>{ const act=st.ev==='net'&&st.net===i; const g=`<rect x="6" y="${y-4}" width="768" height="${h}" rx="6" fill="${act?'color-mix(in srgb,var(--accent) 12%,transparent)':'none'}" stroke="${act?ACC:'var(--line)'}" stroke-width="${act?2:1}"/>`+S.t(16,y+12,`Réseau ${i}`,'tn','start')+S.t(92,y+12,title,'tm','start')+body; y+=h+10; return g; };
     // réseau 1 : auto-maintien
     { const yy=y+48, a=st.mie[0], m=st.mis[0], b=!st.mie[1], par=a||m, out=par&&b;
-      s+=net(1,'marche avec auto-maintien, arrêt prioritaire',138,`<line x1="30" y1="${y+22}" x2="30" y2="${y+114}" stroke="${ON}" stroke-width="3"/>`+ci(0,120,yy,cont(120,yy,true,a,false,'%I0.0','S1'))+wire(30,90,yy,true)+wire(128,190,yy,a)+`<line x1="60" y1="${yy}" x2="60" y2="${yy+62}" stroke="${ON}" stroke-width="3"/>`+wire(60,90,yy+62,true)+cont(120,yy+62,true,m,false,'%Q0.0','H1')+wire(128,190,yy+62,m)+`<line x1="190" y1="${yy}" x2="190" y2="${yy+62}" stroke="${par?ON:DEAD}" stroke-width="${par?3:2}"/>`+wire(190,230,yy,par)+ci(1,260,yy,cont(260,yy,par,b,true,'%I0.1','S2'))+wire(268,588,yy,out)+coil(600,yy,out,'%Q0.0','H1')); }
+      s+=net(1,'marche avec auto-maintien, arrêt prioritaire',146,`<line x1="30" y1="${y+22}" x2="30" y2="${y+114}" stroke="${ON}" stroke-width="3"/>`+ci(0,120,yy,cont(120,yy,true,a,false,'%I0.0','S1'))+wire(30,90,yy,true)+wire(128,190,yy,a)+`<line x1="60" y1="${yy}" x2="60" y2="${yy+62}" stroke="${ON}" stroke-width="3"/>`+wire(60,90,yy+62,true)+cont(120,yy+62,true,m,false,'%Q0.0','H1')+wire(128,190,yy+62,m)+`<line x1="190" y1="${yy}" x2="190" y2="${yy+62}" stroke="${par?ON:DEAD}" stroke-width="${par?3:2}"/>`+wire(190,230,yy,par)+ci(1,260,yy,cont(260,yy,par,b,true,'%I0.1','S2'))+wire(268,588,yy,out)+coil(600,yy,out,'%Q0.0','H1')); }
     // réseau 2 : copie directe
     { const yy=y+50, a=st.mie[2];
-      s+=net(2,'le voyant H2 suit le capteur rapide B1',80,`<line x1="30" y1="${y+28}" x2="30" y2="${y+70}" stroke="${ON}" stroke-width="3"/>`+ci(2,120,yy,cont(120,yy,true,a,false,'%I0.2','B1'))+wire(30,90,yy,true)+wire(128,588,yy,a)+coil(600,yy,a,'%Q0.1','H2')); }
+      s+=net(2,'le voyant H2 suit le capteur rapide B1',92,`<line x1="30" y1="${y+28}" x2="30" y2="${y+70}" stroke="${ON}" stroke-width="3"/>`+ci(2,120,yy,cont(120,yy,true,a,false,'%I0.2','B1'))+wire(30,90,yy,true)+wire(128,588,yy,a)+coil(600,yy,a,'%Q0.1','H2')); }
     if(N===3){ const yy=y+50, a=st.mie[3];
-      s+=net(3,'double affectation : écrit aussi %Q0.0',80,`<line x1="30" y1="${y+28}" x2="30" y2="${y+70}" stroke="${ON}" stroke-width="3"/>`+ci(3,120,yy,cont(120,yy,true,a,false,'%I0.3','S3'))+wire(30,90,yy,true)+wire(128,588,yy,a)+coil(600,yy,a,'%Q0.0','H1')); }
+      s+=net(3,'double affectation : écrit aussi %Q0.0',92,`<line x1="30" y1="${y+28}" x2="30" y2="${y+70}" stroke="${ON}" stroke-width="3"/>`+ci(3,120,yy,cont(120,yy,true,a,false,'%I0.3','S3'))+wire(30,90,yy,true)+wire(128,588,yy,a)+coil(600,yy,a,'%Q0.0','H1')); }
     return S.wrap(780,y+4,s,'Programme en langage CONT (OB1)');
   }
   function drawChr(){
@@ -8646,7 +8646,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     const box=(x,yy,w,title,hl)=>`<rect x="${x}" y="${yy-30}" width="${w}" height="60" rx="5" fill="var(--surface)" stroke="${hl?ACC:'var(--ink)'}" stroke-width="${hl?2.6:1.6}"/>`+S.t(x+w/2,yy-12,title,'tn');
     const inc=(yy,en,addr,val,plus)=>box(560,yy,104,'INC',plus)+S.t(568,yy+5,'EN','tm','start')+S.t(612,yy+22,addr,'tn')+S.t(676,yy+5,`= ${val}`,'tn','start')+(plus?S.t(676,yy+22,'+1','tn','start').replace('class="tn"','class="tn" style="fill:var(--accent)"'):'');
     const net=(i,title,body)=>{ const g=`<rect x="6" y="${y}" width="768" height="${rh-8}" rx="6" fill="none" stroke="var(--line)"/>`+S.t(16,y+18,`Réseau ${i}`,'tn','start')+S.t(92,y+18,title,'tm','start')+body(y+52); y+=rh; return g; };
-    const input=yy=>`<g class="api-ct" data-s1="1"><rect class="api-hit" x="22" y="${yy-26}" width="60" height="64" rx="6" fill="transparent" stroke="transparent"/>`+bit(52,yy,L.clk,st.phys)+S.t(52,yy+28,'%I0.0','tm')+'</g>';
+    const input=yy=>`<g class="api-ct" data-s1="1"><rect class="api-hit" x="26" y="${yy-17}" width="52" height="47" rx="6" fill="transparent" stroke="transparent"/>`+bit(52,yy,L.clk,st.phys)+S.t(52,yy+28,'%I0.0','tm')+'</g>';
     const trig=(yy,name,q,hl)=>wire(66,330,yy,L.clk)+box(330,yy,130,name,hl)+S.t(395,yy-36,`« ${name}_DB »`,'tm')+S.t(338,yy+5,'CLK','tm','start')+S.t(452,yy+5,'Q','tm','end')+S.t(395,yy+22,`précédent : ${L.prev}`,'tm')+wire(460,560,yy,q);
     s+=net(1,'R_TRIG : compter les appuis',yy=>input(yy)+trig(yy,'R_TRIG',L.r,L.r)+inc(yy,L.r,'%MW10',st.c[0],L.r));
     s+=net(2,'F_TRIG : compter les relâchements',yy=>input(yy)+trig(yy,'F_TRIG',L.f,L.f)+inc(yy,L.f,'%MW12',st.c[1],L.f));
