@@ -2058,7 +2058,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 
   <h3 class="ls-h"><span>5</span>Qui peut compléter la NIBT ?</h3>
   <dl class="ls-voc">
-    <div><dt>Le distributeur (GRD)</dt><dd>Par ses prescriptions (PDIE), seulement pour protéger ses installations, augmenter la sécurité de l’alimentation ou protéger son personnel lors de l’entretien.</dd></div>
+    <div><dt>Le distributeur (GRD)</dt><dd>Par ses prescriptions (PDIE), notamment pour protéger ses installations, augmenter la sécurité de l’alimentation, protéger son personnel lors de l’entretien, et pour des raisons tarifaires (comptage, plombages, coupe-surintensité général).</dd></div>
     <div><dt>Des tiers</dt><dd>Ils peuvent compléter la norme, mais jamais descendre sous le niveau de protection de la NIBT.</dd></div>
     <div><dt>Le propriétaire</dt><dd>Il peut seulement exiger davantage de sécurité, par exemple un degré IP plus élevé ou des sections plus grandes.</dd></div>
     <div><dt>AEAI, Suva, ESTI, fabricants</dt><dd>Ils édictent des directives complémentaires : protection incendie, sécurité au travail, surveillance des installations, instructions de montage.</dd></div>
@@ -2124,7 +2124,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <div><dt>Autorisation limitée</dt><dd>Entretien, dépannage et modifications au sein de l’entreprise, en aval d’un coupe-surintensité divisionnaire ; sur les chantiers, en aval du tableau principal. Conditions : CFC de monteur-électricien et 3 ans de pratique, ou profession apparentée et 5 ans, sous la surveillance d’une personne du métier.</dd></div>
     <div><dt>Autorisation spéciale</dt><dd>Travaux demandant des connaissances spéciales : monte-charges, alarmes, panneaux solaires… Elle permet les travaux qu’elle décrit.</dd></div>
     <div><dt>Autorisation de raccordement</dt><dd>Raccorder et remplacer des matériels raccordés à demeure. Mêmes conditions que l’autorisation limitée.</dd></div>
-    <div><dt>Sans autorisation</dt><dd>Dans le logement occupé en propre : circuits monophasés de luminaires et de prises en aval d’un coupe-surintensité divisionnaire, protégés par un DDR 30 mA ; raccorder des luminaires ; remplacer des interrupteurs.</dd></div>
+    <div><dt>Sans autorisation</dt><dd>Dans le logement occupé en propre : installer des prises et des interrupteurs sur des équipements existants, sur des circuits terminaux monophasés en aval d’un coupe-surintensité divisionnaire et protégés par un DDR de 30 mA au maximum ; raccorder ou débrancher des luminaires ; remplacer des interrupteurs. Créer un nouveau circuit n’en fait pas partie.</dd></div>
     <div><dt>Surveillance</dt><dd>Une personne du métier ou un collaborateur peut surveiller au plus cinq apprentis ou auxiliaires.</dd></div>
   </dl>
 
@@ -2138,8 +2138,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <article class="ls-card"><h4>Types de contrôle</h4><ul>
       <li>Première vérification : pendant les travaux, par le monteur (matériel conforme, sections, dispositifs de coupure).</li>
       <li>Contrôle final : à la fin des travaux, par l’entreprise ; il donne le rapport de sécurité remis à l’exploitant du réseau et au propriétaire.</li>
-      <li>Contrôle de réception : pour une périodicité de moins de 20 ans, par un organe indépendant, dans les six mois.</li>
-      <li>Contrôles périodiques : selon la périodicité, par un organe indépendant.</li></ul>
+      <li>Contrôle de réception : pour une périodicité de moins de 20 ans, par un organe de contrôle indépendant ou un organisme d’inspection accrédité, dans les six mois.</li>
+      <li>Contrôles périodiques : selon la périodicité, par un organe de contrôle indépendant ; pour les installations spéciales (médical du groupe 2, munitions, zones explosibles, militaire classifié…), uniquement par un organisme d’inspection accrédité.</li></ul>
     </article>
     <article class="ls-card"><h4>Organes de contrôle</h4><ul>
       <li>Les organes de contrôle indépendants : ni étude ni travaux sur l’installation contrôlée.</li>
@@ -2177,7 +2177,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <ul class="ls-list">
       <li>OIBT : courant fort jusqu’à 1000 V AC et 1500 V DC. Le propriétaire est responsable de son installation.</li>
       <li>Autorisations : générale, limitée, spéciale, de raccordement. Peu de travaux sont permis sans autorisation, et seulement dans son propre logement.</li>
-      <li>Périodicité : 20 ans pour l’habitat, 1 an pour un chantier ; moins de 20 ans : contrôle de réception par un organe indépendant.</li>
+      <li>Périodicité : 20 ans pour l’habitat, 1 an pour un chantier ; moins de 20 ans : contrôle de réception par un organe indépendant (organisme accrédité pour les installations spéciales).</li>
       <li>Apprenti : seulement si l’entreprise a l’autorisation correspondante, et sous surveillance.</li>
     </ul>
   </div>
@@ -2225,7 +2225,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 
   <h3 class="ls-h"><span>2</span>Classes de protection</h3>
   <div class="mp-classes">
-    <article class="ls-card"><div class="mp-sym" data-mp-sym="0"></div><h4>Classe 0</h4><p class="hint" style="color:var(--ink)">Pas de protection prévue en cas de défaut : les masses ne doivent pas être accessibles.</p></article>
+    <article class="ls-card"><div class="mp-sym" data-mp-sym="0"></div><h4>Classe 0</h4><p class="hint" style="color:var(--ink)">Pas de protection en cas de défaut : masses accessibles et sans conducteur de protection. Ce matériel n’est pas admis.</p></article>
     <article class="ls-card"><div class="mp-sym" data-mp-sym="I"></div><h4>Classe I</h4><p class="hint" style="color:var(--ink)">Les masses sont raccordées au conducteur de protection PE de l’installation.</p></article>
     <article class="ls-card"><div class="mp-sym" data-mp-sym="II"></div><h4>Classe II</h4><p class="hint" style="color:var(--ink)">Double isolation ou isolation renforcée. Aucun raccordement du PE n’est prévu.</p></article>
     <article class="ls-card"><div class="mp-sym" data-mp-sym="III"></div><h4>Classe III</h4><p class="hint" style="color:var(--ink)">Très basse tension uniquement : au plus 50 V AC ou 120 V DC.</p></article>
@@ -2335,7 +2335,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="ls-cards">
     <article class="ls-card"><div class="cu-icon" data-cu-icon="fonc"></div><h4>Coupure fonctionnelle</h4>
       <div class="k">Sert à</div><ul><li>Mettre en service ou hors service dans le fonctionnement normal. Tout récepteur doit pouvoir être coupé.</li></ul>
-      <div class="k">Appareils admis</div><ul><li>Interrupteurs.</li><li>Prises jusqu’à 16 A.</li><li>Dispositifs de coupure à semi-conducteurs.</li><li>Disjoncteurs tri- ou tétrapolaires.</li></ul>
+      <div class="k">Appareils admis</div><ul><li>Interrupteurs.</li><li>Prises jusqu’à 16 A.</li><li>Dispositifs de coupure à semi-conducteurs.</li><li>Pas recommandés : les disjoncteurs et autres dispositifs de protection contre les surintensités.</li></ul>
       <div class="k">Exigences</div><ul><li>Accessible, loin des matières combustibles, si possible là où l’on voit l’appareil commandé.</li><li>Pas d’interrupteur unipolaire dans le seul neutre.</li><li>Commande à distance ou état invisible : position de couplage indiquée ou signalisation (voyant), avec une étiquette.</li></ul>
     </article>
     <article class="ls-card"><div class="cu-icon" data-cu-icon="ent"></div><h4>Coupure pour entretien mécanique</h4>
@@ -2401,7 +2401,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <article class="ls-card"><h4>Facilement accessible</h4><ul>
       <li>Le matériel doit pouvoir être manœuvré, vérifié, entretenu et réglé sans difficulté.</li>
       <li>Son montage dans une enveloppe ne doit pas gêner sa manœuvre.</li>
-      <li>Dans un ensemble d’appareillage, les coupe-surintensités se montent en principe entre 0,4 m et 2,0 m.</li></ul>
+      <li>Dans un ensemble d’appareillage, les organes de manœuvre, comme les coupe-surintensités, se montent entre 0,2 m et 2,0 m ; le coupe-surintensité général entre 0,8 m et 2,0 m.</li></ul>
     </article>
     <article class="ls-card"><h4>Identifiable</h4><ul>
       <li>Les câbles et canalisations sont disposés ou marqués de façon à être reconnus lors des essais, de l’entretien ou des modifications.</li></ul>
@@ -2413,7 +2413,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <ul class="ls-list" style="margin-top:4px">
     <li>Le vert-jaune est réservé au conducteur de protection.</li>
     <li>Les conducteurs numérotés ne doivent pas servir de conducteur de protection.</li>
-    <li>Monoconducteurs de plus de 25 mm² : un marquage aux extrémités suffit.</li>
+    <li>Conducteurs individuels de 25 mm² et plus : un marquage aux extrémités suffit.</li>
   </ul>
 
   <h3 class="ls-h"><span>3</span>Prises et dispositifs conjoncteurs</h3>
@@ -2463,10 +2463,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <h3 class="ph">Où le chercher dans ta NIBT 2025</h3>
     <ul class="ls-refs">
       <li><span class="ls-art">5.1.1</span><span>Exigences générales ; 5.1.1.2 : prises et dispositifs conjoncteurs</span></li>
-      <li><span class="ls-art">5.1.2</span><span>Conditions de service et influences externes, codes IP ; 5.1.2.2 : charge des prises</span></li>
+      <li><span class="ls-art">5.1.2</span><span>Conditions de service et influences externes, codes IP ; 5.1.2.1 et 5.1.1.2.9 : charge et protection des prises</span></li>
       <li><span class="ls-art">5.1.3.1</span><span>Accessibilité</span></li>
       <li><span class="ls-art">5.1.4.3</span><span>Couleurs du neutre et du conducteur de protection</span></li>
-      <li><span class="ls-art">5.1.4.5</span><span>Marquage aux extrémités des monoconducteurs de plus de 25 mm²</span></li>
+      <li><span class="ls-art">5.1.4.3</span><span>Couleurs des conducteurs ; marquage aux extrémités dès 25 mm²</span></li>
     </ul>
   </div>
   <div class="ls-box ls-quiz">
@@ -2596,7 +2596,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <h3 class="ph">Où le chercher dans ta NIBT 2025</h3>
     <ul class="ls-refs">
       <li><span class="ls-art">3.1.2</span><span>Systèmes de liaison à la terre : types et signification des lettres</span></li>
-      <li><span class="ls-art">5.2.1</span><span>Repérage des conducteurs : couleurs du N, du PE et du PEN</span></li>
+      <li><span class="ls-art">5.1.4.3</span><span>Repérage des conducteurs : couleurs du N, du PE et du PEN (PEN aussi en 5.2.1)</span></li>
       <li><span class="ls-art">5.4.3.1</span><span>Sections minimales du conducteur de protection (avec le tableau 2 de la section 5.4.2)</span></li>
       <li><span class="ls-art">5.4.3.3</span><span>Aucun dispositif de coupure dans le conducteur de protection</span></li>
       <li><span class="ls-art">5.4.3.4</span><span>Conducteur PEN : où il est interdit, section minimale, isolation</span></li>
@@ -2698,8 +2698,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <div><dt>Type AC</dt><dd>Ne détecte que les courants de défaut alternatifs sinusoïdaux. Interdit.</dd></div>
     <div><dt>Type A</dt><dd>Courants de défaut alternatifs et continus pulsés. Le minimum, par exemple pour les prises à libre emploi.</dd></div>
     <div><dt>Type A-HI</dt><dd>Type A à déclenchement retardé, contre les déclenchements intempestifs : éclairage, alimentation de secours, laboratoire.</dd></div>
-    <div><dt>Type F</dt><dd>Comme le type A, plus les fréquences mixtes jusqu’à 1 kHz : convertisseurs monophasés (machine à laver, pompe à chaleur, ventilation).</dd></div>
-    <div><dt>Type B</dt><dd>Tous les courants de défaut, aussi continus lisses, jusqu’à 100 kHz : convertisseurs de fréquence, recharge de véhicules, photovoltaïque, appareils médicaux.</dd></div>
+    <div><dt>Type F</dt><dd>Comme le type A, plus les fréquences mixtes (50 Hz + 10 à 500 Hz) : convertisseurs monophasés (machine à laver, pompe à chaleur, ventilation).</dd></div>
+    <div><dt>Type B</dt><dd>Tous les courants de défaut, aussi continus lisses, de 0 à 1 kHz (type B+ : jusqu’à 20 kHz) : convertisseurs de fréquence, recharge de véhicules, photovoltaïque, appareils médicaux.</dd></div>
   </dl>
 
   <h3 class="ls-h"><span>5</span>Choisir le type</h3>
@@ -2790,10 +2790,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <dl class="ls-voc">
     <div><dt>Échauffement</dt><dd>Le courant chauffe le conducteur. Sa température de fonctionnement ne doit pas dépasser la valeur admise pour son isolation. Les tableaux de la NIBT supposent 70 °C au conducteur et 30 °C ambiant.</dd></div>
     <div><dt>Protection : I<sub>b</sub> ≤ I<sub>n</sub> ≤ I<sub>z</sub></dt><dd>I<sub>b</sub> courant d’emploi, I<sub>n</sub> calibre du coupe-surintensité, I<sub>z</sub> courant admissible du câble. La protection ne doit ni déclencher trop tôt ni laisser passer un courant dangereux pour le câble.</dd></div>
-    <div><dt>Mode de pose</dt><dd>Il change la façon dont le câble évacue sa chaleur. La NIBT décrit plus de 50 modes de pose, regroupés en 9 méthodes de référence.</dd></div>
+    <div><dt>Mode de pose</dt><dd>Il change la façon dont le câble évacue sa chaleur. La NIBT décrit plus de 40 modes de pose, regroupés en 9 méthodes de référence.</dd></div>
     <div><dt>Conducteurs chargés</dt><dd>En général 2 en monophasé (L et N) et 3 en triphasé (L1, L2, L3). Trois conducteurs chauffent davantage que deux : le courant admissible est plus faible en triphasé.</dd></div>
     <div><dt>Groupement</dt><dd>Plusieurs circuits posés ensemble se chauffent mutuellement : plus il y a de circuits, plus la section doit être grande.</dd></div>
-    <div><dt>Chute de tension</dt><dd>Entre l’introduction d’immeuble et les récepteurs, elle ne devrait pas dépasser 4 % de la tension. En pratique, la question se pose surtout pour les lignes de plus de 50 m.</dd></div>
+    <div><dt>Chute de tension</dt><dd>Entre l’introduction d’immeuble et les récepteurs, elle ne devrait pas dépasser 4 % de la tension. Exemple de la NIBT Compact (F2.8.8) : une ligne monophasée de 1,5 mm² chargée à son courant admissible atteint 4 % dès environ 30 m (60 m en triphasé).</dd></div>
   </dl>
 
   <h3 class="ls-h"><span>2</span>Les méthodes de référence</h3>
@@ -7297,7 +7297,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   $('#lt-svg').addEventListener('pointerdown',e=>{const g=e.target.closest('.pp-act'); if(!g) return; e.preventDefault(); act(g.dataset.a);});
 
   /* ---------- section du conducteur de protection ---------- */
-  const SEC=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240];
+  const SEC=[1.5,2.5,4,6,10,16,25,35,50,70,95,150], PE_TAB={50:25,70:35,95:50,150:70}; // au-delà de 35 mm² : valeurs du tableau 2 de la section 5.4.2
   const fr=x=>String(Math.round(x*100)/100).replace('.',',');
   $('#lt-s').innerHTML=SEC.map(x=>`<option value="${x}"${x===25?' selected':''}>${fr(x)}</option>`).join('');
   function peCalc(){
@@ -7306,8 +7306,8 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     let pe, rule;
     if(S0<=16){ pe=S0; rule=`Ici S = ${fr(S0)} mm², pas plus de 16 mm² : le PE a la même section que la phase.`; }
     else if(S0<=35){ pe=16; rule=`Ici S = ${fr(S0)} mm², entre 16 et 35 mm² : PE = 16 mm².`; }
-    else { const h=S0/2; pe=SEC.find(x=>x>=h-1e-9); rule=`Ici S = ${fr(S0)} mm², plus de 35 mm² : PE = S / 2 = ${fr(h)} mm²`+(pe!==h?`, arrondi à la section normalisée supérieure : ${fr(pe)} mm².`:'.'); }
-    const steps=['Règle pour un PE en cuivre, comme la phase : S ≤ 16 mm² → PE = S ; 16 mm² < S ≤ 35 mm² → PE = 16 mm² ; S > 35 mm² → PE = S / 2.',rule];
+    else { pe=PE_TAB[S0]; rule=`Ici S = ${fr(S0)} mm², plus de 35 mm² : environ S / 2 = ${fr(S0/2)} mm², soit ${fr(pe)} mm² selon le tableau 2 de la section 5.4.2.`; }
+    const steps=['Règle pour un PE en cuivre, comme la phase : S ≤ 16 mm² → PE = S ; 16 mm² < S ≤ 35 mm² → PE = 16 mm² ; S > 35 mm² → environ S / 2, valeur du tableau 2 de la section 5.4.2 (50 → 25, 70 → 35, 95 → 50, 150 → 70 mm²).',rule];
     if(sep){ const m=mec?2.5:4; steps.push(`PE posé séparément, ${mec?'avec':'sans'} protection mécanique : au moins ${fr(m)} mm².`+(pe<m?` On prend donc ${fr(m)} mm².`:` ${fr(pe)} mm² convient.`)); pe=Math.max(pe,m); }
     steps.push('En TN-C, le PEN doit avoir au moins 10 mm² en cuivre.','À vérifier dans ta NIBT 2025 : art. 5.4.3.1 et tableau 2 de la section 5.4.2.');
     $('#lt-pe').innerHTML=stat('Phase S',fr(S0)+' mm²')+stat('PE minimal',`<span style="color:var(--accent)">${fr(pe)} mm²</span>`);
@@ -7334,8 +7334,8 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
 
   { // banque élargie et questions générées
     const Q2=(q,sel,ref,why)=>({q,sel,ref,why:why||{}}), pick=a=>a[Math.floor(Math.random()*a.length)], f2=x=>String(Math.round(x*100)/100).replace('.',',');
-    const peOf=s=>s<=16?s:s<=35?16:SEC.find(x=>x>=s/2-1e-9);
-    const gPE={gen:()=>{ const s=pick([1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185]), v=peOf(s), errs=[]; if(s>16) errs.push([s,s<=35?'entre 16 et 35 mm², le PE vaut 16 mm².':'au-delà de 35 mm², le PE vaut la moitié de la phase (section normalisée).']); if(s>35&&v!==16) errs.push([16,'16 mm² vaut pour les phases entre 16 et 35 mm² ; au-delà, PE = S / 2.']); if(s<=16&&s!==16) errs.push([16,'jusqu’à 16 mm², le PE a la même section que la phase.']);
+    const peOf=s=>s<=16?s:s<=35?16:PE_TAB[s];
+    const gPE={gen:()=>{ const s=pick([1.5,2.5,4,6,10,16,25,35,50,70,95,150]), v=peOf(s), errs=[]; if(s>16) errs.push([s,s<=35?'entre 16 et 35 mm², le PE vaut 16 mm².':'au-delà de 35 mm², le PE vaut environ la moitié de la phase (tableau 2 de la section 5.4.2).']); if(s>35&&v!==16) errs.push([16,'16 mm² vaut pour les phases entre 16 et 35 mm² ; au-delà, PE = S / 2.']); if(s<=16&&s!==16) errs.push([16,'jusqu’à 16 mm², le PE a la même section que la phase.']);
       return {q:`Conducteurs de phase de ${f2(s)} mm² en cuivre, PE dans le même câble. Quelle est la section minimale du PE ?`,num:{v,errs},ref:'5.4.3.1'}; }};
     QS.push(gPE,gPE,gPE,
       Q2('Que signifie la première lettre T de TN ?',['Le point neutre de la source est relié directement à la terre','Le neutre est séparé','La tension est très basse'],'3.1.2',{'Le neutre est séparé':'c’est le sens de la lettre S.','La tension est très basse':'T veut dire Terre.'}),
@@ -7518,8 +7518,8 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   const REC=[
     ['Circuit de prises à libre emploi','A','Le type A détecte les courants de défaut alternatifs et continus pulsés : c’est le minimum admis. Les circuits de prises à libre emploi jusqu’à 32 A demandent un DDR 30 mA.'],
     ['Éclairage, alimentation de secours, équipement de laboratoire','A-HI','Type A à déclenchement retardé (haute immunité) : il évite les déclenchements intempestifs dus aux courants pulsés lors des commutations.'],
-    ['Machine à laver, pompe à chaleur, climatiseur, ventilation','F','Ces appareils contiennent un convertisseur de fréquence monophasé : courants de défaut à fréquences mixtes jusqu’à 1 kHz. Le type F fait tout ce que fait le type A, et détecte aussi ces courants.'],
-    ['Convertisseur de fréquence triphasé','B','Il peut produire des courants de défaut continus lisses et à haute fréquence. Seul le type B les détecte (jusqu’à 100 kHz).'],
+    ['Machine à laver, pompe à chaleur, climatiseur, ventilation','F','Ces appareils contiennent un convertisseur de fréquence monophasé : courants de défaut à fréquences mixtes (50 Hz + 10 à 500 Hz). Le type F fait tout ce que fait le type A, et détecte aussi ces courants.'],
+    ['Convertisseur de fréquence triphasé','B','Il peut produire des courants de défaut continus lisses et à haute fréquence. Seul le type B les détecte (de 0 à 1 kHz ; type B+ : jusqu’à 20 kHz).'],
     ['Borne de recharge pour véhicule électrique','B','Des courants de défaut continus sont possibles. Le type B les détecte.'],
     ['Installation photovoltaïque','B','Courants de défaut continus possibles côté onduleur. Si un DDR est nécessaire : type B.'],
     ['Appareils médicaux','B','Électronique de puissance : courants de défaut continus possibles. Type B.']
@@ -7566,7 +7566,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     {q:'Pourquoi le PE ne doit-il jamais passer dans le tore du DDR ?',sel:['Le courant de défaut reviendrait par le tore : le DDR ne verrait aucune différence','Le PE serait coupé lors du déclenchement','Le DDR déclencherait sans arrêt','Le PE chaufferait'],ref:'5.3.1.3',why:{'Le PE serait coupé lors du déclenchement':'c’est aussi interdit, mais la raison principale est la mesure : essaie-le dans le simulateur.','Le DDR déclencherait sans arrêt':'au contraire : le courant de défaut serait compensé et le DDR ne déclencherait plus.','Le PE chaufferait':'le courant dans le PE ne change pas. Essaie-le dans le simulateur.'}},
     {q:'Une personne touche la phase. Avec la résistance de référence du corps de 1000 Ω, quel courant la traverse sous 230 V ?',num:{v:230,unit:'mA',errs:[[23,'230 V / 1000 Ω = 0,23 A, soit 230 mA.'],[0.23,'0,23 A est juste, mais la réponse est demandée en mA : 230 mA.']]},ref:'4.1.0, tableau 1'},
     {q:'Un DDR 300 mA protège-t-il une personne qui touche la phase ?',sel:['Non, il est prévu pour la protection contre l’incendie','Oui, il coupe en moins de 0,3 s','Oui, si la prise de terre est bonne'],ref:'5.3.2.2',idn:300,why:{'Oui, il coupe en moins de 0,3 s':'environ 230 mA traversent la personne : c’est moins que 300 mA, il peut ne pas déclencher. Essaie-le.','Oui, si la prise de terre est bonne':'la prise de terre ne change rien au seuil de 300 mA.'}},
-    {q:'Quel type de DDR choisis-tu pour une borne de recharge de véhicule électrique ?',sel:['Type B','Type A','Type F','Type AC'],ref:'5.3.1.3',why:{'Type A':'le type A ne détecte pas les courants de défaut continus lisses.','Type F':'le type F va jusqu’à 1 kHz, mais ne détecte pas les courants continus lisses.','Type AC':'le type AC est interdit.'}},
+    {q:'Quel type de DDR choisis-tu pour une borne de recharge de véhicule électrique ?',sel:['Type B','Type A','Type F','Type AC'],ref:'5.3.1.3',why:{'Type A':'le type A ne détecte pas les courants de défaut continus lisses.','Type F':'le type F détecte les fréquences mixtes, mais pas les courants continus lisses.','Type AC':'le type AC est interdit.'}},
     {q:'Quel type de DDR choisis-tu pour une pompe à chaleur avec convertisseur de fréquence monophasé ?',sel:['Type F','Type AC','Type A','Type B obligatoire'],ref:'5.3.1.3',why:{'Type AC':'le type AC est interdit.','Type A':'le type A ne détecte pas les fréquences mixtes du convertisseur.','Type B obligatoire':'le type B fonctionnerait, mais le type F suffit pour un convertisseur monophasé.'}},
     {q:'Dans un ancien tableau, un DDR ne détecte que les courants de défaut alternatifs sinusoïdaux. Que fais-tu ?',sel:['C’est un type AC, interdit : je le remplace','C’est un type A, je le garde','C’est un type B, je le garde'],ref:'5.3.1.3',why:{'C’est un type A, je le garde':'le type A détecte aussi les courants continus pulsés.','C’est un type B, je le garde':'le type B détecte tous les courants de défaut.'}},
     {q:'Variante B : un DDR alimente trois disjoncteurs de 13 A, 13 A et 16 A. Facteur de simultanéité 0,8. Quel calibre normalisé choisis-tu ?',num:{v:40,unit:'A',errs:[[33.6,'33,6 A est le courant calculé : choisis le calibre normalisé supérieur.'],[50,'tu as oublié le facteur de simultanéité : (13 + 13 + 16) × 0,8 = 33,6 A.'],[32,'32 A est plus petit que 33,6 A : trop faible.']]},ref:null},
@@ -7597,8 +7597,8 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       Q2('Qu’est-ce qu’un PRCD ?',['Un DDR mobile (FI mobile)','Une prise posée à demeure','Un relais de surveillance'],'5.3.1.3',{'Une prise posée à demeure':'c’est le SRCD.','Un relais de surveillance':'c’est le RCM.'}),
       {q:'DDR mobile : quelle longueur maximale pour le câble entre la fiche et le DDR ?',num:{v:3,unit:'m',errs:[[5,'la limite est 3 m.'],[10,'la limite est 3 m.']]},ref:'5.3.1.3'},
       Q2('À quoi sert un DDR de type A-HI ?',['À éviter les déclenchements intempestifs grâce à un déclenchement retardé','À détecter les courants continus lisses','À protéger contre la foudre'],null,{'À détecter les courants continus lisses':'c’est le type B.','À protéger contre la foudre':'c’est le rôle des parafoudres (SPD).'}),
-      Q2('Jusqu’à quelle fréquence le type F détecte-t-il les courants de défaut ?',['1 kHz','100 kHz','50 Hz seulement'],null,{'100 kHz':'c’est le type B.','50 Hz seulement':'le type F va jusqu’à 1 kHz.'}),
-      Q2('Jusqu’à quelle fréquence le type B détecte-t-il les courants de défaut ?',['100 kHz','1 kHz','50 Hz seulement'],null,{'1 kHz':'c’est le type F.','50 Hz seulement':'le type B va jusqu’à 100 kHz.'}),
+      Q2('Jusqu’à quelle fréquence le type F détecte-t-il les courants de défaut ?',['500 Hz','20 kHz','50 Hz seulement'],'5.3.1, figure 2',{'20 kHz':'c’est le type B+.','50 Hz seulement':'le type F détecte aussi les fréquences mixtes : 50 Hz + 10 à 500 Hz.'}),
+      Q2('Jusqu’à quelle fréquence le type B détecte-t-il les courants de défaut ?',['1 kHz','20 kHz','50 Hz seulement'],'5.3.1, figure 2',{'20 kHz':'c’est le type B+.','50 Hz seulement':'le type B va de 0 à 1 kHz.'}),
       Q2('Quel type de DDR pour une machine à laver ?',['Type F','Type AC','Type B obligatoire'],null,{'Type AC':'le type AC est interdit.','Type B obligatoire':'le type F suffit pour un convertisseur monophasé.'}),
       Q2('Quel type de DDR pour un convertisseur de fréquence triphasé ?',['Type B','Type A','Type F'],null,{'Type A':'le type A ne détecte pas les courants continus lisses.','Type F':'le type F ne détecte pas les courants continus lisses.'}),
       Q2('Que signifie le marquage S sur un DDR ?',['DDR sélectif, retardé, placé en amont d’autres DDR','DDR de sécurité renforcée','DDR pour salle de bain'],null,{'DDR de sécurité renforcée':'S veut dire sélectif : il attend un peu pour laisser déclencher le DDR en aval.','DDR pour salle de bain':'S veut dire sélectif.'}),
@@ -7702,7 +7702,8 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     const In=LSN.find(x=>x>=Ib-1e-9);
     steps.push(li(In?`Coupe-surintensité : le calibre normalisé juste au-dessus de I<sub>b</sub>, donc I<sub>n</sub> = ${In} A (I<sub>b</sub> ≤ I<sub>n</sub>).`:'Courant trop grand pour cet assistant (plus de 125 A).'));
     if(!In){ $('#dc-res').innerHTML=stat('Courant d’emploi I<sub>b</sub>',fr(Ib)+' A'); $('#dc-steps').innerHTML=steps.join(''); return; }
-    steps.push(li(`Section selon le mode de pose : dans ta NIBT 2025, art. 5.2.3, tableau 10, cherche la méthode <b>${st.mode}</b>, la ligne <b>${n} circuit${n>1?'s':''}</b> et la colonne <b>${In} A</b>. `+(Atab?`Tu as lu ${fr(Atab)} mm².`:'Choisis ensuite la section lue à gauche.')));
+    const col=Math.max(10,In), one=['A1','A2','B1'].includes(st.mode);
+    steps.push(li(st.mode==='G'?'Section selon le mode de pose : la méthode <b>G</b> ne figure pas dans les tableaux 10 et 11 de l’art. 5.2.3. Il faut les tableaux détaillés de la norme.':`Section selon le mode de pose : dans ta NIBT 2025, art. 5.2.3, tableau 10, cherche la méthode <b>${st.mode}</b>, la ligne <b>${one?1:n} circuit${!one&&n>1?'s':''}</b> et la colonne <b>${col} A</b>. `+(In<10?'Le tableau commence à 10 A : la colonne 10 A est du côté sûr. ':'')+(one&&n>1?`Pour la méthode ${st.mode}, le tableau ne donne que la ligne « 1 circuit » : avec plusieurs circuits, il ne suffit pas. `:'')+(Atab?`Tu as lu ${fr(Atab)} mm².`:'Choisis ensuite la section lue à gauche.')));
     let Adrop=NaN, Acalc=NaN;
     if(L>0){
       const dUadm=0.04*U; Acalc=RHO*2*L*Ib/dUadm; Adrop=Math.max(1.5,SEC.find(x=>x>=Acalc-1e-9)||NaN);
@@ -7748,7 +7749,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     const Q2=(q,sel,ref,why)=>({q,sel,ref,why:why||{}}), pick=a=>a[Math.floor(Math.random()*a.length)], f2=x=>String(Math.round(x*100)/100).replace('.',',');
     const gIbm={gen:()=>{ const P=pick([0.8,1.2,1.5,2,2.2,2.5,3,3.5]), I=P*1000/230; return {q:`Un récepteur monophasé 230 V absorbe ${f2(P)} kW (cos φ = 1). Quel est son courant d’emploi I<sub>b</sub> ?`,num:{v:I,unit:'A',tol:0.02,errs:[[P*1000/400,'en monophasé, U = 230 V.']]},ref:null}; }};
     const gIbt={gen:()=>{ const P=pick([4,5.5,7.5,11,15,18.5,22]), c=pick([0.8,0.85,0.9]), I=P*1000/(Math.sqrt(3)*400*c); return {q:`Un moteur triphasé 400 V absorbe ${f2(P)} kW avec un cos φ de ${f2(c)}. Quel est son courant d’emploi I<sub>b</sub> ?`,num:{v:I,unit:'A',tol:0.02,errs:[[P*1000/(400*c),'en triphasé, il faut aussi diviser par √3.'],[P*1000/(Math.sqrt(3)*400),'n’oublie pas le cos φ.']]},ref:null}; }};
-    const gIn={gen:()=>{ const Ib=pick([5.2,7.8,9.1,11.3,14.6,17.4,19.2,23.5,28.7,33.1,38.4]), In=LSN.find(x=>x>=Ib), lower=[...LSN].reverse().find(x=>x<Ib); return {q:`Le courant d’emploi d’un récepteur est de ${f2(Ib)} A. Quel calibre normalisé de coupe-surintensité choisis-tu ?`,num:{v:In,unit:'A',tol:0.001,errs:lower?[[lower,`${lower} A est plus petit que I<sub>b</sub> : la protection déclencherait en service normal.`]]:[]},ref:null}; }};
+    const gIn={gen:()=>{ const Ib=pick([9.1,11.3,14.6,17.4,19.2,23.5,28.7,33.1,38.4]), In=LSN.find(x=>x>=Ib), lower=[...LSN].reverse().find(x=>x<Ib); return {q:`Le courant d’emploi d’un récepteur est de ${f2(Ib)} A. Quel calibre normalisé de coupe-surintensité choisis-tu ?`,num:{v:In,unit:'A',tol:0.001,errs:lower?[[lower,`${lower} A est plus petit que I<sub>b</sub> : la protection déclencherait en service normal.`]]:[]},ref:null}; }};
     const gDU={gen:()=>{ const L=pick([20,30,40,60,80,100]), I=pick([6,8,10,13,16]), A=pick([1.5,2.5,4]), dU=RHO*2*L*I/A; return {q:`Ligne monophasée en cuivre (ρ = 0,0175 Ω·mm²/m) de ${L} m et ${f2(A)} mm², courant ${I} A. Quelle est la chute de tension ΔU ?`,num:{v:dU,unit:'V',tol:0.02,errs:[[RHO*L*I/A,`il faut compter l’aller et le retour : 2 × ${L} m.`]]},ref:'5.2.5'}; }};
     const gAm={gen:()=>{ const tri=Math.random()<0.3, U=tri?400:230, L=pick([40,60,80,100,150]), I=pick([10,13,16,20]), Ac=RHO*2*L*I/(0.04*U), An=SEC.find(x=>x>=Ac-1e-9)||240, lower=[...SEC].reverse().find(x=>x<Ac); return {q:`Récepteur ${U} V de ${I} A à ${L} m du coupe-surintensité (cuivre, méthode du cours : A = ρ · 2L · I / (4 % · U)). Quelle section normalisée faut-il au minimum pour la chute de tension ?`,num:{v:Math.max(1.5,An),unit:'mm²',tol:0.001,errs:lower&&lower>=1.5?[[lower,`${f2(lower)} mm² est plus petit que la section calculée (${f2(Ac)} mm²).`]]:[]},ref:'5.2.5'}; }};
     QS.push(gIbm,gIbt,gIbt,gIn,gIn,gDU,gDU,gAm,gAm,
@@ -7756,7 +7757,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       Q2('Un câble est posé dans un canal d’installation (goulotte). Quelle méthode de référence ?',['B2','A1','G'],'5.2.3, tableau 3',{'A1':'A1 concerne des fils dans un conduit dans une paroi isolante.','G':'G concerne des monoconducteurs espacés à l’air libre.'}),
       Q2('Des câbles monoconducteurs jointifs sont posés sur un chemin de câbles perforé. Quelle méthode ?',['F','E','C'],'5.2.3, tableau 3',{'E':'E concerne un câble multiconducteur.','C':'C concerne un chemin non perforé ou une paroi.'}),
       Q2('Des câbles monoconducteurs sont espacés à l’air libre. Quelle méthode ?',['G','F','B1'],'5.2.3, tableau 3',{'F':'F concerne des monoconducteurs jointifs.','B1':'B1 concerne des fils dans un conduit.'}),
-      Q2('Combien de méthodes de référence la NIBT définit-elle ?',['9','3','50'],'5.2.3',{'3':'il y en a 9 : A1, A2, B1, B2, C, D, E, F, G.','50':'il y a plus de 50 modes de pose, regroupés en 9 méthodes de référence.'}),
+      Q2('Combien de méthodes de référence la NIBT définit-elle ?',['9','3','50'],'5.2.3',{'3':'il y en a 9 : A1, A2, B1, B2, C, D, E, F, G.','50':'il y a plus de 40 modes de pose, regroupés en 9 méthodes de référence.'}),
       Q2('Quelle est la section minimale d’une ligne principale en cuivre ?',['6 mm²','1,5 mm²','2,5 mm²'],'5.2.4, tableau 1',{'1,5 mm²':'1,5 mm² est le minimum des canalisations de groupes et de récepteurs.','2,5 mm²':'le minimum est 6 mm² pour une ligne principale.'}),
       Q2('Quelle est la section minimale d’une canalisation de récepteurs fixe en cuivre ?',['1,5 mm²','0,5 mm²','6 mm²'],'5.2.4, tableau 1',{'0,5 mm²':'0,5 mm² est réservé aux circuits de signalisation et de commande.','6 mm²':'6 mm² est pour les lignes principales.'}),
       Q2('Quelle section minimale pour des circuits de commande de matériels électroniques ?',['0,1 mm²','0,5 mm²','1,5 mm²'],'5.2.4, tableau 1',{'0,5 mm²':'0,5 mm² vaut pour la signalisation et la commande en général.','1,5 mm²':'1,5 mm² vaut pour les canalisations de récepteurs.'}),
@@ -7765,7 +7766,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       Q2('Quelle température ambiante supposent les tableaux 10 et 11 de courants admissibles ?',['30 °C','20 °C','70 °C'],'5.2.3',{'20 °C':'les tableaux supposent 30 °C ambiant.','70 °C':'70 °C est la température du conducteur.'}),
       Q2('Quelle température du conducteur supposent ces tableaux ?',['70 °C','30 °C','120 °C'],'5.2.3',{'30 °C':'30 °C est la température ambiante.','120 °C':'les tableaux supposent 70 °C au conducteur.'}),
       Q2('Dans un tableau, on remplace un fil rigide par un fil souple. Peut-on réduire la section ?',['Non, c’est une installation fixe','Oui, le souple chauffe moins'],'5.2.4',{'Oui, le souple chauffe moins':'posé à demeure, il se dimensionne comme une installation fixe.'}),
-      Q2('À partir de quelle longueur environ faut-il surveiller la chute de tension, selon ton cours ?',['Environ 50 m','Environ 5 m','Environ 500 m'],null,{'Environ 5 m':'sur 5 m, la chute de tension est en général négligeable.','Environ 500 m':'c’est bien avant : dès environ 50 m.'}),
+      Q2('Une ligne monophasée de 1,5 mm² est chargée à son courant admissible. Vers quelle longueur atteint-elle 4 % de chute de tension ?',['Environ 30 m','Environ 5 m','Environ 300 m'],'F2.8.8',{'Environ 5 m':'sur 5 m, la chute de tension reste faible.','Environ 300 m':'bien avant : dès environ 30 m.'}),
       Q2('Comment réduire la chute de tension d’une ligne ?',['Augmenter la section','Augmenter la longueur','Choisir un plus grand coupe-surintensité'],'5.2.5',{'Augmenter la longueur':'une ligne plus longue a plus de résistance : la chute augmente.','Choisir un plus grand coupe-surintensité':'le calibre ne change pas la résistance de la ligne.'}),
       Q2('Pourquoi compte-t-on 2L dans le calcul de la chute de tension en monophasé ?',['Le courant fait l’aller par la phase et le retour par le neutre','Pour avoir une marge de sécurité de 100 %','Parce que la ligne est doublée'],null,{'Pour avoir une marge de sécurité de 100 %':'ce n’est pas une marge : c’est la longueur réelle parcourue (aller et retour).','Parce que la ligne est doublée':'le courant parcourt l’aller et le retour.'}),
       Q2('Dans I<sub>b</sub> ≤ I<sub>n</sub> ≤ I<sub>z</sub>, que représente I<sub>z</sub> ?',['Le courant admissible du câble','Le courant du récepteur','Le calibre du coupe-surintensité'],null,{'Le courant du récepteur':'c’est I<sub>b</sub>.','Le calibre du coupe-surintensité':'c’est I<sub>n</sub>.'}),
@@ -7844,7 +7845,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     else if(m<klo){ r.zone='surcharge : déclencheur thermique'; r.t=`≈ ${fr(tMin(m),tMin(m)<1?2:0)} s à ${fr(tMax(m),tMax(m)<10?1:0)} s`; }
     else if(m<khi){ r.zone='zone magnétique incertaine'; r.t=`instantané (< 0,1 s) ou thermique jusqu’à ≈ ${fr(tMax(m),1)} s`; }
     else { r.zone='court-circuit : déclencheur magnétique'; r.t='instantané, < 0,1 s'; }
-    if(st.sc){ r.tadm=Math.pow(115*st.S/st.I,2); const worst=m>=khi?0.1:m>1.13?tMax(m):Infinity; r.ok=r.tadm>5?null:worst<=r.tadm; } // au-delà de 5 s, la formule ne s’applique plus (surcharge)
+    if(st.sc){ r.tadm=Math.pow(115*st.S/st.I,2); const worst=m>=khi?0.1:m>1.13?tMax(m):Infinity; r.ok=r.tadm>5?null:worst<=r.tadm; } // au-delà de 5 s, la formule ne s’applique plus (4.3.4.5)
     return r;
   }
   function render(){
@@ -7853,10 +7854,10 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     const r=evaluate();
     $('#mp-svg').innerHTML=chart(r);
     let out=stat('Rapport I / I<sub>n</sub>',fr(r.m,2))+stat('Zone',r.zone)+stat('Temps de déclenchement',r.t);
-    if(st.sc) out+=stat('Temps admissible du câble',fr(r.tadm,r.tadm<1?3:1)+' s')+stat('Protection contre les courts-circuits',r.ok===null?pill('off','pas un court-circuit'):r.ok?pill('sat','assurée'):pill('bad','pas garantie'));
+    if(st.sc) out+=stat('Temps admissible du câble',fr(r.tadm,r.tadm<1?3:1)+' s')+stat('Protection contre les courts-circuits',r.ok===null?pill('off','formule hors domaine (t > 5 s)'):r.ok?pill('sat','assurée'):pill('bad','pas garantie'));
     $('#mp-state').innerHTML=out;
     const [klo,khi]=MAG[st.curve];
-    $('#mp-why').innerHTML=`Courbe ${st.curve} (${USE[st.curve]}) : le déclencheur magnétique agit entre ${klo} et ${khi} × I<sub>n</sub>, soit entre ${klo*st.In} A et ${khi*st.In} A pour ${st.In} A.`+(st.sc?` Le câble de ${fr(st.S,1)} mm² (PVC, k = 115) supporte ${fr(st.I,0)} A pendant t = (k · S / I)² = (115 · ${fr(st.S,1)} / ${fr(st.I,0)})² = ${fr(r.tadm,r.tadm<1?3:1)} s. `+(r.ok===null?'Attention : cette formule vaut pour les courts-circuits brefs (jusqu’à 5 s). Ici, c’est une surcharge : c’est la condition I<sub>n</sub> ≤ I<sub>z</sub> qui protège le câble. Choisis plutôt un courant de court-circuit, par exemple 25 In.':r.ok?'Le disjoncteur coupe avant : c’est bon.':'Le disjoncteur risque de couper trop tard : il faut une autre courbe, un calibre plus petit ou une section plus grande.'):'');
+    $('#mp-why').innerHTML=`Courbe ${st.curve} (${USE[st.curve]}) : le déclencheur magnétique agit entre ${klo} et ${khi} × I<sub>n</sub>, soit entre ${klo*st.In} A et ${khi*st.In} A pour ${st.In} A.`+(st.sc?` Le câble de ${fr(st.S,1)} mm² (PVC, k = 115) supporte ${fr(st.I,0)} A pendant t = (k · S / I)² = (115 · ${fr(st.S,1)} / ${fr(st.I,0)})² = ${fr(r.tadm,r.tadm<1?3:1)} s. `+(r.ok===null?'Attention : cette formule ne vaut que pour des courts-circuits brefs, jusqu’à 5 s (NIBT 4.3.4.5). Ici, le résultat dépasse 5 s : la formule ne s’applique pas. Choisis un courant plus élevé.':r.ok?'Le disjoncteur coupe avant : c’est bon.':'Le disjoncteur risque de couper trop tard : il faut une autre courbe, un calibre plus petit ou une section plus grande.'):'');
     $('#mp-desc').textContent=`Disjoncteur ${st.curve}${st.In}. Courant : ${fr(st.I,1)} A.`;
   }
   $('#mp-curve').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b) return; st.curve=b.dataset.v; render();});
@@ -7882,7 +7883,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     SEL('Peut-on placer un fusible dans le conducteur de protection PE ?',['Non, jamais','Oui, s’il est de même calibre que la phase','Oui, en TN-S'],'5.4.3.3',{'Oui, s’il est de même calibre que la phase':'le PE ne doit jamais être interrompu par un dispositif de protection.','Oui, en TN-S':'le PE ne doit jamais être interrompu, quel que soit le système.'}),
     SEL('Quel disjoncteur choisis-tu pour un moteur avec un fort courant de démarrage ?',['Courbe D','Courbe B','Courbe C'],null,{'Courbe B':'la courbe B déclenche magnétiquement dès 3 à 5 In : le démarrage la ferait déclencher.','Courbe C':'la courbe C peut déclencher au démarrage (5 à 10 In). Essaie dans le graphique avec 6 In.'}),
     {q:'Jusqu’à quel courant un disjoncteur de 16 A ne doit-il jamais déclencher (pendant 1 h) ?',num:{v:1.13*16,unit:'A',tol:0.01,errs:[[1.45*16,'1,45 In est le courant pour lequel il doit déclencher en moins d’1 h. La limite de non-déclenchement est 1,13 In.'],[16,'il ne déclenche pas non plus un peu au-dessus de In : jusqu’à 1,13 In.']]},ref:null},
-    {q:'À partir de quel courant un disjoncteur D 10 A doit-il déclencher par son déclencheur magnétique ?',num:{v:100,unit:'A',tol:0.01,errs:[[200,'20 In est la limite haute ; il doit déclencher magnétiquement au plus tard à 20 In, mais la zone commence à 10 In.'],[50,'5 In est la limite de la courbe B ou le début de la courbe C.']]},ref:null},
+    {q:'Quel courant un disjoncteur D 10 A doit-il couper en 0,4 s au plus, par son déclencheur magnétique ?',num:{v:200,unit:'A',tol:0.01,errs:[[100,'à 10 In, le déclenchement magnétique de la courbe D n’est pas garanti : il l’est à 20 In, soit 200 A.'],[50,'5 In correspond à la courbe B.']]},ref:'6.1.3'},
     {q:'Un câble PVC (k = 115) de 6 mm² doit supporter un courant de court-circuit de 800 A. En combien de temps au plus faut-il couper ? (t = (k · S / I)²)',num:{v:Math.pow(115*6/800,2),unit:'s',tol:0.02,errs:[[115*6/800,'n’oublie pas le carré : t = (k · S / I)².']]},ref:'4.3.4'},
     SEL('Quel est le temps de coupure maximal pour un circuit terminal jusqu’à 63 A avec prises, en TN ?',['0,4 s','5 s','0,04 s'],'4.1.0, tableau 1',{'5 s':'5 s est bien trop long pour un circuit de prises.','0,04 s':'0,04 s est le temps d’un DDR général à 5 IΔn.'})
   ];
@@ -7893,7 +7894,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     const g113={gen:()=>{ const c=pick(['B','C','D']), In=pick(INS2); return {q:`Disjoncteur ${c}${In} : jusqu’à quel courant ne doit-il jamais déclencher pendant 1 h ?`,num:{v:1.13*In,unit:'A',tol:0.01,errs:[[1.45*In,'1,45 In est le courant de déclenchement en moins d’1 h. La limite de non-déclenchement est 1,13 In.'],[In,'il ne déclenche pas non plus un peu au-dessus de In : jusqu’à 1,13 In.']]},ref:null}; }};
     const g145={gen:()=>{ const c=pick(['B','C','D']), In=pick(INS2); return {q:`Disjoncteur ${c}${In} : à partir de quel courant doit-il déclencher en moins d’1 h ?`,num:{v:1.45*In,unit:'A',tol:0.01,errs:[[1.13*In,'1,13 In est la limite de non-déclenchement. Le déclenchement en moins d’1 h est garanti à 1,45 In.']]},ref:null}; }};
     const gMag={gen:()=>{ const c=pick(['B','C','D']), In=pick(INS2), [lo,hi]=MAG[c]; return {q:`Disjoncteur ${c}${In} : à partir de quel courant le déclencheur magnétique coupe-t-il à coup sûr, instantanément ?`,num:{v:hi*In,unit:'A',tol:0.01,errs:[[lo*In,`${lo} In est le début de la zone magnétique ; elle est garantie à ${hi} In.`]]},ref:null}; }};
-    const gT={gen:()=>{ const S=pick([1.5,2.5,4,6,10]), I=pick([300,400,500,800,1000,1500,2000]); return {q:`Un câble PVC (k = 115) de ${f2(S)} mm² subit un court-circuit de ${I} A. En combien de temps au plus faut-il couper ? t = (k · S / I)²`,num:{v:Math.pow(115*S/I,2),unit:'s',tol:0.02,errs:[[115*S/I,'n’oublie pas le carré.']]},ref:'4.3.4'}; }};
+    const gT={gen:()=>{ let S, I; do{ S=pick([1.5,2.5,4,6,10]); I=pick([300,400,500,800,1000,1500,2000]); }while(Math.pow(115*S/I,2)>5); return {q:`Un câble PVC (k = 115) de ${f2(S)} mm² subit un court-circuit de ${I} A. En combien de temps au plus faut-il couper ? t = (k · S / I)²`,num:{v:Math.pow(115*S/I,2),unit:'s',tol:0.02,errs:[[115*S/I,'n’oublie pas le carré.']]},ref:'4.3.4'}; }};
     const ZN=['Pas de déclenchement','Déclencheur thermique (surcharge)','Zone magnétique incertaine','Déclencheur magnétique, instantané'];
     const gZone={gen:()=>{ const c=pick(['B','C','D']), In=pick([10,13,16]), [lo,hi]=MAG[c], m=pick([1.05,1.6,2,lo+0.5*(hi-lo),hi*1.5]), I=Math.round(m*In*10)/10, z=m<=1.13?ZN[0]:m<lo?ZN[1]:m<hi?ZN[2]:ZN[3]; return {q:`Un disjoncteur ${c}${In} est traversé par ${f2(I)} A. Comment réagit-il ?`,sel:[z,...ZN.filter(x=>x!==z)],ref:null,why:Object.fromEntries(ZN.filter(x=>x!==z).map(x=>[x,`I / In = ${f2(I/In)} ; pour la courbe ${c}, le magnétique agit entre ${lo} et ${hi} In. Essaie dans le graphique.`]))}; }};
     QS.push(g113,g145,gMag,gMag,gT,gT,gZone,gZone,gZone,
@@ -7996,7 +7997,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       Q2('À quoi sert la coupure fonctionnelle ?',['À mettre en service ou hors service en fonctionnement normal','À supprimer un danger au plus vite','À intervenir mécaniquement en sécurité'],'4.6.3',{'À supprimer un danger au plus vite':'c’est la coupure d’urgence.','À intervenir mécaniquement en sécurité':'c’est la coupure pour entretien mécanique.'}),
       Q2('À quoi sert la coupure pour entretien mécanique ?',['À éviter les dangers non électriques pendant l’entretien','À allumer l’éclairage','À couper en cas d’incendie'],'4.6.4',{'À allumer l’éclairage':'c’est une coupure fonctionnelle.','À couper en cas d’incendie':'c’est une coupure d’urgence.'}),
       Q2('À quoi sert la coupure d’urgence ?',['À supprimer ou réduire un danger au plus vite','À économiser de l’énergie la nuit','À changer un fusible'],'4.6.5',{'À économiser de l’énergie la nuit':'c’est une coupure fonctionnelle.','À changer un fusible':'pour travailler, on sectionne ou on coupe pour l’entretien.'}),
-      Q2('Un disjoncteur tétrapolaire peut-il servir de coupure fonctionnelle ?',['Oui','Non'],'4.6.3',{'Non':'les disjoncteurs tri- ou tétrapolaires sont admis pour la coupure fonctionnelle.'}),
+      Q2('Est-il recommandé d’utiliser un disjoncteur comme coupure fonctionnelle ?',['Non','Oui'],'5.3.7.5.4',{'Oui':'les dispositifs de protection contre les surintensités ne sont pas recommandés pour la coupure fonctionnelle : on utilise un interrupteur.'}),
       Q2('Un dispositif de coupure à semi-conducteurs peut-il servir de coupure fonctionnelle ?',['Oui','Non'],'4.6.3',{'Non':'il est admis pour la coupure fonctionnelle.'}),
       Q2('Où place-t-on de préférence un interrupteur fonctionnel ?',['À un endroit accessible, loin des combustibles, si possible là où l’on voit l’appareil','Derrière une porte fermée à clé','Le plus loin possible de l’appareil'],null,{'Derrière une porte fermée à clé':'il doit être accessible.','Le plus loin possible de l’appareil':'si possible, on doit voir l’état de l’appareil commandé.'}),
       Q2('Un interrupteur fonctionnel doit-il toujours couper tous les conducteurs actifs ?',['Non, pas nécessairement','Oui, toujours'],'4.6.3',{'Oui, toujours':'pas nécessairement, mais jamais le neutre seul ; pour plusieurs alimentations, il faut couper tous les conducteurs actifs.'}),
@@ -8043,7 +8044,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   const D1=['aucune protection','corps solides de plus de 50 mm (le dos de la main)','corps solides de plus de 12,5 mm (le doigt)','corps solides de plus de 2,5 mm (un outil)','corps solides de plus de 1 mm (un fil)','protégé contre la poussière','étanche à la poussière'];
   const D2=['aucune protection','chute verticale de gouttes d’eau','chute de gouttes d’eau jusqu’à 15° d’inclinaison','pluie (jusqu’à 60° de la verticale)','projections d’eau de toutes les directions','jets d’eau','jets d’eau puissants','immersion temporaire','immersion prolongée','jets d’eau à haute pression et à haute température'];
   const LET={'':'',A:'accès avec le dos de la main',B:'accès avec un doigt',C:'accès avec un outil',D:'accès avec un fil'};
-  const IK=['non protégé','0,14 J','0,2 J','0,35 J','0,5 J','0,7 J','1 J','2 J','5 J','10 J','20 J'];
+  const IK=['non protégé','0,15 J','0,2 J','0,35 J','0,5 J','0,7 J','1 J','2 J','5 J','10 J','20 J'];
   const EX={'20':'minimum usuel pour un local sec (séjour, chambre).','55':'degré ajouté au système suisse de prises pour les milieux humides domestiques.','65':'minimum pour une station de lavage de voitures.'};
   $('#mt-d1').innerHTML=D1.map((t,i)=>`<option value="${i}"${i===2?' selected':''}>${i} · ${t}</option>`).join('');
   $('#mt-d2').innerHTML=D2.map((t,i)=>`<option value="${i}">${i} · ${t}</option>`).join('');
@@ -8075,14 +8076,14 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     SEL('Quel est l’indice IP minimal usuel pour un local sec comme une chambre ?',['IP20','IP44','IP65'],'5.1.2',{'IP44':'IP44 est utile dans des locaux plus exposés, mais pas nécessaire dans un local sec.','IP65':'IP65 est demandé pour une station de lavage, pas pour une chambre.'}),
     SEL('Quel indice IP minimal faut-il dans une station de lavage de voitures ?',['IP65','IP20','IP44'],'5.1.2',{'IP20':'IP20 ne protège pas contre l’eau.','IP44':'les jets d’eau d’une station de lavage demandent au moins IP65.'}),
     {q:'Quelle énergie de choc correspond au code IK08 ?',num:{v:5,unit:'J',tol:0.01,errs:[[8,'le chiffre n’est pas l’énergie : IK08 correspond à 5 J.'],[2,'2 J correspond à IK07.']]},ref:'5.1.2'},
-    SEL('Quelle couleur doit avoir le conducteur de neutre ?',['Bleu sur toute sa longueur','Bleu aux extrémités seulement','Gris'],'5.1.4.3',{'Bleu aux extrémités seulement':'le marquage aux extrémités ne suffit que pour les monoconducteurs de plus de 25 mm².','Gris':'le gris est une couleur de phase.'}),
+    SEL('Quelle couleur doit avoir le conducteur de neutre ?',['Bleu sur toute sa longueur','Bleu aux extrémités seulement','Gris'],'5.1.4.3',{'Bleu aux extrémités seulement':'le marquage aux extrémités ne suffit que pour les conducteurs individuels de 25 mm² et plus.','Gris':'le gris est une couleur de phase.'}),
     SEL('Un conducteur numéroté peut-il servir de conducteur de protection ?',['Non','Oui, s’il porte le numéro 0','Oui, dans un tableau'],'5.1.4.3',{'Oui, s’il porte le numéro 0':'le PE doit être vert-jaune ; les conducteurs numérotés ne peuvent pas servir de PE.','Oui, dans un tableau':'même dans un tableau, le PE doit être vert-jaune.'}),
-    SEL('Un monoconducteur de 35 mm² sert de neutre. Un marquage bleu aux extrémités suffit-il ?',['Oui, au-delà de 25 mm² le marquage aux extrémités suffit','Non, il doit être bleu sur toute sa longueur','Non, il doit être gris'],'5.1.4.5',{'Non, il doit être bleu sur toute sa longueur':'pour les monoconducteurs de plus de 25 mm², le marquage aux extrémités suffit.','Non, il doit être gris':'le gris est une couleur de phase.'}),
+    SEL('Un monoconducteur de 35 mm² sert de neutre. Un marquage bleu aux extrémités suffit-il ?',['Oui, dès 25 mm² le marquage aux extrémités suffit','Non, il doit être bleu sur toute sa longueur','Non, il doit être gris'],'5.1.4.3',{'Non, il doit être bleu sur toute sa longueur':'pour les conducteurs individuels de 25 mm² et plus, le marquage aux extrémités suffit.','Non, il doit être gris':'le gris est une couleur de phase.'}),
     SEL('Dans quel sens doivent se suivre L1, L2 et L3 sur une prise triphasée vue de face ?',['Dans le sens des aiguilles d’une montre','Dans le sens inverse','Peu importe'],'5.1.1.2',{'Dans le sens inverse':'vu de face, l’ordre normal L1-L2-L3 suit les aiguilles d’une montre.','Peu importe':'non : un ordre faux inverse le sens de rotation des moteurs.'}),
     SEL('Une prise peut-elle servir de coupure d’urgence ?',['Non','Oui, jusqu’à 16 A','Oui, si elle est rouge'],'5.1.1.2',{'Oui, jusqu’à 16 A':'jusqu’à 16 A, une prise peut servir de coupure fonctionnelle, pas de coupure d’urgence.','Oui, si elle est rouge':'la couleur ne change rien : jamais pour la coupure d’urgence.'}),
     SEL('Peut-on encore installer une prise T12 ?',['Non : seules les plaques et cadres défectueux peuvent être remplacés','Oui, comme prise de rechange','Oui, dans une installation existante'],'5.1.1.2',{'Oui, comme prise de rechange':'depuis 2017, il est interdit de les réinstaller ou de les utiliser comme rechange.','Oui, dans une installation existante':'on ne peut ni les déplacer ni les réinstaller.'}),
-    SEL('Pourquoi recommande-t-on de raccorder un chauffe-eau de façon fixe plutôt que par une prise ?',['Les prises ne sont pas faites pour être chargées en permanence à leur courant assigné','Pour économiser une prise','Parce que la fiche coûte cher'],'5.1.2.2',{'Pour économiser une prise':'la raison est l’échauffement de la prise en service continu.','Parce que la fiche coûte cher':'la raison est l’échauffement de la prise en service continu.'}),
-    SEL('Entre quelles hauteurs monte-t-on en principe les coupe-surintensités dans un ensemble d’appareillage ?',['Entre 0,4 m et 2,0 m','Entre 0 et 1 m','Au-dessus de 2 m'],'5.1.3.1',{'Entre 0 et 1 m':'trop bas : ils doivent être faciles à manœuvrer et à contrôler.','Au-dessus de 2 m':'trop haut pour être facilement accessible.'})
+    SEL('Pourquoi recommande-t-on de raccorder un chauffe-eau de façon fixe plutôt que par une prise ?',['Les prises ne sont pas faites pour être chargées en permanence à leur courant assigné','Pour économiser une prise','Parce que la fiche coûte cher'],'5.1.2.1',{'Pour économiser une prise':'la raison est l’échauffement de la prise en service continu.','Parce que la fiche coûte cher':'la raison est l’échauffement de la prise en service continu.'}),
+    SEL('Entre quelles hauteurs monte-t-on les organes de manœuvre, comme les coupe-surintensités, dans un ensemble d’appareillage ?',['Entre 0,2 m et 2,0 m','Entre 0 et 1 m','Au-dessus de 2 m'],'5.1.3, figure 1',{'Entre 0 et 1 m':'la limite haute est 2,0 m : de 0,2 m à 2,0 m (coupe-surintensité général : 0,8 m à 2,0 m).','Au-dessus de 2 m':'trop haut pour être facilement accessible : de 0,2 m à 2,0 m.'})
   ];
 
   { // banque élargie et questions générées
@@ -8099,11 +8100,11 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       Q2('Peut-on utiliser un fil bleu comme conducteur de phase ?',['Non','Oui, si c’est noté sur le schéma'],'5.1.4.3',{'Oui, si c’est noté sur le schéma':'selon ton cours, les phases sont brunes, noires, grises ou numérotées.'}),
       Q2('Le vert-jaune peut-il servir à autre chose qu’à la protection ?',['Non','Oui, pour la commande'],'5.1.4.3',{'Oui, pour la commande':'cette combinaison est réservée au conducteur de protection.'}),
       Q2('Sur quelle longueur le PE doit-il être vert-jaune ?',['Sur toute sa longueur','Seulement aux extrémités','Seulement dans les boîtes'],'5.1.4.3',{'Seulement aux extrémités':'le PE est vert-jaune sur toute sa longueur.','Seulement dans les boîtes':'le PE est vert-jaune sur toute sa longueur.'}),
-      Q2('Un monoconducteur de 16 mm² sert de neutre. Un marquage bleu aux extrémités suffit-il ?',['Non, seulement au-delà de 25 mm²','Oui'],'5.1.4.5',{'Oui':'le marquage aux extrémités ne suffit qu’au-delà de 25 mm².'}),
+      Q2('Un monoconducteur de 16 mm² sert de neutre. Un marquage bleu aux extrémités suffit-il ?',['Non, seulement dès 25 mm²','Oui'],'5.1.4.3',{'Oui':'le marquage aux extrémités ne suffit qu’à partir de 25 mm².'}),
       Q2('Pourquoi la fonction seule ne suffit-elle pas pour choisir un matériel ?',['Il doit aussi convenir à l’environnement, à la protection, à l’exploitation et à la sécurité','Parce que le prix compte avant tout','Parce que la couleur doit plaire au client'],'5.1.1',{'Parce que le prix compte avant tout':'la sécurité et l’environnement passent avant le prix.','Parce que la couleur doit plaire au client':'il s’agit de sécurité et de conditions d’utilisation.'}),
       Q2('Que veut dire « facilement accessible » pour un matériel ?',['On peut le manœuvrer, le vérifier, l’entretenir et le régler sans difficulté','Il est placé au sol','Il est visible depuis la rue'],'5.1.3.1',{'Il est placé au sol':'accessible signifie manœuvrable et contrôlable sans difficulté.','Il est visible depuis la rue':'accessible signifie manœuvrable et contrôlable sans difficulté.'}),
-      Q2('Quel courant peut-on demander en permanence à une prise T13 ?',['Environ 80 % de son courant assigné, soit environ 8 A','Son courant assigné complet, 10 A','16 A'],'5.1.2.2',{'Son courant assigné complet, 10 A':'une prise n’est pas faite pour être chargée en permanence à son courant assigné.','16 A':'une T13 est prévue pour 10 A.'}),
-      Q2('Comment protège-t-on une prise T13 ?',['Par une cartouche fusible de 10 A ou un disjoncteur de 13 A','Par un disjoncteur de 25 A','Sans protection'],'5.1.2.2',{'Par un disjoncteur de 25 A':'c’est beaucoup trop pour une prise de 10 A.','Sans protection':'toute prise doit être protégée contre les surintensités.'}),
+      Q2('Quel courant peut-on demander en permanence à une prise T13 ?',['Environ 80 % de son courant assigné, soit environ 8 A','Son courant assigné complet, 10 A','16 A'],'5.1.2.1',{'Son courant assigné complet, 10 A':'une prise n’est pas faite pour être chargée en permanence à son courant assigné.','16 A':'une T13 est prévue pour 10 A.'}),
+      Q2('Comment protège-t-on une prise T13 ?',['Par une cartouche fusible de 10 A ou un disjoncteur de 13 A','Par un disjoncteur de 25 A','Sans protection'],'5.1.1.2.9',{'Par un disjoncteur de 25 A':'c’est beaucoup trop pour une prise de 10 A.','Sans protection':'toute prise doit être protégée contre les surintensités.'}),
       Q2('Où une prise au format étranger est-elle admise ?',['Seulement avec une prise suisse à proximité immédiate','Partout','Nulle part'],'5.1.1.2',{'Partout':'il faut une prise suisse à proximité immédiate.','Nulle part':'elle est admise si une prise suisse se trouve à proximité immédiate.'}),
       Q2('Depuis quand les prises T12 ne sont-elles plus mises sur le marché ?',['Le 1er janvier 2017','Le 1er janvier 2025','Elles le sont encore'],'5.1.1.2',{'Le 1er janvier 2025':'c’est la date de la NIBT 2025 ; les T12 sont interdites depuis 2017.','Elles le sont encore':'elles ne sont plus mises sur le marché depuis 2017.'}),
       Q2('Les dispositifs conjoncteurs doivent-ils être réversibles ?',['Non, ils doivent être non réversibles','Oui, pour être plus pratiques'],'5.1.1.2',{'Oui, pour être plus pratiques':'ils doivent être non réversibles pour éviter les inversions.'}),
@@ -8242,20 +8243,21 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
 
   /* ---------- périodicité des contrôles ---------- */
   const PER=[
-    ['Installation domestique : villa, appartement, immeuble locatif',20],
-    ['Atelier commercial, bâtiment agricole, local humide à usage professionnel',10],
-    ['Installation de protection civile avec génératrice, bateau, site d’essais à haute tension',10],
-    ['Laboratoire, magasin, local avec danger de corrosion, corps de scène',5],
-    ['Installation militaire, installation non ferroviaire des chemins de fer',5],
-    ['Certaines installations avec danger d’explosion',3],
-    ['Chantier, local à usage médical, installation de munitions, citerne',1]
+    ['Installation domestique : villa, appartement, immeuble locatif',20,0],
+    ['Atelier commercial, bâtiment agricole, local humide à usage professionnel',10,0],
+    ['Construction de la protection civile avec génératrice, bateau de transport commercial, site d’essai à haute tension',10,1],
+    ['Laboratoire, grand magasin (surface de vente de plus de 1200 m²), local exposé à des substances corrosives, scène de théâtre',5,0],
+    ['Installation militaire classifiée, installation ferroviaire qui n’est pas spécifique au rail',5,1],
+    ['Zone avec danger d’explosion 0, 1, 20 ou 21 (sauf station-service et atelier de réparation de véhicules)',3,1],
+    ['Chantier, marché',1,0],
+    ['Local médical du groupe 2, ouvrage de munitions, installation de transport par conduites',1,1]
   ];
   $('#oi-type').innerHTML=PER.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('');
   const stat=(k,v,acc)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:16px;white-space:normal${acc?';color:var(--accent)':''}">${v}</div></div>`;
   function per(){
-    const [t,P]=PER[+$('#oi-type').value];
-    $('#oi-per').innerHTML=stat('Périodicité',`${P} an${P>1?'s':''}`,true)+stat('Contrôle de réception',P<20?'oui, par un organe indépendant, dans les 6 mois':'non : rapport de sécurité à la prise en possession');
-    $('#oi-perwhy').innerHTML=(P<20?`Période inférieure à 20 ans : après le contrôle final de l’entreprise, un organe de contrôle indépendant (qui n’a participé ni à l’étude ni aux travaux) fait le contrôle de réception dans les six mois. `:`Période de 20 ans : à la prise en possession, le propriétaire remet à l’exploitant du réseau un rapport de sécurité qui atteste la conformité. `)+`Ensuite, un contrôle périodique a lieu tous les ${P} an${P>1?'s':''}, par un organe de contrôle indépendant.`;
+    const [t,P,A]=PER[+$('#oi-type').value], ORG=A?'un organisme d’inspection accrédité':'un organe de contrôle indépendant';
+    $('#oi-per').innerHTML=stat('Périodicité',`${P} an${P>1?'s':''}`,true)+stat('Contrôle de réception',P<20?(A?'oui, par un organisme d’inspection accrédité, dans les 6 mois':'oui, par un organe indépendant, dans les 6 mois'):'non : rapport de sécurité à la prise en possession');
+    $('#oi-perwhy').innerHTML=(P<20?`Période inférieure à 20 ans : après le contrôle final de l’entreprise, `+(A?'un organisme d’inspection accrédité fait le contrôle de réception dans les six mois. Installation spéciale (annexe ch. 1 de l’OIBT) : les contrôles lui sont réservés, et le rapport va à l’ESTI. ':'un organe de contrôle indépendant (qui n’a participé ni à l’étude ni aux travaux) fait le contrôle de réception dans les six mois. '):`Période de 20 ans : à la prise en possession, le propriétaire remet à l’exploitant du réseau un rapport de sécurité qui atteste la conformité. `)+`Ensuite, un contrôle périodique a lieu tous les ${P} an${P>1?'s':''}, par ${ORG}.`;
   }
   $('#oi-type').addEventListener('change',per); per();
 
@@ -8266,7 +8268,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     SEL('À quelles installations l’OIBT s’applique-t-elle ?',['Aux installations à courant fort jusqu’à 1000 V AC et 1500 V DC','À toutes les installations, haute tension comprise','Seulement aux installations à courant faible'],{'À toutes les installations, haute tension comprise':'l’OIBT s’arrête à 1000 V AC et 1500 V DC.','Seulement aux installations à courant faible':'elle concerne le courant fort.'}),
     SEL('Qui est responsable de la sécurité d’une installation électrique ?',['Le propriétaire','L’installateur, pour toujours','L’exploitant du réseau'],{'L’installateur, pour toujours':'le propriétaire veille à ce que l’installation reste conforme et fait réparer les défauts.','L’exploitant du réseau':'il demande les rapports de sécurité, mais la responsabilité reste au propriétaire.'}),
     SEL('Que doit présenter un nouveau propriétaire si le dernier contrôle date de plus de 5 ans ?',['Un rapport de sécurité','Rien','Une nouvelle autorisation d’installer'],{'Rien':'au changement de propriétaire, un rapport de sécurité est demandé si le dernier contrôle a plus de 5 ans.','Une nouvelle autorisation d’installer':'l’autorisation concerne les entreprises, pas les propriétaires.'}),
-    SEL('Quelle est la périodicité de contrôle d’une villa ?',['20 ans','10 ans','5 ans'],{'10 ans':'10 ans concerne par exemple les ateliers commerciaux ou les bâtiments agricoles.','5 ans':'5 ans concerne par exemple les laboratoires ou les magasins.'}),
+    SEL('Quelle est la périodicité de contrôle d’une villa ?',['20 ans','10 ans','5 ans'],{'10 ans':'10 ans concerne par exemple les ateliers commerciaux ou les bâtiments agricoles.','5 ans':'5 ans concerne par exemple les laboratoires ou les grands magasins de plus de 1200 m².'}),
     SEL('Quelle est la périodicité de contrôle d’une installation de chantier ?',['1 an','5 ans','20 ans'],{'5 ans':'un chantier est contrôlé chaque année.','20 ans':'20 ans concerne les installations domestiques.'}),
     SEL('Combien d’apprentis ou d’auxiliaires une personne du métier peut-elle surveiller au plus ?',['5','10','20'],{'10':'la limite est de 5 apprentis ou auxiliaires.','20':'20 est le nombre de collaborateurs pour lesquels il faut une personne du métier à plein temps.'}),
     SEL('Un monteur-électricien CFC veut obtenir une autorisation d’installer limitée pour son entreprise. Combien d’années de pratique lui faut-il ?',['3 ans sous la surveillance d’une personne du métier','Aucune','10 ans'],{'Aucune':'il faut 3 ans de pratique sous la surveillance d’une personne du métier.','10 ans':'3 ans suffisent avec un CFC de monteur-électricien (5 ans pour une profession apparentée).'}),
@@ -8290,13 +8292,13 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       Q2('Que permet l’autorisation de raccordement ?',['Raccorder et remplacer des matériels raccordés à demeure','Installer un bâtiment complet','Contrôler des installations'],{'Installer un bâtiment complet':'c’est le rôle de l’autorisation générale.','Contrôler des installations':'il faut une autorisation de contrôler.'}),
       Q2('Quelle autorisation faut-il pour installer des panneaux solaires ?',['Une autorisation spéciale','Aucune','Une autorisation de raccordement'],{'Aucune':'ces travaux demandent des connaissances spéciales : autorisation spéciale.','Une autorisation de raccordement':'le raccordement concerne des matériels raccordés à demeure ; ici, c’est l’autorisation spéciale.'}),
       Q2('Qui peut faire des installations dans son propre logement sans autorisation, au-delà des travaux simples ?',['Les personnes du métier, les contrôleurs et les monteurs-électriciens CFC','Tout le monde','Personne'],{'Tout le monde':'les autres personnes sont limitées aux travaux simples (luminaires, interrupteurs, circuits monophasés avec DDR).','Personne':'les personnes du métier, les contrôleurs et les monteurs-électriciens CFC le peuvent dans leur logement.'}),
-      Q2('Dans ton logement, peux-tu ajouter un circuit triphasé sans autorisation ?',['Non','Oui, si tu es propriétaire'],{'Oui, si tu es propriétaire':'sans autorisation, seuls les circuits monophasés de luminaires et de prises sont admis.'}),
+      Q2('Dans ton logement, peux-tu ajouter un circuit triphasé sans autorisation ?',['Non','Oui, si tu es propriétaire'],{'Oui, si tu es propriétaire':'sans autorisation, tu peux seulement poser des prises et des interrupteurs sur des circuits monophasés existants, raccorder des luminaires ou remplacer des interrupteurs. Créer un circuit, même monophasé, demande une autorisation.'}),
       Q2('Condition pour travailler sans autorisation sur les circuits de prises de son logement :',['Le circuit est protégé par un DDR 30 mA','Le circuit est en TN-C','Les travaux durent moins d’un jour'],{'Le circuit est en TN-C':'il faut un DDR 30 mA, ce qui est impossible en TN-C.','Les travaux durent moins d’un jour':'la durée ne compte pas : il faut un DDR 30 mA.'}),
       Q2('Qui fait la première vérification ?',['Le monteur, pendant les travaux','L’ESTI','Le propriétaire'],{'L’ESTI':'la première vérification se fait pendant les travaux, par le monteur.','Le propriétaire':'la première vérification se fait pendant les travaux, par le monteur.'}),
       Q2('Qui peut faire le contrôle final ?',['L’entreprise qui a fait les travaux','Seulement l’ESTI','Le distributeur uniquement'],{'Seulement l’ESTI':'le contrôle final peut être fait par l’entreprise qui a exécuté les travaux.','Le distributeur uniquement':'le contrôle final peut être fait par l’entreprise qui a exécuté les travaux.'}),
       Q2('Qui fait le contrôle de réception ?',['Un organe de contrôle indépendant','L’entreprise qui a fait les travaux','Le propriétaire'],{'L’entreprise qui a fait les travaux':'l’organe doit être indépendant : il n’a participé ni à l’étude ni aux travaux.','Le propriétaire':'le contrôle de réception est fait par un organe indépendant.'}),
       Q2('Dans quel délai doit avoir lieu le contrôle de réception ?',['Dans les six mois','Dans les cinq ans','Le jour même'],{'Dans les cinq ans':'il a lieu dans les six mois après la réception.','Le jour même':'il a lieu dans les six mois après la réception.'}),
-      Q2('Que risque un propriétaire qui ne donne pas suite à une demande de contrôle périodique ?',['L’ESTI peut mandater un contrôle et l’exploitant peut couper l’alimentation','Rien','Seulement un rappel par courrier'],{'Rien':'l’exploitant peut couper l’alimentation jusqu’à la remise du rapport.','Seulement un rappel par courrier':'l’exploitant peut couper l’alimentation et l’ESTI mandater un contrôle.'}),
+      Q2('Que se passe-t-il si un propriétaire ne présente pas le rapport de sécurité dans le délai, malgré deux rappels ?',['L’exploitant de réseau confie le contrôle périodique à l’ESTI','Rien','L’exploitant coupe l’alimentation jusqu’à la remise du rapport'],{'Rien':'après deux rappels, l’exploitant confie le contrôle périodique à l’ESTI (OIBT art. 36).','L’exploitant coupe l’alimentation jusqu’à la remise du rapport':'l’OIBT ne prévoit pas de coupure pour un rapport manquant : après deux rappels, l’exploitant confie le contrôle à l’ESTI (art. 36). Une coupure n’est prévue qu’en cas de danger.'}),
       Q2('Qui délivre les autorisations d’installer ?',['L’ESTI','La commune','La Suva'],{'La commune':'les autorisations sont délivrées par l’Inspection fédérale (ESTI).','La Suva':'les autorisations sont délivrées par l’Inspection fédérale (ESTI).'}),
       Q2('Que faut-il à une personne pour obtenir l’autorisation de contrôler ?',['Être du métier ou avoir l’examen de contrôleur, se former et avoir des appareils de mesure calibrés','Avoir un CFC d’automaticien','Rien de particulier'],{'Avoir un CFC d’automaticien':'il faut être du métier ou avoir passé l’examen de contrôleur.','Rien de particulier':'il faut être du métier ou contrôleur, se former et avoir des appareils calibrés.'}),
       Q2('Que doit conserver le propriétaire ?',['La documentation technique : schémas et plans','Les emballages du matériel','Rien'],{'Les emballages du matériel':'il doit conserver la documentation technique.','Rien':'il doit conserver la documentation technique.'}),
