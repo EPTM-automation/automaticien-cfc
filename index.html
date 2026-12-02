@@ -308,6 +308,18 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 #ft-s1{width:100%}
 #bs-in{display:grid;gap:8px}
 #ti-in{width:100%}
+#ct-in{display:grid;gap:8px}
+#ct-in [hidden],#ct-pulse [hidden]{display:none}
+.ct-tab th,.ct-tab td{text-align:center;padding:5px 4px;font-family:var(--f-mono);font-size:13px;color:var(--ink);text-transform:none;letter-spacing:0}
+.ct-tab tbody th{text-align:left;padding-left:10px;color:var(--muted)}
+.ct-tab td.ct-b{background:var(--surface)}
+.ct-tab td.ct-b.on{background:color-mix(in srgb,var(--ok) 32%,transparent);font-weight:700}
+.ct-cv{width:3.1em;padding:5px 2px;text-align:center;font-family:var(--f-mono);font-size:14px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+.ct-q{width:2.6em;padding:5px 0;font-family:var(--f-mono);font-size:14px;font-weight:600;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.ct-q[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 35%,transparent)}
+.ct-cv.ok,.ct-q.ok{border:2px solid var(--ok)}
+.ct-cv.bad,.ct-q.bad{border:2px solid var(--bad)}
+#ct-xmsg:empty,#ct-xinfo:empty{display:none}
 .ti-cell{cursor:pointer}
 .ti-cell:hover rect{stroke:var(--accent)}
 #ti-xmsg:empty,#ti-xinfo:empty{display:none}
@@ -526,7 +538,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <a class="tab" href="#fronts"><svg viewBox="0 0 26 14"><path d="M2 11H9V3H17V11H24"/></svg>Fronts</a>
   <a class="tab" href="#bascules"><svg viewBox="0 0 26 14"><rect x="7" y="2" width="12" height="10" rx="1.5"/><path d="M2 5H7M2 9H7M19 5H24"/></svg>Bascules</a>
   <a class="tab" href="#temporisations"><svg viewBox="0 0 26 14"><circle cx="13" cy="7" r="5.5"/><path d="M13 4V7H15.5"/></svg>Temporisations</a>
-  <!-- à venir : compteurs -->
+  <a class="tab" href="#compteurs"><svg viewBox="0 0 26 14"><path d="M5 12V2M10 12V2M15 12V2M20 12V2M2 9L23 5"/></svg>Compteurs</a>
 </div></nav>
 
 <main class="wrap main">
@@ -1853,6 +1865,111 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div id="ti-quiz"></div>
 </section>
 
+<section class="tool" data-tool="compteurs" hidden>
+  <div class="tool-head">
+    <h2>Compteurs CTU, CTD et CTUD</h2>
+    <p class="lead">Un compteur ajoute ou retire 1 à chaque front montant de son entrée. Sa valeur courante CV est comparée à une valeur réglée PV : la sortie Q signale quand le compte est atteint.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Utiliser CTU, CTD et CTUD et leurs paramètres CU, CD, R, LD, PV, Q et CV.</li>
+      <li>Prévoir la valeur de CV et l’état de Q, étape par étape.</li>
+      <li>Choisir le bon compteur et le bon type de données pour une tâche.</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>Compter des impulsions</h3>
+  <dl class="ls-voc">
+    <div><dt>CV · valeur courante</dt><dd>Le nombre compté jusqu’ici (« current value »). Au départ, CV = 0.</dd></div>
+    <div><dt>CU · CD · comptage</dt><dd>CU ajoute 1, CD retire 1, à chaque front montant. Un appui long compte pour 1 : pas besoin de R_TRIG devant.</dd></div>
+    <div><dt>PV · présélection</dt><dd>La valeur réglée (« preset value »). Pour CTU, Q passe à 1 quand CV atteint PV.</dd></div>
+    <div><dt>R · LD · remise à 0 et chargement</dt><dd>R remet CV à 0. LD charge PV dans CV. Tant que R ou LD vaut 1, le comptage est bloqué.</dd></div>
+  </dl>
+
+  <h3 class="ls-h"><span>2</span>CTU, CTD et CTUD dans TIA Portal</h3>
+  <div class="tbl-wrap"><table class="ad-tbl"><thead><tr><th>Bloc</th><th>Entrées</th><th>Sorties</th><th>Une sortie vaut 1 quand</th></tr></thead><tbody>
+    <tr><td>CTU · comptage</td><td>CU, R, PV</td><td>Q, CV</td><td>Q : CV ≥ PV</td></tr>
+    <tr><td>CTD · décomptage</td><td>CD, LD, PV</td><td>Q, CV</td><td>Q : CV ≤ 0</td></tr>
+    <tr><td>CTUD · les deux</td><td>CU, CD, R, LD, PV</td><td>QU, QD, CV</td><td>QU : CV ≥ PV · QD : CV ≤ 0</td></tr>
+  </tbody></table></div>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Type de données</h4><ul><li>CV et PV sont des entiers : Int par défaut, de −32 768 à 32 767.</li><li>CV s’arrête aux limites du type. Pour de grands nombres, choisir DInt.</li></ul></article>
+    <article class="ls-card"><h4>Bloc de données d’instance</h4><ul><li>TIA Portal crée un DB d’instance, par exemple IEC_Counter_0_DB.</li><li>Il garde CV et l’état précédent des entrées, pour voir les fronts : un DB par compteur.</li></ul></article>
+    <article class="ls-card"><h4>Priorités du CTUD</h4><ul><li>R l’emporte sur LD, qui l’emporte sur le comptage.</li><li>Fronts sur CU et CD dans le même cycle : CV ne change pas.</li></ul></article>
+    <article class="ls-card"><h4>Limite du cycle</h4><ul><li>Le compteur ne voit que les fronts lus par le cycle.</li><li>Pour des impulsions plus courtes qu’un cycle : un compteur rapide (HSC).</li></ul></article>
+  </div>
+  <p class="hint">CTU, CTD et CTUD se trouvent dans les instructions de base, dossier « Compteurs ».</p>
+
+  <h3 class="ls-h"><span>3</span>Quel compteur choisir ?</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>CTU</h4><ul><li>Compter les pièces d’un carton : Q = 1 après 12 pièces, R pour le carton suivant.</li></ul></article>
+    <article class="ls-card"><h4>CTD</h4><ul><li>Stock d’un distributeur : LD charge 50 gobelets, chaque gobelet servi retire 1, Q signale « vide ».</li></ul></article>
+    <article class="ls-card"><h4>CTUD</h4><ul><li>Parking : entrée +1, sortie −1. QU signale « complet », QD « vide ».</li></ul></article>
+  </div>
+
+  <h3 class="ls-h"><span>4</span>Essayer les compteurs</h3>
+  <div class="tool-grid pp-grid">
+    <div class="panel pp-panel">
+      <div class="pp-col">
+        <h3 class="ph">Entrées</h3>
+        <div class="fields" id="ct-in">
+          <button class="btn lg-sw" type="button" data-k="cu" aria-pressed="false"><span>CU · %I0.0 · B1 pièce</span><span class="bitv">0</span></button>
+          <button class="btn lg-sw" type="button" data-k="cd" aria-pressed="false"><span>CD · %I0.1 · B2 sortie</span><span class="bitv">0</span></button>
+          <button class="btn lg-sw" type="button" data-k="r" aria-pressed="false"><span>R · %I0.2 · S3 remise à 0</span><span class="bitv">0</span></button>
+          <button class="btn lg-sw" type="button" data-k="ld" aria-pressed="false"><span>LD · %I0.3 · S4 chargement</span><span class="bitv">0</span></button>
+        </div>
+        <div class="row" id="ct-pulse">
+          <button class="btn" type="button" data-p="cu">Impulsion sur CU</button>
+          <button class="btn" type="button" data-p="cd">Impulsion sur CD</button>
+          <button class="btn" type="button" data-p="both">CU et CD ensemble</button>
+        </div>
+        <p class="hint">Chaque clic est une étape du programme. Mets CU à 1 et laisse-le : le compteur ne compte qu’une fois.</p>
+      </div>
+      <div class="pp-col">
+        <h3 class="ph">Compteur</h3>
+        <label class="field"><span class="flabel">Bloc</span><span class="finput"><select id="ct-type"><option value="CTU">CTU · comptage</option><option value="CTD">CTD · décomptage</option><option value="CTUD">CTUD · comptage et décomptage</option></select></span></label>
+        <label class="field"><span class="flabel">PV : <b id="ct-pvv">5</b></span><input type="range" id="ct-pv" min="1" max="10" step="1" value="5" aria-label="Valeur de présélection PV"></label>
+        <div class="row"><button class="btn" type="button" id="ct-reset">Recommencer</button></div>
+      </div>
+    </div>
+    <div class="out">
+      <figure class="schema" id="ct-prg"></figure>
+      <figure class="schema" id="ct-chr"></figure>
+      <div class="summary" id="ct-state"></div>
+      <p class="ls-why" id="ct-why" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <h3 class="ls-h"><span>5</span>Tableau à compléter</h3>
+  <div class="ft-x">
+    <div class="row">
+      <label class="field"><span class="flabel">Compteur</span><span class="finput"><select id="ct-xm"><option value="CTU">CTU</option><option value="CTD">CTD</option><option value="CTUD">CTUD</option><option value="H">Au hasard</option></select></span></label>
+      <button class="btn" type="button" id="ct-xnew">Nouveau tableau</button>
+    </div>
+    <p class="hint" id="ct-xinfo"></p>
+    <p class="hint">Les entrées sont données à chaque étape. Écris CV et clique sur les cases de Q pour les mettre à 1 ou à 0, puis vérifie.</p>
+    <div class="tbl-wrap" id="ct-xtab"></div>
+    <div class="row"><button class="btn primary" type="button" id="ct-xchk">Vérifier</button><button class="btn" type="button" id="ct-xsol">Solution</button><span class="hint" id="ct-xscore"></span></div>
+    <p class="ls-why" id="ct-xmsg" aria-live="polite"></p>
+  </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Un compteur compte les fronts montants : un appui long compte pour 1.</li>
+      <li>CTU : +1 sur CU, Q = 1 quand CV ≥ PV, R remet à 0.</li>
+      <li>CTD : −1 sur CD, Q = 1 quand CV ≤ 0, LD charge PV.</li>
+      <li>CTUD : les deux ; R l’emporte sur LD. Type Int par défaut, DInt pour de grands nombres.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions, avec des séquences et des valeurs générées au hasard.</p></div>
+    <button class="btn primary" type="button" id="ct-go">Commencer le quiz</button>
+  </div>
+  <div id="ct-quiz"></div>
+</section>
+
 <!-- ============ NIBT ============ -->
 <section class="tool" data-tool="base-legale" hidden>
   <div class="tool-head">
@@ -2976,9 +3093,9 @@ const THEMES={
   nleg:['base-legale','oibt'],
   nprot:['moyens-protection','coupure','materiel','liaison-terre'],
   nddr:['ddr','dimensionnement'],
-  // Automate (outil à venir dans Fonctions : compteurs)
+  // API
   abase:['cycle','adressage'],
-  afonc:['fronts','bascules','temporisations']
+  afonc:['fronts','bascules','temporisations','compteurs']
 };
 const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nleg','nprot','nddr'],api:['abase','afonc']};
 const themeTools=sec=>SEC_THEMES[sec].flatMap(k=>THEMES[k]);
@@ -2990,7 +3107,7 @@ const MODS={
   etoile:['tri','E','Triphasé : étoile et triangle','Génération des trois phases, relations entre tensions et courants, puissance d’une charge couplée en étoile ou en triangle.'],
   transformateur:['tri','F','Transformateur','Rapport de transformation, tensions et courants, charge du transformateur et influence de la fréquence sur la taille du noyau.']
 };
-const ALIAS={ac:'periodique',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts',sr:'bascules',rs:'bascules',ton:'temporisations',tof:'temporisations',tp:'temporisations'};
+const ALIAS={ac:'periodique',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts',sr:'bascules',rs:'bascules',ton:'temporisations',tof:'temporisations',tp:'temporisations',ctu:'compteurs',ctd:'compteurs',ctud:'compteurs'};
 const SECTIONS={
   electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:themeTools('electro')},
   commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:themeTools('commande')},
@@ -8650,7 +8767,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     Q2('Quel calcul fait R_TRIG à chaque cycle ?',['Q = CLK ET NON (CLK du cycle précédent)','Q = CLK OU (CLK du cycle précédent)','Q = NON CLK'],{'Q = CLK OU (CLK du cycle précédent)':'avec un OU, Q resterait à 1 tant que CLK vaut 1.','Q = NON CLK':'NON CLK est seulement l’inverse du signal.'}),
     Q2('Une impulsion sur %I0.0 dure moins qu’un cycle et tombe entre deux lectures des entrées. R_TRIG la voit-il ?',['Non, le programme ne voit jamais l’entrée à 1','Oui, R_TRIG détecte tous les fronts'],{'Oui, R_TRIG détecte tous les fronts':'R_TRIG travaille avec l’image des entrées : si l’impulsion n’est pas lue, il n’y a pas de front.'}),
     Q2('CLK vaut 1 au cycle 5 et encore 1 au cycle 6. Que vaut R_TRIG.Q au cycle 6 ?',['0','1'],{'1':'CLK valait déjà 1 au cycle 5 : pas de changement, donc pas de front.'}),
-    Q2('Dans TIA Portal, dans quel dossier des instructions de base trouve-t-on R_TRIG et F_TRIG ?',['Opérations logiques sur bits','Temporisations','Comptage'],{'Temporisations':'les temporisations sont TON, TOF, TP.','Comptage':'les compteurs sont CTU, CTD, CTUD.'})
+    Q2('Dans TIA Portal, dans quel dossier des instructions de base trouve-t-on R_TRIG et F_TRIG ?',['Opérations logiques sur bits','Temporisations','Compteurs'],{'Temporisations':'les temporisations sont TON, TOF, TP.','Compteurs':'les compteurs sont CTU, CTD, CTUD.'})
   ];
   const seqTxt=a=>a.join(' ');
   function genSeqArr(n){ let a; do{ a=[]; let v=0; while(a.length<n){ const len=v?ri(1,4):ri(1,3); for(let i=0;i<len;i++) a.push(v); v^=1; } a=a.slice(0,n); }while(sum(edges(a,'r'))<2); return a; }
@@ -8825,7 +8942,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     Q2('Pourquoi câble-t-on souvent le bouton d’arrêt en contact à ouverture ?',['Un fil coupé arrête aussi la machine','Il coûte moins cher','Il s’use moins'],{'Il coûte moins cher':'le but est la sécurité : une rupture de fil donne un arrêt.','Il s’use moins':'le but est la sécurité : une rupture de fil donne un arrêt.'}),
     Q2('Quel montage de commande câblée la bascule SR remplace-t-elle ?',['L’auto-maintien avec arrêt prioritaire','Le verrouillage électrique','La temporisation au travail'],{'Le verrouillage électrique':'le verrouillage empêche deux contacteurs d’être enclenchés ensemble.','La temporisation au travail':'une temporisation retarde, elle ne mémorise pas.'}),
     Q2('Bascule RS : R = 1 et S1 = 0. Que vaut Q ?',['0','1'],{'1':'seule l’entrée R vaut 1 : mise à 0.'}),
-    Q2('Dans quel dossier des instructions de base de TIA Portal trouve-t-on SR, RS et les bobines S et R ?',['Opérations logiques sur bits','Comptage','Transfert'],{'Comptage':'les compteurs sont CTU, CTD, CTUD.','Transfert':'le transfert, c’est MOVE.'})
+    Q2('Dans quel dossier des instructions de base de TIA Portal trouve-t-on SR, RS et les bobines S et R ?',['Opérations logiques sur bits','Compteurs','Transfert'],{'Compteurs':'les compteurs sont CTU, CTD, CTUD.','Transfert':'le transfert, c’est MOVE.'})
   ];
   const genSeq={gen:()=>{ const sr=Math.random()<0.5, dom=sr?0:1, n=ri(4,6); let q=0, steps=[], last=null;
     for(let i=0;i<n;i++){ const s=ri(0,1), r=ri(0,1); steps.push([s,r]); const nq=next(q,s,r,dom); if(s||r) last={i,s,r,q:nq}; q=nq; }
@@ -9029,7 +9146,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     Q2('Démarrage étoile-triangle : le passage en triangle se fait 5 s après le démarrage. Quelle temporisation choisis-tu ?',['TON','TOF','TP'],{'TOF':'TOF retarde une retombée, pas une mise à 1.','TP':'TP donne une impulsion ; ici on veut retarder l’enclenchement du triangle.'}),
     Q2('Un capteur doit rester actionné au moins 0,5 s avant d’être pris en compte. Quelle temporisation choisis-tu ?',['TON','TOF','TP'],{'TOF':'TOF prolonge le signal au lieu de le filtrer.','TP':'TP réagirait même à un signal très bref.'}),
     Q2('Une sonnerie doit sonner 3 s à chaque appui, même très bref. Quelle temporisation choisis-tu ?',['TP','TON','TOF'],{'TON':'avec TON, un appui bref ne donnerait rien.','TOF':'avec TOF, la sonnerie durerait l’appui plus 3 s.'}),
-    Q2('Dans quel dossier des instructions de base de TIA Portal trouve-t-on TON, TOF et TP ?',['Temporisations','Comptage','Opérations logiques sur bits'],{'Comptage':'le comptage contient CTU, CTD, CTUD.','Opérations logiques sur bits':'ce dossier contient les contacts, les bobines, SR, RS, R_TRIG, F_TRIG.'})
+    Q2('Dans quel dossier des instructions de base de TIA Portal trouve-t-on TON, TOF et TP ?',['Temporisations','Compteurs','Opérations logiques sur bits'],{'Compteurs':'ce dossier contient CTU, CTD, CTUD.','Opérations logiques sur bits':'ce dossier contient les contacts, les bobines, SR, RS, R_TRIG, F_TRIG.'})
   ];
   const genQAt={gen:()=>{ const type=pick(['TON','TOF','TP']), PT=ri(2,5); let a=ri(1,8); if(a===PT) a++; const b=ri(0,Math.max(a,PT)+2)+0.5;
     const q=type==='TON'?(a>PT&&b>=PT&&b<a?1:0):type==='TOF'?(b<a+PT?1:0):(b<PT?1:0);
@@ -9053,6 +9170,205 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     return {enonce:Q.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
   const exo=makeExo({key:'ti',host:$('#ti-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
   $('#ti-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('ti-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
+})();
+
+/* =====================================================================
+   API · FONCTIONS : COMPTEURS CTU, CTD, CTUD (Siemens TIA Portal)
+   ===================================================================== */
+(function(){
+  const ON='var(--ok)', DEAD='var(--wire)', ACC='var(--accent)', NC=14, LO=-32768, HI=32767;
+  const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+  const BOOL={CTU:['cu','r'],CTD:['cd','ld'],CTUD:['cu','cd','r','ld']};
+  const OUTS={CTU:['q'],CTD:['q'],CTUD:['q','qd']};
+  const PIN={cu:'CU',cd:'CD',r:'R',ld:'LD'}, ADDR={cu:['%I0.0','B1 pièce'],cd:['%I0.1','B2 sortie'],r:['%I0.2','S3 remise à 0'],ld:['%I0.3','S4 chargement']};
+  const QN=(type,k)=>type==='CTUD'?(k==='q'?'QU':'QD'):'Q';
+  // un cycle d’un compteur CEI (comportement TIA Portal)
+  function cstep(o,inp,type,PV){
+    const up=inp.cu&&!o.pcu, dn=inp.cd&&!o.pcd, prev=o.cv; let ev='';
+    if(type==='CTU'){ if(inp.r){ o.cv=0; ev='r'; } else if(up){ if(o.cv<HI) o.cv++; ev='up'; } }
+    else if(type==='CTD'){ if(inp.ld){ o.cv=PV; ev='ld'; } else if(dn){ if(o.cv>LO) o.cv--; ev='dn'; } }
+    else { if(inp.r){ o.cv=0; ev='r'; } else if(inp.ld){ o.cv=PV; ev='ld'; } else if(up&&dn) ev='both'; else if(up){ if(o.cv<HI) o.cv++; ev='up'; } else if(dn){ if(o.cv>LO) o.cv--; ev='dn'; } }
+    if(!ev&&((inp.cu&&o.pcu)||(inp.cd&&o.pcd))) ev='hold';
+    o.pcu=inp.cu; o.pcd=inp.cd; o.prev=prev; o.ev=ev;
+    o.q=type==='CTD'?(o.cv<=0?1:0):(o.cv>=PV?1:0); o.qd=o.cv<=0?1:0;
+    return o;
+  }
+  const fresh=()=>({cv:0,pcu:0,pcd:0,prev:0,ev:'',q:0,qd:1});
+
+  /* ---------- simulateur ---------- */
+  const st={type:'CTU',PV:5,inp:{cu:0,cd:0,r:0,ld:0},o:fresh(),hist:[]};
+  function apply(){ cstep(st.o,st.inp,st.type,st.PV); st.hist.push({...st.inp,cv:st.o.cv,q:st.o.q,qd:st.o.qd,ch:st.o.cv!==st.o.prev}); if(st.hist.length>NC) st.hist.shift(); }
+  function reset(){ st.inp={cu:0,cd:0,r:0,ld:0}; st.o=fresh(); st.hist=[]; apply(); st.o.ev=''; }
+  const wire=(x1,x2,y,on)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${on?ON:DEAD}" stroke-width="${on?3:2}"/>`;
+  const cont=(x,y,closed,lab,name)=>`<line x1="${x-8}" y1="${y-12}" x2="${x-8}" y2="${y+12}" stroke="${DEAD}" stroke-width="2.4"/><line x1="${x+8}" y1="${y-12}" x2="${x+8}" y2="${y+12}" stroke="${DEAD}" stroke-width="2.4"/>`+(closed?`<rect x="${x-6}" y="${y-10}" width="12" height="20" fill="${ON}" opacity=".35"/>`:'')+S.t(x,y-18,lab,'tn')+S.t(x,y+28,name,'tm');
+  const coil=(x,y,on,lab,name)=>`<path d="M${x-8} ${y-12} A14 14 0 0 0 ${x-8} ${y+12}M${x+8} ${y-12} A14 14 0 0 1 ${x+8} ${y+12}" fill="none" stroke="${on?ON:DEAD}" stroke-width="2.4"/>`+S.t(x,y-18,lab,'tn')+S.t(x,y+28,name,'tm');
+  const lamp=(x,y,on)=>`<circle cx="${x}" cy="${y}" r="13" fill="${on?'#f2c200':'var(--surface)'}" stroke="${DEAD}" stroke-width="2"/><path d="M${x-9.2} ${y-9.2}L${x+9.2} ${y+9.2}M${x+9.2} ${y-9.2}L${x-9.2} ${y+9.2}" stroke="${on?'#8a6d00':DEAD}" stroke-width="1.6"/>`;
+  function drawPrg(){
+    const T=st.type, o=st.o, B=BOOL[T], y0=104, dy=68, bx=300, bw=140, yPV=y0+(B.length-1)*dy+44, top=y0-52, bot=yPV+18;
+    let g=`<line x1="30" y1="${y0-26}" x2="30" y2="${y0+(B.length-1)*dy+26}" stroke="${ON}" stroke-width="3"/>`;
+    g+=S.t(bx+bw/2,top-12,'« IEC_Counter_0_DB »','tm')+`<rect x="${bx}" y="${top}" width="${bw}" height="${bot-top}" rx="5" fill="var(--surface)" stroke="${o.ev&&o.ev!=='hold'?ACC:'var(--ink)'}" stroke-width="${o.ev&&o.ev!=='hold'?2.6:1.6}"/>`+S.t(bx+bw/2,top+20,T,'tn')+S.t(bx+bw/2,top+36,'Int','tm');
+    B.forEach((k,i)=>{ const y=y0+i*dy, v=st.inp[k]; g+=wire(30,102,y,true)+cont(110,y,v,ADDR[k][0],ADDR[k][1])+wire(118,bx,y,v)+S.t(bx+8,y+5,PIN[k],'tm','start'); });
+    g+=S.t(bx+8,yPV+5,'PV','tm','start')+S.t(bx-8,yPV+5,String(st.PV),'tn','end');
+    const outs=OUTS[T];
+    outs.forEach((k,i)=>{ const y=y0+i*dy, v=o[k], a=i?'%Q0.1':'%Q0.0', n=i?'H2':'H1'; g+=S.t(bx+bw-8,y+5,QN(T,k),'tm','end')+wire(bx+bw,592,y,v)+coil(600,y,v,a,n)+wire(608,648,y,v)+lamp(668,y,v); });
+    const yCV=y0+outs.length*dy;
+    g+=S.t(bx+bw-8,yCV+5,'CV','tm','end')+S.t(bx+bw+10,yCV+5,`%MW20 = ${o.cv}`,'tn','start').replace('class="tn"','class="tn" style="fill:var(--accent)"');
+    return S.wrap(780,bot+14,g,`Programme : compteur ${T}`);
+  }
+  function drawChr(){
+    const T=st.type, W=780, x0=128, x1=W-12, cw=(x1-x0)/NC, H=st.hist, off=NC-H.length;
+    const rows=BOOL[T].map(k=>[`${PIN[k]} · ${ADDR[k][0]}`,k,ON]).concat(OUTS[T].map(k=>[QN(T,k),k,ACC])), rh=36, y0=10;
+    let s='';
+    const yEnd=y0+rows.length*rh+34;
+    for(let k=0;k<=NC;k++){ const x=(x0+k*cw).toFixed(1); s+=`<line x1="${x}" y1="${y0}" x2="${x}" y2="${yEnd}" stroke="var(--line)" stroke-dasharray="2 4"/>`; }
+    s+=`<rect x="${(x0+(NC-1)*cw).toFixed(1)}" y="${y0}" width="${cw.toFixed(1)}" height="${yEnd-y0}" fill="color-mix(in srgb,var(--accent) 14%,transparent)"/>`;
+    rows.forEach(([lab,k,col],i)=>{
+      const yb=y0+(i+1)*rh-8, yt=yb-20;
+      s+=S.t(10,yb-4,lab,'tm','start')+`<line x1="${x0}" y1="${yb}" x2="${x1}" y2="${yb}" stroke="var(--line)"/>`;
+      let d=''; H.forEach((h,j)=>{ const x=(x0+(off+j)*cw).toFixed(1), xe=(x0+(off+j+1)*cw).toFixed(1), Y=h[k]?yt:yb; d+=(j?`L${x} ${Y}`:`M${x} ${Y}`)+`L${xe} ${Y}`; });
+      if(d) s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    });
+    const yc=y0+rows.length*rh+22;
+    s+=S.t(10,yc,'CV','tm','start');
+    H.forEach((h,j)=>{ s+=S.t((x0+(off+j)*cw+cw/2).toFixed(1),yc,String(h.cv),'tn').replace('class="tn"',h.ch?'class="tn" style="fill:var(--accent)"':'class="tn"'); });
+    s+=S.t(10,yEnd+14,'étape','tm','start');
+    return S.wrap(W,yEnd+20,s,'Chronogramme des dernières étapes');
+  }
+  const stat=(k,v,acc)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:16px;white-space:normal${acc?';color:var(--accent)':''}">${v}</div></div>`;
+  function render(){
+    const T=st.type, o=st.o;
+    $('#ct-prg').innerHTML=drawPrg(); $('#ct-chr').innerHTML=drawChr();
+    $$('#ct-in [data-k]').forEach(b=>{ const k=b.dataset.k; b.hidden=!BOOL[T].includes(k); b.setAttribute('aria-pressed',String(!!st.inp[k])); b.querySelector('.bitv').textContent=String(st.inp[k]); });
+    $$('#ct-pulse [data-p]').forEach(b=>{ const p=b.dataset.p; b.hidden=p==='both'?T!=='CTUD':!BOOL[T].includes(p); });
+    $('#ct-state').innerHTML=stat('Compteur',T)+stat('CV · %MW20',String(o.cv),true)+stat('PV',String(st.PV))+(T==='CTUD'?stat('QU · CV ≥ PV',String(o.q))+stat('QD · CV ≤ 0',String(o.qd)):stat(T==='CTU'?'Q · CV ≥ PV':'Q · CV ≤ 0',String(o.q)));
+    const E={up:`Front montant sur CU : CV passe de ${o.prev} à ${o.cv}.`,dn:`Front montant sur CD : CV passe de ${o.prev} à ${o.cv}.`,
+      r:'R = 1 : CV est remis à 0. Tant que R vaut 1, le comptage est bloqué.',ld:`LD = 1 : PV est chargé dans CV (CV = ${st.PV}). Tant que LD vaut 1, le comptage est bloqué.`,
+      both:'Fronts sur CU et sur CD dans le même cycle : CV ne change pas.',hold:'L’entrée de comptage reste à 1 : pas de nouveau front, CV ne change pas. Un appui long compte pour 1.',
+      '':'Pas de front : CV garde sa valeur.'};
+    const qTxt=T==='CTU'?`Q = ${o.q}, car CV ${o.q?'≥':'<'} PV.`:T==='CTD'?`Q = ${o.q}, car CV ${o.q?'≤':'>'} 0.`:`QU = ${o.q} (CV ${o.q?'≥':'<'} PV) et QD = ${o.qd} (CV ${o.qd?'≤':'>'} 0).`;
+    $('#ct-why').textContent=E[o.ev||'']+' '+qTxt;
+    $('#ct-pvv').textContent=String(st.PV);
+  }
+  $('#ct-in').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(!b) return; st.inp[b.dataset.k]^=1; apply(); render(); });
+  $('#ct-pulse').addEventListener('click',e=>{ const b=e.target.closest('[data-p]'); if(!b) return; const ks=b.dataset.p==='both'?['cu','cd']:[b.dataset.p];
+    ks.forEach(k=>st.inp[k]=1); apply(); render(); setTimeout(()=>{ ks.forEach(k=>st.inp[k]=0); apply(); render(); },350); });
+  $('#ct-type').addEventListener('change',e=>{ st.type=e.target.value; reset(); render(); });
+  $('#ct-pv').addEventListener('input',e=>{ st.PV=+e.target.value; const o=st.o; o.q=st.type==='CTD'?(o.cv<=0?1:0):(o.cv>=st.PV?1:0); if(st.hist.length) st.hist[st.hist.length-1].q=o.q; render(); });
+  $('#ct-reset').addEventListener('click',()=>{ reset(); render(); });
+  reset(); render();
+
+  /* ---------- tableau à compléter ---------- */
+  const X={n:12,mode:'CTU',type:'CTU',PV:3,inp:null,sol:null,ansCV:[],ansQ:[],checked:false,counted:false,ok:0,tot:0,msg:''};
+  const runs=(n,on,off,start)=>{ const a=[]; let v=start; while(a.length<n){ const len=v?ri(...on):ri(...off); for(let i=0;i<len;i++) a.push(v); v^=1; } return a.slice(0,n); };
+  function solveX(type,inp,PV){ const o=fresh(), cv=[], q=[]; for(let k=0;k<inp.cu.length;k++){ cstep(o,{cu:inp.cu[k],cd:inp.cd[k],r:inp.r[k],ld:inp.ld[k]},type,PV); cv.push(o.cv); q.push(o.q); } return {cv,q}; }
+  function genX(){
+    const n=X.n; X.type=X.mode==='H'?pick(['CTU','CTD','CTUD']):X.mode;
+    let inp, sol;
+    for(let g=0;g<400;g++){
+      const z=()=>Array(n).fill(0);
+      inp={cu:z(),cd:z(),r:z(),ld:z()};
+      if(X.type==='CTU'){ X.PV=ri(3,4); inp.cu=runs(n,[1,3],[1,2],0); const s0=solveX('CTU',inp,X.PV); const k=s0.q.indexOf(1); if(k<0||k>n-3) continue; inp.r[ri(k+1,n-2)]=1; }
+      else if(X.type==='CTD'){ X.PV=ri(3,4); inp.ld[0]=1; inp.cd=runs(n,[1,2],[1,2],0); inp.cd[0]=0; }
+      else { X.PV=ri(2,3); inp.cu=runs(n,[1,2],[1,2],0); inp.cd=runs(n,[1,2],[2,4],0); const ex=pick(['r','ld','ld']); if(ex==='r') inp.r[ri(7,n-2)]=1; else inp.ld[ri(3,7)]=1; }
+      sol=solveX(X.type,inp,X.PV);
+      const held=['cu','cd'].some(k=>inp[k].some((v,i)=>v&&i&&inp[k][i-1]));
+      const qChange=sol.q.some(v=>v)&&sol.q.some(v=>!v);
+      const ok=X.type==='CTU'?held&&qChange:X.type==='CTD'?held&&sol.q.slice(1).some(v=>v)&&sol.q.slice(1).some(v=>!v):sol.cv.some((v,i)=>i&&v<sol.cv[i-1]&&!inp.r[i])&&sol.q.some(v=>v)&&sol.q.some((v,i)=>i&&!v&&sol.q[i-1]);
+      if(ok) break;
+    }
+    X.inp=inp; X.sol=sol; X.ansCV=Array(n).fill(''); X.ansQ=Array(n).fill(0); X.checked=false; X.counted=false; X.msg='';
+    buildX();
+  }
+  function buildX(){
+    const T=X.type, n=X.n, rows=BOOL[T];
+    let h='<table class="ct-tab"><thead><tr><th>étape</th>'+Array.from({length:n},(_,i)=>`<th>${i+1}</th>`).join('')+'</tr></thead><tbody>';
+    rows.forEach(k=>{ h+=`<tr><th>${PIN[k]}</th>`+X.inp[k].map(v=>`<td class="ct-b${v?' on':''}">${v}</td>`).join('')+'</tr>'; });
+    h+='<tr><th>CV</th>'+X.ansCV.map((v,i)=>`<td><input class="ct-cv" data-i="${i}" inputmode="numeric" autocomplete="off" aria-label="CV à l’étape ${i+1}" value="${v}"></td>`).join('')+'</tr>';
+    h+=`<tr><th>${T==='CTUD'?'QU':'Q'}</th>`+X.ansQ.map((v,i)=>`<td><button class="ct-q" type="button" data-i="${i}" aria-pressed="${!!v}" aria-label="Q à l’étape ${i+1}">${v}</button></td>`).join('')+'</tr></tbody></table>';
+    $('#ct-xtab').innerHTML=h;
+    $('#ct-xinfo').textContent=`${T} · PV = ${X.PV} · au départ, CV = 0. ${T==='CTU'?'Q = 1 quand CV ≥ PV.':T==='CTD'?'Q = 1 quand CV ≤ 0.':'QU = 1 quand CV ≥ PV.'}`;
+    marksX();
+  }
+  function marksX(){
+    $$('#ct-xtab .ct-cv').forEach(inp=>{ const i=+inp.dataset.i; inp.classList.toggle('bad',X.checked&&String(X.ansCV[i]).trim()!==String(X.sol.cv[i])); inp.classList.toggle('ok',X.checked&&String(X.ansCV[i]).trim()===String(X.sol.cv[i])); });
+    $$('#ct-xtab .ct-q').forEach(b=>{ const i=+b.dataset.i; b.textContent=String(X.ansQ[i]); b.setAttribute('aria-pressed',String(!!X.ansQ[i])); b.classList.toggle('bad',X.checked&&X.ansQ[i]!==X.sol.q[i]); b.classList.toggle('ok',X.checked&&X.ansQ[i]===X.sol.q[i]); });
+    $('#ct-xmsg').textContent=X.msg;
+    $('#ct-xscore').textContent=X.tot?`Justes du premier coup : ${X.ok} sur ${X.tot}`:'';
+  }
+  function check(){
+    const T=X.type, S0=X.sol, I=X.inp; let errs=0, hold=false, rst=false, ld=false, qe=false, both=false, empty=false;
+    for(let i=0;i<X.n;i++){
+      const a=String(X.ansCV[i]).trim();
+      if(a===''){ errs++; empty=true; }
+      else if(a!==String(S0.cv[i])){ errs++;
+        if(I.r[i]&&T!=='CTD') rst=true; else if(I.ld[i]&&T!=='CTU') ld=true;
+        else if(I.cu[i]&&I.cd[i]&&!(i&&(I.cu[i-1]||I.cd[i-1]))) both=true;
+        else if(i&&((I.cu[i]&&I.cu[i-1])||(I.cd[i]&&I.cd[i-1]))&&S0.cv[i]===S0.cv[i-1]) hold=true; }
+      if(X.ansQ[i]!==S0.q[i]){ errs++; qe=true; }
+    }
+    X.checked=true;
+    if(!X.counted){ X.counted=true; X.tot++; if(!errs) X.ok++; }
+    const hints=[];
+    if(empty) hints.push('Remplis toutes les cases de CV.');
+    if(hold) hints.push('Une entrée de comptage qui reste à 1 ne compte qu’une fois : seul le front montant compte.');
+    if(rst) hints.push('R = 1 remet CV à 0, quoi que fassent les autres entrées.');
+    if(ld) hints.push(`LD = 1 charge PV dans CV : CV = ${X.PV}.`);
+    if(both) hints.push('Fronts sur CU et CD dans la même étape : CV ne change pas.');
+    if(qe) hints.push(T==='CTD'?'Q = 1 quand CV ≤ 0.':`${T==='CTUD'?'QU':'Q'} = 1 quand CV ≥ PV (égalité comprise).`);
+    if(errs&&!hints.length) hints.push(T==='CTD'?'CD : −1 à chaque front montant.':T==='CTU'?'CU : +1 à chaque front montant.':'CU : +1 et CD : −1, à chaque front montant.');
+    X.msg=errs?`${errs} case${errs>1?'s':''} fausse${errs>1?'s':''}, en rouge. ${hints.join(' ')}`:'Juste ! Le compteur change d’une unité à chaque front montant, et Q compare CV à sa limite.';
+    marksX();
+  }
+  $('#ct-xtab').addEventListener('input',e=>{ const t=e.target.closest('.ct-cv'); if(!t) return; X.ansCV[+t.dataset.i]=t.value; if(X.checked){ X.checked=false; X.msg=''; marksX(); } });
+  $('#ct-xtab').addEventListener('click',e=>{ const b=e.target.closest('.ct-q'); if(!b) return; X.ansQ[+b.dataset.i]^=1; X.checked=false; X.msg=''; marksX(); });
+  $('#ct-xm').addEventListener('change',e=>{ X.mode=e.target.value; genX(); });
+  $('#ct-xnew').addEventListener('click',genX);
+  $('#ct-xchk').addEventListener('click',check);
+  $('#ct-xsol').addEventListener('click',()=>{ if(!X.counted){ X.counted=true; X.tot++; } X.ansCV=X.sol.cv.map(String); X.ansQ=X.sol.q.slice(); X.checked=true; X.msg='Voici la solution.'; $$('#ct-xtab .ct-cv').forEach(i=>{ i.value=X.ansCV[+i.dataset.i]; }); marksX(); });
+  genX();
+
+  /* ---------- quiz ---------- */
+  const Q2=(q,sel,why)=>({q,sel,why:why||{}});
+  const QS=[
+    Q2('Sur quoi un compteur CTU compte-t-il ?',['Sur chaque front montant de CU','À chaque cycle où CU vaut 1','Sur chaque front descendant de CU'],{'À chaque cycle où CU vaut 1':'le compteur détecte lui-même le front montant : un appui compte pour 1.','Sur chaque front descendant de CU':'CTU compte au passage de 0 à 1.'}),
+    Q2('CU reste à 1 pendant 3 s. De combien CV augmente-t-il ?',['De 1','D’une unité à chaque cycle','De 3'],{'D’une unité à chaque cycle':'seul le front montant compte : un appui long compte pour 1.','De 3':'la durée ne compte pas : un appui, un front, +1.'}),
+    Q2('Faut-il placer un R_TRIG devant l’entrée CU d’un CTU ?',['Non, le compteur détecte lui-même le front montant','Oui, sinon il compte à chaque cycle'],{'Oui, sinon il compte à chaque cycle':'CTU garde l’état précédent de CU dans son DB d’instance et ne compte que les fronts.'}),
+    Q2('Quand la sortie Q d’un CTU vaut-elle 1 ?',['Quand CV ≥ PV','Quand CV = 0','À chaque impulsion'],{'Quand CV = 0':'c’est la condition de CTD (CV ≤ 0).','À chaque impulsion':'Q compare CV à PV ; il ne donne pas d’impulsion.'}),
+    Q2('Quand la sortie Q d’un CTD vaut-elle 1 ?',['Quand CV ≤ 0','Quand CV ≥ PV','Quand LD = 1'],{'Quand CV ≥ PV':'c’est la condition de CTU.','Quand LD = 1':'LD charge PV dans CV ; Q vaut 1 quand CV ≤ 0.'}),
+    Q2('Que fait l’entrée R d’un CTU ?',['Elle remet CV à 0','Elle charge PV dans CV','Elle décompte'],{'Elle charge PV dans CV':'c’est le rôle de LD (CTD, CTUD).','Elle décompte':'on décompte avec CD.'}),
+    Q2('Que fait l’entrée LD d’un CTD ?',['Elle charge PV dans CV','Elle remet CV à 0','Elle compte'],{'Elle remet CV à 0':'c’est le rôle de R.','Elle compte':'on décompte avec CD.'}),
+    Q2('CTUD : R et LD valent 1 en même temps. Que vaut CV ?',['0, car R est prioritaire','PV, car LD est prioritaire'],{'PV, car LD est prioritaire':'R est prioritaire sur LD : CV = 0.'}),
+    Q2('CTUD : un front sur CU et un front sur CD arrivent dans le même cycle. Que fait CV ?',['Il ne change pas','Il augmente de 1','Il diminue de 1'],{'Il augmente de 1':'+1 et −1 dans le même cycle : CV ne change pas.','Il diminue de 1':'+1 et −1 dans le même cycle : CV ne change pas.'}),
+    Q2('Quel est le type de CV et de PV par défaut ?',['Int','Bool','Real'],{'Bool':'CV est un nombre entier, pas un bit.','Real':'un compteur compte des unités : un entier suffit.'}),
+    Q2('Un CTU de type Int arrive à CV = 32 767. Que se passe-t-il au front suivant ?',['CV reste à 32 767','CV repasse à 0','CV devient négatif'],{'CV repasse à 0':'le compteur s’arrête à la limite haute du type.','CV devient négatif':'le compteur s’arrête à la limite haute du type, sans déborder.'}),
+    Q2('On doit compter jusqu’à 100 000 pièces. Quel type choisis-tu pour le compteur ?',['DInt','Int','SInt'],{'Int':'un Int s’arrête à 32 767.','SInt':'un SInt s’arrête à 127.'}),
+    Q2('Parking de 20 places : entrée +1, sortie −1, voyant « complet ». Quel compteur choisis-tu ?',['CTUD avec PV = 20, QU pour « complet »','CTU avec PV = 20','CTD avec PV = 20'],{'CTU avec PV = 20':'CTU ne sait pas décompter les sorties.','CTD avec PV = 20':'il faut compter les entrées et décompter les sorties : CTUD.'}),
+    Q2('Un distributeur est rempli de 50 gobelets. On veut lire dans CV le nombre de gobelets restants. Quel compteur choisis-tu ?',['CTD, chargé à 50 par LD','CTU avec PV = 50'],{'CTU avec PV = 50':'CTU donnerait le nombre de gobelets servis ; CTD, chargé à 50, donne directement le nombre restant.'}),
+    Q2('Les impulsions d’un capteur durent moins qu’un cycle. Que risque-t-on ?',['De rater des impulsions','Rien, le compteur les voit toutes'],{'Rien, le compteur les voit toutes':'le compteur ne voit que l’image des entrées lue à chaque cycle. Pour des signaux rapides, on utilise un compteur rapide (HSC).'}),
+    Q2('Pourquoi chaque compteur a-t-il son propre bloc de données d’instance ?',['Il garde CV et l’état précédent des entrées','Il règle PV','Il ralentit le comptage'],{'Il règle PV':'PV se règle à l’entrée du bloc ; le DB garde CV et l’état des entrées.','Il ralentit le comptage':'le DB sert de mémoire, il ne change pas le comptage.'}),
+    Q2('Dans quel dossier des instructions de base de TIA Portal trouve-t-on CTU, CTD et CTUD ?',['Compteurs','Temporisations','Opérations logiques sur bits'],{'Temporisations':'ce dossier contient TON, TOF, TP.','Opérations logiques sur bits':'ce dossier contient les contacts, les bobines, SR, RS, R_TRIG, F_TRIG.'}),
+    Q2('Que représente PV ?',['La valeur de présélection, comparée à CV','La valeur courante du compteur','Le nombre de cycles'],{'La valeur courante du compteur':'la valeur courante, c’est CV.','Le nombre de cycles':'PV est la valeur à atteindre, réglée par le programme.'})
+  ];
+  const seqTxt=a=>a.join(' ');
+  const genSeq={gen:()=>{ let a; do{ a=runs(ri(10,12),[1,3],[1,2],0); }while(!a.some((v,i)=>v&&i&&a[i-1]));
+    const R=a.filter((v,i)=>v&&!(i?a[i-1]:0)).length, O=a.reduce((s,v)=>s+v,0);
+    return {q:`CTU, CV = 0 au départ. CU lu à chaque cycle : ${seqTxt(a)}. Que vaut CV à la fin ?`,num:{v:R,unit:'',errs:[[O,'tu as compté les cycles où CU vaut 1 ; le compteur ne compte que les fronts montants.']]}}; }};
+  const genReset={gen:()=>{ const a=ri(3,8), b=ri(1,5);
+    return {q:`CTU : CU reçoit ${a} impulsions, puis R passe à 1 et retombe, puis CU reçoit encore ${b} impulsions. Que vaut CV ?`,num:{v:b,unit:'',errs:[[a+b,'R remet CV à 0 : seules les impulsions après R comptent.']]}}; }};
+  const genCTD={gen:()=>{ const p=ri(3,10), k=ri(1,p+3);
+    return {q:`CTD, PV = ${p}. LD charge PV, puis retombe. Ensuite, CD reçoit ${k} impulsions. Que vaut CV ?`,num:{v:p-k,unit:'',errs:[[0,'CV continue de décompter sous 0, jusqu’à la limite du type ; Q vaut 1 dès que CV ≤ 0.'],[k-p,'CTD part de PV et décompte : CV = PV − impulsions.'],[k,'CTD décompte à partir de PV.']]}}; }};
+  const genUD={gen:()=>{ const a=ri(3,9), b=ri(1,6);
+    return {q:`CTUD, CV = 0 au départ. CU reçoit ${a} impulsions et CD en reçoit ${b}, jamais dans le même cycle. Que vaut CV ?`,num:{v:a-b,unit:'',errs:[[a+b,'CD décompte : CV = impulsions sur CU − impulsions sur CD.']]}}; }};
+  const genQ={gen:()=>{ const p=ri(3,10), c=pick([p,p,p-1,p+1,ri(0,p+4)]), q=c>=p?'1':'0', w=q==='1'?'0':'1';
+    return Q2(`CTU, PV = ${p}, CV = ${c}. Que vaut Q ?`,[q,w],{[w]:`Q = 1 dès que CV ≥ PV, égalité comprise : ${c} ${c>=p?'≥':'<'} ${p}.`}); }};
+  QS.push(genSeq,genSeq,genReset,genCTD,genCTD,genUD,genQ,genQ);
+  let bag=[], task0=null;
+  function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; if(task0.gen) task0=task0.gen(); }
+  function task(){ const Q=task0, hint='CTU : +1 à chaque front montant de CU, Q = 1 quand CV ≥ PV, R remet à 0. CTD : −1 à chaque front de CD, Q = 1 quand CV ≤ 0, LD charge PV. Tu peux vérifier avec le simulateur de la partie 4.';
+    if(Q.num) return {enonce:Q.q,hint,asks:[{short:'Réponse',label:'ta réponse',unit:Q.num.unit,v:Q.num.v,tol:0.001,errs:Q.num.errs.filter(([x])=>Math.abs(x-Q.num.v)>1e-9)}]};
+    return {enonce:Q.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
+  const exo=makeExo({key:'ct',host:$('#ct-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
+  $('#ct-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('ct-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
 })();
 
 route();
