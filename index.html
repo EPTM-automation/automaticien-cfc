@@ -309,6 +309,7 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .cp-tbl td,.cp-tbl th{min-width:6em}
 .cp-tbl .cp-ok{color:var(--ok);font-weight:700}
 .cp-tbl .cp-ko{color:var(--bad);font-weight:700}
+#tr-fields .field[hidden]{display:none}
 #dd-tri svg,#dt-tri svg{max-width:480px;margin:0 auto;display:block}
 .cm-act,.lg-act,.tp-act,.pp-act,.pn-act,.rp-act,.api-ct,.pb-slot{cursor:pointer}
 .cm-act:hover>rect:first-child,.lg-act:hover>rect:first-child,.tp-act:hover>rect:first-child,.pp-act:hover>rect:first-child,.pn-act:hover>rect:first-child,.rp-act:hover>rect:first-child,.api-ct:hover>rect:first-child{fill:var(--accent-soft);fill-opacity:.35}
@@ -1002,11 +1003,17 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <!-- ============ TRANSISTOR ============ -->
 <section class="tool" data-tool="transistor" hidden>
   <div class="tool-head">
-    <h2>Transistor NPN en commutation</h2>
-    <p class="lead">Le transistor sert d’interrupteur commandé : une petite tension de commande U<sub>e</sub> enclenche une charge plus gourmande (lampe, relais). On dimensionne R<sub>B</sub> pour que le transistor soit bien saturé.</p>
+    <h2>Transistor en commutation</h2>
+    <p class="lead">Le transistor sert d’interrupteur commandé : une petite tension de commande U<sub>e</sub> enclenche une charge plus gourmande (lampe, relais). Un NPN commute la charge côté 0 V, un PNP côté +. On dimensionne R<sub>B</sub> pour que le transistor soit bien saturé.</p>
   </div>
   <div class="tool-grid">
     <div class="panel">
+      <h3 class="ph">Type de transistor</h3>
+      <div class="seg" id="tr-type" role="group" aria-label="Type de transistor">
+        <button class="btn" type="button" data-v="NPN" aria-pressed="true">NPN · charge côté 0 V</button>
+        <button class="btn" type="button" data-v="PNP" aria-pressed="false">PNP · charge côté +</button>
+      </div>
+      <p class="hint" id="tr-type-hint">NPN : l’émetteur est au 0 V et la charge entre le collecteur et +U<sub>CC</sub>. Le transistor conduit quand la commande U<sub>e</sub> est au + : il commute la charge côté 0 V.</p>
       <h3 class="ph">Données</h3>
       <div class="fields" id="tr-fields"></div>
       <div id="tr-rb-wrap" class="fields">
@@ -5183,17 +5190,25 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     ['tr-k','ü · facteur de sursaturation','','3']];
   $('#tr-fields').innerHTML=F.map(f=>fieldHTML(f[0],f[1],f[2],f[3])).join('');
   $('#tr-rb-field').innerHTML=fieldHTML('tr-rb',sub('R','B')+' · montée sur la carte','Ω','');
-  let rbTouched=false, lastUe=null, masked=false, exo=null, last=null, lastB=null;
+  let rbTouched=false, lastUe=null, masked=false, exo=null, last=null, lastB=null, typ='NPN', lastTyp=null;
+  // NPN : émetteur au 0 V, charge côté +U_CC, conduit quand la commande U_e est au +.
+  // PNP : émetteur au +U_CC, charge côté 0 V, conduit quand la commande tire la base vers le 0 V (U_EB, U_ECsat).
+  const isP=()=>typ==='PNP';
+  const NM=()=>isP()?{be:'EB',ce:'EC'}:{be:'BE',ce:'CE'};
+  // tension appliquée à R_B et à la jonction de commande : U_e (NPN) ou U_CC − U_e (PNP)
+  const drive=ue=>isP()?p.ucc-ue:ue;
+  const TYPE_HINT={NPN:'NPN : l’émetteur est au 0 V et la charge entre le collecteur et +U<sub>CC</sub>. Le transistor conduit quand la commande U<sub>e</sub> est au + : il commute la charge côté 0 V.',
+    PNP:'PNP : l’émetteur est au +U<sub>CC</sub> et la charge entre le collecteur et le 0 V. Le transistor conduit quand la commande tire la base vers le 0 V : la logique est inversée. C’est le montage de la sortie d’un <a href="#capteurs">capteur PNP</a>.'};
   // démonstration : même montage, gain réel plus faible que prévu
   function whyUpdate(){
     if(!(p.ibmin>0)) return;
     const Br=+$('#tr-breal').value; $('#tr-brealv').textContent=String(Br)+(Br===p.B?' (valeur prévue)':Br<p.B?' (plus faible que prévu)':' (plus grand que prévu)');
-    const rb1=eSerie((p.ue-p.ube)/p.ibmin,'down');
+    const rb1=eSerie((p.ud-p.ube)/p.ibmin,'down');
     const card=(title,R)=>{
-      const ib=(p.ue-p.ube)/R, icMax=Br*ib, sat=icMax>=p.icSat-1e-12, ic=sat?p.icSat:icMax, uce=sat?p.ucesat:p.ucc-p.rc*ic, pt=uce*ic, bNeed=p.icSat/ib;
+      const ib=(p.ud-p.ube)/R, icMax=Br*ib, sat=icMax>=p.icSat-1e-12, ic=sat?p.icSat:icMax, uce=sat?p.ucesat:p.ucc-p.rc*ic, pt=uce*ic, bNeed=p.icSat/ib;
       return `<div class="card"><div class="k">${title}</div><div class="l">R<sub>B</sub> = <b>${fmt(R,'Ω')}</b> · I<sub>B</sub> = <b>${fmt(ib,'A')}</b></div>`+
         `<div><span class="pill ${sat?'sat':'lin'}">${sat?'Saturé':'Zone active : il chauffe'}</span></div>`+
-        `<div class="l">I<sub>C</sub> = <b>${fmt(ic,'A')}</b>${sat?'':` au lieu de ${fmt(p.icSat,'A')}`} · U<sub>CE</sub> = <b>${fmt(uce,'V')}</b></div>`+
+        `<div class="l">I<sub>C</sub> = <b>${fmt(ic,'A')}</b>${sat?'':` au lieu de ${fmt(p.icSat,'A')}`} · U<sub>${NM().ce}</sub> = <b>${fmt(uce,'V')}</b></div>`+
         `<div class="l">Le transistor dissipe <b>${fmt(pt,'W')}</b></div>`+
         `<div class="l" style="color:var(--muted)">Reste saturé tant que B ≥ ${Math.ceil(bNeed-1e-9)}</div></div>`;
     };
@@ -5201,19 +5216,21 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   }
   const p={};
   function sim(ue){
-    if(ue<=p.ube) return {ib:0,ic:0,uce:p.ucc,state:'off'};
-    const ib=(ue-p.ube)/p.rb; const icl=p.B*ib;
+    const ud=drive(ue);
+    if(ud<=p.ube) return {ib:0,ic:0,uce:p.ucc,state:'off'};
+    const ib=(ud-p.ube)/p.rb; const icl=p.B*ib;
     if(icl>=p.icSat) return {ib,ic:p.icSat,uce:p.ucesat,state:'sat'};
     return {ib,ic:icl,uce:p.ucc-p.rc*icl,state:'lin'};
   }
   function nice(x){const e=Math.pow(10,Math.floor(Math.log10(x)));const m=x/e;return (m<=1?1:m<=2?2:m<=5?5:10)*e;}
   function chart(ue){
-    const W=620,H=230,ml=64,mr=20,mt=24,mb=42; const xMax=p.ue, yMax=p.icSat*1.18;
+    const W=620,H=230,ml=64,mr=20,mt=24,mb=42; const xMax=isP()?p.ucc:p.ue, yMax=p.icSat*1.18;
     const X=x=>ml+x/xMax*(W-ml-mr), Y=y=>H-mb-y/yMax*(H-mt-mb);
-    const ueSat=p.ube+p.icSat/p.B*p.rb;
+    const udSat=p.ube+p.icSat/p.B*p.rb;   // tension de commande juste suffisante pour saturer
     let s='';
     const z=(a,b,cls,label)=>{a=Math.max(0,Math.min(a,xMax));b=Math.max(0,Math.min(b,xMax)); if(b-a<=0) return ''; let o=`<rect class="${cls}" x="${X(a)}" y="${mt}" width="${X(b)-X(a)}" height="${H-mt-mb}"/>`; if(X(b)-X(a)>54) o+=S.t((X(a)+X(b))/2,mt+14,label,'tm'); return o;};
-    s+=z(0,p.ube,'z-off','bloqué')+z(p.ube,ueSat,'z-lin','actif')+z(ueSat,xMax,'z-sat','saturé');
+    s+=isP()?z(0,p.ucc-udSat,'z-sat','saturé')+z(p.ucc-udSat,p.ucc-p.ube,'z-lin','actif')+z(p.ucc-p.ube,xMax,'z-off','bloqué')
+            :z(0,p.ube,'z-off','bloqué')+z(p.ube,udSat,'z-lin','actif')+z(udSat,xMax,'z-sat','saturé');
     const step=nice(xMax/6); for(let x=0;x<=xMax+1e-9;x+=step){s+=`<line class="grid" x1="${X(x)}" y1="${mt}" x2="${X(x)}" y2="${H-mb}"/>`+S.t(X(x),H-mb+16,fmt(x,'V'),'tm');}
     [0,p.icSat/2,p.icSat].forEach(y=>{s+=`<line class="grid" x1="${ml}" y1="${Y(y)}" x2="${W-mr}" y2="${Y(y)}"/>`+S.t(ml-6,Y(y)+4,fmt(y,'A'),'tm','end');});
     s+=`<line class="axis" x1="${ml}" y1="${H-mb}" x2="${W-mr}" y2="${H-mb}"/><line class="axis" x1="${ml}" y1="${mt}" x2="${ml}" y2="${H-mb}"/>`;
@@ -5224,52 +5241,79 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     s+=S.t(W-mr,H-6,S.lab('U','e',' (commande)'),'tm','end')+S.t(ml-6,mt-10,S.lab('I','C'),'tm','end');
     $('#tr-chart').innerHTML=S.wrap(W,H,s,'Courant de collecteur en fonction de la tension de commande');
   }
+  const lamp=(cx,cy,lum)=>`<circle class="glow" cx="${cx}" cy="${cy}" r="34" fill="url(#trg)" opacity="${lum.toFixed(2)}"/>`
+    +`<circle cx="${cx}" cy="${cy}" r="16" class="res"/><line class="w" x1="${cx-11.3}" y1="${cy-11.3}" x2="${cx+11.3}" y2="${cy+11.3}"/><line class="w" x1="${cx+11.3}" y1="${cy-11.3}" x2="${cx-11.3}" y2="${cy+11.3}"/>`;
   function schema(ue,c){
     const lum=masked?0:(p.icSat>0?c.ic/p.icSat:0), H=(x,u)=>masked?'?':fmt(x,u);
     let s='';
     s+=`<defs><radialGradient id="trg"><stop offset="0" stop-color="#ffc21a" stop-opacity=".95"/><stop offset="1" stop-color="#ffc21a" stop-opacity="0"/></radialGradient></defs>`;
     s+=`<line class="w" x1="300" y1="30" x2="360" y2="30"/>`+S.t(330,20,'+'+'U<tspan class="ssub" dy="4">CC</tspan><tspan dy="-4"> = '+fmt(p.ucc,'V')+'</tspan>','tn');
-    s+=S.wire([[330,30],[330,69]])+S.wire([[330,101],[330,147]]);
-    s+=`<circle class="glow" cx="330" cy="85" r="34" fill="url(#trg)" opacity="${lum.toFixed(2)}"/>`;
-    s+=`<circle cx="330" cy="85" r="16" class="res"/><line class="w" x1="318.7" y1="73.7" x2="341.3" y2="96.3"/><line class="w" x1="341.3" y1="73.7" x2="318.7" y2="96.3"/>`;
-    s+=S.t(372,82,'Charge '+S.lab('R','C'),'tn','start')+S.t(372,97,fmt(p.rc,'Ω'),'','start');
-    s+=S.arrow(330,124,'d')+S.t(342,128,S.lab('I','C',' = '+H(c.ic,'A')),'ti','start');
-    s+=`<circle cx="318" cy="175" r="30" fill="none" stroke="var(--wire)" stroke-width="1.5"/>`;
-    s+=`<line x1="304" y1="155" x2="304" y2="195" stroke="var(--wire)" stroke-width="4"/>`;
-    s+=S.wire([[304,165],[330,147]])+S.wire([[304,185],[330,203],[330,250]]);
-    s+=`<polygon points="330,203 319.1,200.4 325.5,192.8" fill="var(--wire)"/>`;
-    s+=`<line class="w" x1="312" y1="250" x2="348" y2="250"/><line class="w" x1="318" y1="257" x2="342" y2="257"/><line class="w" x1="324" y1="264" x2="336" y2="264"/>`;
-    s+=S.t(372,180,S.lab('U','CE',' = '+H(c.uce,'V')),'tv','start');
-    s+=S.wire([[94,175],[304,175]])+`<circle cx="90" cy="175" r="4" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/>`;
-    s+=S.resH(190,175)+S.t(190,155,S.lab('R','B',' = '+H(p.rb,'Ω')),'tn');
-    s+=S.arrow(250,175,'r')+S.t(250,198,S.lab('I','B',' = '+H(c.ib,'A')),'ti');
-    s+=S.t(80,179,S.lab('U','e',' = '+fmt(ue,'V')),'tv','end');
-    s+=S.t(372,212,'T1 · NPN','tm','start');
-    $('#tr-svg').innerHTML=S.wrap(560,280,s,'Schéma du transistor NPN en commutation');
+    if(isP()){
+      // PNP (CEI 60617 S00663) : émetteur en haut relié au +U_CC, flèche de l’émetteur vers la base ; charge entre collecteur et 0 V
+      const yT=105;
+      s+=S.wire([[330,30],[330,yT-28]]);
+      s+=`<circle cx="318" cy="${yT}" r="30" fill="none" stroke="var(--wire)" stroke-width="1.5"/>`;
+      s+=`<line x1="304" y1="${yT-20}" x2="304" y2="${yT+20}" stroke="var(--wire)" stroke-width="4"/>`;
+      s+=S.wire([[304,yT-10],[330,yT-28]])+S.wire([[304,yT+10],[330,yT+28],[330,169]]);
+      const L=Math.hypot(26,18), ux=-26/L, uy=18/L, ax=304+0.45*26, ay=yT-10-0.45*18, bx=ax-10*ux, by=ay-10*uy;
+      s+=`<polygon points="${ax.toFixed(1)},${ay.toFixed(1)} ${(bx-4.5*uy).toFixed(1)},${(by+4.5*ux).toFixed(1)} ${(bx+4.5*uy).toFixed(1)},${(by-4.5*ux).toFixed(1)}" fill="var(--wire)"/>`;
+      s+=S.t(372,yT-5,S.lab('U','EC',' = '+H(c.uce,'V')),'tv','start')+S.t(372,yT+19,'T1 · PNP','tm','start');
+      s+=S.arrow(330,151,'d')+S.t(342,155,S.lab('I','C',' = '+H(c.ic,'A')),'ti','start');
+      s+=lamp(330,185,lum)+S.wire([[330,201],[330,250]]);
+      s+=S.t(372,182,'Charge '+S.lab('R','C'),'tn','start')+S.t(372,197,fmt(p.rc,'Ω'),'','start');
+      s+=`<line class="w" x1="312" y1="250" x2="348" y2="250"/><line class="w" x1="318" y1="257" x2="342" y2="257"/><line class="w" x1="324" y1="264" x2="336" y2="264"/>`;
+      s+=S.wire([[94,yT],[304,yT]])+`<circle cx="90" cy="${yT}" r="4" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/>`;
+      s+=S.resH(190,yT)+S.t(190,yT-20,S.lab('R','B',' = '+H(p.rb,'Ω')),'tn');
+      s+=S.arrow(250,yT,'l')+S.t(250,yT+23,S.lab('I','B',' = '+H(c.ib,'A')),'ti');
+      s+=S.t(80,yT+4,S.lab('U','e',' = '+fmt(ue,'V')),'tv','end')+S.t(90,yT+24,'par rapport au 0 V','tm');
+    } else {
+      s+=S.wire([[330,30],[330,69]])+S.wire([[330,101],[330,147]]);
+      s+=lamp(330,85,lum);
+      s+=S.t(372,82,'Charge '+S.lab('R','C'),'tn','start')+S.t(372,97,fmt(p.rc,'Ω'),'','start');
+      s+=S.arrow(330,124,'d')+S.t(342,128,S.lab('I','C',' = '+H(c.ic,'A')),'ti','start');
+      s+=`<circle cx="318" cy="175" r="30" fill="none" stroke="var(--wire)" stroke-width="1.5"/>`;
+      s+=`<line x1="304" y1="155" x2="304" y2="195" stroke="var(--wire)" stroke-width="4"/>`;
+      s+=S.wire([[304,165],[330,147]])+S.wire([[304,185],[330,203],[330,250]]);
+      s+=`<polygon points="330,203 319.1,200.4 325.5,192.8" fill="var(--wire)"/>`;
+      s+=`<line class="w" x1="312" y1="250" x2="348" y2="250"/><line class="w" x1="318" y1="257" x2="342" y2="257"/><line class="w" x1="324" y1="264" x2="336" y2="264"/>`;
+      s+=S.t(372,180,S.lab('U','CE',' = '+H(c.uce,'V')),'tv','start');
+      s+=S.wire([[94,175],[304,175]])+`<circle cx="90" cy="175" r="4" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/>`;
+      s+=S.resH(190,175)+S.t(190,155,S.lab('R','B',' = '+H(p.rb,'Ω')),'tn');
+      s+=S.arrow(250,175,'r')+S.t(250,198,S.lab('I','B',' = '+H(c.ib,'A')),'ti');
+      s+=S.t(80,179,S.lab('U','e',' = '+fmt(ue,'V')),'tv','end');
+      s+=S.t(372,212,'T1 · NPN','tm','start');
+    }
+    $('#tr-svg').innerHTML=S.wrap(560,280,s,`Schéma du transistor ${typ} en commutation`);
   }
   function simUpdate(){
     const ue=parseFloat($('#tr-sim').value); lastUe=ue; const c=sim(ue);
     schema(ue,c); if(masked) return; chart(ue);
-    const pill=$('#tr-state'); const pt=c.uce*c.ic;
+    const pill=$('#tr-state'); const pt=c.uce*c.ic, ce=NM().ce;
     const T={off:['off','Bloqué'],lin:['lin','Zone active'],sat:['sat','Saturé']}[c.state];
     pill.className='pill '+T[0]; pill.textContent=T[1];
-    const txt={off:`U<sub>e</sub> = ${fmt(ue,'V')} est sous U<sub>BE</sub> : aucun courant de base, le transistor est un interrupteur ouvert. La charge est éteinte.`,
-      lin:`U<sub>e</sub> = ${fmt(ue,'V')} : le transistor conduit à moitié. Il dissipe ${fmt(pt,'W')} et chauffe : en commutation, on évite cette zone.`,
-      sat:`U<sub>e</sub> = ${fmt(ue,'V')} : le transistor est un interrupteur fermé. U<sub>CE</sub> ≈ ${fmt(p.ucesat,'V')}, il ne dissipe que ${fmt(pt,'W')}.`}[c.state];
+    const U=`U<sub>e</sub> = ${fmt(ue,'V')}`;
+    const blk=isP()&&p.ucc-p.ube>5?` Pour le bloquer, U<sub>e</sub> doit monter au-dessus de ${fmt(p.ucc-p.ube,'V')} : une sortie de commande 5 V ne suffit pas.`:'';
+    const txt=isP()?{off:`${U} : il reste moins de U<sub>EB</sub> entre l’émetteur (+U<sub>CC</sub>) et la commande. Aucun courant de base : le transistor est un interrupteur ouvert, la charge est éteinte.`,
+        lin:`${U} : le transistor conduit à moitié. Il dissipe ${fmt(pt,'W')} et chauffe : en commutation, on évite cette zone.`+blk,
+        sat:`${U} : la commande tire la base vers le 0 V, le transistor est un interrupteur fermé. U<sub>EC</sub> ≈ ${fmt(p.ucesat,'V')}, il ne dissipe que ${fmt(pt,'W')}.`+blk}[c.state]
+      :{off:`${U} est sous U<sub>BE</sub> : aucun courant de base, le transistor est un interrupteur ouvert. La charge est éteinte.`,
+        lin:`${U} : le transistor conduit à moitié. Il dissipe ${fmt(pt,'W')} et chauffe : en commutation, on évite cette zone.`,
+        sat:`${U} : le transistor est un interrupteur fermé. U<sub>${ce}</sub> ≈ ${fmt(p.ucesat,'V')}, il ne dissipe que ${fmt(pt,'W')}.`}[c.state];
     $('#tr-simtxt').innerHTML=txt;
   }
   function render(){
-    const v={}; let bad=false;
-    [['ucc','tr-ucc'],['rc','tr-rc'],['ue','tr-ue'],['B','tr-b'],['ube','tr-ube'],['ucesat','tr-ucesat'],['k','tr-k']].forEach(([k,id])=>{v[k]=readField(id); if(!(v[k]>0)) bad=true;});
-    if(bad||v.ue<=v.ube||v.ucc<=v.ucesat){ $('#tr-steps').innerHTML='<li><span class="note">Vérifie les données : toutes positives, U<sub>e</sub> plus grande que U<sub>BE</sub> et U<sub>CC</sub> plus grande que U<sub>CEsat</sub>.</span></li>'; return; }
+    const v={}; let bad=false, P=isP(), {be,ce}=NM();
+    [['ucc','tr-ucc'],['rc','tr-rc'],['ue','tr-ue'],['B','tr-b'],['ube','tr-ube'],['ucesat','tr-ucesat'],['k','tr-k']].forEach(([k,id])=>{ if(k==='ue'&&P) return; v[k]=readField(id); if(!(v[k]>0)) bad=true;});
+    v.ud=P?v.ucc:v.ue;
+    if(bad||v.ud<=v.ube||v.ucc<=v.ucesat){ $('#tr-steps').innerHTML=`<li><span class="note">Vérifie les données : toutes positives, ${P?'U<sub>CC</sub> plus grande que U<sub>EB</sub> et que U<sub>ECsat</sub>':'U<sub>e</sub> plus grande que U<sub>BE</sub> et U<sub>CC</sub> plus grande que U<sub>CEsat</sub>'}.</span></li>`; return; }
     Object.assign(p,v);
     p.icSat=(p.ucc-p.ucesat)/p.rc;
-    const ibmin=p.icSat/p.B, ib=p.k*ibmin, rbCalc=(p.ue-p.ube)/ib, rbE12=eSerie(rbCalc,'down');
+    const ibmin=p.icSat/p.B, ib=p.k*ibmin, rbCalc=(p.ud-p.ube)/ib, rbE12=eSerie(rbCalc,'down');
     const rbEl=$('#tr-rb');
     if(!rbTouched) rbEl.value=rStr(rbE12);
     let rb=readField('tr-rb'); if(!(rb>0)) rb=rbE12;
     p.rb=rb;
-    const ibReal=(p.ue-p.ube)/rb, kReal=ibReal/ibmin; last={ucc:p.ucc,rc:p.rc,ue:p.ue,B:p.B,ube:p.ube,ucesat:p.ucesat,k:p.k,icSat:p.icSat,ibmin,ib,rbCalc,rbE12};
+    const ibReal=(p.ud-p.ube)/rb, kReal=ibReal/ibmin; last={typ,ucc:p.ucc,rc:p.rc,ue:p.ue,ud:p.ud,B:p.B,ube:p.ube,ucesat:p.ucesat,k:p.k,icSat:p.icSat,ibmin,ib,rbCalc,rbE12};
     const M=masked, Q=(x,u)=>M?'<span class="q">?</span>':fmt(x,u);
     $('#tr-reveal').hidden=!M||!!(exo&&exo.on); $('#tr-rb-wrap').hidden=M; $('#tr-sim').closest('.simbox').hidden=M; $('#tr-chart').hidden=M;
     $('#tr-sum').innerHTML=
@@ -5277,22 +5321,35 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       `<div class="stat i"><div class="k">I<sub>B</sub> minimal</div><div class="v">${Q(ibmin,'A')}</div></div>`+
       `<div class="stat"><div class="k">R<sub>B</sub> calculée</div><div class="v">${Q(rbCalc,'Ω')}</div></div>`+
       `<div class="stat"><div class="k">R<sub>B</sub> en E12</div><div class="v">${Q(rbE12,'Ω')}</div></div>`;
+    const uD=P?'U_{CC}':'U_e';
     $('#tr-steps').innerHTML=M?'<li><span class="note">Les étapes s’affichent avec la solution.</span></li>':[
-      step(`I_C=\\dfrac{U_{CC}-U_{CE\\,\\text{sat}}}{R_C}=\\dfrac{${tv(p.ucc,'V')}-${tv(p.ucesat,'V')}}{${tv(p.rc,'Ω')}}=${tr(p.icSat,'A')}`,'Courant dans la charge quand le transistor est saturé.'),
+      step(`I_C=\\dfrac{U_{CC}-U_{${ce}\\,\\text{sat}}}{R_C}=\\dfrac{${tv(p.ucc,'V')}-${tv(p.ucesat,'V')}}{${tv(p.rc,'Ω')}}=${tr(p.icSat,'A')}`,'Courant dans la charge quand le transistor est saturé.'),
       step(`I_{B\\,\\min}=\\dfrac{I_C}{B}=\\dfrac{${tv(p.icSat,'A')}}{${tn(p.B)}}=${tr(ibmin,'A')}`,'Le strict minimum pour atteindre la saturation.'),
       step(`I_B=\\ddot{u}\\cdot I_{B\\,\\min}=${tn(p.k)}\\cdot ${tv(ibmin,'A')}=${tr(ib,'A')}`,'On prend une marge (ü = 2 à 5) car B varie d’un transistor à l’autre et avec la température.'),
-      step([`R_B=\\dfrac{U_e-U_{BE}}{I_B}=\\dfrac{${tv(p.ue,'V')}-${tv(p.ube,'V')}}{${tv(ib,'A')}}=${tr(rbCalc,'Ω')}`,`\\text{Valeur E12 inférieure : }${tr(rbE12,'Ω')}`]),
-      step([`I_B=\\dfrac{U_e-U_{BE}}{R_B}=\\dfrac{${tv(p.ue,'V')}-${tv(p.ube,'V')}}{${tv(rb,'Ω')}}=${tv(ibReal,'A')}`,`\\ddot{u}_{\\text{réel}}=\\dfrac{I_B}{I_{B\\,\\min}}=\\dfrac{${tv(ibReal,'A')}}{${tv(ibmin,'A')}}=${rq(String(Number(kReal.toFixed(1))).replace('.',','))}`],kReal>=1?OK+' Saturé avec R<sub>B</sub> = '+fmt(rb,'Ω')+'.':'<span style="color:var(--bad);font-weight:600">✗ Pas saturé : diminue R<sub>B</sub>.</span>'),
-      step(`P_T=U_{CE\\,\\text{sat}}\\cdot I_C=${tv(p.ucesat,'V')}\\cdot ${tv(p.icSat,'A')}=${tr(p.ucesat*p.icSat,'W')}`,'Puissance dissipée par le transistor saturé.')
+      step([`R_B=\\dfrac{${uD}-U_{${be}}}{I_B}=\\dfrac{${tv(p.ud,'V')}-${tv(p.ube,'V')}}{${tv(ib,'A')}}=${tr(rbCalc,'Ω')}`,`\\text{Valeur E12 inférieure : }${tr(rbE12,'Ω')}`],P?'Pour enclencher, la commande tire R<sub>B</sub> au 0 V : R<sub>B</sub> et la jonction émetteur-base sont sous U<sub>CC</sub>.':''),
+      step([`I_B=\\dfrac{${uD}-U_{${be}}}{R_B}=\\dfrac{${tv(p.ud,'V')}-${tv(p.ube,'V')}}{${tv(rb,'Ω')}}=${tv(ibReal,'A')}`,`\\ddot{u}_{\\text{réel}}=\\dfrac{I_B}{I_{B\\,\\min}}=\\dfrac{${tv(ibReal,'A')}}{${tv(ibmin,'A')}}=${rq(String(Number(kReal.toFixed(1))).replace('.',','))}`],kReal>=1?OK+' Saturé avec R<sub>B</sub> = '+fmt(rb,'Ω')+'.':'<span style="color:var(--bad);font-weight:600">✗ Pas saturé : diminue R<sub>B</sub>.</span>'),
+      step(`P_T=U_{${ce}\\,\\text{sat}}\\cdot I_C=${tv(p.ucesat,'V')}\\cdot ${tv(p.icSat,'A')}=${tr(p.ucesat*p.icSat,'W')}`,'Puissance dissipée par le transistor saturé.')
     ].join('');
     $('#tr-why').hidden=M;
     const bs=$('#tr-breal'); if(lastB!==p.B){ lastB=p.B; bs.min=String(Math.max(5,Math.round(p.B/5))); bs.max=String(Math.round(p.B*1.5)); bs.value=String(p.B); }
     p.ibmin=ibmin; whyUpdate();
-    const sl=$('#tr-sim'); const oldMax=parseFloat(sl.max);
-    sl.max=String(p.ue); sl.step=String(p.ue/400);
-    if(M||lastUe===null||Math.abs(oldMax-p.ue)>1e-9) sl.value=String(p.ue);
+    // curseur : NPN de 0 à U_e (saturé en haut) ; PNP de 0 à U_CC (saturé à 0 V)
+    const sl=$('#tr-sim'), oldMax=parseFloat(sl.max), sMax=P?p.ucc:p.ue;
+    sl.max=String(sMax); sl.step=String(sMax/400);
+    if(M||lastUe===null||lastTyp!==typ||Math.abs(oldMax-sMax)>1e-9) sl.value=String(P?0:sMax);
+    lastTyp=typ;
     simUpdate();
   }
+  function setType(t){
+    typ=t; const P=isP();
+    $$('#tr-type [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===t)));
+    $('#tr-ue').closest('.field').hidden=P;
+    $('#tr-ube').closest('.field').querySelector('.flabel').innerHTML=P?sub('U','EB')+' · tension émetteur-base':sub('U','BE')+' · tension base-émetteur';
+    $('#tr-ucesat').closest('.field').querySelector('.flabel').innerHTML=sub('U',P?'ECsat':'CEsat')+' · tension de saturation';
+    $('#tr-type-hint').innerHTML=TYPE_HINT[t];
+    rbTouched=false; render();
+  }
+  $('#tr-type').addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(!b||b.disabled||b.dataset.v===typ) return; setType(b.dataset.v); });
   $('#tr-fields').addEventListener('input',render);
   $('#tr-show').addEventListener('click',()=>{masked=false;render();});
   function randomize(){
@@ -5304,16 +5361,18 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   }
   $('#tr-rand').addEventListener('click',randomize);
   function task(){
-    const L=last;
-    return {enonce:`Un transistor NPN (gain B = ${L.B}) commande une charge R<sub>C</sub> = ${fmt(L.rc,'Ω')} alimentée sous U<sub>CC</sub> = ${fmt(L.ucc,'V')}. La tension de commande vaut U<sub>e</sub> = ${fmt(L.ue,'V')}. On prend U<sub>BE</sub> = ${fmt(L.ube,'V')}, U<sub>CEsat</sub> = ${fmt(L.ucesat,'V')} et un facteur de sursaturation ü = ${L.k}. Calcule I<sub>C</sub>, le courant de base I<sub>B</sub>, la résistance R<sub>B</sub> et sa valeur E12.`,
-      hint:'I<sub>C</sub> = (U<sub>CC</sub> − U<sub>CEsat</sub>) / R<sub>C</sub>, puis I<sub>Bmin</sub> = I<sub>C</sub> / B et I<sub>B</sub> = ü · I<sub>Bmin</sub>. Enfin R<sub>B</sub> = (U<sub>e</sub> − U<sub>BE</sub>) / I<sub>B</sub>, arrondie à la valeur E12 inférieure.',
-      asks:[{short:'I<sub>C</sub>',label:'le courant de collecteur I<sub>C</sub>',unit:'A',v:L.icSat,errs:[[L.ucc/L.rc,'n’oublie pas U<sub>CEsat</sub> : I<sub>C</sub> = (U<sub>CC</sub> − U<sub>CEsat</sub>) / R<sub>C</sub>.']]},
+    const L=last, P=L.typ==='PNP', be=P?'EB':'BE', ce=P?'EC':'CE', uD=P?'U<sub>CC</sub>':'U<sub>e</sub>';
+    const enonce=P?`Un transistor PNP (gain B = ${L.B}) a son émetteur au +U<sub>CC</sub> = ${fmt(L.ucc,'V')}. Il commande une charge R<sub>C</sub> = ${fmt(L.rc,'Ω')} reliée entre son collecteur et le 0 V. Pour enclencher la charge, la commande tire R<sub>B</sub> au 0 V. On prend U<sub>EB</sub> = ${fmt(L.ube,'V')}, U<sub>ECsat</sub> = ${fmt(L.ucesat,'V')} et un facteur de sursaturation ü = ${L.k}. Calcule I<sub>C</sub>, le courant de base I<sub>B</sub>, la résistance R<sub>B</sub> et sa valeur E12.`
+      :`Un transistor NPN (gain B = ${L.B}) commande une charge R<sub>C</sub> = ${fmt(L.rc,'Ω')} alimentée sous U<sub>CC</sub> = ${fmt(L.ucc,'V')}. La tension de commande vaut U<sub>e</sub> = ${fmt(L.ue,'V')}. On prend U<sub>BE</sub> = ${fmt(L.ube,'V')}, U<sub>CEsat</sub> = ${fmt(L.ucesat,'V')} et un facteur de sursaturation ü = ${L.k}. Calcule I<sub>C</sub>, le courant de base I<sub>B</sub>, la résistance R<sub>B</sub> et sa valeur E12.`;
+    return {enonce,
+      hint:`I<sub>C</sub> = (U<sub>CC</sub> − U<sub>${ce}sat</sub>) / R<sub>C</sub>, puis I<sub>Bmin</sub> = I<sub>C</sub> / B et I<sub>B</sub> = ü · I<sub>Bmin</sub>. ${P?'Commande à 0 V : ':'Enfin '}R<sub>B</sub> = (${uD} − U<sub>${be}</sub>) / I<sub>B</sub>, arrondie à la valeur E12 inférieure.`,
+      asks:[{short:'I<sub>C</sub>',label:'le courant de collecteur I<sub>C</sub>',unit:'A',v:L.icSat,errs:[[L.ucc/L.rc,`n’oublie pas U<sub>${ce}sat</sub> : I<sub>C</sub> = (U<sub>CC</sub> − U<sub>${ce}sat</sub>) / R<sub>C</sub>.`]]},
         {short:'I<sub>B</sub>',label:'le courant de base I<sub>B</sub> (avec la sursaturation)',unit:'A',v:L.ib,errs:[[L.ibmin,'c’est I<sub>Bmin</sub>. Multiplie par le facteur de sursaturation ü.'],[L.icSat*L.B,'divise par B : I<sub>Bmin</sub> = I<sub>C</sub> / B.'],[L.icSat/L.B/L.k,'multiplie par ü (ne divise pas) : I<sub>B</sub> = ü · I<sub>Bmin</sub>.']]},
-        {short:'R<sub>B</sub>',label:'la résistance de base R<sub>B</sub> calculée',unit:'Ω',v:L.rbCalc,errs:[[L.ue/L.ib,'n’oublie pas U<sub>BE</sub> : R<sub>B</sub> = (U<sub>e</sub> − U<sub>BE</sub>) / I<sub>B</sub>.'],[(L.ue-L.ube)/L.ibmin,'utilise I<sub>B</sub> (avec la sursaturation), pas I<sub>Bmin</sub>.']]},
+        {short:'R<sub>B</sub>',label:'la résistance de base R<sub>B</sub> calculée',unit:'Ω',v:L.rbCalc,errs:[[L.ud/L.ib,`n’oublie pas U<sub>${be}</sub> : R<sub>B</sub> = (${uD} − U<sub>${be}</sub>) / I<sub>B</sub>.`],[(L.ud-L.ube)/L.ibmin,'utilise I<sub>B</sub> (avec la sursaturation), pas I<sub>Bmin</sub>.']]},
         {short:'R<sub>B</sub> E12',label:'la valeur E12 de R<sub>B</sub>',unit:'Ω',v:L.rbE12,tol:0.005,errs:[[eSerie(L.rbCalc,'up'),'prends la valeur E12 inférieure : I<sub>B</sub> augmente un peu et la saturation reste garantie.'],[eSerie(L.rbCalc,'near'),'prends la valeur E12 inférieure, pas la plus proche.']]}]};
   }
   exo=makeExo({key:'tr',host:$('#tr-svg'),randomize,mask:m=>{masked=m; render();},task,
-    onToggle:on=>{$('#tr-rand').closest('.row').hidden=on; $$('#tr-fields input').forEach(i=>{i.disabled=on;});}});
+    onToggle:on=>{$('#tr-rand').closest('.row').hidden=on; $$('#tr-fields input').forEach(i=>{i.disabled=on;}); $$('#tr-type [data-v]').forEach(b=>{b.disabled=on;});}});
   $('#tr-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
   $('#tr-rb').addEventListener('input',()=>{rbTouched=true;render();});
   $('#tr-rb-reset').addEventListener('click',()=>{rbTouched=false;render();});
