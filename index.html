@@ -2122,7 +2122,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </dl>
   <p class="hint">Dépannage : la LED du capteur s’allume mais le voyant de l’entrée reste éteint ? Le problème est entre le capteur et l’entrée : fil noir coupé, ou capteur qui ne va pas avec le câblage de 1M.</p>
 
-  <h3 class="ls-h"><span>6</span>Le capteur en action</h3>
+  <h3 class="ls-h"><span>6</span>Le symbole normalisé</h3>
+  <p class="hint">Dans un schéma, -B1 est dessiné avec les symboles CEI 60617 : un rectangle (détecteur de proximité) et un losange à deux traits (commande par effet de proximité), qui actionne un contact. Ce contact représente le transistor de sortie : il relie le fil noir au + pour un capteur PNP, au − pour un capteur NPN. Comme tout contact, il est dessiné au repos, sans objet : NO ouvert, NC fermé.</p>
+  <figure class="schema" id="cp-sym"></figure>
+
+  <h3 class="ls-h"><span>7</span>Le capteur en action</h3>
   <div class="tool-grid pp-grid">
     <div class="panel pp-panel">
       <div class="pp-col">
@@ -2163,7 +2167,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     </div>
   </div>
 
-  <h3 class="ls-h"><span>7</span>Câblage à compléter</h3>
+  <h3 class="ls-h"><span>8</span>Câblage à compléter</h3>
   <div class="tool-grid">
     <div class="panel">
       <p class="enonce" id="cp-xinfo"></p>
@@ -2190,6 +2194,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <li>PNP : actionné, le fil noir passe au +24 V et le courant sort du capteur. NPN : le fil noir passe au 0 V et le courant entre dans le capteur.</li>
       <li>S7-1200 : 1M au 0 V pour des capteurs PNP (le plus courant en Europe), 1M au +24 V pour des capteurs NPN. Une entrée vaut 1 quand un courant la traverse.</li>
       <li>NO : sortie active quand l’objet est présent ; NC : quand il est absent. La LED du capteur montre l’état de sa sortie.</li>
+      <li>Symbole CEI 60617 : losange à deux traits qui actionne un contact, relié au + (PNP) ou au − (NPN), dessiné au repos.</li>
     </ul>
   </div>
   <div class="ls-box ls-quiz">
@@ -9953,7 +9958,22 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
   const BKW=pts=>PL(pts,'var(--muted)',5.4)+PL(pts,CBK,3);
   const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${DEAD}"/>`;
   const term=(x,y)=>`<circle cx="${x}" cy="${y}" r="4.6" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.6"/>`;
-  const head=(x,y,ux,uy)=>{ const L=Math.hypot(ux,uy); ux/=L; uy/=L; const bx=x-8*ux, by=y-8*uy; return `<polygon points="${f1(x)},${f1(y)} ${f1(bx-4.2*uy)},${f1(by+4.2*ux)} ${f1(bx+4.2*uy)},${f1(by-4.2*ux)}" fill="var(--ink)"/>`; };
+  // symbole CEI 60617 : losange à deux traits = commande par effet de proximité (S00172), qui actionne un contact NO ou NC (S00359),
+  // dans le rectangle du détecteur (S00355). Le contact relie le signal au + (PNP) ou au − (NPN).
+  // x : axe du contact ; yP, yS, yN : lignes +, signal, − ; xL…xR : lignes internes + et − ; xd : centre du losange
+  function proxSym(x,yP,yS,yN,xL,xR,xd,pnp,nc,closed){
+    const ya=pnp?yP:yS, yb=pnp?yS:yN, y1=ya+4, y2=yb-4, INK='var(--ink)', h=11;
+    let s=PL([[xL,yP],[xR,yP]],DEAD,1.8)+PL([[xL,yN],[xR,yN]],DEAD,1.8)+PL([[x,yS],[xR,yS]],DEAD,1.8)
+      +S.t(xL-5,yP+5,'+','tn','end')+S.t(xL-5,yN+5,'−','tn','end');
+    s+=PL([[x,ya],[x,y1]],DEAD,1.8)+PL([[x,y2],[x,yb]],DEAD,1.8)+`<circle cx="${x}" cy="${y1}" r="2.2" fill="${DEAD}"/><circle cx="${x}" cy="${y2}" r="2.2" fill="${DEAD}"/>`;
+    if(nc) s+=PL([[x,y1],[x+9,y1]],DEAD,1.8);
+    const bx=closed?(nc?x+9:x):(nc?x-9:x-11), by=closed?y1:y1+4, mx=(x+bx)/2, my=(y2+by)/2;
+    s+=PL([[x,y2],[bx,by]],INK,2.4);
+    s+=`<path d="M${f1(xd-h)} ${f1(my)}L${f1(xd)} ${f1(my-h)}L${f1(xd+h)} ${f1(my)}L${f1(xd)} ${f1(my+h)}Z" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`
+      +`<path d="M${f1(xd-3)} ${f1(my-8)}V${f1(my+8)}M${f1(xd+3)} ${f1(my-8)}V${f1(my+8)}" stroke="${INK}" stroke-width="1.4"/>`
+      +PL([[xd+h,my],[mx,my]],INK,1.4);
+    return s;
+  }
   const COMTXT={m:'au 0 V (M)',lp:'au +24 V (L+)'};
 
   /* ---------- logique commune : simulateur, câblage et quiz ---------- */
@@ -9995,15 +10015,9 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
       +`<path d="M${ox+6} 168L${ox+20} 158M${ox+6} 186L${ox+34} 162M${ox+6} 204L${ox+34} 180M${ox+20} 210L${ox+34} 198" stroke="var(--muted)" stroke-width="1"/>`
       +S.t(ox+20,146,'objet','tm')+'</g>';
     // capteur -B1 (cliquable : approche ou éloigne l’objet)
-    const tr=pnp?{yb:166,yt:yBN,ybo:yBK}:{yb:202,yt:yBK,ybo:yBU};
     let b=`<g class="pp-act" data-a="obj"><rect x="${xF-6}" y="122" width="${xS2-xF+12}" height="124" rx="6" fill="transparent"/><title>Approcher ou éloigner l’objet</title>`;
-    b+=`<rect x="${xF}" y="128" width="${xS2-xF}" height="112" rx="8" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="${xF}" y1="140" x2="${xF}" y2="228" stroke="var(--ink)" stroke-width="5"/>`;
-    b+=`<path d="M276 ${yBK}L290 ${yBK-14}L304 ${yBK}L290 ${yBK+14}Z" fill="none" stroke="var(--ink)" stroke-width="1.8"/>`;
-    b+=PL([[290,yBK-14],[290,yBN],[xS2,yBN]],DEAD,1.8)+PL([[290,yBK+14],[290,yBU],[xS2,yBU]],DEAD,1.8)+PL([[xT,yBK],[xS2,yBK]],DEAD,1.8);
-    b+=PL([[304,yBK],[324,yBK],[324,tr.yb],[344,tr.yb]],DEAD,1.4);
-    b+=`<line x1="346" y1="${tr.yb-11}" x2="346" y2="${tr.yb+11}" stroke="var(--ink)" stroke-width="3.2"/>`+PL([[346,tr.yb-5],[xT,tr.yb-14],[xT,tr.yt]],DEAD,1.8)+PL([[346,tr.yb+5],[xT,tr.yb+14],[xT,tr.ybo]],DEAD,1.8);
-    b+=pnp?head(350,158.8,-16,9):head(358.8,214.2,16,9);
-    b+=S.t(378,tr.yb+5,st.type,'tm','start');
+    b+=`<rect x="${xF}" y="128" width="${xS2-xF}" height="112" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+    b+=proxSym(xT,yBN,yBK,yBU,330,xS2,292,pnp,st.fn==='NC',r.out);
     if(r.out) b+=`<circle cx="404" cy="138" r="11" fill="#f2c200" opacity=".35"/>`;
     b+=`<circle cx="404" cy="138" r="6" fill="${r.out?'#f2c200':'var(--surface)'}" stroke="var(--ink)" stroke-width="1.4"/>`+S.t(404,118,'LED','tm');
     b+=S.t(xF,102,'-B1','tn','start')+S.t(xF,119,`${st.type} · ${st.fn}`,'tm','start')+'</g>';
@@ -10073,9 +10087,14 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
   ['#cp-objb','#cp-cutb'].forEach(id=>$(id).addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(b) act(b.dataset.a); }));
   $('#cp-svg').addEventListener('click',e=>{ const g=e.target.closest('.pp-act'); if(g) act(g.dataset.a); });
   render();
+  $('#cp-sym').innerHTML=S.wrap(640,168,[['PNP','NO'],['PNP','NC'],['NPN','NO'],['NPN','NC']].map(([t,f],i)=>{ const x0=i*160;
+    return `<rect x="${x0+16}" y="22" width="104" height="108" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/>`
+      +proxSym(x0+96,44,76,108,x0+68,x0+136,x0+40,t==='PNP',f==='NC',f==='NC')
+      +S.t(x0+141,48,'BN','tm','start')+S.t(x0+141,80,'BK','tm','start')+S.t(x0+141,112,'BU','tm','start')+S.t(x0+68,156,`${t} · ${f}`,'tn'); }).join(''),
+    'Symboles CEI 60617 des capteurs PNP et NPN, NO et NC, dessinés au repos');
 
   /* ---------- câblage à compléter ---------- */
-  const WI=[['bn','BN',CBN,125],['bk','BK',CBK,155],['bu','BU',CBU,185]];
+  const WI=[['bn','BN',CBN,115],['bk','BK',CBK,155],['bu','BU',CBU,195]];
   const TY={'L+':70,'M':130,'1M':190,'%I0.0':250}, TSUB={'L+':'+24 V','M':'0 V','1M':'commun','%I0.0':'entrée'};
   const X={type:'PNP',fn:'NO',a:{bn:'',bu:'',bk:'',m1:''},sel:null,checked:false,counted:false,ok:0,tot:0,msg:''};
   const SOL=()=>({bn:'L+',bu:'M',bk:'%I0.0',m1:X.type==='PNP'?'M':'L+'});
@@ -10084,8 +10103,8 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
     const g=good(), xT0=330, xT1=392;
     let s=`<rect x="312" y="34" width="228" height="262" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`+S.t(426,284,'CPU S7-1200 · bornier','tm');
     // capteur
-    s+=`<rect x="24" y="100" width="140" height="110" rx="8" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="24" y1="112" x2="24" y2="198" stroke="var(--ink)" stroke-width="5"/>`;
-    s+=`<path d="M42 155L56 141L70 155L56 169Z" fill="none" stroke="var(--ink)" stroke-width="1.8"/>`+S.t(116,150,X.type,'tn')+S.t(116,170,'fonction '+X.fn,'tm')+S.t(24,88,'-B1','tn','start');
+    s+=`<rect x="24" y="92" width="140" height="126" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+    s+=proxSym(118,115,155,195,92,164,58,X.type==='PNP',X.fn==='NC',X.fn==='NC')+S.t(24,62,'-B1','tn','start')+S.t(24,80,`${X.type} · ${X.fn}`,'tm','start');
     // liaisons tracées (fils du capteur vers les bornes)
     WI.forEach(([k,lab,col,y])=>{ const t=X.a[k]; if(!t) return; const yt=TY[t], d=`M220 ${y}C285 ${y} 290 ${yt} ${xT0} ${yt}`;
       if(k==='bk') s+=`<path d="${d}" fill="none" stroke="var(--muted)" stroke-width="5.4"/>`;
