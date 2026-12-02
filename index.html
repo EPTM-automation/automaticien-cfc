@@ -299,6 +299,16 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 #bs-in{display:grid;gap:8px}
 #ti-in{width:100%}
 #ct-in{display:grid;gap:8px}
+#cp-objb,#cp-cutb,#cp-xsel{display:grid;gap:8px}
+#cp-type .btn,#cp-fn .btn,#cp-com .btn{text-align:left}
+#cp-verdict .pill{font-size:15px;white-space:normal}
+#cp-verdict:empty,#cp-xmsg:empty,#cp-xscore:empty{display:none}
+#cp-xsel select{width:100%;min-width:0;text-overflow:ellipsis}
+.cp-tbl td{vertical-align:top}
+.ad-tbl.cp-tbl td:first-child{white-space:normal}
+.cp-tbl td,.cp-tbl th{min-width:6em}
+.cp-tbl .cp-ok{color:var(--ok);font-weight:700}
+.cp-tbl .cp-ko{color:var(--bad);font-weight:700}
 #dd-tri svg,#dt-tri svg{max-width:480px;margin:0 auto;display:block}
 .cm-act,.lg-act,.tp-act,.pp-act,.pn-act,.rp-act,.api-ct,.pb-slot{cursor:pointer}
 .cm-act:hover>rect:first-child,.lg-act:hover>rect:first-child,.tp-act:hover>rect:first-child,.pp-act:hover>rect:first-child,.pn-act:hover>rect:first-child,.rp-act:hover>rect:first-child,.api-ct:hover>rect:first-child{fill:var(--accent-soft);fill-opacity:.35}
@@ -316,6 +326,14 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .ct-cv.ok,.ct-q.ok{border:2px solid var(--ok)}
 .ct-cv.bad,.ct-q.bad{border:2px solid var(--bad)}
 #ct-xmsg:empty,#ct-xinfo:empty{display:none}
+#me-cap .btn{text-align:left}
+#me-cut[aria-pressed="true"]{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.me-fx{overflow-x:auto;overflow-y:hidden;padding:2px 0 4px}
+.me-fx math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",math;font-size:1.12em}
+.me-leg{list-style:none;margin:8px 4px 2px;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.me-leg li{display:flex;align-items:center;gap:7px}
+.me-leg i{display:inline-block;width:16px;height:10px;border-radius:3px;flex:none}
+.me-leg b{font-family:var(--f-mono);font-weight:600;color:var(--ink)}
 .ti-cell{cursor:pointer}
 .ti-cell:hover rect{stroke:var(--accent)}
 #ti-xmsg:empty,#ti-xinfo:empty{display:none}
@@ -525,16 +543,21 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <div class="wrap themes" data-sec-tools="api">
   <a class="theme" href="#cycle" data-theme="abase">Bases</a>
   <a class="theme" href="#fronts" data-theme="afonc">Fonctions</a>
+  <a class="theme" href="#mise-echelle" data-theme="aana">Analogique</a>
 </div>
 <div class="wrap toolrow" data-theme-tools="abase">
   <a class="tab" href="#cycle"><svg viewBox="0 0 26 14"><path d="M19 3.5A6 6 0 1 0 19.5 9"/><path d="M19 1V4H16"/></svg>Cycle</a>
   <a class="tab" href="#adressage"><svg viewBox="0 0 26 14"><rect x="2" y="2" width="22" height="10" rx="1.5"/><path d="M7.5 2V12M13 2V12M18.5 2V12"/></svg>Adressage</a>
+  <a class="tab" href="#capteurs"><svg viewBox="0 0 26 14"><path d="M2 2.5V11.5"/><rect x="6" y="3" width="13" height="8" rx="1"/><path d="M12.5 4.5L15 7L12.5 9.5L10 7Z M19 7H25"/></svg>Capteurs PNP / NPN</a>
 </div>
 <div class="wrap toolrow" data-theme-tools="afonc">
   <a class="tab" href="#fronts"><svg viewBox="0 0 26 14"><path d="M2 11H9V3H17V11H24"/></svg>Fronts</a>
   <a class="tab" href="#bascules"><svg viewBox="0 0 26 14"><rect x="7" y="2" width="12" height="10" rx="1.5"/><path d="M2 5H7M2 9H7M19 5H24"/></svg>Bascules</a>
   <a class="tab" href="#temporisations"><svg viewBox="0 0 26 14"><circle cx="13" cy="7" r="5.5"/><path d="M13 4V7H15.5"/></svg>Temporisations</a>
   <a class="tab" href="#compteurs"><svg viewBox="0 0 26 14"><path d="M5 12V2M10 12V2M15 12V2M20 12V2M2 9L23 5"/></svg>Compteurs</a>
+</div>
+<div class="wrap toolrow" data-theme-tools="aana">
+  <a class="tab" href="#mise-echelle"><svg viewBox="0 0 26 14"><path d="M3 1V13H25"/><path d="M5 11L23 2"/></svg>Mise à l’échelle</a>
 </div></nav>
 
 <main class="wrap main">
@@ -2031,6 +2054,255 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div id="ct-quiz"></div>
 </section>
 
+<section class="tool" data-tool="capteurs" hidden>
+  <div class="tool-head">
+    <h2>Capteurs PNP et NPN</h2>
+    <p class="lead">Un détecteur de proximité à 3 fils signale un objet sans le toucher. À l’intérieur, un transistor commute son fil de signal : vers le +24 V pour un capteur PNP, vers le 0 V pour un capteur NPN. Pour que l’entrée de l’automate passe à 1, le capteur et le câblage des entrées doivent aller ensemble.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Raccorder un détecteur de proximité 3 fils : brun, bleu et noir.</li>
+      <li>Distinguer un capteur PNP d’un capteur NPN et suivre le sens du courant.</li>
+      <li>Relier le commun 1M d’un S7-1200 selon le type de capteur, et trouver pourquoi une entrée ne commute pas.</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>Le capteur 3 fils</h3>
+  <dl class="ls-voc">
+    <div><dt>BN · brun · +24 V</dt><dd>Alimentation du capteur : il va au + de l’alimentation 24 V DC (borne L+).</dd></div>
+    <div><dt>BU · bleu · 0 V</dt><dd>Retour de l’alimentation : il va au 0 V (borne M).</dd></div>
+    <div><dt>BK · noir · signal</dt><dd>La sortie du capteur : elle va sur une entrée de l’automate, par exemple %I0.0.</dd></div>
+    <div><dt>-B1 · détecteur de proximité</dt><dd>Il détecte un objet sans contact (inductif : les métaux ; capacitif : presque toutes les matières). Dans un schéma, la lettre de repère d’un capteur est B.</dd></div>
+  </dl>
+  <p class="hint">Couleurs usuelles des détecteurs de proximité à courant continu. BN, BU et BK viennent de l’anglais : brown, blue, black. Vérifie toujours la fiche technique du capteur.</p>
+
+  <h3 class="ls-h"><span>2</span>PNP ou NPN ?</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>PNP · sortie « source »</h4><ul>
+      <li>Actionné, le capteur relie le fil noir au +24 V.</li>
+      <li>Le courant sort du capteur par le fil noir, traverse l’entrée de l’automate et revient au 0 V.</li>
+      <li>Pour s’en souvenir : PNP met le Plus sur le noir.</li></ul></article>
+    <article class="ls-card"><h4>NPN · sortie « sink »</h4><ul>
+      <li>Actionné, le capteur relie le fil noir au 0 V.</li>
+      <li>Le courant vient du +24 V, traverse l’entrée de l’automate et entre dans le capteur par le fil noir.</li>
+      <li>Pour s’en souvenir : NPN met le Négatif (0 V) sur le noir.</li></ul></article>
+  </div>
+  <p class="hint">« Source » : le capteur fournit le courant. « Sink » (de l’anglais, évier) : le capteur absorbe le courant. Le nom vient du transistor de sortie, PNP ou NPN. Au repos, le transistor est bloqué : le fil noir n’est relié à rien, il est « en l’air ».</p>
+
+  <h3 class="ls-h"><span>3</span>Les entrées du S7-1200</h3>
+  <dl class="ls-voc">
+    <div><dt>Entrées 24 V DC · commun 1M</dt><dd>Les entrées de la CPU (%I0.0, %I0.1…) ont une borne commune : 1M. Chaque entrée se trouve entre sa borne et 1M.</dd></div>
+    <div><dt>1M relié au 0 V (M)</dt><dd>L’entrée vaut 1 quand sa borne reçoit le +24 V : entrées pour capteurs PNP. C’est le câblage le plus courant en Europe.</dd></div>
+    <div><dt>1M relié au +24 V (L+)</dt><dd>L’entrée vaut 1 quand sa borne est reliée au 0 V : entrées pour capteurs NPN.</dd></div>
+    <div><dt>Quand l’entrée vaut-elle 1 ?</dt><dd>Quand un courant la traverse, entre sa borne et 1M. Il faut pour cela une tension suffisante entre ces deux bornes. Le voyant de l’entrée, sur la CPU, s’allume alors.</dd></div>
+  </dl>
+
+  <h3 class="ls-h"><span>4</span>Pourquoi un NPN ne marche pas sur une carte PNP</h3>
+  <p class="hint">On dit souvent « carte PNP » pour des entrées câblées avec 1M au 0 V, et « carte NPN » pour des entrées avec 1M au +24 V.</p>
+  <div class="tbl-wrap"><table class="ad-tbl cp-tbl"><thead><tr><th>Capteur actionné</th><th>1M relié au 0&nbsp;V (M)</th><th>1M relié au +24&nbsp;V (L+)</th></tr></thead><tbody>
+    <tr><td>PNP · fil noir au +24&nbsp;V</td><td><span class="cp-ok">✓</span> 24&nbsp;V aux bornes de l’entrée : courant, %I0.0 = 1</td><td><span class="cp-ko">✗</span> fil noir et 1M au +24&nbsp;V : pas de tension, %I0.0 reste à 0</td></tr>
+    <tr><td>NPN · fil noir au 0&nbsp;V</td><td><span class="cp-ko">✗</span> fil noir et 1M au 0&nbsp;V : pas de tension, %I0.0 reste à 0</td><td><span class="cp-ok">✓</span> 24&nbsp;V aux bornes, dans l’autre sens : courant, %I0.0 = 1</td></tr>
+  </tbody></table></div>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>NPN sur une carte PNP</h4><ul class="minus">
+      <li>Actionné, le capteur NPN relie le fil noir au 0 V. Mais 1M est aussi au 0 V : les deux bornes de l’entrée sont au même potentiel.</li>
+      <li>Pas de tension aux bornes de l’entrée, donc pas de courant : %I0.0 reste à 0.</li>
+      <li>Au repos, le fil noir est en l’air : pas de courant non plus. L’entrée ne commute jamais.</li></ul></article>
+    <article class="ls-card"><h4>PNP sur une carte NPN</h4><ul class="minus">
+      <li>Actionné, le capteur PNP relie le fil noir au +24 V. Mais 1M est aussi au +24 V : même potentiel.</li>
+      <li>Pas de tension, pas de courant : %I0.0 reste à 0, objet ou pas.</li></ul></article>
+  </div>
+
+  <h3 class="ls-h"><span>5</span>Fonction NO ou NC</h3>
+  <dl class="ls-voc">
+    <div><dt>NO · à fermeture</dt><dd>De l’anglais « normally open », normalement ouvert : la sortie est active quand l’objet est présent.</dd></div>
+    <div><dt>NC · à ouverture</dt><dd>De l’anglais « normally closed », normalement fermé : la sortie est active quand l’objet est absent. Elle se désactive quand l’objet arrive.</dd></div>
+    <div><dt>LED du capteur</dt><dd>Elle montre l’état de la sortie du capteur, pas la présence de l’objet : sur un capteur NC, elle est allumée quand il n’y a pas d’objet.</dd></div>
+  </dl>
+  <p class="hint">Dépannage : la LED du capteur s’allume mais le voyant de l’entrée reste éteint ? Le problème est entre le capteur et l’entrée : fil noir coupé, ou capteur qui ne va pas avec le câblage de 1M.</p>
+
+  <h3 class="ls-h"><span>6</span>Le capteur en action</h3>
+  <div class="tool-grid pp-grid">
+    <div class="panel pp-panel">
+      <div class="pp-col">
+        <h3 class="ph">Capteur -B1</h3>
+        <div class="field"><span class="flabel">Type de sortie</span>
+          <div class="seg" id="cp-type" role="group" aria-label="Type de sortie du capteur">
+            <button class="btn" type="button" data-v="PNP">PNP<span class="lg-sub"> · source</span></button>
+            <button class="btn" type="button" data-v="NPN">NPN<span class="lg-sub"> · sink</span></button>
+          </div></div>
+        <div class="field"><span class="flabel">Fonction</span>
+          <div class="seg" id="cp-fn" role="group" aria-label="Fonction du capteur">
+            <button class="btn" type="button" data-v="NO">NO<span class="lg-sub"> · à fermeture</span></button>
+            <button class="btn" type="button" data-v="NC">NC<span class="lg-sub"> · à ouverture</span></button>
+          </div></div>
+        <div class="fields" id="cp-objb"><button class="btn lg-sw" type="button" data-a="obj" aria-pressed="false"><span>Objet devant le capteur</span><span class="bitv">non</span></button></div>
+      </div>
+      <div class="pp-col">
+        <h3 class="ph">Automate S7-1200</h3>
+        <div class="field"><span class="flabel">Commun 1M</span>
+          <div class="seg" id="cp-com" role="group" aria-label="Raccordement du commun 1M">
+            <button class="btn" type="button" data-v="m">relié au 0 V<span class="lg-sub"> · M</span></button>
+            <button class="btn" type="button" data-v="lp">relié au +24 V<span class="lg-sub"> · L+</span></button>
+          </div></div>
+        <p class="hint">1M au 0&nbsp;V : entrées pour capteurs PNP. 1M au +24&nbsp;V : entrées pour capteurs NPN.</p>
+      </div>
+      <div class="pp-col">
+        <h3 class="ph">Panne</h3>
+        <div class="fields" id="cp-cutb"><button class="btn lg-sw" type="button" data-a="cut" aria-pressed="false"><span>Fil noir coupé</span><span class="bitv">non</span></button></div>
+        <p class="hint">Tu peux aussi cliquer dans le schéma : sur l’objet ou le capteur pour approcher ou éloigner l’objet, sur le fil noir pour le couper, sur le fil de 1M pour le changer de côté.</p>
+      </div>
+    </div>
+    <div class="out">
+      <figure class="schema" id="cp-svg"></figure>
+      <div class="row" id="cp-verdict" aria-live="polite"></div>
+      <div class="summary" id="cp-state"></div>
+      <p class="ls-why" id="cp-why" aria-live="polite"></p>
+      <p class="hint">Flèches : sens conventionnel du courant qui traverse l’entrée, du + vers le −. Le capteur consomme aussi un petit courant pour lui-même, du fil brun au fil bleu, qui n’est pas dessiné.</p>
+    </div>
+  </div>
+
+  <h3 class="ls-h"><span>7</span>Câblage à compléter</h3>
+  <div class="tool-grid">
+    <div class="panel">
+      <p class="enonce" id="cp-xinfo"></p>
+      <div id="cp-xsel">
+        <label class="field"><span class="flabel">Fil brun (BN)</span><span class="finput"><select data-w="bn" aria-label="Borne du fil brun"><option value="">— choisir —</option><option value="L+">L+</option><option value="M">M</option><option value="1M">1M</option><option value="%I0.0">%I0.0</option></select></span></label>
+        <label class="field"><span class="flabel">Fil bleu (BU)</span><span class="finput"><select data-w="bu" aria-label="Borne du fil bleu"><option value="">— choisir —</option><option value="L+">L+</option><option value="M">M</option><option value="1M">1M</option><option value="%I0.0">%I0.0</option></select></span></label>
+        <label class="field"><span class="flabel">Fil noir (BK)</span><span class="finput"><select data-w="bk" aria-label="Borne du fil noir"><option value="">— choisir —</option><option value="L+">L+</option><option value="M">M</option><option value="1M">1M</option><option value="%I0.0">%I0.0</option></select></span></label>
+        <label class="field"><span class="flabel">Commun 1M relié à</span><span class="finput"><select data-w="m1" aria-label="Raccordement du commun 1M"><option value="">— choisir —</option><option value="M">M · 0 V</option><option value="L+">L+ · +24 V</option></select></span></label>
+      </div>
+      <div class="row"><button class="btn primary" type="button" id="cp-xchk">Vérifier</button><button class="btn" type="button" id="cp-xnew">Nouveau</button><button class="btn" type="button" id="cp-xsol">Solution</button></div>
+      <p class="hint" id="cp-xscore"></p>
+    </div>
+    <div class="out">
+      <figure class="schema" id="cp-xsvg"></figure>
+      <p class="hint">Clique sur l’extrémité d’un fil du capteur, puis sur une borne de l’automate. Pour 1M, clique sur le pont vers M ou vers L+. Tu peux aussi utiliser les menus.</p>
+      <p class="ls-why" id="cp-xmsg" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Capteur 3 fils : brun (BN) au +24 V, bleu (BU) au 0 V, noir (BK) sur l’entrée de l’automate.</li>
+      <li>PNP : actionné, le fil noir passe au +24 V et le courant sort du capteur. NPN : le fil noir passe au 0 V et le courant entre dans le capteur.</li>
+      <li>S7-1200 : 1M au 0 V pour des capteurs PNP (le plus courant en Europe), 1M au +24 V pour des capteurs NPN. Une entrée vaut 1 quand un courant la traverse.</li>
+      <li>NO : sortie active quand l’objet est présent ; NC : quand il est absent. La LED du capteur montre l’état de sa sortie.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions, avec des cas de câblage générés au hasard.</p></div>
+    <button class="btn primary" type="button" id="cp-go">Commencer le quiz</button>
+  </div>
+  <div id="cp-quiz"></div>
+</section>
+
+<section class="tool" data-tool="mise-echelle" hidden>
+  <div class="tool-head">
+    <h2>Mise à l’échelle analogique : NORM_X et SCALE_X</h2>
+    <p class="lead">Un capteur analogique mesure une grandeur : une pression, une température, un niveau. L’automate la reçoit sous forme d’un nombre entier. NORM_X puis SCALE_X changent ce nombre en valeur utile pour le programme, par exemple 6,5 bar.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Suivre une mesure du capteur jusqu’au programme.</li>
+      <li>Utiliser NORM_X puis SCALE_X dans TIA Portal.</li>
+      <li>Calculer une valeur brute ou une grandeur, et repérer un défaut.</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>Du capteur à l’automate</h3>
+  <dl class="ls-voc">
+    <div><dt>Signal normalisé</dt><dd>Le capteur change la grandeur en un signal électrique standard : 0–10 V (tension) ou 4–20 mA (courant).</dd></div>
+    <div><dt>Entrée analogique</dt><dd>Le module d’entrées analogiques convertit ce signal en un nombre entier (Int) : la valeur brute.</dd></div>
+    <div><dt>Plage nominale · 0 à 27 648</dt><dd>Début de la plage (0 V ou 4 mA) : 0. Fin de la plage (10 V ou 20 mA) : 27 648.</dd></div>
+    <div><dt>Mot d’entrée · %IW64</dt><dd>La valeur brute se lit dans un mot d’entrée. La CPU 1214C a deux entrées analogiques 0–10 V intégrées : %IW64 et %IW66.</dd></div>
+  </dl>
+  <p class="hint">L’adresse d’un module d’entrées analogiques dépend de la configuration matérielle : on la lit dans la vue des appareils de TIA Portal.</p>
+
+  <h3 class="ls-h"><span>2</span>Pourquoi 4–20 mA ?</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Le zéro vivant</h4><ul><li>4 mA = début de la plage, par exemple 0 bar : le capteur envoie du courant même à zéro.</li><li>Un fil coupé donne 0 mA : l’automate le distingue d’une valeur nulle.</li></ul></article>
+    <article class="ls-card"><h4>En 0–10 V</h4><ul><li>0 V = début de la plage.</li><li>Un fil coupé donne aussi 0 V : la panne ne se voit pas.</li></ul></article>
+  </div>
+  <div class="tbl-wrap"><table class="ad-tbl"><thead><tr><th>Valeur brute</th><th>Zone</th><th>Signification</th></tr></thead><tbody>
+    <tr><td>32 767</td><td>Débordement</td><td>Signal beaucoup trop grand : défaut.</td></tr>
+    <tr><td>27 649 à 32 511</td><td>Dépassement haut</td><td>Au-dessus de la fin de la plage, encore mesuré.</td></tr>
+    <tr><td>0 à 27 648</td><td>Plage nominale</td><td>De 0 à 10 V, ou de 4 à 20 mA.</td></tr>
+    <tr><td>−1 à −4 864</td><td>Dépassement bas (4–20 mA)</td><td>Sous 4 mA, jusqu’à environ 1,185 mA.</td></tr>
+    <tr><td>−32 768</td><td>Défaut (4–20 mA)</td><td>Signal trop faible, par exemple un fil coupé. Selon le module et le réglage du diagnostic, la rupture de fil peut aussi être signalée autrement (par exemple 32 767) : vérifie dans le manuel du module.</td></tr>
+  </tbody></table></div>
+
+  <h3 class="ls-h"><span>3</span>NORM_X puis SCALE_X</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>NORM_X · normaliser</h4><div class="me-fx" id="me-f1"></div><ul><li>MIN = 0, MAX = 27 648, VALUE = la valeur brute (Int).</li><li>OUT : un Real entre 0,0 et 1,0, la part de la plage.</li><li>Hors plage, OUT sort de 0…1 : le bloc ne limite pas.</li></ul></article>
+    <article class="ls-card"><h4>SCALE_X · mettre à l’échelle</h4><div class="me-fx" id="me-f2"></div><ul><li>VALUE = la sortie de NORM_X (Real, 0,0 à 1,0).</li><li>MIN et MAX = la plage du capteur, par exemple 0,0 et 10,0 bar.</li><li>OUT : la grandeur réelle, en Real (ou en Int).</li></ul></article>
+    <article class="ls-card"><h4>Types de données</h4><ul><li>Valeur brute : Int. Entre les deux blocs : Real. Sortie de SCALE_X : Real, ou Int.</li><li>TIA Portal affiche les types sous le nom du bloc : « Int to Real » pour NORM_X, « Real to Real » pour SCALE_X.</li></ul></article>
+    <article class="ls-card"><h4>Paramètres des boîtes</h4><ul><li>EN : entrée d’activation. ENO : sortie de validation.</li><li>MIN, VALUE, MAX : les entrées. OUT : le résultat.</li></ul></article>
+  </div>
+  <p class="hint">Dans TIA Portal, NORM_X et SCALE_X se trouvent dans les instructions de base, avec les instructions de conversion.</p>
+
+  <h3 class="ls-h"><span>4</span>La chaîne de mesure</h3>
+  <div class="tool-grid pp-grid">
+    <div class="panel pp-panel">
+      <div class="pp-col">
+        <h3 class="ph">Capteur</h3>
+        <div class="seg" id="me-cap" role="group" aria-label="Choix du capteur">
+          <button class="btn" type="button" data-c="p" aria-pressed="true">Pression · 4–20 mA</button>
+          <button class="btn" type="button" data-c="t" aria-pressed="false">Température · 0–10 V</button>
+          <button class="btn" type="button" data-c="n" aria-pressed="false">Niveau · 4–20 mA</button>
+        </div>
+        <p class="hint" id="me-capi"></p>
+      </div>
+      <div class="pp-col">
+        <h3 class="ph">Grandeur mesurée</h3>
+        <label class="field"><span class="flabel"><span id="me-xl">Pression</span> : <b id="me-xv">6,5 bar</b></span><input type="range" id="me-x" min="-1" max="11" step="0.1" value="6.5" aria-label="Grandeur mesurée"></label>
+        <div class="row" id="me-qk">
+          <button class="btn" type="button" data-q="0">Début</button>
+          <button class="btn" type="button" data-q="0.5">Milieu</button>
+          <button class="btn" type="button" data-q="1">Fin</button>
+        </div>
+        <div class="row"><button class="btn" type="button" id="me-cut" aria-pressed="false">Rupture de fil</button></div>
+        <p class="hint" id="me-cuti"></p>
+      </div>
+    </div>
+    <div class="out">
+      <figure class="schema" id="me-sch"></figure>
+      <figure class="schema" id="me-prg"></figure>
+      <div class="summary" id="me-state"></div>
+      <p class="ls-why" id="me-why" aria-live="polite"></p>
+      <figure class="schema" id="me-chr"></figure>
+      <details class="steps" open><summary>Étapes de calcul</summary><ol id="me-steps"></ol></details>
+    </div>
+  </div>
+
+  <h3 class="ls-h"><span>5</span>Calcule</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Valeur brute → grandeur</h4><div class="me-fx" id="me-f3"></div><ul><li>Capteur 0 à 10 bar, valeur brute 13 824 : 13 824 / 27 648 = 0,5, puis 0,5 · 10 bar = 5 bar.</li></ul></article>
+    <article class="ls-card"><h4>Grandeur → valeur brute</h4><div class="me-fx" id="me-f4"></div><ul><li>6,5 bar sur 0 à 10 bar : 27 648 · 6,5 / 10 ≈ 17 971.</li></ul></article>
+    <article class="ls-card"><h4>Courant → valeur brute</h4><div class="me-fx" id="me-f5"></div><ul><li>12 mA : 27 648 · (12 − 4) / 16 = 13 824, soit 5 bar sur 0 à 10 bar.</li><li>En 0–10 V : valeur brute = 27 648 · U / 10 V.</li></ul></article>
+    <article class="ls-card"><h4>Plage décalée</h4><div class="me-fx" id="me-f6"></div><ul><li>Sonde de −50 à 150 °C : MAX − MIN = 200 °C.</li><li>13 824 donne NORM_X = 0,5, puis 50 °C.</li></ul></article>
+  </div>
+  <p class="hint">Pièges fréquents : diviser par 32 767 au lieu de 27 648, oublier le MIN, compter depuis 0 mA au lieu de 4 mA. Le quiz ci-dessous contient des calculs générés au hasard.</p>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Le capteur donne 0–10 V ou 4–20 mA ; l’automate lit une valeur brute (Int) de 0 à 27 648, par exemple dans %IW64.</li>
+      <li>NORM_X (Int to Real) ramène la valeur brute entre 0,0 et 1,0, puis SCALE_X (Real to Real) donne la grandeur entre MIN et MAX.</li>
+      <li>En 4–20 mA, 4 mA = début de la plage (zéro vivant) ; un fil coupé (0 mA) donne une valeur de défaut (par exemple −32 768, selon le module).</li>
+      <li>Hors plage, NORM_X et SCALE_X ne limitent rien : on surveille la valeur brute ou le diagnostic avant d’utiliser la mesure.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours et des calculs générés au hasard.</p></div>
+    <button class="btn primary" type="button" id="me-go">Commencer le quiz</button>
+  </div>
+  <div id="me-quiz"></div>
+</section>
+
 <!-- ============ NIBT ============ -->
 <section class="tool" data-tool="base-legale" hidden>
   <div class="tool-head">
@@ -3182,10 +3454,11 @@ const THEMES={
   nprot:['moyens-protection','coupure','materiel','liaison-terre'],
   nddr:['ddr','dimensionnement'],
   // API
-  abase:['cycle','adressage'],
-  afonc:['fronts','bascules','temporisations','compteurs']
+  abase:['cycle','adressage','capteurs'],
+  afonc:['fronts','bascules','temporisations','compteurs'],
+  aana:['mise-echelle']
 };
-const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nleg','nprot','nddr'],api:['abase','afonc']};
+const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nleg','nprot','nddr'],api:['abase','afonc','aana']};
 const themeTools=sec=>SEC_THEMES[sec].flatMap(k=>THEMES[k]);
 const MODS={
   periodique:['ac','A','Grandeurs périodiques','Période, fréquence, valeurs crête, moyenne, efficace et instantanée d’un signal périodique.'],
@@ -3197,13 +3470,13 @@ const MODS={
   'puissance-tri':['tri','T','Puissance triphasée','À partir des mesures de U (entre phases), I (courant de ligne) et P : puissances apparente, active et réactive, facteur de puissance et triangle des puissances, avec le facteur √3.'],
   transformateur:['ac','F','Transformateur','Rapport de transformation, tensions et courants, charge du transformateur et influence de la fréquence sur la taille du noyau.']
 };
-const ALIAS={ac:'periodique',ptri:'puissance-tri',rc:'condensateur',rlc:'oscillants',bobine:'rl',inductance:'rl',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts',sr:'bascules',rs:'bascules',ton:'temporisations',tof:'temporisations',tp:'temporisations',ctu:'compteurs',ctd:'compteurs',ctud:'compteurs'};
+const ALIAS={analogique:'mise-echelle',norm_x:'mise-echelle',scale_x:'mise-echelle',pnp:'capteurs',npn:'capteurs',ac:'periodique',ptri:'puissance-tri',rc:'condensateur',rlc:'oscillants',bobine:'rl',inductance:'rl',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts',sr:'bascules',rs:'bascules',ton:'temporisations',tof:'temporisations',tp:'temporisations',ctu:'compteurs',ctd:'compteurs',ctud:'compteurs'};
 const SECTIONS={
   electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:themeTools('electro')},
   commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:themeTools('commande')},
   pneu:{title:'Pneumatique',sub:'Pneumatique et électropneumatique : distributeurs, vérins et commande électrique des vérins. Actionne les composants et observe le circuit.',tools:themeTools('pneu')},
   nibt:{title:'NIBT',sub:'Norme sur les installations électriques à basse tension (NIBT 2025). Fiches de cours, schémas interactifs et quiz, à utiliser avec ton classeur NIBT.',tools:themeTools('nibt')},
-  api:{title:'API',sub:'Automate programmable (API) avec Siemens TIA Portal : cycle, adressage et fonctions de base. Manipule les entrées et observe le programme cycle par cycle.',tools:themeTools('api')}
+  api:{title:'API',sub:'Automate programmable (API) avec Siemens TIA Portal : cycle, adressage, capteurs PNP et NPN, fonctions de base et valeurs analogiques. Manipule les entrées et observe le programme cycle par cycle.',tools:themeTools('api')}
 };
 const TOOLS=Object.values(SECTIONS).flatMap(x=>x.tools);
 const lastTool={};
@@ -9666,6 +9939,526 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
+})();
+
+/* =====================================================================
+   API · BASES : CAPTEURS PNP ET NPN (Siemens S7-1200)
+   ===================================================================== */
+(function(){
+  const DEAD='var(--wire)', ACC='var(--accent)', CUR='var(--amp)';
+  const CBN='#9a5a2c', CBU='#2f6fd6', CBK='#1d2125';
+  const f1=x=>Math.round(x*10)/10, pick=a=>a[Math.floor(Math.random()*a.length)];
+  const PL=(pts,c,w,ex)=>`<polyline points="${pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="none" stroke="${c}" stroke-width="${w||2.2}" stroke-linejoin="round" stroke-linecap="round"${ex||''}/>`;
+  // fil noir : tracé noir avec un liseré, visible aussi en thème sombre
+  const BKW=pts=>PL(pts,'var(--muted)',5.4)+PL(pts,CBK,3);
+  const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${DEAD}"/>`;
+  const term=(x,y)=>`<circle cx="${x}" cy="${y}" r="4.6" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.6"/>`;
+  const head=(x,y,ux,uy)=>{ const L=Math.hypot(ux,uy); ux/=L; uy/=L; const bx=x-8*ux, by=y-8*uy; return `<polygon points="${f1(x)},${f1(y)} ${f1(bx-4.2*uy)},${f1(by+4.2*ux)} ${f1(bx+4.2*uy)},${f1(by-4.2*ux)}" fill="var(--ink)"/>`; };
+  const COMTXT={m:'au 0 V (M)',lp:'au +24 V (L+)'};
+
+  /* ---------- logique commune : simulateur, câblage et quiz ---------- */
+  // type 'PNP' | 'NPN' ; fn 'NO' | 'NC' ; com 'm' (1M au 0 V) | 'lp' (1M au +24 V) ; obj : objet présent ; cut : fil noir coupé
+  function evalCase(type,fn,com,obj,cut){
+    const out=fn==='NO'?!!obj:!obj;               // sortie du capteur active (LED allumée)
+    const vBK=out?(type==='PNP'?24:0):null;          // potentiel du fil noir côté capteur (null : en l’air)
+    const v1M=com==='m'?0:24;
+    const match=(type==='PNP')===(com==='m');        // capteur et câblage de 1M vont ensemble
+    const cond=out&&!cut&&vBK!==v1M;                  // un courant traverse l’entrée
+    const i=cond?1:0;
+    return {out,vBK,v1M,match,cond,i,U:cond?vBK-v1M:0,code:cut?'cut':!match?'mis':i?'on':'off'};
+  }
+
+  /* ---------- simulateur ---------- */
+  const st={type:'PNP',fn:'NO',com:'m',obj:false,cut:false};
+  const W=780, H=352, yLP=40, yM=318, xG=48, xF=262, xS2=422, yBN=148, yBK=184, yBU=220, xW=444, xJ=548, xP=580, xIn=640, y1M=262, xLP=724, xT=362;
+  function drawSim(r){
+    const pnp=st.type==='PNP';
+    let s='', top='';
+    // trajet du courant, sens conventionnel (du + vers le −)
+    if(r.cond){
+      const P=pnp?[[xG,128],[xG,yLP],[xW,yLP],[xW,yBN],[xT,yBN],[xT,yBK],[xIn,yBK],[xIn,y1M],[xJ,y1M],[xJ,yM],[xG,yM],[xG,232]]
+                 :[[xG,128],[xG,yLP],[xJ,yLP],[xJ,y1M],[xIn,y1M],[xIn,yBK],[xT,yBK],[xT,yBU],[xW,yBU],[xW,yM],[xG,yM],[xG,232]];
+      s+=PL(P,CUR,11,' opacity=".28"');
+      const A=pnp?[[xG,84,'u'],[250,yLP,'r'],[xW,96,'d'],[480,yBK,'r'],[600,yBK,'r'],[xIn,253,'d'],[xJ,292,'d'],[250,yM,'l'],[xG,276,'u']]
+                 :[[xG,84,'u'],[250,yLP,'r'],[xJ,140,'d'],[xJ,236,'d'],[600,y1M,'r'],[xIn,193,'u'],[480,yBK,'l'],[xW,270,'d'],[250,yM,'l'],[xG,276,'u']];
+      A.forEach(([x,y,d])=>{ top+=S.arrow(x,y,d); });
+    }
+    // alimentation 24 V DC et potentiels L+ / M
+    s+=`<rect x="18" y="128" width="60" height="104" rx="6" fill="var(--surface)" stroke="${DEAD}" stroke-width="2"/>`+S.t(xG,160,'-G1','tn')+S.t(xG,182,'24 V','tm')+S.t(xG,198,'DC','tm')+S.t(68,146,'+','tn')+S.t(68,226,'−','tn');
+    s+=PL([[xG,128],[xG,yLP],[xLP,yLP]],DEAD,2.4)+PL([[xG,232],[xG,yM],[xLP,yM]],DEAD,2.4);
+    s+=S.t(92,yLP-10,'L+ · +24 V','tn','start')+S.t(92,yM+22,'M · 0 V','tn','start');
+    // zone de détection et objet (cliquable)
+    s+=`<rect x="212" y="150" width="${xF-212}" height="68" fill="color-mix(in srgb,var(--accent) 10%,transparent)" stroke="${ACC}" stroke-dasharray="3 3" stroke-width="1"/>`;
+    const ox=st.obj?206:110;
+    s+=`<g class="pp-act" data-a="obj"><rect x="98" y="130" width="${xF-8-98}" height="104" rx="6" fill="transparent"/><title>Approcher ou éloigner l’objet</title>`
+      +`<rect x="${ox}" y="154" width="40" height="60" rx="3" fill="color-mix(in srgb,var(--muted) 30%,var(--surface))" stroke="var(--ink)" stroke-width="1.6"/>`
+      +`<path d="M${ox+6} 168L${ox+20} 158M${ox+6} 186L${ox+34} 162M${ox+6} 204L${ox+34} 180M${ox+20} 210L${ox+34} 198" stroke="var(--muted)" stroke-width="1"/>`
+      +S.t(ox+20,146,'objet','tm')+'</g>';
+    // capteur -B1 (cliquable : approche ou éloigne l’objet)
+    const tr=pnp?{yb:166,yt:yBN,ybo:yBK}:{yb:202,yt:yBK,ybo:yBU};
+    let b=`<g class="pp-act" data-a="obj"><rect x="${xF-6}" y="122" width="${xS2-xF+12}" height="124" rx="6" fill="transparent"/><title>Approcher ou éloigner l’objet</title>`;
+    b+=`<rect x="${xF}" y="128" width="${xS2-xF}" height="112" rx="8" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="${xF}" y1="140" x2="${xF}" y2="228" stroke="var(--ink)" stroke-width="5"/>`;
+    b+=`<path d="M276 ${yBK}L290 ${yBK-14}L304 ${yBK}L290 ${yBK+14}Z" fill="none" stroke="var(--ink)" stroke-width="1.8"/>`;
+    b+=PL([[290,yBK-14],[290,yBN],[xS2,yBN]],DEAD,1.8)+PL([[290,yBK+14],[290,yBU],[xS2,yBU]],DEAD,1.8)+PL([[xT,yBK],[xS2,yBK]],DEAD,1.8);
+    b+=PL([[304,yBK],[324,yBK],[324,tr.yb],[344,tr.yb]],DEAD,1.4);
+    b+=`<line x1="346" y1="${tr.yb-11}" x2="346" y2="${tr.yb+11}" stroke="var(--ink)" stroke-width="3.2"/>`+PL([[346,tr.yb-5],[xT,tr.yb-14],[xT,tr.yt]],DEAD,1.8)+PL([[346,tr.yb+5],[xT,tr.yb+14],[xT,tr.ybo]],DEAD,1.8);
+    b+=pnp?head(350,158.8,-16,9):head(358.8,214.2,16,9);
+    b+=S.t(378,tr.yb+5,st.type,'tm','start');
+    if(r.out) b+=`<circle cx="404" cy="138" r="11" fill="#f2c200" opacity=".35"/>`;
+    b+=`<circle cx="404" cy="138" r="6" fill="${r.out?'#f2c200':'var(--surface)'}" stroke="var(--ink)" stroke-width="1.4"/>`+S.t(404,118,'LED','tm');
+    b+=S.t(xF,102,'-B1','tn','start')+S.t(xF,119,`${st.type} · ${st.fn}`,'tm','start')+'</g>';
+    s+=b;
+    // fils brun et bleu
+    s+=PL([[xS2,yBN],[xW,yBN],[xW,yLP]],CBN,3)+dot(xW,yLP)+S.t(452,100,'BN','tm','start');
+    s+=PL([[xS2,yBU],[xW,yBU],[xW,yM]],CBU,3)+dot(xW,yM)+S.t(452,276,'BU','tm','start');
+    // fil noir (cliquable : coupé ou non)
+    const c1=496, c2=516, bkTxt=r.vBK==null?'en l’air':r.vBK?'+24 V':'0 V';
+    let k=`<g class="pp-act" data-a="cut"><rect x="428" y="${yBK-17}" width="112" height="34" rx="6" fill="transparent"/><title>Couper ou réparer le fil noir</title>`;
+    if(st.cut) k+=BKW([[xS2,yBK],[c1,yBK]])+BKW([[c2,yBK],[xP,yBK]])+`<path d="M${c1-4} ${yBK-9}L${c1+4} ${yBK+9}M${c2-4} ${yBK-9}L${c2+4} ${yBK+9}" stroke="var(--bad)" stroke-width="2.2"/>`+S.t((c1+c2)/2,yBK+30,'coupé','tm').replace('<text ','<text style="fill:var(--bad)" ');
+    else k+=BKW([[xS2,yBK],[xP,yBK]]);
+    k+=S.t(470,yBK-12,bkTxt,r.vBK==null?'tm':'tv')+S.t(452,yBK+22,'BK','tm','start')+'</g>';
+    s+=k;
+    // commun 1M (cliquable : au 0 V ou au +24 V)
+    let j=`<g class="pp-act" data-a="com"><rect x="${xJ-12}" y="${st.com==='m'?y1M-10:yLP-6}" width="${xP-xJ+6}" height="${st.com==='m'?yM-y1M+16:y1M-yLP+16}" rx="6" fill="transparent"/><title>Relier 1M à l’autre potentiel</title>`;
+    if(st.com==='m') j+=PL([[xP,y1M],[xJ,y1M],[xJ,yM]],DEAD,2.4)+dot(xJ,yM)+S.t(xJ-8,298,'0 V','tv','end');
+    else j+=`<path d="M${xP} ${y1M}H${xJ}V${yBK+10}A10 10 0 0 0 ${xJ} ${yBK-10}V${yLP}" fill="none" stroke="${DEAD}" stroke-width="2.4" stroke-linejoin="round"/>`+dot(xJ,yLP)+S.t(xJ-8,112,'+24 V','tv','end');
+    s+=j+'</g>';
+    // automate : alimentation, bornier des entrées, entrée %I0.0 et son voyant
+    s+=`<rect x="${xP}" y="70" width="180" height="220" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.8"/>`+S.t(668,94,'CPU S7-1200','tn');
+    s+=PL([[xLP,yLP],[xLP,70]],DEAD,2.4)+PL([[xLP,yM],[xLP,290]],DEAD,2.4)+term(xLP,70)+term(xLP,290)+S.t(xLP-14,116,'L+','tm','end')+S.t(xLP-14,282,'M','tm','end');
+    s+=PL([[xP,yBK],[xIn,yBK],[xIn,202]],DEAD,2)+PL([[xIn,244],[xIn,y1M],[xP,y1M]],DEAD,2)+`<rect x="${xIn-10}" y="202" width="20" height="42" rx="2" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.8"/>`;
+    s+=term(xP,yBK)+term(xP,y1M)+S.t(xP+8,yBK-11,'%I0.0','tn','start')+S.t(xP+8,y1M+20,'1M','tn','start');
+    s+=S.t(xIn+16,214,'entrée','tm','start')+S.t(xIn+16,232,`U = ${r.cond?'24 V':'0 V'}`,'tv','start');
+    if(r.cond) s+=S.t(xIn-16,212,pnp?'+':'−','tv')+S.t(xIn-16,244,pnp?'−':'+','tv');
+    if(r.i) s+=`<circle cx="738" cy="150" r="14" fill="var(--ok)" opacity=".3"/>`;
+    s+=`<circle cx="738" cy="150" r="8" fill="${r.i?'var(--ok)':'var(--surface)'}" stroke="var(--ink)" stroke-width="1.4"/>`+S.t(738,130,'voyant','tm')+S.t(738,174,'%I0.0','tm');
+    return S.wrap(W,H,s+top,`Capteur ${st.type} ${st.fn} raccordé à l’entrée %I0.0, 1M ${COMTXT[st.com]}`);
+  }
+  function verdict(r){
+    const other=st.type==='PNP'?'NPN':'PNP';
+    if(r.code==='cut') return ['bad','%I0.0 = 0 : fil noir coupé'];
+    if(r.code==='mis') return ['bad',`%I0.0 = 0 : ne commute jamais, capteur ${st.type} sur une carte ${other}`];
+    return [r.i?'sat':'off',`%I0.0 = ${r.i} : objet ${st.obj?'présent':'absent'}`];
+  }
+  function why(r){
+    const T=st.type, F=st.fn, o=st.obj;
+    const a=F==='NO'?(o?'L’objet est devant le capteur : sa sortie NO devient active, la LED du capteur s’allume.':'Aucun objet devant le capteur : sa sortie NO reste inactive, la LED est éteinte.')
+      :(o?'L’objet est devant le capteur : sa sortie NC se désactive, la LED du capteur s’éteint.':'Aucun objet devant le capteur : sa sortie NC est active au repos, la LED est allumée.');
+    const b=r.out?(T==='PNP'?'Le transistor PNP conduit : il relie le fil noir au +24 V du fil brun.':'Le transistor NPN conduit : il relie le fil noir au 0 V du fil bleu.')
+      :'Le transistor est bloqué : le fil noir n’est relié à rien, il est « en l’air ».';
+    let c;
+    if(st.cut) c='Mais le fil noir est coupé : aucun courant ne peut traverser l’entrée, %I0.0 reste à 0, objet ou pas. La LED du capteur marche encore, le voyant de %I0.0 reste éteint : c’est le signe d’une coupure entre le capteur et l’automate.'+(r.match?'':` En plus, un capteur ${T} ne va pas avec 1M ${COMTXT[st.com]}.`);
+    else if(!r.match) c=(r.out?`1M est aussi ${st.com==='m'?'au 0 V':'au +24 V'} : les deux bornes de l’entrée sont au même potentiel. Pas de tension, donc pas de courant : %I0.0 reste à 0.`:'Pas de courant dans l’entrée : %I0.0 = 0.')+` Un capteur ${T} demande 1M ${T==='PNP'?'au 0 V (M)':'au +24 V (L+)'} : câblée ainsi, l’entrée ne passera jamais à 1.`;
+    else if(r.out) c=T==='PNP'?'1M est relié au 0 V : il y a 24 V aux bornes de l’entrée. Le courant sort du capteur par le fil noir, traverse l’entrée de %I0.0 vers 1M et revient au 0 V : %I0.0 = 1.'
+      :'1M est relié au +24 V : il y a 24 V aux bornes de l’entrée, dans l’autre sens. Le courant part du +24 V, traverse l’entrée de 1M vers %I0.0, entre dans le capteur par le fil noir et revient au 0 V par le fil bleu : %I0.0 = 1.';
+    else c='Aucun courant ne traverse l’entrée : %I0.0 = 0.';
+    const d=(!st.cut&&r.match&&F==='NC')?' Attention : avec un capteur NC, %I0.0 = 1 veut dire « pas d’objet ». Le programme doit en tenir compte.':'';
+    return [a,b,c].join(' ')+d;
+  }
+  const stat=(k,v,col)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:16px;white-space:normal${col?';color:'+col:''}">${v}</div></div>`;
+  function render(){
+    const r=evalCase(st.type,st.fn,st.com,st.obj,st.cut), bk=r.vBK==null?'en l’air (relié à rien)':r.vBK?'+24 V':'0 V';
+    $('#cp-svg').innerHTML=drawSim(r);
+    $$('#cp-type [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.type)));
+    $$('#cp-fn [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.fn)));
+    $$('#cp-com [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.com)));
+    [['#cp-objb',st.obj],['#cp-cutb',st.cut]].forEach(([id,v])=>{ const b=$(id+' [data-a]'); b.setAttribute('aria-pressed',String(v)); b.querySelector('.bitv').textContent=v?'oui':'non'; });
+    $('#cp-state').innerHTML=stat('Sortie du capteur',r.out?'active · LED allumée':'inactive · LED éteinte')+stat('Fil noir BK',st.cut?'coupé · côté capteur : '+bk:bk)+stat('Tension %I0.0 – 1M',r.cond?'24 V':'0 V','var(--volt)')+stat('Courant dans l’entrée',r.cond?'oui':'non','var(--amp)');
+    const [cls,txt]=verdict(r);
+    $('#cp-verdict').innerHTML=`<span class="pill ${cls}">${txt}</span>`;
+    $('#cp-why').textContent=why(r);
+  }
+  function act(a){ if(a==='obj') st.obj=!st.obj; else if(a==='cut') st.cut=!st.cut; else if(a==='com') st.com=st.com==='m'?'lp':'m'; render(); }
+  [['#cp-type','type'],['#cp-fn','fn'],['#cp-com','com']].forEach(([id,k])=>$(id).addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(!b) return; st[k]=b.dataset.v; render(); }));
+  ['#cp-objb','#cp-cutb'].forEach(id=>$(id).addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(b) act(b.dataset.a); }));
+  $('#cp-svg').addEventListener('click',e=>{ const g=e.target.closest('.pp-act'); if(g) act(g.dataset.a); });
+  render();
+
+  /* ---------- câblage à compléter ---------- */
+  const WI=[['bn','BN',CBN,125],['bk','BK',CBK,155],['bu','BU',CBU,185]];
+  const TY={'L+':70,'M':130,'1M':190,'%I0.0':250}, TSUB={'L+':'+24 V','M':'0 V','1M':'commun','%I0.0':'entrée'};
+  const X={type:'PNP',fn:'NO',a:{bn:'',bu:'',bk:'',m1:''},sel:null,checked:false,counted:false,ok:0,tot:0,msg:''};
+  const SOL=()=>({bn:'L+',bu:'M',bk:'%I0.0',m1:X.type==='PNP'?'M':'L+'});
+  function good(){ const S0=SOL(); const g={}; Object.keys(S0).forEach(k=>{ g[k]=X.a[k]===S0[k]; }); return g; }
+  function drawX(){
+    const g=good(), xT0=330, xT1=392;
+    let s=`<rect x="312" y="34" width="228" height="262" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`+S.t(426,284,'CPU S7-1200 · bornier','tm');
+    // capteur
+    s+=`<rect x="24" y="100" width="140" height="110" rx="8" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="24" y1="112" x2="24" y2="198" stroke="var(--ink)" stroke-width="5"/>`;
+    s+=`<path d="M42 155L56 141L70 155L56 169Z" fill="none" stroke="var(--ink)" stroke-width="1.8"/>`+S.t(116,150,X.type,'tn')+S.t(116,170,'fonction '+X.fn,'tm')+S.t(24,88,'-B1','tn','start');
+    // liaisons tracées (fils du capteur vers les bornes)
+    WI.forEach(([k,lab,col,y])=>{ const t=X.a[k]; if(!t) return; const yt=TY[t], d=`M220 ${y}C285 ${y} 290 ${yt} ${xT0} ${yt}`;
+      if(k==='bk') s+=`<path d="${d}" fill="none" stroke="var(--muted)" stroke-width="5.4"/>`;
+      s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="3"/>`; });
+    // extrémités des fils (cliquables)
+    WI.forEach(([k,lab,col,y])=>{ const sel=X.sel===k, mk=X.checked?(g[k]?'var(--ok)':'var(--bad)'):sel?ACC:'';
+      s+=`<g class="pp-act" data-w="${k}"><rect x="190" y="${y-14}" width="44" height="28" rx="6" fill="transparent"/><title>Choisir le fil ${lab}</title>`
+        +(k==='bk'?BKW([[164,y],[214,y]]):PL([[164,y],[214,y]],col,3))
+        +(mk?`<circle cx="216" cy="${y}" r="10" fill="none" stroke="${mk}" stroke-width="3"/>`:'')
+        +`<circle cx="216" cy="${y}" r="5.5" fill="${col}" stroke="var(--surface)" stroke-width="1.4"/>`+S.t(184,y-6,lab,'tm')+'</g>'; });
+    // pont de 1M vers M ou vers L+ (cliquable)
+    [['M','m',414],['L+','lp',440]].forEach(([t,key,x])=>{ const on=X.a.m1===t, yt=TY[t], col=on&&X.checked?(g.m1?'var(--ok)':'var(--bad)'):on?'var(--ink)':'var(--muted)';
+      s+=`<g class="pp-act" data-j="${t}"><rect x="${x-14}" y="${yt-8}" width="26" height="${TY['1M']-yt+16}" rx="6" fill="transparent"/><title>Relier 1M à ${t}</title>`
+        +`<path d="M${xT1} ${TY['1M']}H${x}V${yt}H${xT1}" fill="none" stroke="${col}" stroke-width="${on?2.8:1.4}"${on?'':' stroke-dasharray="4 4"'}/></g>`; });
+    // bornes (cliquables)
+    Object.keys(TY).forEach(t=>{ const y=TY[t];
+      s+=`<g class="pp-act" data-t="${t}"><rect x="${xT0-6}" y="${y-19}" width="${xT1-xT0+12}" height="38" rx="6" fill="transparent"/><title>Borne ${t}</title>`
+        +`<rect x="${xT0}" y="${y-13}" width="${xT1-xT0}" height="26" rx="4" fill="var(--surface-2)" stroke="var(--ink)" stroke-width="1.4"/>`+S.t((xT0+xT1)/2,y+5,t,'tn')+'</g>'
+        +S.t(464,y+4,TSUB[t],'tm','start'); });
+    return S.wrap(556,300,s,`Câblage à compléter : capteur ${X.type} et bornier de l’automate`);
+  }
+  function renderX(){
+    $('#cp-xsvg').innerHTML=drawX();
+    const g=good();
+    $$('#cp-xsel select').forEach(el=>{ const k=el.dataset.w; el.value=X.a[k]; const f=el.closest('.field'); f.classList.toggle('ans-ok',X.checked&&g[k]); f.classList.toggle('ans-ko',X.checked&&!g[k]); });
+    $('#cp-xinfo').textContent=`Capteur -B1 : ${X.type}, fonction ${X.fn}. Raccorde ses trois fils au bornier et relie le commun 1M, pour que %I0.0 passe à 1 quand le capteur est actionné.`;
+    $('#cp-xmsg').textContent=X.msg;
+    $('#cp-xscore').textContent=X.tot?`Justes du premier coup : ${X.ok} sur ${X.tot}`:'';
+  }
+  function changed(){ if(X.checked){ X.checked=false; } X.msg=''; }
+  function newX(){ X.type=pick(['PNP','NPN']); X.fn=pick(['NO','NC']); X.a={bn:'',bu:'',bk:'',m1:''}; X.sel=null; X.checked=false; X.counted=false; X.msg=''; renderX(); }
+  const RIGHT=()=>X.type==='PNP'?'Capteur PNP : le courant sort par le fil noir, traverse %I0.0 et revient au 0 V par 1M.':'Capteur NPN : le courant part du +24 V, traverse 1M puis %I0.0, entre dans le capteur par le fil noir et revient au 0 V par le fil bleu.';
+  function checkX(){
+    if(Object.values(X.a).some(v=>!v)){ X.checked=false; X.msg='Complète d’abord les quatre liaisons : fil brun, fil bleu, fil noir et commun 1M.'; renderX(); return; }
+    const g=good(), m=[];
+    if(!g.bn&&!g.bu&&X.a.bn==='M'&&X.a.bu==='L+') m.push('Brun et bleu sont inversés : le capteur est alimenté à l’envers et ne fonctionne pas. Brun au +24 V (L+), bleu au 0 V (M).');
+    else { if(!g.bn) m.push('Le fil brun alimente le capteur : il va au +24 V (L+).'); if(!g.bu) m.push('Le fil bleu est le 0 V du capteur : il va à M.'); }
+    if(!g.bk) m.push(X.a.bk==='1M'?'Le fil noir va sur l’entrée %I0.0, pas sur le commun 1M.':'Le fil noir porte le signal du capteur : il va sur l’entrée %I0.0.');
+    if(!g.m1) m.push((X.type==='PNP'?'Capteur PNP : il envoie le +24 V sur l’entrée, 1M doit donc être au 0 V (M).':'Capteur NPN : il relie l’entrée au 0 V, 1M doit donc être au +24 V (L+).')+(g.bn&&g.bu&&g.bk?' Avec ce câblage, %I0.0 ne passerait jamais à 1.':''));
+    const errs=Object.values(g).filter(v=>!v).length;
+    if(!X.counted){ X.counted=true; X.tot++; if(!errs) X.ok++; }
+    X.checked=true; X.sel=null;
+    X.msg=errs?`${errs} liaison${errs>1?'s':''} fausse${errs>1?'s':''}, en rouge. `+m.join(' '):'Juste ! '+RIGHT();
+    renderX();
+  }
+  function setA(k,v){ X.a[k]=v; changed(); renderX(); }
+  $('#cp-xsvg').addEventListener('click',e=>{ const gEl=e.target.closest('.pp-act'); if(!gEl) return; const d=gEl.dataset;
+    if(d.w){ X.sel=X.sel===d.w?null:d.w; X.msg=X.sel?`Fil ${WI.find(w=>w[0]===X.sel)[1]} choisi : clique sur une borne de l’automate.`:''; renderX(); }
+    else if(d.t){ if(!X.sel){ X.msg='Choisis d’abord un fil du capteur (BN, BU ou BK), puis clique sur la borne.'; renderX(); return; } const k=X.sel; X.sel=null; setA(k,d.t); }
+    else if(d.j){ setA('m1',d.j); } });
+  $('#cp-xsel').addEventListener('change',e=>{ const el=e.target.closest('select[data-w]'); if(el){ X.sel=null; setA(el.dataset.w,el.value); } });
+  $('#cp-xchk').addEventListener('click',checkX);
+  $('#cp-xnew').addEventListener('click',newX);
+  $('#cp-xsol').addEventListener('click',()=>{ if(!X.counted){ X.counted=true; X.tot++; } X.a=SOL(); X.sel=null; X.checked=true; X.msg='Voici la solution. '+RIGHT(); renderX(); });
+  newX();
+
+  /* ---------- quiz ---------- */
+  const Q2=(q,sel,why)=>({q,sel,why:why||{}});
+  const QS=[
+    Q2('Sur un capteur 3 fils, à quoi raccorde-t-on le fil brun (BN) ?',['Au +24 V (L+)','Au 0 V (M)','À l’entrée %I0.0'],{'Au 0 V (M)':'c’est le fil bleu (BU) qui va au 0 V.','À l’entrée %I0.0':'c’est le fil noir (BK), le signal, qui va sur l’entrée.'}),
+    Q2('Sur un capteur 3 fils, à quoi raccorde-t-on le fil bleu (BU) ?',['Au 0 V (M)','Au +24 V (L+)','À l’entrée %I0.0'],{'Au +24 V (L+)':'c’est le fil brun (BN) qui va au +24 V.','À l’entrée %I0.0':'c’est le fil noir (BK) qui va sur l’entrée.'}),
+    Q2('Quel fil d’un capteur 3 fils porte le signal vers l’automate ?',['Le noir (BK)','Le brun (BN)','Le bleu (BU)'],{'Le brun (BN)':'le brun alimente le capteur en +24 V.','Le bleu (BU)':'le bleu est le 0 V du capteur.'}),
+    Q2('Que veulent dire les lettres BN, BU et BK ?',['Brun, bleu et noir, d’après l’anglais brown, blue, black','+24 V, 0 V et signal','Trois types de capteurs'],{'+24 V, 0 V et signal':'ce sont leurs rôles, mais les lettres désignent les couleurs.','Trois types de capteurs':'ce sont les couleurs des fils.'}),
+    Q2('Un capteur PNP est actionné. À quoi relie-t-il son fil noir ?',['Au +24 V','Au 0 V','À rien'],{'Au 0 V':'c’est le capteur NPN qui relie le fil noir au 0 V.','À rien':'c’est au repos que le fil noir n’est relié à rien.'}),
+    Q2('Un capteur NPN est actionné. À quoi relie-t-il son fil noir ?',['Au 0 V','Au +24 V','À rien'],{'Au +24 V':'c’est le capteur PNP qui relie le fil noir au +24 V.','À rien':'c’est au repos que le fil noir n’est relié à rien.'}),
+    Q2('Un capteur PNP est au repos : sa sortie est inactive. Où est relié son fil noir ?',['À rien : il est « en l’air »','Au 0 V','Au +24 V'],{'Au 0 V':'le transistor est bloqué : le fil noir n’est relié ni au 0 V ni au +24 V.','Au +24 V':'il ne relie le fil noir au +24 V que quand il est actionné.'}),
+    Q2('Pourquoi dit-on qu’un capteur PNP a une sortie « source » ?',['Il fournit le courant à l’entrée de l’automate','Il absorbe le courant qui vient de l’entrée','Il a besoin d’une source de lumière'],{'Il absorbe le courant qui vient de l’entrée':'c’est la sortie NPN, « sink », qui absorbe le courant.','Il a besoin d’une source de lumière':'« source » parle du courant : le capteur le fournit.'}),
+    Q2('Que veut dire « sink » pour une sortie NPN ?',['Le capteur absorbe le courant qui vient de l’entrée','Le capteur fournit le courant à l’entrée','Le capteur est en panne'],{'Le capteur fournit le courant à l’entrée':'c’est la sortie PNP, « source », qui fournit le courant.','Le capteur est en panne':'« sink » décrit le sens du courant : il entre dans le capteur.'}),
+    Q2('Capteur PNP actionné, 1M au 0 V. Dans quel sens circule le courant dans le fil noir (sens conventionnel) ?',['Du capteur vers l’entrée %I0.0','De l’entrée %I0.0 vers le capteur','Il ne circule pas'],{'De l’entrée %I0.0 vers le capteur':'le fil noir est au +24 V : le courant sort du capteur et va vers l’entrée.','Il ne circule pas':'24 V aux bornes de l’entrée : un courant circule.'}),
+    Q2('Capteur NPN actionné, 1M au +24 V. Dans quel sens circule le courant dans le fil noir (sens conventionnel) ?',['De l’entrée %I0.0 vers le capteur','Du capteur vers l’entrée %I0.0','Il ne circule pas'],{'Du capteur vers l’entrée %I0.0':'le courant vient du +24 V par 1M et l’entrée, puis entre dans le capteur.','Il ne circule pas':'24 V aux bornes de l’entrée : un courant circule.'}),
+    Q2('Sur un S7-1200, qu’est-ce que la borne 1M ?',['La borne commune des entrées','L’alimentation de la CPU','Une sortie'],{'L’alimentation de la CPU':'la CPU est alimentée par ses bornes L+ et M.','Une sortie':'1M est le commun des entrées, pas une sortie.'}),
+    Q2('Les entrées sont câblées avec 1M au 0 V (M). Quel type de capteur faut-il ?',['PNP','NPN','Les deux conviennent'],{'NPN':'un NPN relie le fil noir au 0 V, comme 1M : pas de tension, l’entrée ne passe jamais à 1.','Les deux conviennent':'seul le PNP crée une tension aux bornes de l’entrée.'}),
+    Q2('Les entrées sont câblées avec 1M au +24 V (L+). Quel type de capteur faut-il ?',['NPN','PNP','Les deux conviennent'],{'PNP':'un PNP relie le fil noir au +24 V, comme 1M : pas de tension, l’entrée ne passe jamais à 1.','Les deux conviennent':'seul le NPN crée une tension aux bornes de l’entrée.'}),
+    Q2('Quel câblage des entrées est le plus courant en Europe ?',['1M au 0 V, avec des capteurs PNP','1M au +24 V, avec des capteurs NPN'],{'1M au +24 V, avec des capteurs NPN':'en Europe, on trouve surtout des capteurs PNP, avec 1M au 0 V.'}),
+    Q2('Quand une entrée du S7-1200 vaut-elle 1 ?',['Quand un courant la traverse, entre sa borne et 1M','Dès qu’un fil est raccordé sur sa borne','Quand la LED du capteur est éteinte'],{'Dès qu’un fil est raccordé sur sa borne':'il faut une tension entre la borne d’entrée et 1M, pour qu’un courant passe.','Quand la LED du capteur est éteinte':'l’entrée dépend du courant qui la traverse, pas de la LED.'}),
+    Q2('Un capteur NPN est raccordé sur des entrées avec 1M au 0 V. Il est actionné. Que vaut %I0.0 ?',['0 : le fil noir et 1M sont tous deux au 0 V','1 : le capteur est actionné','Cela dépend de la fonction NO ou NC'],{'1 : le capteur est actionné':'le fil noir est au 0 V comme 1M : pas de tension, pas de courant.','Cela dépend de la fonction NO ou NC':'avec ce câblage, l’entrée ne passe jamais à 1, NO ou NC.'}),
+    Q2('Un capteur PNP est raccordé sur des entrées avec 1M au +24 V. Que fait %I0.0 ?',['Il ne passe jamais à 1','Il passe à 1 quand le capteur est actionné','Il reste toujours à 1'],{'Il passe à 1 quand le capteur est actionné':'actionné, le fil noir est au +24 V comme 1M : pas de tension aux bornes de l’entrée.','Il reste toujours à 1':'sans courant dans l’entrée, elle vaut 0.'}),
+    Q2('Que veut dire NO pour un capteur ?',['Sortie active quand l’objet est présent (à fermeture)','Sortie active quand l’objet est absent (à ouverture)','Le capteur n’a pas de sortie'],{'Sortie active quand l’objet est absent (à ouverture)':'c’est la fonction NC.','Le capteur n’a pas de sortie':'NO veut dire « normalement ouvert » : à fermeture.'}),
+    Q2('Un objet arrive devant un capteur NC. Que fait sa sortie ?',['Elle se désactive','Elle s’active','Elle ne change pas'],{'Elle s’active':'c’est ce que fait un capteur NO.','Elle ne change pas':'un capteur NC change d’état quand l’objet arrive : sa sortie se désactive.'}),
+    Q2('La LED d’un capteur NC est allumée. Que peux-tu en déduire ?',['Aucun objet n’est devant le capteur','Un objet est devant le capteur','Le capteur est en panne'],{'Un objet est devant le capteur':'la LED montre la sortie : un NC est actif quand l’objet est absent.','Le capteur est en panne':'un NC est actif au repos : LED allumée sans objet, c’est normal.'}),
+    Q2('Que montre la LED d’un capteur ?',['L’état de sa sortie','L’état de l’entrée de l’automate','Que l’automate est en marche'],{'L’état de l’entrée de l’automate':'c’est le voyant de l’entrée, sur l’automate, qui montre l’état de l’entrée.','Que l’automate est en marche':'la LED du capteur montre l’état de la sortie du capteur.'}),
+    Q2('La LED du capteur s’allume, mais le voyant de %I0.0 reste éteint. Que faut-il contrôler ?',['Le fil noir et le câblage de 1M','La distance entre l’objet et le capteur','Le programme de l’automate'],{'La distance entre l’objet et le capteur':'la LED s’allume : le capteur a bien commuté. Le problème est entre le capteur et l’entrée.','Le programme de l’automate':'le voyant montre l’état physique de l’entrée, avant le programme.'}),
+    Q2('Le fil noir d’un capteur PNP NO est coupé. Un objet arrive. Que vaut %I0.0 ?',['0','1'],{'1':'aucun courant ne peut arriver à l’entrée par un fil coupé : %I0.0 reste à 0.'}),
+    Q2('Quelle lettre de repère donne-t-on à un capteur dans un schéma ?',['B','S','K'],{'S':'S est pour les boutons et commutateurs actionnés à la main.','K':'K est pour les contacteurs et les relais.'})
+  ];
+  const mText=(T,F,C,O,r)=>!r.match?`un capteur ${T} avec 1M ${COMTXT[C]} : actionné, son fil noir est au même potentiel que 1M. L’entrée ne passe jamais à 1.`
+    :`sortie ${F} ${r.out?'active':'inactive'} quand l’objet est ${O?'présent':'absent'} : ${r.out?'un courant traverse l’entrée, %I0.0 = 1.':'aucun courant dans l’entrée, %I0.0 = 0.'}`;
+  const genCase={gen:()=>{ const T=pick(['PNP','NPN']), F=pick(['NO','NC']), ok=Math.random()<0.7, C=ok===(T==='PNP')?'m':'lp', O=Math.random()<0.5, r=evalCase(T,F,C,O,false), w=String(1-r.i);
+    return Q2(`Capteur ${T}, fonction ${F}, 1M relié ${COMTXT[C]}, objet ${O?'présent':'absent'}. Que vaut %I0.0 ?`,[String(r.i),w],{[w]:mText(T,F,C,O,r)}); }};
+  const genCom={gen:()=>{ const T=pick(['PNP','NPN']), a='Au 0 V (M)', b='Au +24 V (L+)', ok=T==='PNP'?a:b, ko=T==='PNP'?b:a;
+    return Q2(`Tu raccordes un capteur ${T} sur les entrées d’un S7-1200. Où relies-tu le commun 1M ?`,[ok,ko],{[ko]:T==='PNP'?'un PNP envoie le +24 V sur l’entrée : 1M doit être au 0 V.':'un NPN relie l’entrée au 0 V : 1M doit être au +24 V.'}); }};
+  const genFlow={gen:()=>{ const T=pick(['PNP','NPN']), a='De %I0.0 vers 1M', b='De 1M vers %I0.0', ok=T==='PNP'?a:b, ko=T==='PNP'?b:a;
+    return Q2(`Capteur ${T} actionné, 1M bien relié. Dans quel sens le courant traverse-t-il l’entrée (sens conventionnel) ?`,[ok,ko],{[ko]:T==='PNP'?'le PNP met %I0.0 au +24 V et 1M est au 0 V : le courant va de %I0.0 vers 1M.':'1M est au +24 V et le NPN met %I0.0 au 0 V : le courant va de 1M vers %I0.0.'}); }};
+  QS.push(genCase,genCase,genCase,genCase,genCom,genFlow);
+  let bag=[], task0=null;
+  function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; if(task0.gen) task0=task0.gen(); }
+  function task(){ const Q=task0, hint='PNP : actionné, le fil noir passe au +24 V, il faut 1M au 0 V. NPN : le fil noir passe au 0 V, il faut 1M au +24 V. NO : sortie active avec l’objet ; NC : sans l’objet. Tu peux vérifier avec le simulateur de la partie 6.';
+    return {enonce:Q.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
+  const exo=makeExo({key:'cp',host:$('#cp-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
+  $('#cp-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('cp-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
+})();
+
+/* =====================================================================
+   API · ANALOGIQUE : MISE À L’ÉCHELLE AVEC NORM_X ET SCALE_X (Siemens TIA Portal)
+   ===================================================================== */
+(function(){
+  const ON='var(--ok)', DEAD='var(--wire)', ACC='var(--accent)', BAD='var(--bad)', WRN='var(--warn)', AMP='var(--amp)', VOLT='var(--volt)';
+  const NOM=27648, HI=32511, LOW=-4864, DEF=-32768, MI='−', NS=' ';
+  const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+  // nombre affiché : virgule décimale, espace fine pour les milliers, vrai signe moins
+  function nf(x,d=2){
+    if(!isFinite(x)) return '—';
+    const p=10**d, r=Math.round(x*p)/p, [i,f='']=Math.abs(r).toFixed(d).split('.'), fr=f.replace(/0+$/,'');
+    return (r<0?MI:'')+i.replace(/\B(?=(\d{3})+(?!\d))/g,NS)+(fr?','+fr:'');
+  }
+  const nR=(x,d)=>{ const s=nf(x,d); return s.indexOf(',')<0&&s!=='—'?s+',0':s; };   // un Real s’affiche avec sa virgule : 1,0
+  const tx=(x,d=2)=>nf(x,d).replace(',','{,}').split(NS).join('\\,').replace(MI,'-');
+  const P=(v,d)=>v<0?`(${tx(v,d)})`:tx(v,d);
+  const R=s=>`{\\color{${MRES}}${s}}`;
+  const ap=(a,b)=>Math.abs(a-b)>1e-9*Math.max(1,Math.abs(b))?'\\approx ':'=';
+
+  /* ---------- capteurs ---------- */
+  const CAP={
+    p:{tag:'B1',nom:'Pression',gr:'pression',sym:'p',v:'Pression',lo:0,hi:10,u:'bar',sig:'I',a:-1,b:11,step:0.1,d:2,addr:'%IW96',def:6.5,
+       info:'B1 : 0 à 10 bar donne 4 à 20 mA. Module d’entrées analogiques, lu dans %IW96 (adresse donnée par la vue des appareils).'},
+    t:{tag:'B2',nom:'Température',gr:'température',sym:'\\vartheta',v:'Temperature',lo:-50,hi:150,u:'°C',sig:'U',a:-50,b:170,step:1,d:1,addr:'%IW64',def:50,
+       info:'B2 : −50 à 150 °C donne 0 à 10 V. Entrée analogique intégrée de la CPU 1214C, lue dans %IW64.'},
+    n:{tag:'B3',nom:'Niveau',gr:'niveau',sym:'h',v:'Niveau',lo:0,hi:5,u:'m',sig:'I',a:0,b:5.5,step:0.05,d:2,addr:'%IW98',def:2.5,
+       info:'B3 : 0 à 5 m donne 4 à 20 mA. Module d’entrées analogiques, lu dans %IW98 (adresse donnée par la vue des appareils).'}
+  };
+  const ZN={nom:['plage nominale',ACC],hi:['dépassement haut',WRN],lo:['dépassement bas',WRN],def:['défaut : hors plage',BAD]};
+  const st={c:'p',x:6.5,cut:false};
+  const gq=(x,c)=>`${nf(x,c.d)}${NS}${c.u}`;
+  function calc(){
+    const c=CAP[st.c], span=c.hi-c.lo, f=(st.x-c.lo)/span, isI=c.sig==='I', cut=st.cut&&isI;
+    const sig=cut?0:isI?4+16*f:10*f, raw=cut?DEF:Math.round(NOM*f);
+    const zone=cut?'def':raw>NOM?'hi':raw<0?'lo':'nom', norm=raw/NOM, out=norm*span+c.lo;
+    return {c,span,f,isI,cut,sig,raw,zone,norm,out};
+  }
+  const sigTxt=k=>k.isI?`${nf(k.sig,2)}${NS}mA`:`${nf(k.sig,2)}${NS}V`;
+  const ct=(x,y,t,col,a='middle',cls='tn',extra='')=>`<text x="${x}" y="${y}" class="${cls}" text-anchor="${a}" style="fill:${col}${extra}">${t}</text>`;
+
+  /* ---------- schéma : capteur, câble, entrée analogique ---------- */
+  function sensor(k){
+    const c=k.c, cx=86, cy=88; let s='';
+    if(st.c==='p'){
+      s+=`<rect x="14" y="132" width="146" height="18" fill="var(--surface-2)" stroke="${DEAD}" stroke-width="1.6"/><line x1="${cx}" y1="118" x2="${cx}" y2="132" stroke="${DEAD}" stroke-width="6"/>`;
+      s+=`<circle cx="${cx}" cy="${cy}" r="30" fill="var(--surface)" stroke="${DEAD}" stroke-width="2"/>`;
+      for(let i=0;i<=10;i++){ const a=(-135+27*i)*Math.PI/180, r1=i%5?23:19;
+        s+=`<line x1="${(cx+r1*Math.sin(a)).toFixed(1)}" y1="${(cy-r1*Math.cos(a)).toFixed(1)}" x2="${(cx+26*Math.sin(a)).toFixed(1)}" y2="${(cy-26*Math.cos(a)).toFixed(1)}" stroke="var(--muted)" stroke-width="1.2"/>`; }
+      const a=(-135+270*Math.max(-0.12,Math.min(1.12,k.f)))*Math.PI/180;
+      s+=`<line x1="${cx}" y1="${cy}" x2="${(cx+21*Math.sin(a)).toFixed(1)}" y2="${(cy-21*Math.cos(a)).toFixed(1)}" stroke="${VOLT}" stroke-width="2.6" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="3.2" fill="${DEAD}"/>`;
+    } else if(st.c==='t'){
+      const top=Math.max(38,122-76*Math.max(-0.02,Math.min(1.1,k.f)));
+      s+=`<rect x="${cx-9}" y="34" width="18" height="100" rx="9" fill="var(--surface)" stroke="${DEAD}" stroke-width="2"/>`;
+      s+=`<rect x="${cx-4}" y="${top.toFixed(1)}" width="8" height="${(140-top).toFixed(1)}" fill="${VOLT}"/><circle cx="${cx}" cy="140" r="15" fill="${VOLT}" stroke="${DEAD}" stroke-width="2"/>`;
+      [0,0.5,1].forEach(q=>{ const y=(122-76*q).toFixed(1); s+=`<line x1="${cx-17}" y1="${y}" x2="${cx-11}" y2="${y}" stroke="var(--muted)" stroke-width="1.4"/>`; });
+    } else {
+      const hw=Math.max(0,Math.min(1,st.x/c.b))*104;
+      s+=`<rect x="22" y="${(148-hw).toFixed(1)}" width="126" height="${hw.toFixed(1)}" fill="color-mix(in srgb,var(--accent) 26%,transparent)"/>`;
+      s+=`<path d="M20 40V150H150V40" fill="none" stroke="${DEAD}" stroke-width="2.4"/><rect x="150" y="128" width="16" height="18" rx="3" fill="var(--surface)" stroke="${DEAD}" stroke-width="1.8"/>`;
+      const y5=(148-104*c.hi/c.b).toFixed(1); s+=`<line x1="22" y1="${y5}" x2="148" y2="${y5}" stroke="var(--muted)" stroke-dasharray="4 4"/>`;
+    }
+    return s;
+  }
+  function drawSch(k){
+    const c=k.c, cx=86, y=88, xm=486, xc=356, cut=k.cut, isI=k.isI;
+    const pts=st.c==='p'?[[116,y],[xm,y]]:st.c==='t'?[[cx+9,y],[xm,y]]:[[166,137],[196,137],[196,y],[xm,y]];
+    const pl=(a,col,w)=>`<polyline points="${a.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    let s=ct(cx,22,gq(st.x,c),'var(--ink)','middle','tn',';font-size:16px')+S.t(cx,172,`${c.tag} · ${nf(c.lo,0)} à ${nf(c.hi,0)} ${c.u}`,'tm')+sensor(k);
+    let cab='';
+    if(cut){ const A=pts.slice(0,-1).concat([[xc-12,y]]), B=[[xc+12,y],[xm,y]];
+      cab+=pl(A,DEAD,6)+pl(B,DEAD,6)+`<path d="M${xc-7} ${y-7}L${xc+7} ${y+7}M${xc+7} ${y-7}L${xc-7} ${y+7}" stroke="${BAD}" stroke-width="2.6" stroke-linecap="round"/>`; }
+    else cab+=pl(pts,DEAD,6)+pl(pts,isI?AMP:VOLT,2);
+    cab+=ct(xc,y-16,cut?'I = 0 mA · fil coupé':isI?`I = ${sigTxt(k)}`:`U = ${sigTxt(k)}`,cut?BAD:isI?AMP:VOLT);
+    if(isI) s+=`<g class="pp-act" data-a="cut"><rect x="206" y="${y-34}" width="${xm-222}" height="62" rx="6" fill="transparent"/>`+cab+S.t(xc,y+22,cut?'clique sur le câble pour le réparer':'clique sur le câble pour le couper','tm')+'</g>';
+    else s+=cab+S.t(xc,y+22,'signal 0–10 V','tm');
+    const zc=ZN[k.zone][1];
+    s+=`<rect x="${xm}" y="52" width="220" height="72" rx="6" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.6"/>`+S.t(xm+110,72,'Entrées analogiques','tn')+S.t(xm+110,90,isI?'module · 4–20 mA → Int':'CPU 1214C · 0–10 V → Int','tm')+ct(xm+110,112,`${c.addr} = ${nf(k.raw,0)}`,zc)+ct(xm+110,144,ZN[k.zone][0],zc,'middle','tm');
+    return S.wrap(780,180,s,`Chaîne de mesure : capteur ${c.tag}, câble et entrée analogique`);
+  }
+
+  /* ---------- programme CONT : NORM_X puis SCALE_X ---------- */
+  function drawPrg(k){
+    const c=k.c, W=820, top=40, bw=130, b1=150, b2=522, yE=top+52, yR=[top+78,top+104,top+130], bot=top+144;
+    const zc=ZN[k.zone][1], nc=k.zone==='nom'?ACC:zc, oc=k.cut?BAD:ACC;
+    const wire=(x1,x2,yy,col=ON,w=3)=>`<line x1="${x1}" y1="${yy}" x2="${x2}" y2="${yy}" stroke="${col}" stroke-width="${w}"/>`;
+    const box=(x,name,type)=>`<rect x="${x}" y="${top}" width="${bw}" height="${bot-top}" rx="5" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.6"/>`+S.t(x+bw/2,top+17,name,'tn')
+      +`<rect x="${x+16}" y="${top+23}" width="${bw-32}" height="17" rx="3" fill="var(--surface-2)" stroke="var(--line)"/>`+S.t(x+bw/2,top+36,type,'tm')
+      +S.t(x+8,yE+4,'EN','tm','start')+S.t(x+bw-8,yE+4,'ENO','tm','end')+['MIN','VALUE','MAX'].map((p,i)=>S.t(x+8,yR[i]+4,p,'tm','start')).join('')+S.t(x+bw-8,yR[0]+4,'OUT','tm','end');
+    const inp=(x,yy,op,val,col)=>wire(x-50,x,yy,DEAD,1.6)+S.t(x-56,yy+4,op,'','end')+(val!=null?ct(x-4,yy-6,val,col,'end'):'');
+    const outp=(x,yy,op,val,col)=>wire(x,x+50,yy,DEAD,1.6)+S.t(x+56,yy+4,op,'','start')+ct(x+4,yy-6,val,col,'start');
+    let s=`<rect x="6" y="6" width="${W-12}" height="${bot+4}" rx="6" fill="none" stroke="var(--line)"/>`+S.t(16,24,'Réseau 1','tn','start')+S.t(92,24,`${c.tag} · ${c.gr} : NORM_X puis SCALE_X`,'tm','start');
+    s+=`<line x1="22" y1="${yE-22}" x2="22" y2="${bot}" stroke="${ON}" stroke-width="3"/>`+wire(22,b1,yE)+wire(b1+bw,b2,yE)+wire(b2+bw,b2+bw+36,yE);
+    s+=box(b1,'NORM_X','Int to Real')+inp(b1,yR[0],'0')+inp(b1,yR[1],c.addr,nf(k.raw,0),zc)+inp(b1,yR[2],nf(NOM,0))+outp(b1+bw,yR[0],`"${c.tag}_norm"`,nR(k.norm,4),nc);
+    s+=box(b2,'SCALE_X','Real to Real')+inp(b2,yR[0],nR(c.lo,1))+inp(b2,yR[1],`"${c.tag}_norm"`,nR(k.norm,4),nc)+inp(b2,yR[2],nR(c.hi,1))+outp(b2+bw,yR[0],`"${c.v}"`,nR(k.out,c.d),oc);
+    if(k.cut) s+=ct(b2+bw+56,yR[0]+22,'valeur fausse',BAD,'start','tm');
+    return S.wrap(W,bot+14,s,'Programme CONT : NORM_X puis SCALE_X');
+  }
+
+  /* ---------- graphique : valeur brute en fonction de la grandeur ---------- */
+  function drawChr(k){
+    const c=k.c, W=780, H=272, X0=78, X1=W-18, Y0=30, Y1=228, ya=k.isI?LOW:0, yb=HI;
+    const sx=x=>(X0+(x-c.a)/(c.b-c.a)*(X1-X0)).toFixed(1), sy=v=>(Y1-(v-ya)/(yb-ya)*(Y1-Y0)).toFixed(1), rawOf=x=>NOM*(x-c.lo)/(c.hi-c.lo);
+    let s=`<rect x="${X0}" y="${sy(HI)}" width="${X1-X0}" height="${(sy(NOM)-sy(HI)).toFixed(1)}" class="z-lin"/>`;
+    if(k.isI) s+=`<rect x="${X0}" y="${sy(0)}" width="${X1-X0}" height="${(sy(LOW)-sy(0)).toFixed(1)}" class="z-lin"/>`;
+    (k.isI?[LOW,0,NOM/2,NOM,HI]:[0,NOM/2,NOM,HI]).forEach(v=>{ s+=`<line x1="${X0}" y1="${sy(v)}" x2="${X1}" y2="${sy(v)}" class="grid"/>`+S.t(X0-6,+sy(v)+4,nf(v,0),'tm','end'); });
+    [c.lo,(c.lo+c.hi)/2,c.hi].forEach(x=>{ s+=`<line x1="${sx(x)}" y1="${Y0}" x2="${sx(x)}" y2="${Y1}" class="grid"/>`+S.t(sx(x),Y1+17,nf(x,c.d),'tm'); });
+    s+=`<line x1="${X0}" y1="${Y1}" x2="${X1}" y2="${Y1}" class="axis"/><line x1="${X0}" y1="${Y0-8}" x2="${X0}" y2="${Y1}" class="axis"/>`;
+    s+=S.t(8,16,'valeur brute (Int)','tm','start')+S.t(X1,Y1+36,`${c.gr} (${c.u})`,'tm','end');
+    s+=`<line x1="${sx(c.lo)}" y1="${sy(0)}" x2="${sx(c.hi)}" y2="${sy(NOM)}" class="curve"/>`;
+    if(c.a<c.lo) s+=`<line x1="${sx(c.a)}" y1="${sy(rawOf(c.a))}" x2="${sx(c.lo)}" y2="${sy(0)}" class="curve" stroke-dasharray="5 4"/>`;
+    s+=`<line x1="${sx(c.hi)}" y1="${sy(NOM)}" x2="${sx(c.b)}" y2="${sy(rawOf(c.b))}" class="curve" stroke-dasharray="5 4"/>`;
+    s+=[[c.lo,0],[c.hi,NOM]].map(([x,v])=>`<circle cx="${sx(x)}" cy="${sy(v)}" r="4.5" fill="var(--surface)" stroke="${ACC}" stroke-width="2"/>`).join('');
+    if(k.cut){ const x=sx(st.x); s+=`<line x1="${x}" y1="${Y0}" x2="${x}" y2="${Y1-12}" stroke="${BAD}" stroke-width="1.6" stroke-dasharray="4 4"/><path d="M${x-7} ${Y1-14}L${+x+7} ${Y1-14}L${x} ${Y1-2}Z" fill="${BAD}"/>`; }
+    else { const x=sx(st.x), yv=sy(k.raw); s+=`<line x1="${x}" y1="${yv}" x2="${x}" y2="${Y1}" class="guide"/><line x1="${X0}" y1="${yv}" x2="${x}" y2="${yv}" class="guide"/><circle cx="${x}" cy="${yv}" r="6" class="mark"/>`; }
+    return S.wrap(W,H,s,`Valeur brute en fonction de la ${c.gr}`);
+  }
+  function legend(k){
+    const c=k.c, it=(sw,t,col)=>`<li${col?` style="color:${col}"`:''}>${sw}<span>${t}</span></li>`;
+    const sg=f=>k.isI?`${nf(4+16*f,2)}${NS}mA`:`${nf(10*f,2)}${NS}V`;
+    const line=`<i style="height:3px;background:${ACC}"></i>`, ring=`<i style="width:9px;height:9px;border-radius:50%;border:2px solid ${ACC};background:var(--surface)"></i>`;
+    const dot=`<i style="width:12px;height:12px;border-radius:50%;background:${ACC}"></i>`, band=`<i style="background:color-mix(in srgb,var(--warn) 24%,transparent)"></i>`;
+    return '<ul class="me-leg">'+it(line,'droite de mise à l’échelle')+it(ring,`début : ${gq(c.lo,c)} → <b>0</b> (${sg(0)})`)+it(ring,`fin : ${gq(c.hi,c)} → <b>${nf(NOM,0)}</b> (${sg(1)})`)
+      +(k.cut?it(`<i style="width:12px;height:12px;background:${BAD};clip-path:polygon(0 0,100% 0,50% 100%)"></i>`,`fil coupé : <b>${nf(DEF,0)}</b>, hors du graphique`,BAD):it(dot,`mesure : ${gq(st.x,c)} → <b>${nf(k.raw,0)}</b>`))
+      +it(band,k.isI?`dépassement : <b>${nf(NOM+1,0)}</b> à <b>${nf(HI,0)}</b> et <b>${MI}1</b> à <b>${nf(LOW,0)}</b>`:`dépassement haut : <b>${nf(NOM+1,0)}</b> à <b>${nf(HI,0)}</b>`)+'</ul>';
+  }
+
+  /* ---------- explication et étapes de calcul ---------- */
+  function why(k){
+    const c=k.c, g=x=>gq(x,c), raw=nf(k.raw,0), sg=sigTxt(k);
+    if(k.cut) return `Fil coupé : le courant tombe à 0 mA. L’automate est hors plage et donne une valeur de défaut, ici ${raw} (selon le module et le diagnostic, ce peut être une autre valeur, par exemple 32 767). NORM_X et SCALE_X calculent quand même : ${g(k.out)}, une valeur fausse. Le programme doit donc surveiller la valeur brute (ou le diagnostic du module) avant d’utiliser la mesure.`;
+    if(k.zone==='hi') return `${c.nom} ${g(st.x)} : le signal dépasse ${k.isI?'20 mA':'10 V'} (${sg}). La valeur brute ${raw} est au-dessus de 27 648 : c’est le dépassement haut, jusqu’à 32 511. NORM_X donne ${nf(k.norm,4)}, plus que 1,0 : il ne limite pas la valeur. Au-delà, l’automate donnerait 32 767 : débordement, défaut.`;
+    if(k.zone==='lo') return `${c.nom} ${g(st.x)} : sous le début de la plage, le courant tombe sous 4 mA (${sg}). La valeur brute ${raw} est négative : c’est le dépassement bas, jusqu’à −4 864 (environ 1,185 mA). NORM_X donne ${nf(k.norm,4)}, moins que 0,0.`;
+    if(Math.abs(st.x-c.lo)<c.step/2) return k.isI?`Début de la plage : ${g(c.lo)} donne 4 mA, pas 0 mA. C’est le zéro vivant : le capteur envoie du courant même au début de la plage. Valeur brute 0, NORM_X 0,0, SCALE_X ${g(c.lo)}.`
+      :`Début de la plage : ${g(c.lo)} donne 0 V. Valeur brute 0, NORM_X 0,0, SCALE_X ${g(c.lo)}. Attention : un fil coupé donne aussi 0 V. Le programme lirait ${g(c.lo)} sans voir la panne.`;
+    if(Math.abs(st.x-c.hi)<c.step/2) return `Fin de la plage : ${g(c.hi)} donne ${k.isI?'20 mA':'10 V'}, soit la valeur brute 27 648. NORM_X donne 1,0 et SCALE_X donne MAX : ${g(c.hi)}.`;
+    return `${c.nom} ${g(st.x)} : le capteur envoie ${sg}. L’entrée analogique le convertit en valeur brute ${raw}, lue dans ${c.addr}. NORM_X la ramène à ${nf(k.norm,4)}, soit ${nf(k.norm*100,1)} % de la plage. SCALE_X donne ${g(k.out)} dans le programme.`;
+  }
+  function steps(k){
+    const c=k.c, d=c.d, U=`\\,\\text{${c.u}}`, L=[], X='<span style="color:var(--bad);font-weight:600">✗</span> ';
+    const fr=`\\dfrac{${c.sym}-\\text{MIN}}{\\text{MAX}-\\text{MIN}}`, frN=`\\dfrac{${tx(st.x,d)}-${P(c.lo,d)}}{${tx(c.hi,d)}-${P(c.lo,d)}}`;
+    if(k.cut){
+      L.push(step(`I=${R('0\\,\\text{mA}')}<1{,}185\\,\\text{mA}`,'Fil coupé : plus de courant, le signal est sous la limite du dépassement bas.'));
+      L.push(step(`\\text{VALUE}=${R(tx(DEF,0))}`,'Hors plage : l’entrée donne la valeur de défaut (rupture de fil, si le diagnostic est activé).'));
+    } else if(k.isI){
+      const rx=NOM*(Math.round(k.sig*100)/100-4)/16;
+      L.push(step(`I=4\\,\\text{mA}+16\\,\\text{mA}\\cdot${fr}=4\\,\\text{mA}+16\\,\\text{mA}\\cdot${frN}=${R(tx(k.sig,2)+'\\,\\text{mA}')}`,'4 mA au début de la plage, 20 mA à la fin : la plage du signal fait 16 mA.'));
+      L.push(step(`\\text{VALUE}=27\\,648\\cdot\\dfrac{I-4\\,\\text{mA}}{16\\,\\text{mA}}=27\\,648\\cdot\\dfrac{${tx(k.sig,2)}-4}{16}${ap(rx,k.raw)}${R(tx(k.raw,0))}`,`La valeur brute est un nombre entier (Int), lu dans ${c.addr}.`));
+    } else {
+      const rx=NOM*(Math.round(k.sig*100)/100)/10;
+      L.push(step(`U=10\\,\\text{V}\\cdot${fr}=10\\,\\text{V}\\cdot${frN}=${R(tx(k.sig,2)+'\\,\\text{V}')}`,'0 V au début de la plage, 10 V à la fin.'));
+      L.push(step(`\\text{VALUE}=27\\,648\\cdot\\dfrac{U}{10\\,\\text{V}}=27\\,648\\cdot\\dfrac{${tx(k.sig,2)}}{10}${ap(rx,k.raw)}${R(tx(k.raw,0))}`,`La valeur brute est un nombre entier (Int), lu dans ${c.addr}.`));
+    }
+    const nr=Math.round(k.norm*1e4)/1e4, orr=Math.round(k.out*10**d)/10**d;
+    L.push(step(`\\text{OUT}=\\dfrac{\\text{VALUE}-\\text{MIN}}{\\text{MAX}-\\text{MIN}}=\\dfrac{${tx(k.raw,0)}-0}{27\\,648-0}${ap(k.norm,nr)}${R(tx(k.norm,4))}`,
+      k.cut?X+'Hors de 0…1 : la valeur brute est un code de défaut, pas une mesure.':k.zone==='nom'?'NORM_X : la part de la plage, entre 0,0 et 1,0.':'Hors plage, OUT sort de 0…1 : NORM_X ne limite pas.'));
+    L.push(step(`\\text{OUT}=\\text{VALUE}\\cdot(\\text{MAX}-\\text{MIN})+\\text{MIN}=${tx(nr,4)}\\cdot\\big(${tx(c.hi,d)}-${P(c.lo,d)}\\big)+${P(c.lo,d)}${ap(nr*(c.hi-c.lo)+c.lo,orr)}${R(tx(k.out,d)+U)}`,
+      k.cut?X+'Valeur fausse : le programme doit surveiller la valeur brute ou le diagnostic.':`SCALE_X : MIN = ${nf(c.lo,0)} et MAX = ${nf(c.hi,0)}, la plage du capteur en ${c.u}.`));
+    return L;
+  }
+
+  /* ---------- affichage ---------- */
+  const stat=(k,v,col)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:16px;white-space:normal${col?';color:'+col:''}">${v}</div></div>`;
+  function render(){
+    const k=calc(), c=k.c, zc=ZN[k.zone][1];
+    $('#me-sch').innerHTML=drawSch(k);
+    $('#me-prg').innerHTML=drawPrg(k);
+    $('#me-chr').innerHTML=drawChr(k)+legend(k);
+    $('#me-state').innerHTML=stat('1 · '+c.nom,gq(st.x,c))+stat('2 · Signal',k.cut?'0 mA · fil coupé':sigTxt(k),k.cut?BAD:k.isI?AMP:VOLT)+stat(`3 · ${c.addr} · Int`,nf(k.raw,0),zc)
+      +stat('4 · NORM_X · Real',nR(k.norm,4),k.zone==='nom'?ACC:zc)+stat('5 · SCALE_X · Real',gq(k.out,c)+(k.cut?' ✗':''),k.cut?BAD:ACC)+stat('Zone',ZN[k.zone][0],zc);
+    $('#me-why').textContent=why(k);
+    $('#me-steps').innerHTML=steps(k).join('');
+    $('#me-xl').textContent=c.nom; $('#me-xv').textContent=gq(st.x,c);
+    $$('#me-cap [data-c]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===st.c)));
+    const cb=$('#me-cut'); cb.disabled=!k.isI; cb.setAttribute('aria-pressed',String(k.cut)); cb.textContent=k.cut?'Réparer le câble':'Rupture de fil';
+    $('#me-capi').textContent=c.info;
+    $('#me-cuti').textContent=k.isI?'Tu peux aussi cliquer sur le câble dans le schéma.':'En 0–10 V, un fil coupé donne 0 V, comme le début de la plage : la panne ne se voit pas. La rupture de fil se simule avec les capteurs 4–20 mA.';
+  }
+  function setCap(key){
+    st.c=key; st.cut=false; const c=CAP[key], r=$('#me-x');
+    r.min=String(c.a); r.max=String(c.b); r.step=String(c.step); st.x=c.def; r.value=String(c.def);
+    render();
+  }
+  $('#me-cap').addEventListener('click',e=>{ const b=e.target.closest('[data-c]'); if(b) setCap(b.dataset.c); });
+  $('#me-x').addEventListener('input',e=>{ st.x=+e.target.value; render(); });
+  $('#me-qk').addEventListener('click',e=>{ const b=e.target.closest('[data-q]'); if(!b) return; const c=CAP[st.c]; st.x=Math.round((c.lo+(+b.dataset.q)*(c.hi-c.lo))/c.step)*c.step; st.x=Number(st.x.toFixed(4)); $('#me-x').value=String(st.x); render(); });
+  $('#me-cut').addEventListener('click',()=>{ if(CAP[st.c].sig!=='I') return; st.cut=!st.cut; render(); });
+  $('#me-sch').addEventListener('pointerdown',e=>{ const g=e.target.closest('.pp-act'); if(!g||g.dataset.a!=='cut') return; e.preventDefault(); st.cut=!st.cut; render(); });
+
+  /* ---------- formules de la fiche ---------- */
+  const FML={
+    'me-f1':'\\text{OUT}=\\dfrac{\\text{VALUE}-\\text{MIN}}{\\text{MAX}-\\text{MIN}}',
+    'me-f2':'\\text{OUT}=\\text{VALUE}\\cdot(\\text{MAX}-\\text{MIN})+\\text{MIN}',
+    'me-f3':'\\text{grandeur}=\\dfrac{\\text{valeur brute}}{27\\,648}\\cdot(\\text{MAX}-\\text{MIN})+\\text{MIN}',
+    'me-f4':'\\text{valeur brute}=27\\,648\\cdot\\dfrac{\\text{grandeur}-\\text{MIN}}{\\text{MAX}-\\text{MIN}}',
+    'me-f5':'\\text{valeur brute}=27\\,648\\cdot\\dfrac{I-4\\,\\text{mA}}{16\\,\\text{mA}}',
+    'me-f6':'\\text{OUT}=0{,}5\\cdot\\big(150-(-50)\\big)+(-50)=50\\,\\text{°C}'
+  };
+  Object.keys(FML).forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=T(FML[id]); });
+  setCap('p');
+
+  /* ---------- quiz : questions de cours et calculs générés ---------- */
+  const QA=(q,right,...wrong)=>({q,sel:[right,...wrong.map(w=>w[0])],why:Object.fromEntries(wrong)});
+  const QS=[
+    QA('Quelle valeur brute correspond à la fin de la plage nominale (10 V ou 20 mA) ?','27 648',['32 767','32 767 signale un débordement, donc un défaut. La fin de la plage nominale est 27 648.'],['65 535','65 535 est la plus grande valeur d’un Word. La fin de la plage nominale est 27 648.']),
+    QA('Quelle valeur brute correspond au début de la plage (0 V ou 4 mA) ?','0',['4','4 mA, c’est le courant. La valeur brute du début de la plage vaut 0.'],['−27 648','le début de la plage donne 0. Les valeurs négatives sont hors plage.']),
+    QA('Quel est le type de données de la valeur brute lue dans %IW64 ?','Int',['Real','l’entrée analogique donne un nombre entier sur 16 bits : un Int. Le Real sort de NORM_X.'],['Bool','un Bool ne vaut que 0 ou 1. La valeur brute est un Int.']),
+    QA('Quel est le type de données de la sortie OUT de NORM_X ?','Real',['Int','OUT est un nombre à virgule entre 0,0 et 1,0 : un Real.'],['Bool','OUT est un nombre à virgule entre 0,0 et 1,0 : un Real.']),
+    QA('À quoi sert NORM_X ?','À ramener la valeur brute entre 0,0 et 1,0',['À donner la valeur en bar ou en °C','c’est le rôle de SCALE_X, après NORM_X.'],['À lire l’entrée analogique','la valeur brute se lit directement dans le mot d’entrée, par exemple %IW64.']),
+    QA('À quoi sert SCALE_X ?','À changer une valeur de 0,0 à 1,0 en grandeur réelle, entre MIN et MAX',['À ramener la valeur brute entre 0,0 et 1,0','c’est le rôle de NORM_X, avant SCALE_X.'],['À arrondir la mesure','SCALE_X calcule OUT = VALUE · (MAX − MIN) + MIN : la grandeur réelle.']),
+    QA('Dans quel ordre utilise-t-on les deux blocs ?','NORM_X puis SCALE_X',['SCALE_X puis NORM_X','il faut d’abord ramener la valeur brute entre 0,0 et 1,0 avec NORM_X, puis la mettre à l’échelle avec SCALE_X.'],['L’un ou l’autre, au choix','SCALE_X a besoin d’une valeur entre 0,0 et 1,0 : NORM_X d’abord.']),
+    QA('Quels réglages MIN et MAX donne-t-on à NORM_X pour une entrée analogique ?','MIN = 0 et MAX = 27 648',['MIN = 4 et MAX = 20','NORM_X travaille sur la valeur brute, pas sur le courant : MIN = 0 et MAX = 27 648.'],['MIN = 0 et MAX = 32 767','32 767 signale un débordement. La plage nominale va de 0 à 27 648.']),
+    QA('Un capteur mesure de 0 à 10 bar. Quels réglages MIN et MAX donne-t-on à SCALE_X ?','MIN = 0,0 et MAX = 10,0',['MIN = 0 et MAX = 27 648','ce sont les réglages de NORM_X. SCALE_X reçoit la plage du capteur : 0,0 à 10,0 bar.'],['MIN = 4,0 et MAX = 20,0','4 et 20, c’est le courant. SCALE_X reçoit la plage du capteur : 0,0 à 10,0 bar.']),
+    QA('Une sonde mesure de −50 à 150 °C. Quels réglages MIN et MAX donne-t-on à SCALE_X ?','MIN = −50,0 et MAX = 150,0',['MIN = 0,0 et MAX = 200,0','la plage fait bien 200 °C, mais elle commence à −50 °C : MIN = −50,0.'],['MIN = 0,0 et MAX = 150,0','la plage commence à −50 °C : MIN = −50,0.']),
+    QA('Capteur 4–20 mA, de 0 à 10 bar : quel courant envoie-t-il à 0 bar ?','4 mA',['0 mA','en 4–20 mA, le début de la plage vaut 4 mA : c’est le zéro vivant. 0 mA signale un fil coupé.'],['20 mA','20 mA, c’est la fin de la plage : 10 bar.']),
+    QA('Capteur 4–20 mA : quel courant correspond au milieu de la plage ?','12 mA',['10 mA','10 mA serait le milieu de 0 à 20 mA. Ici : 4 mA + 16 mA / 2 = 12 mA.'],['8 mA','le milieu vaut 4 mA + 16 mA / 2 = 12 mA.']),
+    QA('Pourquoi le signal 4–20 mA commence-t-il à 4 mA ?','Un fil coupé (0 mA) se distingue du début de la plage',['Pour que le capteur consomme moins','ce n’est pas une question de consommation : c’est le zéro vivant.'],['Parce que l’automate ne sait pas lire 0 mA','l’automate lit très bien 0 mA. Le zéro vivant (4 mA) permet de voir un fil coupé.']),
+    QA('En 0–10 V, un fil se coupe. Que lit le programme ?','La valeur du début de la plage : la panne ne se voit pas',['Une valeur de défaut, −32 768','un fil coupé donne 0 V, comme le début de la plage : l’automate ne voit rien.'],['La valeur de la fin de la plage','un fil coupé donne 0 V : le début de la plage.']),
+    QA('Les deux signaux normalisés les plus courants sont :','0–10 V et 4–20 mA',['0–24 V et 0–1 A','les signaux normalisés sont 0–10 V (tension) et 4–20 mA (courant).'],['0–230 V et 0–16 A','ce sont des valeurs du réseau, pas des signaux de capteur.']),
+    QA('La valeur brute vaut 30 000. Dans quelle zone est-on ?','Dépassement haut',['Plage nominale','la plage nominale s’arrête à 27 648. 30 000 est dans le dépassement haut (27 649 à 32 511).'],['Débordement : défaut','le débordement, c’est 32 767. 30 000 est encore dans le dépassement haut.']),
+    QA('La valeur brute vaut 32 767. Que signifie-t-elle ?','Débordement : un défaut',['La mesure est à 100 %','100 % de la plage, c’est 27 648.'],['Dépassement bas','le dépassement bas donne des valeurs négatives, jusqu’à −4 864.']),
+    QA('En 4–20 mA, la valeur brute vaut −32 768. Que se passe-t-il ?','Un défaut : par exemple une rupture de fil',['La mesure est au début de la plage','le début de la plage donne 0. −32 768 est une valeur de défaut.'],['Un dépassement haut','le dépassement haut va de 27 649 à 32 511. −32 768 signale un défaut.']),
+    QA('NORM_X reçoit VALUE = 30 000 (MIN = 0, MAX = 27 648). Que vaut OUT ?','Environ 1,085 : NORM_X ne limite pas',['Exactement 1,0','NORM_X ne limite pas sa sortie : 30 000 / 27 648 ≈ 1,085.'],['0,0','30 000 / 27 648 ≈ 1,085 : plus que 1,0.']),
+    QA('Dans quel mot lit-on la première entrée analogique intégrée de la CPU 1214C ?','%IW64',['%I0.0','%I0.0 est une entrée tout ou rien (un bit). Une valeur analogique se lit dans un mot : %IW64.'],['%QW64','Q désigne les sorties. Une entrée analogique se lit dans un mot d’entrée, %IW.']),
+    QA('Où trouve-t-on l’adresse d’un module d’entrées analogiques ?','Dans la vue des appareils de TIA Portal',['Elle vaut toujours %IW64','%IW64 est l’entrée intégrée de la CPU 1214C. Un module a son adresse dans la vue des appareils.'],['Dans le bloc NORM_X','NORM_X lit l’adresse qu’on lui donne. L’adresse du module se trouve dans la vue des appareils.']),
+    QA('Sous NORM_X, TIA Portal affiche « Int to Real ». Que veut dire ce réglage ?','VALUE est un Int, OUT est un Real',['VALUE est un Real, OUT est un Int','c’est l’inverse : NORM_X reçoit la valeur brute (Int) et donne un Real.'],['Le bloc arrondit la mesure','« Int to Real » indique les types : VALUE en Int, OUT en Real.']),
+    QA('En rupture de fil, SCALE_X donne −11,85 bar. Que doit faire le programme ?','Surveiller la valeur brute ou le diagnostic, et ignorer cette mesure',['Utiliser −11,85 bar comme pression','cette valeur est fausse : elle vient d’un code de défaut.'],['Rien : NORM_X corrige l’erreur','NORM_X ne voit pas le défaut : il calcule quand même.'])
+  ];
+  const CT={p:'Le capteur de pression B1 (0 à 10 bar, 4–20 mA)',t:'La sonde de température B2 (−50 à 150 °C, 0–10 V)',n:'Le capteur de niveau B3 (0 à 5 m, 4–20 mA)'};
+  const QW={p:['Pression','pression','Quelle pression'],t:['Température','température','Quelle température'],n:['Niveau','niveau','Quel niveau']};
+  const E32='tu as divisé par 32 767 : la fin de la plage nominale est 27 648.', E32b='tu as utilisé 32 767 : la fin de la plage nominale est 27 648.';
+  const EMIN='tu as oublié le MIN : OUT = VALUE · (MAX − MIN) + MIN, avec MIN = −50 °C.', ESP='MAX − MIN = 150 − (−50) = 200 °C, pas 150 °C.';
+  const E0='tu as compté depuis 0 mA : 4 mA donne 0 et 20 mA donne 27 648. Calcule (I − 4 mA) / 16 mA.';
+  const num=(short,label,unit,v,errs)=>({short,label,unit,v,tol:0.02,errs:errs.filter(([x])=>isFinite(x)&&x>0&&Math.abs(x-v)>0.02*Math.abs(v))});
+  const HB='NORM_X : OUT = valeur brute / 27 648. SCALE_X : OUT = NORM · (MAX − MIN) + MIN.';
+  const genB2G={gen:()=>{ const k=pick(['p','p','n','t','t']), c=CAP[k], span=c.hi-c.lo, n=k==='p'?ri(2,15):k==='n'?ri(4,15):ri(5,15), raw=1728*n, f=n/16, v=f*span+c.lo;
+    const errs=[[raw/32767*span+c.lo,E32]]; if(k==='t') errs.push([f*span,EMIN],[f*c.hi,ESP]);
+    return {q:`${CT[k]} est ${k==='t'?'lue':'lu'} dans ${c.addr}. La valeur brute vaut ${nf(raw,0)}. ${QW[k][2]} le programme obtient-il après NORM_X et SCALE_X ?`,hint:HB,asks:[num(QW[k][0],QW[k][1],c.u,v,errs)]}; }};
+  const genG2B={gen:()=>{ const k=pick(['p','n','t']), c=CAP[k], span=c.hi-c.lo, x=k==='p'?pick([1.5,2,2.5,3.5,4,6.5,7.5,8,9]):k==='n'?pick([0.5,1,1.5,2,3,3.5,4,4.5]):pick([-20,-10,0,20,25,40,80,100,120]), f=(x-c.lo)/span, v=NOM*f;
+    const errs=[[32767*f,E32b]]; if(k==='t') errs.push([NOM*x/span,'tu as oublié le MIN : calcule (ϑ − MIN), avec MIN = −50 °C.'],[NOM*(x-c.lo)/c.hi,ESP]); else errs.push([NOM*(4+16*f)/20,E0]);
+    return {q:`${CT[k]} mesure ${nf(x,2)}${NS}${c.u}. Quelle valeur brute l’automate lit-il dans ${c.addr} ?`,hint:'Valeur brute = 27 648 · (grandeur − MIN) / (MAX − MIN). Arrondis à l’entier.',asks:[num('Valeur brute','valeur brute (Int)','',v,errs)]}; }};
+  const genI={gen:()=>{ const k=pick(['p','n']), c=CAP[k], span=c.hi-c.lo, I=k==='p'?ri(6,19):ri(8,19), f=(I-4)/16, raw=NOM*f, v=f*span+c.lo;
+    return {q:`${CT[k]} envoie ${I} mA. Quelle valeur brute l’automate lit-il ? ${QW[k][2]} SCALE_X donne-t-il ?`,hint:'Part de la plage = (I − 4 mA) / 16 mA. Valeur brute = 27 648 · cette part. Grandeur = cette part · (MAX − MIN) + MIN.',
+      asks:[num('Valeur brute','valeur brute (Int)','',raw,[[NOM*I/20,E0],[32767*f,E32b],[NOM*I/16,'tu as oublié de retirer les 4 mA : (I − 4 mA) / 16 mA.']]),
+            num(QW[k][0],QW[k][1],c.u,v,[[I/20*span,'tu as compté depuis 0 mA : la plage du signal va de 4 à 20 mA, soit 16 mA.'],[I/16*span,'tu as oublié de retirer les 4 mA : (I − 4 mA) / 16 mA.']])]}; }};
+  const genT={gen:()=>{ const U=pick([3,3.5,4,4.5,5,6,7,7.5,8,9]), f=U/10, raw=NOM*f, v=f*200-50;
+    return {q:`${CT.t} envoie ${nf(U,1)} V sur %IW64. Quelle valeur brute l’automate lit-il ? Quelle température SCALE_X donne-t-il ?`,hint:'Valeur brute = 27 648 · U / 10 V. Température = (U / 10 V) · (MAX − MIN) + MIN, avec MIN = −50 °C et MAX = 150 °C.',
+      asks:[num('Valeur brute','valeur brute (Int)','',raw,[[32767*f,E32b]]),num('Température','température','°C',v,[[f*200,EMIN],[f*150,ESP],[f*150-50,ESP]])]}; }};
+  const genBox={gen:()=>{
+    if(Math.random()<0.5){ const n=ri(2,15), raw=1728*n; return {q:`NORM_X reçoit MIN = 0, VALUE = ${nf(raw,0)} et MAX = 27 648. Que vaut OUT ?`,hint:'OUT = (VALUE − MIN) / (MAX − MIN).',asks:[num('OUT','OUT de NORM_X','',n/16,[[raw/32767,'MAX vaut 27 648, pas 32 767.']])]}; }
+    const V=pick([0.3,0.35,0.4,0.45,0.5,0.6,0.7,0.75,0.8,0.9]), v=V*200-50;
+    return {q:`SCALE_X reçoit MIN = −50,0, VALUE = ${nf(V,2)} et MAX = 150,0 (une température en °C). Que vaut OUT ?`,hint:'OUT = VALUE · (MAX − MIN) + MIN. Attention au signe de MIN.',
+      asks:[num('OUT','OUT de SCALE_X','',v,[[V*200,'tu as oublié d’ajouter MIN (−50,0) à la fin.'],[V*150,'MAX − MIN = 150 − (−50) = 200.'],[V*150-50,'MAX − MIN = 150 − (−50) = 200 : attention au signe.'],[V*200+50,'MIN vaut −50,0 : ajouter MIN, c’est retirer 50.']])]}; }};
+  QS.push(genB2G,genB2G,genG2B,genG2B,genI,genI,genT,genT,genBox,genBox);
+  const HG='Plage nominale : 0 à 27 648. NORM_X ramène la valeur brute entre 0,0 et 1,0, puis SCALE_X donne la grandeur entre MIN et MAX. Tu peux vérifier avec la chaîne de mesure de la partie 4.';
+  let bag=[], task0=null, cur=null;
+  function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; if(task0.gen) task0=task0.gen(); }
+  function task(){ const Q=task0;
+    if(Q.asks) cur={enonce:Q.q,hint:Q.hint||HG,asks:Q.asks};
+    else cur={enonce:Q.q,hint:HG,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]};
+    return cur; }
+  const exo=makeExo({key:'me',host:$('#me-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on){ task0=null; cur=null; } }});
+  // le moteur commun affiche 3 chiffres significatifs : on remet la valeur exacte des grandes valeurs entières
+  const fb=document.querySelector('#me-xc [data-x="fb"]'), fx3=x=>String(Number(Number(x).toPrecision(3))).replace('.',',');
+  if(fb) new MutationObserver(()=>{ if(!cur) return; let h=fb.innerHTML; const h0=h;
+    cur.asks.forEach((a,i)=>{ if(a.type||a.unit) return;
+      const el=document.getElementById('me-a'+i), x=el?parseVal(el.value.trim()):NaN;
+      if(isFinite(x)&&Math.abs(x)>=1000) [['</li>','</li>'],[' : ',' : ']].forEach(([e])=>{ h=h.split(`${a.short} = ${fx3(x)}${e}`).join(`${a.short} = ${nf(x,2)}${e}`); });
+      if(Math.abs(a.v)>=1000) h=h.split(`${a.short} = <b>${fx3(a.v)}</b>`).join(`${a.short} = <b>${nf(Math.round(a.v),0)}</b>`);
+    });
+    if(h!==h0) fb.innerHTML=h; }).observe(fb,{childList:true});
+  $('#me-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('me-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
 })();
 
 route();
