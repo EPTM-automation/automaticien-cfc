@@ -190,7 +190,6 @@ code.tex{font-family:var(--f-mono);font-size:13px}
 .cm-push,.cm-trip{text-align:left;touch-action:none;user-select:none;-webkit-user-select:none}
 .cm-push[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .cm-trip[aria-pressed="true"]{border-color:var(--bad);color:var(--bad)}
-.cm-act:hover rect:first-child{fill:var(--accent-soft);fill-opacity:.35}
 .lg-sub{font-weight:400;color:var(--muted)}
 #lg-fn .btn{text-align:left}
 #lg-ctrl{display:grid;gap:8px}
@@ -198,8 +197,6 @@ code.tex{font-family:var(--f-mono);font-size:13px}
 .lg-sw .bitv{font-family:var(--f-mono);font-weight:700;min-width:2em;text-align:center;border-radius:6px;padding:1px 6px;background:var(--surface);border:1px solid var(--line)}
 .lg-sw[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .lg-sw[aria-pressed="true"] .bitv{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.lg-act{cursor:pointer}
-.lg-act:hover rect:first-child{fill:var(--accent-soft);fill-opacity:.35}
 .lg-lit{fill:var(--accent);font-style:italic}
 .lg-duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:start}
 @media (max-width:720px){.lg-duo{grid-template-columns:1fr}}
@@ -243,8 +240,6 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .field.ans-ok .bit{border-color:var(--ok)}
 .rp-sub{font-weight:400;color:var(--muted)}
 #rp-circ .btn{text-align:left}
-.rp-act{cursor:pointer}
-.rp-act:hover rect:first-child{fill:var(--accent-soft);fill-opacity:.35}
 .rp-sel rect:first-child{fill:var(--accent-soft);fill-opacity:.6;stroke:var(--accent);stroke-width:1.2}
 .rp-blank{fill:var(--accent);font-weight:700}
 .rp-mark{fill:var(--accent);font-weight:700}
@@ -262,8 +257,6 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .rp-tab td:first-child{font-family:var(--f-mono);font-weight:700;white-space:nowrap}
 .rp-note{padding:0 12px 10px}
 #tp-fn .btn{text-align:left}
-.tp-act{cursor:pointer}
-.tp-act:hover rect:first-child{fill:var(--accent-soft);fill-opacity:.35}
 .tp-t{fill:var(--accent);font-style:italic;font-weight:700}
 #tp-chr svg{min-width:520px!important}
 .bits-h th,.bits-h td{padding:3px 3px;font-size:12.5px;text-align:center}
@@ -285,8 +278,6 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .pp-duo .schema{display:flex;flex-direction:column;overflow:hidden}
 .pp-duo svg{display:block;margin-inline:auto;flex:none}
 .pp-duo svg{min-width:0!important}
-.pp-act{cursor:pointer}
-.pp-act:hover rect:first-child{fill:var(--accent-soft);fill-opacity:.35}
 @media (max-width:760px){.pp-duo{grid-template-columns:minmax(0,1fr)}}
 .pp-cap{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
 #pp-ctrl{display:grid;gap:8px}
@@ -296,7 +287,6 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 #pn-kind .btn{text-align:left}
 #pn-ctrl{display:grid;gap:8px}
 .pn-btn{touch-action:none;user-select:none;-webkit-user-select:none}
-.pn-act{cursor:pointer}
 #ep-var .btn{text-align:left}
 /* fiches de cours (NIBT) */
 #lt-sys .btn{text-align:left}
@@ -309,9 +299,11 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 #bs-in{display:grid;gap:8px}
 #ti-in{width:100%}
 #ct-in{display:grid;gap:8px}
-.api-ct{cursor:pointer}
-.api-hit{stroke:color-mix(in srgb,var(--accent) 45%,transparent);stroke-width:1.2;stroke-dasharray:4 3}
-.api-ct:hover .api-hit{stroke:var(--accent)}
+.cm-act,.lg-act,.tp-act,.pp-act,.pn-act,.rp-act,.api-ct,.pb-slot{cursor:pointer}
+.cm-act:hover>rect:first-child,.lg-act:hover>rect:first-child,.tp-act:hover>rect:first-child,.pp-act:hover>rect:first-child,.pn-act:hover>rect:first-child,.rp-act:hover>rect:first-child,.api-ct:hover>rect:first-child{fill:var(--accent-soft);fill-opacity:.35}
+.pb-slot:hover>line:first-child{stroke:var(--accent-soft);stroke-opacity:.35}
+.cm-act.hov>rect:first-child,.lg-act.hov>rect:first-child,.tp-act.hov>rect:first-child,.pp-act.hov>rect:first-child,.pn-act.hov>rect:first-child,.rp-act.hov>rect:first-child,.api-ct.hov>rect:first-child{fill:var(--accent-soft);fill-opacity:.35}
+.pb-slot.hov>line:first-child{stroke:var(--accent-soft);stroke-opacity:.35}
 #ct-in [hidden],#ct-pulse [hidden]{display:none}
 .ct-tab th,.ct-tab td{text-align:center;padding:5px 4px;font-family:var(--f-mono);font-size:13px;color:var(--ink);text-transform:none;letter-spacing:0}
 .ct-tab tbody th{text-align:left;padding-left:10px;color:var(--muted)}
@@ -410,8 +402,6 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .ls-quiz{grid-template-columns:minmax(0,1fr) auto;align-items:center}
 @media (max-width:560px){.ls-quiz{grid-template-columns:minmax(0,1fr)}}
 #ep-ctrl{display:grid;gap:8px}
-.pb-slot{cursor:pointer}
-.pb-slot:hover line:first-child{stroke:var(--accent-soft)}
 .acrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
 .tool>.seg{margin-top:-4px}
 .meter{position:relative;height:14px;border-radius:7px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
@@ -5363,7 +5353,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     const [t1,t2]=it.term.split('-');
     s+=S.t(x+13,y1+4,t1,'tm','start')+S.t(x+13,y2+4,t2,'tm','start');
     s+=S.t(x-(d.type==='btn'||d.type==='trip'?38:(it.timed?32:16)),cy+4,'-'+it.dev,'tn','end');
-    if(d.type==='btn'||d.type==='trip') s=`<g class="cm-act" data-dev="${it.dev}" style="cursor:pointer"><rect x="${x-70}" y="${cy-22}" width="96" height="44" fill="transparent"/>${s}</g>`;
+    if(d.type==='btn'||d.type==='trip') s=`<g class="cm-act" data-dev="${it.dev}" style="cursor:pointer"><rect x="${x-70}" y="${cy-22}" width="96" height="44" rx="6" fill="transparent"/>${s}</g>`;
     return s;
   }
   function loadSym(it,x,r,top){
@@ -5611,7 +5601,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       const [t1,t2]=ct.term.split('-');
       g+=S.t(x+13,y1+4,t1,'tm','start')+S.t(x+13,y2+4,t2,'tm','start')+S.t(x-38,cy+2,'-'+ct.dev,'tn','end');
       if(opt.lits) g+=S.t(x-38,cy+20,litSvg(ct.e),'tm lg-lit','end');
-      svg+=opt.act?`<g class="lg-act" data-v="${ct.e.n}"><rect x="${x-70}" y="${cy-22}" width="96" height="44" fill="transparent"/>${g}</g>`:g;
+      svg+=opt.act?`<g class="lg-act" data-v="${ct.e.n}"><rect x="${x-70}" y="${cy-22}" width="96" height="44" rx="6" fill="transparent"/>${g}</g>`:g;
     });
     const lo=live(out), cy=Yr(R)+ROWH/2;
     svg+=vline(x0,Yr(R),cy-11,lo)+vline(x0,cy+11,railB,false);
@@ -6124,7 +6114,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     }
     // chemin 1 : -S1 → bobine -K1
     const x0=MX, c0=contact(x0,!!z.s1,false,true,'rot','13-14','S1');
-    s+=opt.act?`<g class="tp-act"><rect x="${x0-70}" y="${rowTop(0)+ROWH/2-22}" width="96" height="44" fill="transparent"/>${c0.g}</g>`:c0.g;
+    s+=opt.act?`<g class="tp-act"><rect x="${x0-70}" y="${rowTop(0)+ROWH/2-22}" width="96" height="44" rx="6" fill="transparent"/>${c0.g}</g>`:c0.g;
     const cy=rowTop(1)+ROWH/2, on=!!z.s1;
     s+=vl(x0,rowTop(1),cy-11,L(on))+vl(x0,cy+11,railB,false);
     s+=`<rect x="${x0-14}" y="${cy-11}" width="28" height="22" fill="${L(on)?'var(--accent)':'var(--surface)'}" stroke="${DEAD}" stroke-width="2"/>`;
@@ -6837,7 +6827,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     // alimentation 1 et échappements 3 et 5
     s+=`<line x1="${X(K.bot[1])}" y1="${bot}" x2="${X(K.bot[1])}" y2="${bot+40}" stroke="${AIR}" stroke-width="3"/><circle cx="${X(K.bot[1])}" cy="${bot+52}" r="12" fill="var(--surface)" stroke="${DEAD}" stroke-width="2"/><polygon points="${X(K.bot[1])},${bot+44} ${X(K.bot[1])-6},${bot+55} ${X(K.bot[1])+6},${bot+55}" fill="none" stroke="${DEAD}" stroke-width="1.6"/>`+S.t(X(K.bot[1])-7,bot+16,'1','tm','end');
     [3,5].forEach(p=>{ if(K.bot[p]==null) return; const x=X(K.bot[p]); s+=L(x,bot,x,bot+10)+`<polygon points="${x-7},${bot+10} ${x+7},${bot+10} ${x},${bot+22}" fill="none" stroke="${DEAD}" stroke-width="1.6"/>`+S.t(x+(p===5?-8:8),bot+16,String(p),'tm',p===5?'end':'start'); });
-    s+=`<g class="pn-act" data-side="L">${valve(st.kind,vis,st.cmd,st.mono,hide)}</g>`;
+    s+=`<g class="pn-act" data-side="L"><rect x="${PX-vis*SQ-60}" y="${VY-16}" width="${K.pos.length*SQ+120}" height="${SQ+32}" rx="6" fill="transparent"/>${valve(st.kind,vis,st.cmd,st.mono,hide)}</g>`;
     // pilotages (commande pneumatique) et nom du distributeur
     const n=K.pos.length, x0=PX-vis*SQ;
     if(st.cmd==='pneu'){ s+=S.t(x0-30,VY+SQ/2-14,K.pil[0],'tm','middle'); if(!st.mono||st.kind==='53') s+=S.t(x0+n*SQ+30,VY+SQ/2-14,K.pil[1],'tm','middle'); }
@@ -9386,6 +9376,21 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
     return {enonce:Q.q,hint,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
   const exo=makeExo({key:'ct',host:$('#ct-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
   $('#ct-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('ct-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
+})();
+
+/* survol des zones cliquables, aussi dans les schémas redessinés en continu */
+(function(){
+  const SEL='.cm-act,.lg-act,.tp-act,.pp-act,.pn-act,.rp-act,.api-ct,.pb-slot';
+  let px=-1, py=-1, last=null;
+  document.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse'){ px=-1; return; } px=e.clientX; py=e.clientY; },{passive:true});
+  document.addEventListener('pointerout',e=>{ if(!e.relatedTarget) px=-1; });
+  function tick(){
+    const el=px<0?null:document.elementFromPoint(px,py), g=el&&el.closest?el.closest(SEL):null;
+    if(g!==last){ if(last) last.classList.remove('hov'); last=g; }
+    if(g&&!g.classList.contains('hov')) g.classList.add('hov');
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
 })();
 
 route();
