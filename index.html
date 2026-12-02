@@ -309,6 +309,9 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 #bs-in{display:grid;gap:8px}
 #ti-in{width:100%}
 #ct-in{display:grid;gap:8px}
+.api-ct{cursor:pointer}
+.api-hit{stroke:color-mix(in srgb,var(--accent) 45%,transparent);stroke-width:1.2;stroke-dasharray:4 3}
+.api-ct:hover .api-hit{stroke:var(--accent)}
 #ct-in [hidden],#ct-pulse [hidden]{display:none}
 .ct-tab th,.ct-tab td{text-align:center;padding:5px 4px;font-family:var(--f-mono);font-size:13px;color:var(--ink);text-transform:none;letter-spacing:0}
 .ct-tab tbody th{text-align:left;padding-left:10px;color:var(--muted)}
@@ -1436,6 +1439,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="pp-col">
         <h3 class="ph">Entrées</h3>
         <div class="fields" id="cy-in"></div>
+        <p class="hint">Tu peux aussi appuyer directement sur les contacts du programme.</p>
       </div>
       <div class="pp-col">
         <h3 class="ph">Cycle au ralenti</h3>
@@ -1628,7 +1632,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="pp-col">
         <h3 class="ph">Entrée</h3>
         <button class="btn lg-sw pn-btn" type="button" id="ft-s1" aria-pressed="false"><span>%I0.0 · S1 (maintenir)</span><span class="bitv">0</span></button>
-        <p class="hint">Appuie, maintiens quelques cycles, puis relâche.</p>
+        <p class="hint">Appuie, maintiens quelques cycles, puis relâche. Tu peux aussi appuyer sur %I0.0 dans le programme.</p>
       </div>
       <div class="pp-col">
         <h3 class="ph">Cycle au ralenti</h3>
@@ -1727,7 +1731,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <button class="btn lg-sw" type="button" data-i="0" aria-pressed="false"><span>%I0.0 · S1 marche</span><span class="bitv">0</span></button>
           <button class="btn lg-sw" type="button" data-i="1" aria-pressed="false"><span>%I0.1 · S2 arrêt</span><span class="bitv">0</span></button>
         </div>
-        <p class="hint">Clique pour appuyer ou relâcher. Tu peux appuyer sur les deux en même temps.</p>
+        <p class="hint">Clique pour appuyer ou relâcher. Tu peux appuyer sur les deux en même temps. Un clic sur un contact du programme donne une impulsion : fermé tant que tu appuies.</p>
       </div>
       <div class="pp-col">
         <h3 class="ph">Programme</h3>
@@ -1819,7 +1823,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <h3 class="ph">Entrée</h3>
         <button class="btn lg-sw" type="button" id="ti-in" aria-pressed="false"><span>IN · %I0.0 · S1</span><span class="bitv">0</span></button>
         <div class="row"><button class="btn" type="button" id="ti-pulse">Appui bref (0,5 s)</button></div>
-        <p class="hint">Clique sur S1 pour le mettre à 1 ou à 0, ou fais un appui bref.</p>
+        <p class="hint">Clique sur S1 pour le mettre à 1 ou à 0, ou fais un appui bref. Tu peux aussi appuyer sur le contact %I0.0 du programme : il reste fermé tant que tu maintiens le clic.</p>
       </div>
       <div class="pp-col">
         <h3 class="ph">Temporisation</h3>
@@ -1924,7 +1928,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <button class="btn" type="button" data-p="cd">Impulsion sur CD</button>
           <button class="btn" type="button" data-p="both">CU et CD ensemble</button>
         </div>
-        <p class="hint">Chaque clic est une étape du programme. Mets CU à 1 et laisse-le : le compteur ne compte qu’une fois.</p>
+        <p class="hint">Chaque clic est une étape du programme. Mets CU à 1 et laisse-le : le compteur ne compte qu’une fois. Un clic sur un contact du programme donne une impulsion.</p>
       </div>
       <div class="pp-col">
         <h3 class="ph">Compteur</h3>
@@ -8382,18 +8386,19 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   }
   function drawLad(){
     const N=nNet(); let s='', y=26;
+    const ci=(i,x,yy,svg)=>`<g class="api-ct" data-i="${i}"><rect class="api-hit" x="${x-34}" y="${yy-34}" width="68" height="72" rx="6" fill="transparent" stroke="transparent"/>${svg}</g>`;
     const cont=(x,yy,flowL,closed,nc,lab,name)=>{ return `<line x1="${x-30}" y1="${yy}" x2="${x-8}" y2="${yy}" stroke="${flowL?ON:DEAD}" stroke-width="${flowL?3:2}"/><line x1="${x-8}" y1="${yy-12}" x2="${x-8}" y2="${yy+12}" stroke="${DEAD}" stroke-width="2.4"/><line x1="${x+8}" y1="${yy-12}" x2="${x+8}" y2="${yy+12}" stroke="${DEAD}" stroke-width="2.4"/>`+(nc?`<line x1="${x-10}" y1="${yy+12}" x2="${x+10}" y2="${yy-12}" stroke="${DEAD}" stroke-width="2"/>`:'')+(closed?`<rect x="${x-6}" y="${yy-10}" width="12" height="20" fill="${ON}" opacity=".35"/>`:'')+S.t(x,yy-18,lab,'tn')+S.t(x,yy+28,name,'tm'); };
     const coil=(x,yy,on,lab,name)=>`<path d="M${x-8} ${yy-12} A14 14 0 0 0 ${x-8} ${yy+12}M${x+8} ${yy-12} A14 14 0 0 1 ${x+8} ${yy+12}" fill="none" stroke="${on?ON:DEAD}" stroke-width="2.4"/>`+S.t(x,yy-18,lab,'tn')+S.t(x,yy+28,name,'tm');
     const wire=(x1,x2,yy,on)=>`<line x1="${x1}" y1="${yy}" x2="${x2}" y2="${yy}" stroke="${on?ON:DEAD}" stroke-width="${on?3:2}"/>`;
     const net=(i,title,h,body)=>{ const act=st.ev==='net'&&st.net===i; const g=`<rect x="6" y="${y-4}" width="768" height="${h}" rx="6" fill="${act?'color-mix(in srgb,var(--accent) 12%,transparent)':'none'}" stroke="${act?ACC:'var(--line)'}" stroke-width="${act?2:1}"/>`+S.t(16,y+12,`Réseau ${i}`,'tn','start')+S.t(92,y+12,title,'tm','start')+body; y+=h+10; return g; };
     // réseau 1 : auto-maintien
     { const yy=y+48, a=st.mie[0], m=st.mis[0], b=!st.mie[1], par=a||m, out=par&&b;
-      s+=net(1,'marche avec auto-maintien, arrêt prioritaire',138,`<line x1="30" y1="${y+22}" x2="30" y2="${y+114}" stroke="${ON}" stroke-width="3"/>`+cont(120,yy,true,a,false,'%I0.0','S1')+wire(30,90,yy,true)+wire(128,190,yy,a)+`<line x1="60" y1="${yy}" x2="60" y2="${yy+62}" stroke="${ON}" stroke-width="3"/>`+wire(60,90,yy+62,true)+cont(120,yy+62,true,m,false,'%Q0.0','H1')+wire(128,190,yy+62,m)+`<line x1="190" y1="${yy}" x2="190" y2="${yy+62}" stroke="${par?ON:DEAD}" stroke-width="${par?3:2}"/>`+wire(190,230,yy,par)+cont(260,yy,par,b,true,'%I0.1','S2')+wire(268,588,yy,out)+coil(600,yy,out,'%Q0.0','H1')); }
+      s+=net(1,'marche avec auto-maintien, arrêt prioritaire',138,`<line x1="30" y1="${y+22}" x2="30" y2="${y+114}" stroke="${ON}" stroke-width="3"/>`+ci(0,120,yy,cont(120,yy,true,a,false,'%I0.0','S1'))+wire(30,90,yy,true)+wire(128,190,yy,a)+`<line x1="60" y1="${yy}" x2="60" y2="${yy+62}" stroke="${ON}" stroke-width="3"/>`+wire(60,90,yy+62,true)+cont(120,yy+62,true,m,false,'%Q0.0','H1')+wire(128,190,yy+62,m)+`<line x1="190" y1="${yy}" x2="190" y2="${yy+62}" stroke="${par?ON:DEAD}" stroke-width="${par?3:2}"/>`+wire(190,230,yy,par)+ci(1,260,yy,cont(260,yy,par,b,true,'%I0.1','S2'))+wire(268,588,yy,out)+coil(600,yy,out,'%Q0.0','H1')); }
     // réseau 2 : copie directe
     { const yy=y+50, a=st.mie[2];
-      s+=net(2,'le voyant H2 suit le capteur rapide B1',80,`<line x1="30" y1="${y+28}" x2="30" y2="${y+70}" stroke="${ON}" stroke-width="3"/>`+cont(120,yy,true,a,false,'%I0.2','B1')+wire(30,90,yy,true)+wire(128,588,yy,a)+coil(600,yy,a,'%Q0.1','H2')); }
+      s+=net(2,'le voyant H2 suit le capteur rapide B1',80,`<line x1="30" y1="${y+28}" x2="30" y2="${y+70}" stroke="${ON}" stroke-width="3"/>`+ci(2,120,yy,cont(120,yy,true,a,false,'%I0.2','B1'))+wire(30,90,yy,true)+wire(128,588,yy,a)+coil(600,yy,a,'%Q0.1','H2')); }
     if(N===3){ const yy=y+50, a=st.mie[3];
-      s+=net(3,'double affectation : écrit aussi %Q0.0',80,`<line x1="30" y1="${y+28}" x2="30" y2="${y+70}" stroke="${ON}" stroke-width="3"/>`+cont(120,yy,true,a,false,'%I0.3','S3')+wire(30,90,yy,true)+wire(128,588,yy,a)+coil(600,yy,a,'%Q0.0','H1')); }
+      s+=net(3,'double affectation : écrit aussi %Q0.0',80,`<line x1="30" y1="${y+28}" x2="30" y2="${y+70}" stroke="${ON}" stroke-width="3"/>`+ci(3,120,yy,cont(120,yy,true,a,false,'%I0.3','S3'))+wire(30,90,yy,true)+wire(128,588,yy,a)+coil(600,yy,a,'%Q0.0','H1')); }
     return S.wrap(780,y+4,s,'Programme en langage CONT (OB1)');
   }
   function drawChr(){
@@ -8437,10 +8442,11 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   }
   $('#cy-run').innerHTML=`<button class="btn" type="button" data-r="run">Pause</button><button class="btn" type="button" data-r="step" disabled>Étape suivante</button><button class="btn" type="button" data-r="reset">Recommencer</button>`;
   $('#cy-in').innerHTML=IN.map((d,i)=>`<button class="btn lg-sw${d.kind==='hold'?' pn-btn':''}" type="button" data-i="${i}" aria-pressed="false"><span>${d.a} · ${d.n} ${d.t}${d.kind==='hold'?' (maintenir)':d.kind==='pulse'?' : impulsion brève':' (bascule)'}</span></button>`).join('');
-  $('#cy-in').addEventListener('pointerdown',e=>{ const b=e.target.closest('[data-i]'); if(!b) return; const i=+b.dataset.i, d=IN[i]; e.preventDefault();
+  const cyPress=e=>{ const b=e.target.closest('[data-i]'); if(!b) return; const i=+b.dataset.i, d=IN[i]; e.preventDefault();
     if(d.kind==='hold'){ st.phys[i]=1; rec(); render(); const up=()=>{ window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up); st.phys[i]=0; rec(); render(); }; window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up); }
     else if(d.kind==='sw'){ st.phys[i]=st.phys[i]?0:1; rec(); render(); }
-    else { st.pulses.push({t0:st.t,t1:st.t+0.25*st.T,seen:false,done:false}); st.phys[2]=1; st.msg='Impulsion brève sur %I0.2 : elle dure un quart de cycle.'; rec(); render(); } });
+    else { st.pulses.push({t0:st.t,t1:st.t+0.25*st.T,seen:false,done:false}); st.phys[2]=1; st.msg='Impulsion brève sur %I0.2 : elle dure un quart de cycle.'; rec(); render(); } };
+  $('#cy-in').addEventListener('pointerdown',cyPress); $('#cy-lad').addEventListener('pointerdown',cyPress);
   $('#cy-run').addEventListener('click',e=>{ const b=e.target.closest('[data-r]'); if(!b||b.disabled) return; const r=b.dataset.r;
     if(r==='run') st.run=!st.run; else if(r==='step') { step(); return; } else { Object.assign(st,{t:0,phys:[0,0,0,0],mie:[0,0,0,0],mis:[0,0],q:[0,0],ev:'sys',net:0,pulses:[],seen:0,missed:0,hist:[],msg:''}); fire({k:'read'}); }
     render(); });
@@ -8640,7 +8646,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     const box=(x,yy,w,title,hl)=>`<rect x="${x}" y="${yy-30}" width="${w}" height="60" rx="5" fill="var(--surface)" stroke="${hl?ACC:'var(--ink)'}" stroke-width="${hl?2.6:1.6}"/>`+S.t(x+w/2,yy-12,title,'tn');
     const inc=(yy,en,addr,val,plus)=>box(560,yy,104,'INC',plus)+S.t(568,yy+5,'EN','tm','start')+S.t(612,yy+22,addr,'tn')+S.t(676,yy+5,`= ${val}`,'tn','start')+(plus?S.t(676,yy+22,'+1','tn','start').replace('class="tn"','class="tn" style="fill:var(--accent)"'):'');
     const net=(i,title,body)=>{ const g=`<rect x="6" y="${y}" width="768" height="${rh-8}" rx="6" fill="none" stroke="var(--line)"/>`+S.t(16,y+18,`Réseau ${i}`,'tn','start')+S.t(92,y+18,title,'tm','start')+body(y+52); y+=rh; return g; };
-    const input=yy=>bit(52,yy,L.clk,false)+S.t(52,yy+28,'%I0.0','tm');
+    const input=yy=>`<g class="api-ct" data-s1="1"><rect class="api-hit" x="22" y="${yy-26}" width="60" height="64" rx="6" fill="transparent" stroke="transparent"/>`+bit(52,yy,L.clk,st.phys)+S.t(52,yy+28,'%I0.0','tm')+'</g>';
     const trig=(yy,name,q,hl)=>wire(66,330,yy,L.clk)+box(330,yy,130,name,hl)+S.t(395,yy-36,`« ${name}_DB »`,'tm')+S.t(338,yy+5,'CLK','tm','start')+S.t(452,yy+5,'Q','tm','end')+S.t(395,yy+22,`précédent : ${L.prev}`,'tm')+wire(460,560,yy,q);
     s+=net(1,'R_TRIG : compter les appuis',yy=>input(yy)+trig(yy,'R_TRIG',L.r,L.r)+inc(yy,L.r,'%MW10',st.c[0],L.r));
     s+=net(2,'F_TRIG : compter les relâchements',yy=>input(yy)+trig(yy,'F_TRIG',L.f,L.f)+inc(yy,L.f,'%MW12',st.c[1],L.f));
@@ -8680,9 +8686,10 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   }
   $('#ft-run').innerHTML='<button class="btn" type="button" data-r="run">Pause</button><button class="btn" type="button" data-r="step" disabled>Cycle suivant</button><button class="btn" type="button" data-r="reset">Recommencer</button>';
   const press=()=>{ st.phys=1; render(); }, release=()=>{ st.phys=0; render(); };
-  $('#ft-s1').addEventListener('pointerdown',e=>{ e.preventDefault();
+  const s1Down=e=>{ e.preventDefault();
     if(!st.run){ st.phys=st.phys?0:1; render(); return; }
-    press(); const up=()=>{ window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up); if(st.run) release(); }; window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up); });
+    press(); const up=()=>{ window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up); if(st.run) release(); }; window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up); };
+  $('#ft-s1').addEventListener('pointerdown',s1Down); $('#ft-prg').addEventListener('pointerdown',e=>{ if(e.target.closest('[data-s1]')) s1Down(e); });
   $('#ft-s1').addEventListener('keydown',e=>{ if((e.key===' '||e.key==='Enter')&&!e.repeat){ e.preventDefault(); if(st.run) press(); else { st.phys=st.phys?0:1; render(); } } });
   $('#ft-s1').addEventListener('keyup',e=>{ if((e.key===' '||e.key==='Enter')&&st.run){ e.preventDefault(); release(); } });
   $('#ft-run').addEventListener('click',e=>{ const b=e.target.closest('[data-r]'); if(!b||b.disabled) return; const r=b.dataset.r;
@@ -8813,6 +8820,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   const cont=(x,y,closed,lab,name)=>`<line x1="${x-8}" y1="${y-12}" x2="${x-8}" y2="${y+12}" stroke="${DEAD}" stroke-width="2.4"/><line x1="${x+8}" y1="${y-12}" x2="${x+8}" y2="${y+12}" stroke="${DEAD}" stroke-width="2.4"/>`+(closed?`<rect x="${x-6}" y="${y-10}" width="12" height="20" fill="${ON}" opacity=".35"/>`:'')+S.t(x,y-18,lab,'tn')+S.t(x,y+28,name,'tm');
   const coil=(x,y,on,lab,name,letter)=>`<path d="M${x-8} ${y-12} A14 14 0 0 0 ${x-8} ${y+12}M${x+8} ${y-12} A14 14 0 0 1 ${x+8} ${y+12}" fill="none" stroke="${on?ON:DEAD}" stroke-width="2.4"/>`+(letter?S.t(x,y+5,letter,'tn'):'')+S.t(x,y-18,lab,'tn')+S.t(x,y+28,name,'tm');
   const lamp=(x,y,on)=>`<circle cx="${x}" cy="${y}" r="13" fill="${on?'#f2c200':'var(--surface)'}" stroke="${DEAD}" stroke-width="2"/><path d="M${x-9.2} ${y-9.2}L${x+9.2} ${y+9.2}M${x+9.2} ${y-9.2}L${x-9.2} ${y+9.2}" stroke="${on?'#8a6d00':DEAD}" stroke-width="1.6"/>`;
+const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x="${x-28}" y="${y-33}" width="56" height="64" rx="6" fill="transparent" stroke="transparent"/>${svg}</g>`;
   function drawPrg(){
     const m=st.mode, s=st.s, r=st.r, q=st.q; let g='';
     if(m==='sr'||m==='rs'){
@@ -8820,8 +8828,8 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       g+=`<line x1="30" y1="40" x2="30" y2="188" stroke="${ON}" stroke-width="3"/>`;
       // entrée du haut et entrée du bas
       const inA=m==='sr'?s:r, inB=m==='sr'?r:s, labA=m==='sr'?['%I0.0','S1 marche']:['%I0.1','S2 arrêt'], labB=m==='sr'?['%I0.1','S2 arrêt']:['%I0.0','S1 marche'];
-      g+=wire(30,102,yA,true)+cont(110,yA,inA,labA[0],labA[1])+wire(118,bx,yA,inA);
-      g+=wire(30,102,yB,true)+cont(110,yB,inB,labB[0],labB[1])+wire(118,bx,yB,inB);
+      g+=wire(30,102,yA,true)+ck(m==='sr'?'s':'r',110,yA,cont(110,yA,inA,labA[0],labA[1]))+wire(118,bx,yA,inA);
+      g+=wire(30,102,yB,true)+ck(m==='sr'?'r':'s',110,yB,cont(110,yB,inB,labB[0],labB[1]))+wire(118,bx,yB,inB);
       g+=`<rect x="${bx}" y="46" width="${bw}" height="136" rx="5" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.6"/>`+S.t(bx+bw/2,32,`%M10.0 = ${q}`,'tn')+S.t(bx+bw/2,120,m.toUpperCase(),'tn');
       const pin=(y,txt)=>S.t(bx+8,y+5,txt.endsWith('1')?txt.slice(0,-1)+'<tspan style="fill:var(--accent)">1</tspan>':txt,'tn','start');
       g+=pin(yA,top[0])+pin(yB,top[1])+S.t(bx+bw-8,yA+5,'Q','tn','end');
@@ -8833,7 +8841,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     let y=6;
     order.forEach((k,i)=>{ const inp=k==='S'?s:r, lab=k==='S'?['%I0.0','S1 marche']:['%I0.1','S2 arrêt'], yy=y+56;
       g+=`<rect x="6" y="${y}" width="660" height="90" rx="6" fill="none" stroke="var(--line)"/>`+S.t(16,y+18,`Réseau ${i+1}`,'tn','start')+S.t(92,y+18,k==='S'?'mise à 1':'mise à 0','tm','start');
-      g+=`<line x1="30" y1="${y+28}" x2="30" y2="${y+84}" stroke="${ON}" stroke-width="3"/>`+wire(30,102,yy,true)+cont(110,yy,inp,lab[0],lab[1])+wire(118,592,yy,inp)+coil(600,yy,inp,'%Q0.0','H1',k);
+      g+=`<line x1="30" y1="${y+28}" x2="30" y2="${y+84}" stroke="${ON}" stroke-width="3"/>`+wire(30,102,yy,true)+ck(k==='S'?'s':'r',110,yy,cont(110,yy,inp,lab[0],lab[1]))+wire(118,592,yy,inp)+coil(600,yy,inp,'%Q0.0','H1',k);
       y+=98; });
     g+=lamp(720,y/2,q)+S.t(742,y/2+5,'H1','tn','start');
     return S.wrap(780,y,g,`Programme : ${MODES[m].t}`);
@@ -8869,6 +8877,8 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   }
   $('#bs-in').addEventListener('click',e=>{ const b=e.target.closest('[data-i]'); if(!b) return; if(b.dataset.i==='0') st.s^=1; else st.r^=1; apply(); render(); });
   $('#bs-mode').addEventListener('change',e=>{ st.mode=e.target.value; st.q=next(st.q,st.s,st.r,MODES[st.mode].dom); st.hist.push({s:st.s,r:st.r,q:st.q}); if(st.hist.length>NC) st.hist.shift(); render(); });
+  $('#bs-prg').addEventListener('pointerdown',e=>{ const g=e.target.closest('[data-in]'); if(!g) return; e.preventDefault(); const k=g.dataset.in; if(st[k]) return; st[k]=1; apply(); render();
+    const up=()=>{ window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up); st[k]=0; apply(); render(); }; window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up); });
   $('#bs-reset').addEventListener('click',()=>{ Object.assign(st,{s:0,r:0,q:0,hist:[{s:0,r:0,q:0}]}); render(); });
   render();
 
@@ -9011,7 +9021,8 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   function drawPrg(){
     const o=st.o, y=112, bx=300, bw=130; let g='';
     g+=`<line x1="30" y1="84" x2="30" y2="140" stroke="${ON}" stroke-width="3"/>`+wire(30,102,y,true);
-    g+=`<line x1="102" y1="${y-12}" x2="102" y2="${y+12}" stroke="${DEAD}" stroke-width="2.4"/><line x1="118" y1="${y-12}" x2="118" y2="${y+12}" stroke="${DEAD}" stroke-width="2.4"/>`+(st.in?`<rect x="104" y="${y-10}" width="12" height="20" fill="${ON}" opacity=".35"/>`:'')+S.t(110,y-18,'%I0.0','tn')+S.t(110,y+28,'S1','tm');
+    g+=`<g class="api-ct" data-in="1"><rect class="api-hit" x="82" y="${y-34}" width="56" height="72" rx="6" fill="transparent" stroke="transparent"/>`;
+    g+=`<line x1="102" y1="${y-12}" x2="102" y2="${y+12}" stroke="${DEAD}" stroke-width="2.4"/><line x1="118" y1="${y-12}" x2="118" y2="${y+12}" stroke="${DEAD}" stroke-width="2.4"/>`+(st.in?`<rect x="104" y="${y-10}" width="12" height="20" fill="${ON}" opacity=".35"/>`:'')+S.t(110,y-18,'%I0.0','tn')+S.t(110,y+28,'S1','tm')+'</g>';
     g+=wire(118,bx,y,st.in)+S.t(bx+bw/2,36,'« IEC_Timer_0_DB »','tm');
     g+=`<rect x="${bx}" y="48" width="${bw}" height="104" rx="5" fill="var(--surface)" stroke="${o.run?ACC:'var(--ink)'}" stroke-width="${o.run?2.6:1.6}"/>`+S.t(bx+bw/2,70,st.type,'tn')+S.t(bx+bw/2,86,'Time','tm');
     g+=S.t(bx+8,y+5,'IN','tm','start')+S.t(bx+8,y+33,'PT','tm','start')+S.t(bx+bw-8,y+5,'Q','tm','end')+S.t(bx+bw-8,y+33,'ET','tm','end');
@@ -9053,6 +9064,8 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   $('#ti-pulse').addEventListener('click',()=>{ st.in=1; st.pulseEnd=st.t+0.5; render(); });
   $('#ti-type').addEventListener('change',e=>{ st.type=e.target.value; reset(); render(); });
   $('#ti-pt').addEventListener('input',e=>{ st.PT=+e.target.value; render(); });
+  $('#ti-prg').addEventListener('pointerdown',e=>{ if(!e.target.closest('[data-in]')) return; e.preventDefault(); if(st.in) return; st.in=1; st.pulseEnd=null; render();
+    const up=()=>{ window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up); st.in=0; render(); }; window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up); });
   $('#ti-reset').addEventListener('click',()=>{ reset(); render(); });
   const sec=$('[data-tool="temporisations"]');
   let prevTs=null, lastDraw=0;
@@ -9203,11 +9216,12 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   const cont=(x,y,closed,lab,name)=>`<line x1="${x-8}" y1="${y-12}" x2="${x-8}" y2="${y+12}" stroke="${DEAD}" stroke-width="2.4"/><line x1="${x+8}" y1="${y-12}" x2="${x+8}" y2="${y+12}" stroke="${DEAD}" stroke-width="2.4"/>`+(closed?`<rect x="${x-6}" y="${y-10}" width="12" height="20" fill="${ON}" opacity=".35"/>`:'')+S.t(x,y-18,lab,'tn')+S.t(x,y+28,name,'tm');
   const coil=(x,y,on,lab,name)=>`<path d="M${x-8} ${y-12} A14 14 0 0 0 ${x-8} ${y+12}M${x+8} ${y-12} A14 14 0 0 1 ${x+8} ${y+12}" fill="none" stroke="${on?ON:DEAD}" stroke-width="2.4"/>`+S.t(x,y-18,lab,'tn')+S.t(x,y+28,name,'tm');
   const lamp=(x,y,on)=>`<circle cx="${x}" cy="${y}" r="13" fill="${on?'#f2c200':'var(--surface)'}" stroke="${DEAD}" stroke-width="2"/><path d="M${x-9.2} ${y-9.2}L${x+9.2} ${y+9.2}M${x+9.2} ${y-9.2}L${x-9.2} ${y+9.2}" stroke="${on?'#8a6d00':DEAD}" stroke-width="1.6"/>`;
+const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x="${x-28}" y="${y-33}" width="56" height="64" rx="6" fill="transparent" stroke="transparent"/>${svg}</g>`;
   function drawPrg(){
     const T=st.type, o=st.o, B=BOOL[T], y0=104, dy=68, bx=300, bw=140, yPV=y0+(B.length-1)*dy+44, top=y0-52, bot=yPV+18;
     let g=`<line x1="30" y1="${y0-26}" x2="30" y2="${y0+(B.length-1)*dy+26}" stroke="${ON}" stroke-width="3"/>`;
     g+=S.t(bx+bw/2,top-12,'« IEC_Counter_0_DB »','tm')+`<rect x="${bx}" y="${top}" width="${bw}" height="${bot-top}" rx="5" fill="var(--surface)" stroke="${o.ev&&o.ev!=='hold'?ACC:'var(--ink)'}" stroke-width="${o.ev&&o.ev!=='hold'?2.6:1.6}"/>`+S.t(bx+bw/2,top+20,T,'tn')+S.t(bx+bw/2,top+36,'Int','tm');
-    B.forEach((k,i)=>{ const y=y0+i*dy, v=st.inp[k]; g+=wire(30,102,y,true)+cont(110,y,v,ADDR[k][0],ADDR[k][1])+wire(118,bx,y,v)+S.t(bx+8,y+5,PIN[k],'tm','start'); });
+    B.forEach((k,i)=>{ const y=y0+i*dy, v=st.inp[k]; g+=wire(30,102,y,true)+ck(k,110,y,cont(110,y,v,ADDR[k][0],ADDR[k][1]))+wire(118,bx,y,v)+S.t(bx+8,y+5,PIN[k],'tm','start'); });
     g+=S.t(bx+8,yPV+5,'PV','tm','start')+S.t(bx-8,yPV+5,String(st.PV),'tn','end');
     const outs=OUTS[T];
     outs.forEach((k,i)=>{ const y=y0+i*dy, v=o[k], a=i?'%Q0.1':'%Q0.0', n=i?'H2':'H1'; g+=S.t(bx+bw-8,y+5,QN(T,k),'tm','end')+wire(bx+bw,592,y,v)+coil(600,y,v,a,n)+wire(608,648,y,v)+lamp(668,y,v); });
@@ -9254,6 +9268,8 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     ks.forEach(k=>st.inp[k]=1); apply(); render(); setTimeout(()=>{ ks.forEach(k=>st.inp[k]=0); apply(); render(); },350); });
   $('#ct-type').addEventListener('change',e=>{ st.type=e.target.value; reset(); render(); });
   $('#ct-pv').addEventListener('input',e=>{ st.PV=+e.target.value; const o=st.o; o.q=st.type==='CTD'?(o.cv<=0?1:0):(o.cv>=st.PV?1:0); if(st.hist.length) st.hist[st.hist.length-1].q=o.q; render(); });
+  $('#ct-prg').addEventListener('pointerdown',e=>{ const g=e.target.closest('[data-in]'); if(!g) return; e.preventDefault(); const k=g.dataset.in; if(st.inp[k]) return; st.inp[k]=1; apply(); render();
+    const up=()=>{ window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up); st.inp[k]=0; apply(); render(); }; window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up); });
   $('#ct-reset').addEventListener('click',()=>{ reset(); render(); });
   reset(); render();
 
