@@ -1439,7 +1439,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="pp-col">
         <h3 class="ph">Entrées</h3>
         <div class="fields" id="cy-in"></div>
-        <p class="hint">Un appui sur S1 ou S2 est gardé jusqu’à la prochaine lecture des entrées : un vrai appui dure bien plus longtemps qu’un cycle. Le capteur rapide B1, lui, peut être raté. Tu peux aussi appuyer directement sur les contacts du programme.</p>
+        <p class="hint">Tu peux aussi cliquer sur les entrées dans les schémas. Un appui sur S1 ou S2 est gardé jusqu’à la prochaine lecture des entrées : un vrai appui dure bien plus longtemps qu’un cycle. Le capteur rapide B1, lui, peut être raté.</p>
       </div>
       <div class="pp-col">
         <h3 class="ph">Cycle au ralenti</h3>
@@ -4423,12 +4423,12 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     function schemaDC(v,I,M){
       const H=(x,u)=>M?'?':fmt(x,u), rev=$('#th-rev').checked, cond=st.on||st.pulse, L=80,T=60,B=300,xr=520,cy0=180; let s='';
       s+=S.wire([[L,cy0-6],[L,T],[xr,T],[xr,B],[L,B],[L,cy0+6]])+S.battery(L,cy0)+S.t(L-26,cy0+4,'U = '+fmt(v.U,'V'),'tv','end');
-      s+=pushH(200,T,true)+S.t(200,T-26,'S2 (NF)','tm');
+      s+=`<g class="pp-act" data-th="cut"><rect x="170" y="${T-40}" width="60" height="52" rx="6" fill="transparent"/>`+pushH(200,T,true)+S.t(200,T-26,'S2 (NF)','tm')+'</g>';
       s+=lampG(xr,115,cond?1:0,'thg')+S.t(xr+22,111,'Lampe','tn','start')+S.t(xr+22,126,'R = '+fmt(v.R,'Ω'),'','start');
       const sc=scrV(xr,215,rev?-1:1); s+=sc.g;
       s+=S.t(xr+34,rev?240:205,S.lab('U','AK',' = '+(cond?H(v.UT,'V'):fmt(rev?-v.U:v.U,'V'))),'tv','start');
       s+=S.wire([[sc.gx,sc.gy],[262,sc.gy]])+S.resH(400,sc.gy)+S.t(400,sc.gy-14,S.lab('R','G',' = '+H(rG(v),'Ω')),'tn');
-      s+=pushH(310,sc.gy,st.pulse)+S.t(310,sc.gy+26,'S1','tm');
+      s+=`<g class="pp-act" data-th="fire"><rect x="282" y="${sc.gy-24}" width="56" height="56" rx="6" fill="transparent"/>`+pushH(310,sc.gy,st.pulse)+S.t(310,sc.gy+26,'S1','tm')+'</g>';
       s+=`<circle cx="258" cy="${sc.gy}" r="4" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/>`+S.t(248,sc.gy+4,S.lab('U','G',' = +'+fmt(v.UG,'V')),'tv','end');
       s+=S.arrow(330,T,'r')+S.t(330,T-12,'I = '+(cond?H(I,'A'):'0 A'),'ti');
       return S.wrap(640,320,s,'Thyristor en continu avec bouton de gâchette S1 et bouton de coupure S2');
@@ -4509,6 +4509,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       clearTimeout(st.tm); st.tm=setTimeout(()=>{st.pulse=false; st.on=I>=v.IH;
         st.msg=st.on?'S1 relâché : la lampe reste allumée. Le thyristor s’est verrouillé : c’est l’effet mémoire.':(st.masked?'S1 relâché : la lampe s’éteint. Pourquoi ?':`S1 relâché : le courant (${fmt(I,'A')}) est sous le courant de maintien I<sub>H</sub> = ${fmt(v.IH,'A')}, le thyristor se bloque.`); render();},900);
     });
+    $('#th-svg').addEventListener('pointerdown',e=>{ const g=e.target.closest('[data-th]'); if(!g) return; e.preventDefault(); $(g.dataset.th==='fire'?'#th-fire':'#th-cut').click(); });
     $('#th-cut').addEventListener('click',()=>{st.on=false; st.pulse=false; clearTimeout(st.tm); st.msg='S2 ouvert un instant : le courant s’annule et le thyristor se bloque. Il faut une nouvelle impulsion pour le réamorcer.'; render();});
     $('#th-exo').addEventListener('change',e=>{st.masked=e.target.checked; render();});
     $('#th-show').addEventListener('click',()=>{st.masked=false; render();});
@@ -8377,7 +8378,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     const XP=300, XM=440, XS=580, XO=700, YI=[70,112,154,196], YO=[100,170];
     const hR=st.ev==='read', hW=st.ev==='write', hP=st.ev==='net';
     s+=S.t(XP,22,'Entrées','tm')+S.t(XP,36,'physiques','tm')+S.t(XM,22,'Image des','tn')+S.t(XM,36,'entrées','tn')+S.t(XS,22,'Image des','tn')+S.t(XS,36,'sorties','tn')+S.t(XO,22,'Sorties','tm')+S.t(XO,36,'physiques','tm');
-    IN.forEach((d,i)=>{ const y=YI[i], v=st.phys[i]; s+=`<circle cx="${XP-34}" cy="${y}" r="7" fill="${v?ON:'var(--surface)'}" stroke="${DEAD}" stroke-width="1.6"/>`+S.t(XP-20,y-2,d.a,'tm','start')+S.t(XP-20,y+11,d.n,'tm','start')+bit(XM,y,st.mie[i],hR); });
+    IN.forEach((d,i)=>{ const y=YI[i], v=st.phys[i]; s+=`<g class="api-ct" data-i="${i}"><rect class="api-hit" x="${XP-48}" y="${y-17}" width="86" height="34" rx="6" fill="transparent" stroke="transparent"/><circle cx="${XP-34}" cy="${y}" r="7" fill="${v?ON:'var(--surface)'}" stroke="${DEAD}" stroke-width="1.6"/>`+S.t(XP-20,y-2,d.a,'tm','start')+S.t(XP-20,y+11,d.n,'tm','start')+'</g>'+bit(XM,y,st.mie[i],hR); });
     OUT.forEach((d,i)=>{ const y=YO[i]; s+=bit(XS,y,st.mis[i],hP&&((st.net===1||st.net===3)&&i===0||st.net===2&&i===1))+S.t(XS,y+28,d.a,'tm')+lamp(XO,y,st.q[i])+S.t(XO+18,y+4,d.n,'tn','start'); });
     const arrow=(x1,x2,y,lab,on)=>`<line x1="${x1}" y1="${y}" x2="${x2-8}" y2="${y}" stroke="${on?ACC:'var(--muted)'}" stroke-width="${on?3:1.6}"/><polygon points="${x2},${y} ${x2-10},${y-6} ${x2-10},${y+6}" fill="${on?ACC:'var(--muted)'}"/>`+S.t((x1+x2)/2,y-8,lab,on?'tn':'tm');
     s+=arrow(XP+40,XM-18,232,'1 lecture',hR)+arrow(XM+18,XS-18,232,'2 programme',hP)+arrow(XS+18,XO-16,232,'3 écriture',hW);
@@ -8446,7 +8447,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     if(d.kind==='hold'){ st.phys[i]=1; st.seenP[i]=0; st.relP[i]=0; rec(); render(); const up=()=>{ window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up); if(st.seenP[i]){ st.phys[i]=0; rec(); } else st.relP[i]=1; render(); }; window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up); }
     else if(d.kind==='sw'){ st.phys[i]=st.phys[i]?0:1; rec(); render(); }
     else { st.pulses.push({t0:st.t,t1:st.t+0.25*st.T,seen:false,done:false}); st.phys[2]=1; st.msg='Impulsion brève sur %I0.2 : elle dure un quart de cycle.'; rec(); render(); } };
-  $('#cy-in').addEventListener('pointerdown',cyPress); $('#cy-lad').addEventListener('pointerdown',cyPress);
+  $('#cy-in').addEventListener('pointerdown',cyPress); $('#cy-lad').addEventListener('pointerdown',cyPress); $('#cy-svg').addEventListener('pointerdown',cyPress);
   $('#cy-run').addEventListener('click',e=>{ const b=e.target.closest('[data-r]'); if(!b||b.disabled) return; const r=b.dataset.r;
     if(r==='run') st.run=!st.run; else if(r==='step') { step(); return; } else { Object.assign(st,{t:0,seenP:[0,0,0,0],relP:[0,0,0,0],phys:[0,0,0,0],mie:[0,0,0,0],mis:[0,0],q:[0,0],ev:'sys',net:0,pulses:[],seen:0,missed:0,hist:[],msg:''}); fire({k:'read'}); }
     render(); });
