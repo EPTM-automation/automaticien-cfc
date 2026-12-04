@@ -67,6 +67,28 @@ h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
 .brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 h1{font-weight:800;font-size:clamp(26px,4.2vw,38px);letter-spacing:-.015em}
 .badge{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:2px 10px}
+.inst{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:13px;padding:5px 12px;border-radius:999px}
+.inst svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.inst-dlg{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:0;width:min(560px,calc(100vw - 32px));max-width:none;box-shadow:0 10px 40px rgb(0 0 0 / .3)}
+.inst-dlg::backdrop{background:rgb(0 0 0 / .45)}
+.inst-in{padding:22px 22px 18px;position:relative}
+.inst-dlg h2{font-size:20px;margin:0 44px 16px 0}
+.inst-dlg p{margin:0 0 10px}
+.inst-x{position:absolute;top:14px;right:14px;margin:0}
+.inst-x .btn{padding:3px 10px}
+.inst-pc{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}
+.inst-qrsvg{width:200px;height:200px;display:block;border-radius:8px;border:1px solid var(--line)}
+.inst-url{font-family:var(--f-mono);font-size:12px;color:var(--muted);word-break:break-all;max-width:200px;margin:8px 0 0!important}
+.inst-list{margin:0 0 12px;padding-left:18px;display:grid;gap:6px}
+.inst-steps{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:14px;counter-reset:st}
+.inst-steps li{display:grid;grid-template-columns:14px 46px 1fr;gap:12px;align-items:center}
+.inst-steps li::before{counter-increment:st;content:counter(st);font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.inst-steps b{display:block}
+.inst-steps span{color:var(--muted);font-size:14px}
+.inst-ico{width:46px;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);display:grid;place-items:center}
+.inst-ico svg{width:26px;height:26px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.inst-toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;box-shadow:0 4px 18px rgb(0 0 0 / .25);width:max-content;max-width:calc(100vw - 32px)}
+@media (max-width:540px){.inst-pc{grid-template-columns:1fr;justify-items:center;text-align:left}.inst-pc>div:last-child{justify-self:stretch}}
 .sub{color:var(--muted);max-width:68ch;margin:8px 0 0}
 
 .tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -482,9 +504,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 </style>
 
 <header class="masthead"><div class="wrap">
-  <div class="brand"><h1 id="sec-title">Électrotechnique</h1><span class="badge">Automaticien CFC</span></div>
+  <div class="brand"><h1 id="sec-title">Électrotechnique</h1><span class="badge">Automaticien CFC</span><button type="button" class="btn inst" id="inst-btn" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="2"/><path d="M8 4.5v5M6 7.5l2 2 2-2"/></svg><span id="inst-lab">Installer l’application</span></button></div>
   <p class="sub" id="sec-sub">Des outils pour calculer, vérifier et comprendre les circuits de base. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.</p>
 </div></header>
+<dialog class="inst-dlg" id="inst-dlg" aria-labelledby="inst-title"><div class="inst-in">
+  <form method="dialog" class="inst-x"><button class="btn" aria-label="Fermer">✕</button></form>
+  <h2 id="inst-title">Installer l’application</h2>
+  <div id="inst-body"></div>
+</div></dialog>
 
 <nav class="tabs" aria-label="Sections et outils">
 <div class="wrap sections">
@@ -11641,6 +11668,173 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
 })();
 
 route();
+// ---------- Installer l'application : bouton de l'en-tête ----------
+// Android : fenêtre d'installation du navigateur. iPhone/iPad : marche à suivre. Ordinateur : QR code pour le téléphone.
+(()=>{
+const btn=document.getElementById('inst-btn'), lab=document.getElementById('inst-lab'), dlg=document.getElementById('inst-dlg');
+if(!btn||!dlg) return;
+const SITE='https://eptm-automation.github.io/automaticien-cfc/';
+let deferred=null;
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const mode=()=>{
+  if(!document.querySelector('link[rel="manifest"]')||installed()) return '';   // artifact, ou déjà ouvert depuis l'icône
+  if(isIOS()) return 'ios';
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches) return 'pc';
+  return deferred?'android':'';
+};
+const upd=()=>{ const m=mode(); btn.hidden=!m; lab.textContent=m==='pc'?'Sur ton téléphone':'Installer l’application'; };
+const toast=msg=>{
+  const t=document.createElement('div'); t.className='inst-toast'; t.setAttribute('role','status'); t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),5000);
+};
+const ICO={
+  share:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M8.5 10H6v11h12V10h-2.5"/></svg>',
+  add:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>'
+};
+// QR code (ISO/IEC 18004) : mode octet, correction M, versions 1 à 10 (jusqu'à 213 octets, assez pour une adresse).
+// Renvoie la matrice des modules : qrMatrix(texte)[y][x] = true pour un module noir.
+function qrMatrix(text){
+  const data=[...new TextEncoder().encode(text)];
+  const ECC=[0,10,16,26,18,24,16,18,22,22,26], BLK=[0,1,1,1,2,2,4,4,4,5,5];
+  const rawBits=v=>{ let r=(16*v+128)*v+64; if(v>=2){ const a=Math.floor(v/7)+2; r-=(25*a-10)*a-55; if(v>=7) r-=36; } return r; };
+  let v=1, cap;
+  for(;;v++){
+    if(v>10) throw new Error('texte trop long pour le QR code');
+    cap=Math.floor(rawBits(v)/8)-ECC[v]*BLK[v];
+    if(4+(v<10?8:16)+8*data.length<=cap*8) break;
+  }
+  // données : mode octet, longueur, octets, terminaison, octets de remplissage
+  const bits=[], put=(x,n)=>{ for(let i=n-1;i>=0;i--) bits.push((x>>>i)&1); };
+  put(4,4); put(data.length,v<10?8:16); data.forEach(b=>put(b,8));
+  put(0,Math.min(4,cap*8-bits.length)); put(0,(8-bits.length%8)%8);
+  for(let p=0xEC;bits.length<cap*8;p^=0xEC^0x11) put(p,8);
+  const cw=[]; for(let i=0;i<bits.length;i+=8){ let b=0; for(let j=0;j<8;j++) b=b<<1|bits[i+j]; cw.push(b); }
+  // correction d'erreurs Reed-Solomon dans GF(256), polynôme 0x11D
+  const mul=(x,y)=>{ let z=0; for(let i=7;i>=0;i--){ z=(z<<1)^((z>>>7)*0x11D); z^=((y>>>i)&1)*x; } return z; };
+  const ne=ECC[v], div=new Array(ne).fill(0); div[ne-1]=1;
+  for(let i=0,root=1;i<ne;i++){ for(let j=0;j<ne;j++){ div[j]=mul(div[j],root); if(j+1<ne) div[j]^=div[j+1]; } root=mul(root,2); }
+  const rem=d=>{ const r=new Array(ne).fill(0); for(const b of d){ const f=b^r.shift(); r.push(0); div.forEach((c,i)=>r[i]^=mul(c,f)); } return r; };
+  // blocs, puis entrelacement
+  const nb=BLK[v], rawCw=Math.floor(rawBits(v)/8), nShort=nb-rawCw%nb, shortLen=Math.floor(rawCw/nb), blocks=[];
+  for(let i=0,k=0;i<nb;i++){
+    const d=cw.slice(k,k+=shortLen-ne+(i<nShort?0:1)), e=rem(d);
+    if(i<nShort) d.push(0);
+    blocks.push(d.concat(e));
+  }
+  const all=[];
+  for(let i=0;i<blocks[0].length;i++) blocks.forEach((b,j)=>{ if(i!==shortLen-ne||j>=nShort) all.push(b[i]); });
+  // motifs fixes
+  const n=v*4+17, M=[...Array(n)].map(()=>new Array(n).fill(false)), FN=[...Array(n)].map(()=>new Array(n).fill(false));
+  const set=(x,y,d)=>{ M[y][x]=d; FN[y][x]=true; };
+  for(let i=0;i<n;i++){ set(6,i,i%2===0); set(i,6,i%2===0); }
+  const finder=(cx,cy)=>{ for(let dy=-4;dy<=4;dy++) for(let dx=-4;dx<=4;dx++){
+    const x=cx+dx, y=cy+dy, d=Math.max(Math.abs(dx),Math.abs(dy));
+    if(x>=0&&x<n&&y>=0&&y<n) set(x,y,d!==2&&d!==4); } };
+  finder(3,3); finder(n-4,3); finder(3,n-4);
+  if(v>1){
+    const na=Math.floor(v/7)+2, step=Math.floor((v*8+na*3+5)/(na*4-4))*2, pos=[6];
+    for(let p=n-7;pos.length<na;p-=step) pos.splice(1,0,p);
+    pos.forEach((a,i)=>pos.forEach((b,j)=>{
+      if((i===0&&j===0)||(i===0&&j===na-1)||(i===na-1&&j===0)) return;
+      for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++) set(a+dx,b+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);
+    }));
+  }
+  const format=mask=>{
+    const d=mask; let r=d;   // correction M : bits de niveau 00
+    for(let i=0;i<10;i++) r=(r<<1)^((r>>>9)*0x537);
+    const f=((d<<10)|r)^0x5412, g=i=>((f>>>i)&1)===1;
+    for(let i=0;i<=5;i++) set(8,i,g(i));
+    set(8,7,g(6)); set(8,8,g(7)); set(7,8,g(8));
+    for(let i=9;i<15;i++) set(14-i,8,g(i));
+    for(let i=0;i<8;i++) set(n-1-i,8,g(i));
+    for(let i=8;i<15;i++) set(8,n-15+i,g(i));
+    set(8,n-8,true);
+  };
+  format(0);
+  if(v>=7){
+    let r=v; for(let i=0;i<12;i++) r=(r<<1)^((r>>>11)*0x1F25);
+    const f=(v<<12)|r;
+    for(let i=0;i<18;i++){ const c=((f>>>i)&1)===1, a=n-11+i%3, b=Math.floor(i/3); set(a,b,c); set(b,a,c); }
+  }
+  // placement des octets en zigzag, deux colonnes à la fois
+  for(let right=n-1,i=0;right>=1;right-=2){
+    if(right===6) right=5;
+    for(let vert=0;vert<n;vert++) for(let j=0;j<2;j++){
+      const x=right-j, y=((right+1)&2)===0?n-1-vert:vert;
+      if(!FN[y][x]&&i<all.length*8){ M[y][x]=((all[i>>>3]>>>(7-(i&7)))&1)===1; i++; }
+    }
+  }
+  // masque : on garde celui qui donne le moins de pénalités
+  const MASKS=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,
+    (x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,
+    (x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  const applyMask=k=>{ for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(!FN[y][x]&&MASKS[k](x,y)) M[y][x]=!M[y][x]; };
+  const penalty=()=>{
+    let p=0, dark=0;
+    const line=get=>{
+      let run=1;
+      for(let i=1;i<=n;i++){
+        if(i<n&&get(i)===get(i-1)) run++;
+        else { if(run>=5) p+=run-2; run=1; }
+      }
+      const s=Array.from({length:n},(_,i)=>get(i)?'1':'0').join('');
+      for(const pat of ['10111010000','00001011101']) for(let i=s.indexOf(pat);i>=0;i=s.indexOf(pat,i+1)) p+=40;
+    };
+    for(let y=0;y<n;y++) line(x=>M[y][x]);
+    for(let x=0;x<n;x++) line(y=>M[y][x]);
+    for(let y=0;y<n-1;y++) for(let x=0;x<n-1;x++){ const c=M[y][x]; if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1]) p+=3; }
+    M.forEach(r=>r.forEach(c=>{ if(c) dark++; }));
+    return p+10*Math.floor(Math.abs(dark*20-n*n*10)/(n*n));
+  };
+  let best=0, bestP=Infinity;
+  for(let k=0;k<8;k++){
+    applyMask(k); format(k);
+    const s=penalty(); if(s<bestP){ bestP=s; best=k; }
+    applyMask(k);
+  }
+  applyMask(best); format(best);
+  return M;
+}
+const qrSvg=text=>{
+  const m=qrMatrix(text), n=m.length, q=4; let d='';
+  m.forEach((r,y)=>r.forEach((c,x)=>{ if(c) d+=`M${x+q} ${y+q}h1v1h-1z`; }));
+  return `<svg class="inst-qrsvg" viewBox="0 0 ${n+2*q} ${n+2*q}" shape-rendering="crispEdges" role="img" aria-label="QR code de l’adresse du site"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+};
+const show=m=>{
+  const title=document.getElementById('inst-title'), body=document.getElementById('inst-body');
+  if(m==='ios'){
+    title.textContent='Installer sur iPhone ou iPad';
+    body.innerHTML=`<ol class="inst-steps">
+<li><span class="inst-ico">${ICO.share}</span><div><b>Touche le bouton Partager</b><span>Dans Safari. Sur les iPhone récents, il se trouve dans le menu « ⋯ ».</span></div></li>
+<li><span class="inst-ico">${ICO.add}</span><div><b>Choisis « Sur l’écran d’accueil »</b><span>Puis touche « Ajouter ».</span></div></li>
+</ol>
+<p class="hint">L’icône apparaît sur l’écran d’accueil. L’application marche ensuite aussi sans réseau.</p>`;
+  } else {
+    const h=/^#[a-z0-9-]+$/i.test(location.hash)?location.hash:'', url=SITE+h;
+    title.textContent='Sur ton téléphone';
+    body.innerHTML=`<div class="inst-pc"><div>${qrSvg(url)}<p class="inst-url"></p></div>
+<div><p>Scanne le code avec l’appareil photo du téléphone : il ouvre ${h?'cet outil':'le site'}. Pour l’installer ensuite :</p>
+<ul class="inst-list"><li><b>Android (Chrome)</b> : bouton « Installer l’application » en haut de la page.</li>
+<li><b>iPhone (Safari)</b> : Partager, puis « Sur l’écran d’accueil ».</li></ul>
+<p class="hint">L’application marche ensuite aussi sans réseau.</p></div></div>`;
+    body.querySelector('.inst-url').textContent=url.replace('https://','');
+  }
+  dlg.showModal();
+};
+btn.addEventListener('click',async()=>{
+  const m=mode();
+  if(m==='android'&&deferred){ const e=deferred; deferred=null; e.prompt(); try{ await e.userChoice; }catch(_){} upd(); return; }
+  if(m) show(m);
+});
+dlg.addEventListener('click',e=>{ if(e.target===dlg) dlg.close(); });   // clic à côté du panneau
+addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferred=e; upd(); });
+addEventListener('appinstalled',()=>{ deferred=null; upd(); if(dlg.open) dlg.close(); toast('Application installée : elle marche aussi sans réseau.'); });
+addEventListener('resize',upd);
+const sa=matchMedia('(display-mode: standalone)'); if(sa.addEventListener) sa.addEventListener('change',upd);
+upd();
+})();
+
 // Application installable : copie hors ligne (seulement sur le site publié et en local)
 if('serviceWorker' in navigator && /(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
