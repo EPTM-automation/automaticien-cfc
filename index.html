@@ -307,6 +307,13 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .cp-tbl td{vertical-align:top}
 .ad-tbl.cp-tbl td:first-child{white-space:normal}
 .cp-tbl td,.cp-tbl th{min-width:6em}
+#bc-faults,#bc-xsel{display:grid;gap:8px}
+#bc-mode .btn{text-align:left}
+#bc-uw[hidden]{display:none}
+#bc-verdict .pill{font-size:15px;white-space:normal}
+#bc-verdict:empty,#bc-xmsg:empty,#bc-xscore:empty{display:none}
+#bc-xsel select{width:100%;min-width:0;text-overflow:ellipsis}
+#bc-scale{padding:6px 10px}
 .cp-tbl .cp-ok{color:var(--ok);font-weight:700}
 .cp-tbl .cp-ko{color:var(--bad);font-weight:700}
 #tr-fields .field[hidden]{display:none}
@@ -544,7 +551,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <div class="wrap themes" data-sec-tools="api">
   <a class="theme" href="#cycle" data-theme="abase">Bases</a>
   <a class="theme" href="#fronts" data-theme="afonc">Fonctions</a>
-  <a class="theme" href="#mise-echelle" data-theme="aana">Analogique</a>
+  <a class="theme" href="#capteur-420" data-theme="aana">Analogique</a>
 </div>
 <div class="wrap toolrow" data-theme-tools="abase">
   <a class="tab" href="#cycle"><svg viewBox="0 0 26 14"><path d="M19 3.5A6 6 0 1 0 19.5 9"/><path d="M19 1V4H16"/></svg>Cycle</a>
@@ -558,6 +565,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <a class="tab" href="#compteurs"><svg viewBox="0 0 26 14"><path d="M5 12V2M10 12V2M15 12V2M20 12V2M2 9L23 5"/></svg>Compteurs</a>
 </div>
 <div class="wrap toolrow" data-theme-tools="aana">
+  <a class="tab" href="#capteur-420"><svg viewBox="0 0 26 14"><path d="M3 2H23V12H3Z"/><path d="M15 9.5L12 12L15 14.5"/></svg>Capteur 4–20 mA</a>
   <a class="tab" href="#mise-echelle"><svg viewBox="0 0 26 14"><path d="M3 1V13H25"/><path d="M5 11L23 2"/></svg>Mise à l’échelle</a>
 </div></nav>
 
@@ -2211,6 +2219,137 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div id="cp-quiz"></div>
 </section>
 
+<section class="tool" data-tool="capteur-420" hidden>
+  <div class="tool-head">
+    <h2>Capteur 4–20 mA : la boucle de courant</h2>
+    <p class="lead">Un capteur 4–20 mA transmet sa mesure par un courant : 4 mA au début de la plage, 20 mA à la fin. Ce courant parcourt une boucle fermée, du capteur jusqu’à l’entrée analogique de l’automate. Bien câblée et bien alimentée, la boucle transmet la mesure sans perte, même sur de longues distances.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Expliquer comment fonctionne une boucle 4–20 mA.</li>
+      <li>Raccorder un capteur 2 fils, 3 fils ou 4 fils sur une entrée analogique.</li>
+      <li>Vérifier le bilan de tension d’une boucle et interpréter un courant mesuré.</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>La boucle de courant</h3>
+  <dl class="ls-voc">
+    <div><dt>Une boucle en série</dt><dd>L’alimentation, le capteur, les fils et l’entrée de l’automate forment un seul circuit en série : le même courant les traverse tous.</dd></div>
+    <div><dt>Le capteur règle le courant</dt><dd>Le capteur fixe le courant selon la grandeur mesurée : 4 mA au début de la plage, 20 mA à la fin. La résistance des fils ne change pas ce courant, tant que la tension suffit.</dd></div>
+    <div><dt>L’entrée mesure le courant</dt><dd>Le module d’entrées analogiques fait passer le courant dans une petite résistance d’entrée R<sub>E</sub> (par exemple 250 Ω) et en tire la valeur brute, de 0 à 27 648.</dd></div>
+    <div><dt>Pourquoi un courant ?</dt><dd>Un courant ne se perd pas dans les fils : le signal passe sur de longues distances, des centaines de mètres, et résiste mieux aux parasites qu’une tension.</dd></div>
+  </dl>
+  <p class="hint">Le zéro vivant (4 mA) et les valeurs brutes de défaut sont expliqués dans l’outil <a href="#mise-echelle">Mise à l’échelle</a>.</p>
+
+  <h3 class="ls-h"><span>2</span>Du courant à la grandeur</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Grandeur → courant</h4><div class="me-fx" id="bc-f1"></div><ul><li>Capteur de 0 à 10 bar : 6,5 bar donne 4 + 16 · 0,65 = 14,4 mA.</li></ul></article>
+    <article class="ls-card"><h4>Courant → grandeur</h4><div class="me-fx" id="bc-f2"></div><ul><li>12 mA sur 0 à 10 bar : (12 − 4) / 16 = 0,5, donc 5 bar.</li><li>8 mA sur une sonde de −50 à 150 °C : 0,25 · 200 − 50 = 0 °C.</li></ul></article>
+  </div>
+  <p class="hint">16 mA, c’est l’étendue du signal : de 4 à 20 mA. Piège fréquent : diviser par 20 mA, ou oublier d’ajouter (ou de retirer) les 4 mA.</p>
+
+  <h3 class="ls-h"><span>3</span>Capteur 2, 3 ou 4 fils</h3>
+  <figure class="schema" id="bc-fils"></figure>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>2 fils</h4><ul><li>Les deux mêmes fils portent l’alimentation et le signal : le capteur est alimenté par la boucle.</li><li>Il se contente de moins de 4 mA pour fonctionner. C’est une autre raison du zéro vivant : à 0 bar, les 4 mA alimentent le capteur.</li><li>Le montage le plus courant.</li></ul></article>
+    <article class="ls-card"><h4>3 fils</h4><ul><li>+24 V, 0 V commun et la sortie courant.</li><li>Le courant de mesure sort par le fil de sortie, traverse l’entrée et revient par le 0 V commun.</li></ul></article>
+    <article class="ls-card"><h4>4 fils</h4><ul><li>Deux fils pour l’alimentation (24 V DC ou 230 V AC selon le modèle), deux fils pour le signal.</li><li>La sortie est active : elle fournit elle-même le courant de la boucle.</li></ul></article>
+  </div>
+  <p class="hint">S7-1200 : les entrées analogiques intégrées de la CPU 1214C n’acceptent que 0–10 V. Pour du 4–20 mA, on ajoute un module d’entrées analogiques (par exemple un SM 1231), réglé sur « courant, 4–20 mA » dans TIA Portal. Les noms des bornes changent d’un module à l’autre : suis le schéma de raccordement de son manuel.</p>
+
+  <h3 class="ls-h"><span>4</span>Le bilan de tension</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Capteur 2 fils</h4><div class="me-fx" id="bc-f3"></div><ul><li>U<sub>min</sub> : la tension minimale aux bornes du capteur, donnée par sa fiche technique.</li><li>Exemple : 24 V, U<sub>min</sub> = 10 V, R<sub>E</sub> = 250 Ω. À 20 mA : (24 − 10) / 0,02 = 700 Ω pour l’entrée et les fils, donc 450 Ω au plus pour les fils.</li></ul></article>
+    <article class="ls-card"><h4>Si la tension manque</h4><ul class="minus"><li>Le capteur ne peut plus monter jusqu’à 20 mA : le courant plafonne.</li><li>En haut de la plage, la mesure est fausse, et l’automate ne voit aucun défaut : le courant reste dans la plage.</li></ul></article>
+    <article class="ls-card"><h4>Capteur 4 fils</h4><ul><li>Sa fiche donne la charge maximale de la sortie, par exemple 600 Ω.</li><li>L’entrée et les fils ensemble doivent rester en dessous.</li></ul></article>
+  </div>
+
+  <h3 class="ls-h"><span>5</span>Diagnostic et mesure</h3>
+  <p class="hint">Beaucoup de capteurs suivent la recommandation NAMUR NE 43 : un courant hors de la plage de mesure signale un défaut. Vérifie la fiche technique du capteur.</p>
+  <div class="tbl-wrap"><table class="ad-tbl"><thead><tr><th>Courant de boucle</th><th>Signification (NAMUR NE 43)</th></tr></thead><tbody>
+    <tr><td>3,6 mA ou moins</td><td>Défaut : fil coupé, capteur en panne ou mal alimenté.</td></tr>
+    <tr><td>3,8 à 4 mA</td><td>Mesure, un peu sous le début de la plage.</td></tr>
+    <tr><td>4 à 20 mA</td><td>Mesure dans la plage.</td></tr>
+    <tr><td>20 à 20,5 mA</td><td>Mesure, un peu au-dessus de la fin de la plage.</td></tr>
+    <tr><td>21 mA ou plus</td><td>Défaut : court-circuit, capteur en panne.</td></tr>
+  </tbody></table></div>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Mesurer le courant de boucle</h4><ul><li>On ouvre la boucle (borne à couteau, ou un fil débranché) et on place le multimètre en série, sur le calibre mA.</li><li>Sans ouvrir la boucle : la tension aux bornes de l’entrée vaut R<sub>E</sub> · I. Avec 250 Ω et 12 mA : 3 V.</li></ul></article>
+    <article class="ls-card"><h4>À éviter</h4><ul class="minus"><li>L’ampèremètre en parallèle sur l’alimentation : c’est un court-circuit.</li><li>Conclure « 0 bar » quand on lit 0 mA : c’est un défaut. 0 bar donne 4 mA.</li></ul></article>
+  </div>
+
+  <h3 class="ls-h"><span>6</span>La boucle en action</h3>
+  <div class="tool-grid pp-grid">
+    <div class="panel pp-panel">
+      <div class="pp-col">
+        <h3 class="ph">Capteur de pression -B1</h3>
+        <div class="field"><span class="flabel">Raccordement</span>
+          <div class="seg" id="bc-mode" role="group" aria-label="Raccordement du capteur">
+            <button class="btn" type="button" data-v="2">2 fils<span class="lg-sub"> · alimenté par la boucle</span></button>
+            <button class="btn" type="button" data-v="4">4 fils<span class="lg-sub"> · alimentation séparée</span></button>
+          </div></div>
+        <label class="field" for="bc-p"><span class="flabel">Pression mesurée : <b id="bc-pv">6,5 bar</b></span><input type="range" id="bc-p" min="0" max="10" step="0.1" value="6.5"></label>
+        <p class="hint">Plage du capteur : 0 à 10 bar donne 4 à 20 mA.</p>
+      </div>
+      <div class="pp-col">
+        <h3 class="ph">Boucle</h3>
+        <label class="field" for="bc-u" id="bc-uw"><span class="flabel">Alimentation -G1 : <b id="bc-uv">24 V</b></span><input type="range" id="bc-u" min="12" max="30" step="1" value="24"></label>
+        <label class="field" for="bc-r"><span class="flabel">Résistance des fils (aller et retour) : <b id="bc-rv">20 Ω</b></span><input type="range" id="bc-r" min="0" max="1000" step="10" value="20"></label>
+        <p class="hint" id="bc-data"></p>
+      </div>
+      <div class="pp-col">
+        <h3 class="ph">Pannes</h3>
+        <div class="fields" id="bc-faults">
+          <button class="btn lg-sw" type="button" data-a="cut" aria-pressed="false"><span>Fil de signal coupé</span><span class="bitv">non</span></button>
+          <button class="btn lg-sw" type="button" data-a="short" aria-pressed="false"><span>Court-circuit aux bornes du capteur</span><span class="bitv">non</span></button>
+          <button class="btn lg-sw" type="button" data-a="rev" aria-pressed="false"><span>Capteur branché à l’envers</span><span class="bitv">non</span></button>
+        </div>
+        <p class="hint">Tu peux aussi cliquer dans le schéma : sur le fil de signal pour le couper, entre les bornes du capteur pour les court-circuiter, sur le capteur pour l’inverser (2 fils).</p>
+      </div>
+    </div>
+    <div class="out">
+      <figure class="schema" id="bc-svg"></figure>
+      <figure class="schema" id="bc-scale"></figure>
+      <div class="row" id="bc-verdict" aria-live="polite"></div>
+      <div class="summary" id="bc-state"></div>
+      <p class="ls-why" id="bc-why" aria-live="polite"></p>
+      <p class="hint">Flèches : sens conventionnel du courant de la boucle, du + vers le −. En 4 fils, le courant d’alimentation du capteur n’est pas dessiné.</p>
+    </div>
+  </div>
+
+  <h3 class="ls-h"><span>7</span>Câblage à compléter</h3>
+  <div class="tool-grid">
+    <div class="panel">
+      <p class="enonce" id="bc-xinfo"></p>
+      <div id="bc-xsel"></div>
+      <div class="row"><button class="btn primary" type="button" id="bc-xchk">Vérifier</button><button class="btn" type="button" id="bc-xnew">Nouveau</button><button class="btn" type="button" id="bc-xsol">Solution</button></div>
+      <p class="hint" id="bc-xscore"></p>
+    </div>
+    <div class="out">
+      <figure class="schema" id="bc-xsvg"></figure>
+      <p class="hint" id="bc-xhelp"></p>
+      <p class="ls-why" id="bc-xmsg" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Boucle 4–20 mA : un seul circuit en série. Le capteur règle le courant, le même partout dans la boucle.</li>
+      <li>I = 4 mA + 16 mA · (grandeur − MIN) / (MAX − MIN). 0 mA n’est pas « 0 bar » : c’est un défaut.</li>
+      <li>2 fils : alimenté par la boucle. 3 fils : 0 V commun. 4 fils : alimentation séparée, sortie active.</li>
+      <li>Bilan 2 fils : U<sub>alim</sub> ≥ U<sub>min</sub> + 20 mA · (R<sub>E</sub> + R<sub>fils</sub>). Sinon, le courant plafonne et la mesure est fausse sans défaut visible.</li>
+      <li>NAMUR NE 43 : 3,8 à 20,5 mA = mesure ; 3,6 mA ou moins, ou 21 mA ou plus = défaut. On mesure le courant en série.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours et des calculs générés au hasard.</p></div>
+    <button class="btn primary" type="button" id="bc-go">Commencer le quiz</button>
+  </div>
+  <div id="bc-quiz"></div>
+</section>
+
 <section class="tool" data-tool="mise-echelle" hidden>
   <div class="tool-head">
     <h2>Mise à l’échelle analogique : NORM_X et SCALE_X</h2>
@@ -3468,7 +3607,7 @@ const THEMES={
   // API
   abase:['cycle','adressage','capteurs'],
   afonc:['fronts','bascules','temporisations','compteurs'],
-  aana:['mise-echelle']
+  aana:['capteur-420','mise-echelle']
 };
 const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nleg','nprot','nddr'],api:['abase','afonc','aana']};
 const themeTools=sec=>SEC_THEMES[sec].flatMap(k=>THEMES[k]);
@@ -3482,7 +3621,7 @@ const MODS={
   'puissance-tri':['tri','T','Puissance triphasée','À partir des mesures de U (entre phases), I (courant de ligne) et P : puissances apparente, active et réactive, facteur de puissance et triangle des puissances, avec le facteur √3.'],
   transformateur:['ac','F','Transformateur','Rapport de transformation, tensions et courants, charge du transformateur et influence de la fréquence sur la taille du noyau.']
 };
-const ALIAS={analogique:'mise-echelle',norm_x:'mise-echelle',scale_x:'mise-echelle',pnp:'capteurs',npn:'capteurs',ac:'periodique',ptri:'puissance-tri',rc:'condensateur',rlc:'oscillants',bobine:'rl',inductance:'rl',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts',sr:'bascules',rs:'bascules',ton:'temporisations',tof:'temporisations',tp:'temporisations',ctu:'compteurs',ctd:'compteurs',ctud:'compteurs'};
+const ALIAS={'4-20':'capteur-420','420':'capteur-420',boucle:'capteur-420',analogique:'mise-echelle',norm_x:'mise-echelle',scale_x:'mise-echelle',pnp:'capteurs',npn:'capteurs',ac:'periodique',ptri:'puissance-tri',rc:'condensateur',rlc:'oscillants',bobine:'rl',inductance:'rl',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts',sr:'bascules',rs:'bascules',ton:'temporisations',tof:'temporisations',tp:'temporisations',ctu:'compteurs',ctd:'compteurs',ctud:'compteurs'};
 const SECTIONS={
   electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:themeTools('electro')},
   commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:themeTools('commande')},
@@ -10537,6 +10676,353 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
     });
     if(h!==h0) fb.innerHTML=h; }).observe(fb,{childList:true});
   $('#me-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('me-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
+})();
+
+/* =====================================================================
+   API · ANALOGIQUE : CAPTEUR 4–20 mA, LA BOUCLE DE COURANT
+   ===================================================================== */
+(function(){
+  const DEAD='var(--wire)', ACC='var(--accent)', BAD='var(--bad)', WRN='var(--warn)', OKC='var(--ok)', AMP='var(--amp)', VOLT='var(--volt)', INK='var(--ink)';
+  const RE=250, UMIN=10, RL4=600, NOM=27648, HI=32511, LOW=-4864, DEF=-32768, MI='−', NS=' ';
+  const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[Math.floor(Math.random()*a.length)], f1=x=>Math.round(x*10)/10;
+  // nombre affiché : virgule décimale, espace fine pour les milliers, vrai signe moins
+  function nf(x,d=2){
+    if(!isFinite(x)) return '—';
+    const p=10**d, r=Math.round(x*p)/p, [i,f='']=Math.abs(r).toFixed(d).split('.'), fr=f.replace(/0+$/,'');
+    return (r<0?MI:'')+i.replace(/\B(?=(\d{3})+(?!\d))/g,NS)+(fr?','+fr:'');
+  }
+  const mA=x=>`${nf(x,2)}${NS}mA`, bar=x=>`${nf(x,2)}${NS}bar`, V=x=>`${nf(x,1)}${NS}V`, OHM=x=>`${nf(x,0)}${NS}Ω`;
+  const PL=(pts,c,w,ex)=>`<polyline points="${pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="none" stroke="${c}" stroke-width="${w||2.2}" stroke-linejoin="round" stroke-linecap="round"${ex||''}/>`;
+  const term=(x,y)=>`<circle cx="${x}" cy="${y}" r="4.6" fill="var(--surface)" stroke="${INK}" stroke-width="1.6"/>`;
+  const dot=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${c||DEAD}"/>`;
+  const ct=(x,y,t,col,a='middle',cls='tn')=>`<text x="${x}" y="${y}" class="${cls}" text-anchor="${a}" style="fill:${col}">${t}</text>`;
+  const RF=S.lab('R','fils'), REl=S.lab('R','E');
+  // symbole CEI 60617 du convertisseur (S00213) : carré coupé par une diagonale, grandeur d’entrée en haut, de sortie en bas
+  const conv=(x,y,a,i,inp='p',out='I')=>`<rect x="${x}" y="${y}" width="${a}" height="${a}" fill="var(--surface)" stroke="${INK}" stroke-width="1.6"/><line x1="${x}" y1="${y+a}" x2="${x+a}" y2="${y}" stroke="${INK}" stroke-width="1.4"/>`
+    +S.t(x+a*0.3,y+a*0.42,inp,'tn')+S.t(x+a*0.7,y+a*0.86,out,'tn');
+  const rE='R<sub>E</sub>', rF='R<sub>fils</sub>', uM='U<sub>min</sub>';
+  const len=r=>{ const L=r/0.07; return L>=1000?`${nf(L/1000,1)}${NS}km`:`${nf(Math.round(L/10)*10,0)}${NS}m`; };
+
+  /* ---------- fiche : capteurs 2, 3 et 4 fils ---------- */
+  function drawFils(){
+    let s='';
+    [['2','2 fils','alimenté par la boucle'],['3','3 fils','0 V commun'],['4','4 fils','alimentation séparée']].forEach(([k,tit,sub],n)=>{
+      const x0=n*260, X=d=>x0+d, yT=36, yB=196, ya=90, yb=150, xB=X(198), xR=X(80);
+      let g='', hl;
+      if(n) g+=`<line x1="${x0}" y1="14" x2="${x0}" y2="250" stroke="var(--line)"/>`;
+      // trajet du courant de mesure
+      hl=k==='4'?[[X(160),ya],[xR,ya],[xR,yb],[X(160),yb]]:null;
+      if(hl) g+=PL(hl,AMP,9,' opacity=".28"');
+      else g+=PL([[X(12),yT],[xB,yT],[xB,70]],AMP,9,' opacity=".28"')+PL([[X(160),ya],[xR,ya],[xR,yb],[X(120),yb],[X(120),yB],[X(12),yB]],AMP,9,' opacity=".28"');
+      // rails d’alimentation
+      g+=PL([[X(12),yT],[xB,yT],[xB,70]],DEAD,2)+S.t(X(12),yT-8,'+24 V','tm','start');
+      if(k==='2') g+=PL([[X(12),yB],[X(120),yB],[X(120),yb],[X(100),yb]],DEAD,2);
+      else g+=PL([[X(12),yB],[xB,yB],[xB,170]],DEAD,2)+(k==='3'?PL([[X(120),yB],[X(120),yb],[X(100),yb]],DEAD,2)+dot(X(120),yB):'');
+      g+=S.t(X(12),yB+16,'0 V','tm','start');
+      // entrée analogique et R_E
+      g+=`<rect x="${X(30)}" y="70" width="70" height="100" rx="4" fill="none" stroke="${INK}" stroke-width="1.6"/>`
+        +PL([[X(100),ya],[xR,ya],[xR,96]],DEAD,2)+PL([[xR,144],[xR,yb],[X(100),yb]],DEAD,2)+S.resV(xR,120)+S.t(X(64),126,REl,'tm','end')
+        +S.t(X(110),ya-6,'+','tn')+S.t(X(110),yb-6,'−','tn')+S.t(X(65),186,'entrée AI','tm');
+      // capteur
+      g+=`<rect x="${X(160)}" y="70" width="76" height="100" rx="2" fill="none" stroke="${INK}" stroke-width="2"/>`+conv(X(182),100,40)+S.t(X(166),164,'-B1','tm','start');
+      g+=PL([[X(100),ya],[X(160),ya]],DEAD,2)+S.arrow(X(132),ya,'l');
+      if(k==='4') g+=PL([[X(100),yb],[X(160),yb]],DEAD,2)+S.arrow(X(132),yb,'r');
+      else g+=S.arrow(X(120),176,'d');
+      const L=k==='2'?['+','−','']:k==='3'?['L+','S','M']:['L+','I+','M'];
+      g+=S.t(xB+6,84,L[0],'tm','start')+S.t(X(164),ya-4,L[1],'tm','start')+(L[2]?S.t(xB+6,164,L[2],'tm','start'):'')+(k==='4'?S.t(X(164),yb-4,'I−','tm','start'):'');
+      g+=S.t(X(130),228,tit,'tn')+S.t(X(130),244,sub,'tm');
+      s+=g;
+    });
+    return S.wrap(780,252,s,'Capteurs 4–20 mA 2 fils, 3 fils et 4 fils raccordés à une entrée analogique');
+  }
+
+  /* ---------- simulateur : la boucle ---------- */
+  const st={mode:'2',p:6.5,U:24,Rf:20,cut:false,short:false,rev:false};
+  function calc(){
+    const two=st.mode==='2', Iset=4+1.6*st.p, Rt=RE+st.Rf, rev=two&&st.rev;
+    let I=0, Ub=null, lim=false, code='ok';
+    if(st.cut){ code='cut'; Ub=null; }
+    else if(st.short){ code='short'; I=two?st.U/Rt*1000:0; Ub=0; }
+    else if(rev){ code='rev'; Ub=-st.U; }
+    else if(two){ const Imax=Math.max(0,(st.U-UMIN)/Rt*1000); if(Iset>Imax){ I=Imax; lim=true; } else I=Iset; Ub=st.U-I*Rt/1000; }
+    else { const Imax=12/Rt*1000; if(Iset>Imax){ I=Imax; lim=true; } else I=Iset; Ub=I*Rt/1000; }
+    if(lim) code='lim';
+    const raw=I<1.185?DEF:I>22.81?32767:Math.round(NOM*(I-4)/16);
+    const pr=raw>=LOW&&raw<=HI?10*raw/NOM:NaN;
+    const ne=I<=3.6||I>=21?'def':I<3.8||I>20.5?'hors':'mes';
+    // marge : la boucle tient-elle encore à 20 mA ?
+    const r20=two?(st.U-UMIN)/0.02-RE:RL4-RE, ok20=st.Rf<=r20+1e-9;
+    return {two,Iset,Rt,I,Ub,lim,code,raw,pr,ne,r20,ok20};
+  }
+  // géométrie du schéma
+  const W=780, H=322, yT=40, yB=300, xG=48, yS=190, yR=250, xAI=300, xRE=250, xMe=360, xBd=420, xRf=480, xC=536, xSh=575, xB0=590, xB1=690;
+  function drawSim(k){
+    const two=k.two, yP=two?100:yS, yN=two?yS:yR;          // bornes + et − de la boucle côté capteur
+    let s='', top='';
+    // courant de boucle (sens conventionnel)
+    if(k.I>0.01){
+      const P=two?[[xG,110],[xG,yT],[560,yT],[560,yP],...(k.code==='short'?[[xSh,yP],[xSh,yS]]:[[xB0,yP]])]:null;
+      if(two){
+        if(k.code==='short') s+=PL([...P,[xRE,yS],[xRE,yR],[330,yR],[330,yB],[xG,yB],[xG,214]],AMP,11,' opacity=".28"');
+        else s+=PL(P,AMP,11,' opacity=".28"')+PL([[xB0,yS],[xRE,yS],[xRE,yR],[330,yR],[330,yB],[xG,yB],[xG,214]],AMP,11,' opacity=".28"');
+        [[xG,76,'u'],[300,yT,'r'],[560,70,'d'],[400,yS,'l'],[275,yS,'l'],[275,yR,'r'],[330,276,'d'],[200,yB,'l'],[xG,258,'u']].forEach(([x,y,d])=>{ top+=S.arrow(x,y,d); });
+        if(k.code==='short') top+=S.arrow(xSh,146,'d');
+      }
+    } else if(!two&&k.code==='short'&&!st.cut){
+      s+=PL([[xB0,yS],[xSh,yS],[xSh,yR],[xB0,yR]],AMP,11,' opacity=".28"'); top+=S.arrow(xSh,220,'d');
+    }
+    if(!two&&k.I>0.01){
+      s+=PL([[xB0,yS],[xRE,yS],[xRE,yR],[xB0,yR]],AMP,11,' opacity=".28"');
+      [[552,yS,'l'],[400,yS,'l'],[275,yS,'l'],[275,yR,'r'],[400,yR,'r'],[552,yR,'r']].forEach(([x,y,d])=>{ top+=S.arrow(x,y,d); });
+    }
+    // armoire | terrain
+    s+=`<line x1="${xBd}" y1="14" x2="${xBd}" y2="${yB+12}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="6 5"/>`+S.t(xBd-8,H-4,'armoire','tm','end')+S.t(xBd+8,H-4,'terrain','tm','start');
+    // alimentation -G1
+    s+=`<rect x="18" y="110" width="60" height="104" rx="6" fill="var(--surface)" stroke="${DEAD}" stroke-width="2"/>`+S.t(xG,142,'-G1','tn')+S.t(xG,162,two?V(st.U):'24 V','tv')+S.t(xG,178,'DC','tm')+S.t(68,127,'+','tn')+S.t(68,208,'−','tn');
+    s+=PL([[xG,110],[xG,yT],[two?560:630,yT],...(two?[[560,yP],[xB0,yP]]:[[630,70]])],DEAD,2.4);
+    s+=PL([[xG,214],[xG,yB],[two?330:630,yB],...(two?[[330,yR],[xAI,yR]]:[[630,270]])],DEAD,2.4);
+    s+=S.t(92,yT-10,'L+','tn','start')+S.t(92,yB+18,'M','tn','start');
+    // module d’entrées analogiques, R_E et valeur brute
+    const zc=k.raw===DEF||k.raw===32767?BAD:k.raw<0||k.raw>NOM?WRN:ACC;
+    s+=`<rect x="150" y="130" width="150" height="140" rx="6" fill="var(--surface)" stroke="${INK}" stroke-width="1.6"/>`+S.t(225,150,'Module AI','tn')+S.t(225,166,'courant 4–20 mA','tm');
+    s+=PL([[xAI,yS],[xRE,yS],[xRE,196]],DEAD,2.2)+PL([[xRE,244],[xRE,yR],[xAI,yR]],DEAD,2.2)+S.resV(xRE,220)+S.t(236,216,REl,'tm','end')+S.t(236,234,OHM(RE),'tm','end');
+    s+=S.t(292,yS-7,'+','tn','end')+S.t(292,yR-7,'−','tn','end')+term(xAI,yS)+term(xAI,yR);
+    s+=ct(225,288,`%IW96 = ${nf(k.raw,0)}`,zc);
+    // fil de signal (aller vers AI+) : câble, ampèremètre, coupure cliquable
+    const sig=st.cut?PL([[xB0,yS],[xC+8,yS]],DEAD,2.2)+PL([[xC-8,yS],[xAI,yS]],DEAD,2.2):PL([[xB0,yS],[xAI,yS]],DEAD,2.2);
+    s+=sig;
+    if(!two) s+=PL([[xAI,yR],[xB0,yR]],DEAD,2.2);
+    // résistance des fils : une moitié sur chaque conducteur du câble
+    (two?[yT,yS]:[yS,yR]).forEach(y=>{ s+=S.resH(xRf,y)+S.t(xRf,y-14,S.lab('½ R','fils'),'tm'); });
+    s+=S.t(490,112,`${RF} = ${OHM(st.Rf)}`,'tm')+S.t(490,128,`≈ ${len(st.Rf)} de câble`,'tm');
+    // ampèremètre -P1, en série
+    s+=`<circle cx="${xMe}" cy="${yS}" r="15" fill="var(--surface)" stroke="${INK}" stroke-width="1.6"/>`+S.t(xMe,yS+4,'mA','tn')+S.t(xMe,yS-24,mA(k.I),'ti')+S.t(xMe,yS+34,'-P1','tm');
+    // coupure du fil de signal (cliquable)
+    let c=`<g class="pp-act" data-a="cut"><rect x="${xC-24}" y="${yS-16}" width="48" height="32" rx="6" fill="transparent"/><title>Couper ou réparer le fil de signal</title>`;
+    if(st.cut) c+=`<path d="M${xC-6} ${yS-8}L${xC+6} ${yS+8}M${xC+6} ${yS-8}L${xC-6} ${yS+8}" stroke="${BAD}" stroke-width="2.6" stroke-linecap="round"/>`+ct(xC,yS+28,'coupé',BAD,'middle','tm');
+    s+=c+'</g>';
+    // court-circuit entre les bornes du capteur (cliquable)
+    let h=`<g class="pp-act" data-a="short"><rect x="${xSh-12}" y="${yP+6}" width="24" height="${yN-yP-12}" rx="6" fill="transparent"/><title>Court-circuiter les bornes du capteur</title>`;
+    h+=st.short?PL([[xSh,yP],[xSh,yN]],BAD,3)+dot(xSh,yP,BAD)+dot(xSh,yN,BAD):PL([[xSh,yP+8],[xSh,yN-8]],'var(--muted)',1.2,' stroke-dasharray="3 4" opacity=".6"');
+    s+=h+'</g>';
+    // capteur -B1 (2 fils : cliquable, branché à l’envers ou non)
+    const rev=two&&st.rev;
+    let b=two?`<g class="pp-act" data-a="rev"><rect x="${xB0-2}" y="64" width="${xB1-xB0+8}" height="212" rx="6" fill="transparent"/><title>Inverser le branchement du capteur</title>`:'<g>';
+    b+=`<rect x="${xB0}" y="70" width="${xB1-xB0}" height="200" rx="2" fill="none" stroke="${rev?BAD:INK}" stroke-width="2"/>`+conv(612,112,56);
+    b+=S.t(640,200,`p = ${bar(st.p)}`,'tn')+(k.Ub==null?S.t(640,220,'U = —','tm'):S.t(640,220,`U = ${V(k.Ub)}`,'tv'));
+    if(two){ b+=ct(598,yP-6,rev?'−':'+',rev?BAD:INK,'start')+ct(598,yN-6,rev?'+':'−',rev?BAD:INK,'start'); if(rev) b+=ct(640,248,'à l’envers',BAD,'middle','tm'); }
+    else b+=S.t(598,yP-6,'+','tn','start')+S.t(598,yN-6,'−','tn','start')+S.t(636,88,'L+','tm','start')+S.t(636,262,'M','tm','start');
+    b+=S.t(698,90,'-B1','tn','start')+S.t(698,108,'0–10 bar','tm','start')+S.t(698,126,'4–20 mA','tm','start')+S.t(698,144,two?'2 fils':'4 fils','tm','start')+'</g>';
+    s+=b+term(xB0,yP)+term(xB0,yN)+(two?'':term(630,70)+term(630,270));
+    return S.wrap(W,H,s+top,`Boucle 4–20 mA : capteur ${two?'2':'4'} fils, câble, ampèremètre et entrée analogique`);
+  }
+  // échelle NAMUR NE 43
+  function drawScale(k){
+    const X0=20, X1=760, sx=i=>f1(X0+Math.max(0,Math.min(24,i))/24*(X1-X0)), y0=30, y1=50;
+    const band=(a,b,col,o)=>`<rect x="${sx(a)}" y="${y0}" width="${f1(sx(b)-sx(a))}" height="${y1-y0}" fill="color-mix(in srgb,${col} ${o}%,transparent)"/>`;
+    let s=band(0,3.6,BAD,24)+band(3.6,3.8,WRN,34)+band(3.8,20.5,OKC,18)+band(4,20,OKC,14)+band(20.5,21,WRN,34)+band(21,24,BAD,24);
+    s+=`<rect x="${X0}" y="${y0}" width="${X1-X0}" height="${y1-y0}" fill="none" stroke="var(--line)"/>`;
+    s+=ct(sx(1.8),44,'défaut ≤ 3,6',BAD,'middle','tm')+ct(sx(12),44,'mesure : 3,8 à 20,5 mA',OKC,'middle','tm')+ct(sx(22.5),44,'défaut ≥ 21',BAD,'middle','tm');
+    [[0,'0','middle'],[3.6,'3,6','end'],[4,'4','start'],[12,'12','middle'],[20,'20','end'],[21,'21','start'],[24,'24 mA','end']].forEach(([v,t,a])=>{
+      const x=sx(v); s+=`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y1+5}" stroke="var(--muted)"/>`+S.t(a==='end'?x-3:a==='start'?+x+3:x,66,t,'tm',v===0?'start':v===24?'end':a); });
+    const col=k.ne==='def'?BAD:k.ne==='hors'||k.lim?WRN:OKC, x=+sx(k.I), lx=Math.max(X0+34,Math.min(X1-34,x));
+    s+=`<path d="M${x-7} 17L${x+7} 17L${x} 29Z" fill="${col}"/>`+ct(lx,13,k.I>24?`${mA(k.I)} ›`:mA(k.I),col,'middle','tn');
+    return S.wrap(780,72,s,'Courant de boucle sur l’échelle NAMUR NE 43');
+  }
+  function verdict(k){
+    if(k.ne==='def') return ['bad',`Défaut (NE 43) : ${mA(k.I)}`];
+    if(k.ne==='hors') return ['lin',`Hors plage : ${mA(k.I)}`];
+    if(k.lim) return ['lin',`Mesure fausse : ${bar(k.pr)} lus au lieu de ${bar(st.p)}`];
+    return ['sat',`Mesure : ${bar(k.pr)} · ${mA(k.I)}`];
+  }
+  function why(k){
+    const two=k.two, Rt=OHM(k.Rt);
+    if(k.code==='cut') return `Le fil de signal est coupé : la boucle est ouverte, aucun courant ne circule (0 mA), ni dans le capteur ni dans l’entrée. C’est un défaut pour NE 43 (3,6 mA ou moins). L’entrée donne une valeur de défaut, par exemple ${nf(DEF,0)} : elle dépend du module et du diagnostic activé. Le capteur, lui, peut être en parfait état : on cherche la coupure avec le multimètre.`;
+    if(k.code==='rev') return `Le capteur est branché à l’envers : son + reçoit le − de la boucle. Un capteur protégé contre l’inversion de polarité bloque alors le courant : 0 mA, comme un fil coupé. Il ne s’abîme pas, mais la mesure est perdue. Remets son + du côté du +24 V.`;
+    if(k.code==='short'&&two) return `Court-circuit aux bornes du capteur : le capteur ne règle plus le courant. Seuls ${rE} et les fils le limitent : I = U / (${rE} + ${rF}) = ${V(st.U)} / ${Rt} ≈ ${mA(k.I)}. C’est bien plus que 21 mA : défaut NE 43, l’entrée signale un débordement (32 767). Un courant aussi fort peut endommager l’entrée si rien ne le limite : on protège la boucle, par exemple avec une alimentation limitée en courant.`;
+    if(k.code==='short') return `Court-circuit aux bornes de sortie du capteur : son courant (${mA(k.Iset)}) passe par le court-circuit et revient au capteur sans traverser l’entrée. Le module voit 0 mA : défaut NE 43, comme un fil coupé. Une sortie courant supporte en général un court-circuit : elle règle toujours son courant.`;
+    const base=`Le capteur règle le courant selon la pression : ${bar(st.p)} donne 4 mA + 16 mA · ${nf(st.p/10,3)} = ${mA(k.Iset)}.`;
+    const low=k.ne==='def'?` C’est 3,6 mA ou moins : le capteur manque de tension pour fonctionner, l’automate voit un défaut (NE 43).`:k.ne==='hors'?` C’est juste sous la plage de mesure : le capteur manque de tension.`:'';
+    if(k.lim&&two&&low) return `${base} Mais il lui faut au moins ${UMIN} V à ses bornes. Avec ${V(st.U)} et ${rE} + ${rF} = ${Rt}, le courant ne peut pas dépasser (${V(st.U)} − ${UMIN} V) / ${Rt} = ${mA(k.I)}.${low} Augmente la tension ou réduis ${rF}${k.r20>0?` : à 20 mA, ${rF} doit rester sous ${OHM(k.r20)}`:''}.`;
+    if(k.lim&&two) return `${base} Mais il lui faut au moins ${UMIN} V à ses bornes. Avec ${V(st.U)} et ${rE} + ${rF} = ${Rt}, le courant ne peut pas dépasser (${V(st.U)} − ${UMIN} V) / ${Rt} = ${mA(k.I)}. Le courant plafonne : l’automate lit ${bar(k.pr)} au lieu de ${bar(st.p)}, sans aucun défaut. Réduis ${rF} (câble plus court ou plus gros) ou augmente la tension${k.r20>0?` : à 20 mA, ${rF} doit rester sous ${OHM(k.r20)}`:''}.`;
+    if(k.lim) return `${base} Mais sa sortie accepte au plus ${OHM(RL4)} de charge (${rE} + ${rF}). Avec ${Rt}, le courant plafonne à 12 V / ${Rt} = ${mA(k.I)}. L’automate lit ${bar(k.pr)} au lieu de ${bar(st.p)}, sans aucun défaut. Avec ${rE} = ${OHM(RE)}, ${rF} doit rester sous ${OHM(k.r20)}.`;
+    const mid=` Ce courant traverse toute la boucle : les fils, l’ampèremètre et ${rE}. L’entrée le convertit en valeur brute ${nf(k.raw,0)}, soit ${bar(k.pr)}.`;
+    const end=two?` Tension aux bornes du capteur : ${V(st.U)} − ${mA(k.I)} · ${Rt} = ${V(k.Ub)}, au-dessus des ${UMIN} V qu’il lui faut.`:` La sortie active du capteur fournit ce courant : ${V(k.Ub)} suffisent pour ${rE} + ${rF} = ${Rt}.`;
+    const warn=k.ok20?'':two?` Attention : à 20 mA, il ne resterait que ${V(st.U-0.02*k.Rt)} au capteur. En haut de la plage, la mesure serait fausse${k.r20>0?` : ${rF} doit rester sous ${OHM(k.r20)}`:' : même sans fils, la tension ne suffit pas'}.`:` Attention : à 20 mA, la charge dépasserait ${OHM(RL4)}. En haut de la plage, la mesure serait fausse : ${rF} doit rester sous ${OHM(k.r20)}.`;
+    const zero=st.p<0.05?' À 0 bar, le capteur envoie 4 mA, pas 0 mA : c’est le zéro vivant.':'';
+    return base+mid+end+zero+warn;
+  }
+  const stat=(k,v,col)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:16px;white-space:normal${col?';color:'+col:''}">${v}</div></div>`;
+  function render(){
+    const k=calc(), two=k.two;
+    $('#bc-svg').innerHTML=drawSim(k);
+    $('#bc-scale').innerHTML=drawScale(k);
+    const [cls,txt]=verdict(k);
+    $('#bc-verdict').innerHTML=`<span class="pill ${cls}">${txt}</span>`;
+    $('#bc-state').innerHTML=stat('Courant de boucle',mA(k.I),AMP)+stat('Tension aux bornes de -B1',k.Ub==null?'— · boucle ouverte':V(k.Ub)+(k.code==='rev'?' · à l’envers':''),VOLT)
+      +stat('Valeur brute %IW96',nf(k.raw,0),k.raw===DEF||k.raw===32767?BAD:'')+stat('Pression lue',isFinite(k.pr)?bar(k.pr):'—',k.lim?WRN:isFinite(k.pr)?ACC:BAD);
+    $('#bc-why').innerHTML=why(k);
+    $$('#bc-mode [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.mode)));
+    $('#bc-pv').textContent=bar(st.p); $('#bc-uv').textContent=V(st.U); $('#bc-rv').textContent=`${OHM(st.Rf)} · ≈ ${len(st.Rf)}`;
+    $('#bc-uw').hidden=!two;
+    $('#bc-data').innerHTML=two?`Capteur : U<sub>min</sub> = ${UMIN} V. Entrée : R<sub>E</sub> = ${RE} Ω. Câble 2 × 0,5 mm² (cuivre). Bilan à 20 mA : R<sub>fils</sub> ≤ (${nf(st.U,0)} V − ${UMIN} V) / 20 mA − ${RE} Ω = ${k.r20>0?nf(k.r20,0)+' Ω':'impossible'}.`
+      :`Sortie du capteur : charge max ${RL4} Ω. Entrée : R<sub>E</sub> = ${RE} Ω, donc R<sub>fils</sub> ≤ ${RL4-RE} Ω. Câble 2 × 0,5 mm² (cuivre). Alimentation du capteur : 24 V DC ici, parfois 230 V AC.`;
+    $$('#bc-faults [data-a]').forEach(b=>{ const a=b.dataset.a, on=a==='rev'?two&&st.rev:st[a]; b.setAttribute('aria-pressed',String(on)); b.querySelector('.bitv').textContent=on?'oui':'non'; if(a==='rev') b.disabled=!two; });
+  }
+  function act(a){ if(a==='rev'&&st.mode!=='2') return; st[a]=!st[a]; render(); }
+  $('#bc-mode').addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(!b) return; st.mode=b.dataset.v; if(st.mode==='4') st.rev=false; render(); });
+  $('#bc-p').addEventListener('input',e=>{ st.p=+e.target.value; render(); });
+  $('#bc-u').addEventListener('input',e=>{ st.U=+e.target.value; render(); });
+  $('#bc-r').addEventListener('input',e=>{ st.Rf=+e.target.value; render(); });
+  $('#bc-faults').addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(b&&!b.disabled) act(b.dataset.a); });
+  $('#bc-svg').addEventListener('click',e=>{ const g=e.target.closest('.pp-act'); if(g) act(g.dataset.a); });
+
+  /* ---------- formules et figure de la fiche ---------- */
+  const FML={
+    'bc-f1':'I=4\\,\\text{mA}+16\\,\\text{mA}\\cdot\\dfrac{\\text{grandeur}-\\text{MIN}}{\\text{MAX}-\\text{MIN}}',
+    'bc-f2':'\\text{grandeur}=\\text{MIN}+\\dfrac{I-4\\,\\text{mA}}{16\\,\\text{mA}}\\cdot(\\text{MAX}-\\text{MIN})',
+    'bc-f3':'U_\\text{alim}\\geq U_\\text{min}+20\\,\\text{mA}\\cdot(R_\\text{E}+R_\\text{fils})'
+  };
+  Object.keys(FML).forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=T(FML[id]); });
+  $('#bc-fils').innerHTML=drawFils();
+  render();
+
+  /* ---------- câblage à compléter ---------- */
+  const TY={'+24 V':70,'0 V':130,'AI+':190,'AI−':250}, TSUB={'+24 V':'-G1 +','0 V':'-G1 −','AI+':'entrée +','AI−':'entrée −'};
+  const WS={'2':[['p','+',130],['n','−',190]],'4':[['ip','I+',100],['im','I−',140],['lp','L+',180],['m','M',220]]};
+  const WN={p:'le fil +',n:'le fil −',lp:'le fil L+',m:'le fil M',ip:'le fil I+',im:'le fil I−'};
+  const X={mode:'2',a:{},sel:null,checked:false,counted:false,ok:0,tot:0,msg:''};
+  const SOL=()=>X.mode==='2'?{p:'+24 V',n:'AI+',br:'0 V'}:{lp:'+24 V',m:'0 V',ip:'AI+',im:'AI−'};
+  function good(){ const S0=SOL(), g={}; Object.keys(S0).forEach(k=>{ g[k]=X.a[k]===S0[k]; }); return g; }
+  function drawX(){
+    const g=good(), xT0=330, xT1=392, W2=WS[X.mode];
+    let s=`<rect x="312" y="34" width="228" height="262" rx="8" fill="none" stroke="${INK}" stroke-width="1.6"/>`+S.t(426,284,'armoire · bornier','tm');
+    // capteur
+    s+=`<rect x="24" y="70" width="140" height="180" rx="2" fill="none" stroke="${INK}" stroke-width="2"/>`+conv(48,X.mode==='2'?132:142,48)+S.t(24,46,'-B1','tn','start')+S.t(24,62,`${X.mode} fils · 4–20 mA`,'tm','start');
+    W2.forEach(([k,lab,y])=>{ s+=S.t(156,y-6,lab,'tm','end'); });
+    // liaisons tracées
+    W2.forEach(([k,lab,y])=>{ const t=X.a[k]; if(!t) return; const yt=TY[t]; s+=`<path d="M220 ${y}C285 ${y} 290 ${yt} ${xT0} ${yt}" fill="none" stroke="${INK}" stroke-width="2.6"/>`; });
+    // extrémités des fils (cliquables)
+    W2.forEach(([k,lab,y])=>{ const sel=X.sel===k, mk=X.checked?(g[k]?'var(--ok)':BAD):sel?ACC:'';
+      s+=`<g class="pp-act" data-w="${k}"><rect x="190" y="${y-14}" width="44" height="28" rx="6" fill="transparent"/><title>Choisir ${WN[k]}</title>`+PL([[164,y],[214,y]],INK,2.6)
+        +(mk?`<circle cx="216" cy="${y}" r="10" fill="none" stroke="${mk}" stroke-width="3"/>`:'')+`<circle cx="216" cy="${y}" r="5.5" fill="${INK}" stroke="var(--surface)" stroke-width="1.4"/>`+'</g>'; });
+    // 2 fils : pont de AI− vers 0 V ou vers +24 V (cliquable)
+    if(X.mode==='2') [['0 V',414],['+24 V',440]].forEach(([t,x])=>{ const on=X.a.br===t, yt=TY[t], yA=TY['AI−'], col=on&&X.checked?(g.br?'var(--ok)':BAD):on?INK:'var(--muted)';
+      s+=`<g class="pp-act" data-j="${t}"><rect x="${x-14}" y="${yt-8}" width="26" height="${yA-yt+16}" rx="6" fill="transparent"/><title>Relier AI− à ${t}</title>`
+        +`<path d="M${xT1} ${yA}H${x}V${yt}H${xT1}" fill="none" stroke="${col}" stroke-width="${on?2.8:1.4}"${on?'':' stroke-dasharray="4 4"'}/></g>`; });
+    // bornes (cliquables)
+    Object.keys(TY).forEach(t=>{ const y=TY[t];
+      s+=`<g class="pp-act" data-t="${t}"><rect x="${xT0-6}" y="${y-19}" width="${xT1-xT0+12}" height="38" rx="6" fill="transparent"/><title>Borne ${t}</title>`
+        +`<rect x="${xT0}" y="${y-13}" width="${xT1-xT0}" height="26" rx="4" fill="var(--surface-2)" stroke="${INK}" stroke-width="1.4"/>`+S.t((xT0+xT1)/2,y+5,t,'tn')+'</g>'+S.t(464,y+4,TSUB[t],'tm','start'); });
+    return S.wrap(556,300,s,`Câblage à compléter : capteur 4–20 mA ${X.mode} fils et bornier`);
+  }
+  const OPT=['+24 V','0 V','AI+','AI−'];
+  function buildSel(){
+    const sel=(k,lab,opts)=>`<label class="field"><span class="flabel">${lab}</span><span class="finput"><select data-w="${k}" aria-label="${lab}"><option value="">— choisir —</option>${opts.map(o=>`<option value="${o}">${o}</option>`).join('')}</select></span></label>`;
+    $('#bc-xsel').innerHTML=WS[X.mode].map(([k,lab])=>sel(k,`Fil ${lab} du capteur`,OPT)).join('')+(X.mode==='2'?sel('br','Borne AI− reliée à',['0 V','+24 V']):'');
+  }
+  function renderX(){
+    $('#bc-xsvg').innerHTML=drawX();
+    const g=good();
+    $$('#bc-xsel select').forEach(el=>{ const k=el.dataset.w; el.value=X.a[k]||''; const f=el.closest('.field'); f.classList.toggle('ans-ok',X.checked&&g[k]); f.classList.toggle('ans-ko',X.checked&&!g[k]); });
+    $('#bc-xinfo').textContent=X.mode==='2'?'Capteur -B1 : 4–20 mA, 2 fils, alimenté par la boucle. Raccorde ses deux fils au bornier et relie AI− pour fermer la boucle.'
+      :'Capteur -B1 : 4–20 mA, 4 fils, avec une alimentation séparée. Raccorde son alimentation (L+, M) et sa sortie courant (I+, I−).';
+    $('#bc-xhelp').textContent='Clique sur l’extrémité d’un fil du capteur, puis sur une borne du bornier.'+(X.mode==='2'?' Pour AI−, clique sur le pont vers 0 V ou vers +24 V.':'')+' Tu peux aussi utiliser les menus.';
+    $('#bc-xmsg').textContent=X.msg;
+    $('#bc-xscore').textContent=X.tot?`Justes du premier coup : ${X.ok} sur ${X.tot}`:'';
+  }
+  function newX(){ X.mode=pick(['2','4']); X.a={}; X.sel=null; X.checked=false; X.counted=false; X.msg=''; buildSel(); renderX(); }
+  const RIGHT=()=>X.mode==='2'?'Le courant part du +24 V, traverse le capteur qui le règle, entre dans le module par AI+, traverse la résistance d’entrée, sort par AI− et revient au 0 V.'
+    :'Le capteur est alimenté par L+ et M. Sa sortie active envoie le courant par I+ vers AI+ ; il traverse la résistance d’entrée et revient au capteur par AI− et I−.';
+  function checkX(){
+    const S0=SOL();
+    if(Object.keys(S0).some(k=>!X.a[k])){ X.checked=false; X.msg=X.mode==='2'?'Complète d’abord les trois liaisons : fil +, fil − et AI−.':'Complète d’abord les quatre liaisons : L+, M, I+ et I−.'; renderX(); return; }
+    const g=good(), a=X.a, m=[];
+    if(X.mode==='2'){
+      if(a.p==='AI+'&&a.n==='+24 V') m.push('Le capteur est branché à l’envers : son + doit recevoir le +24 V, son − renvoie le courant vers AI+. À l’envers, un capteur protégé bloque le courant : 0 mA.');
+      else {
+        if(!g.p) m.push('Le fil + du capteur va au +24 V : c’est la boucle qui l’alimente.');
+        if(!g.n) m.push(a.n==='0 V'?'Le fil − ne va pas au 0 V : le courant ne traverserait pas l’entrée. Il va sur AI+.':'Le fil − renvoie le courant de mesure vers l’entrée : il va sur AI+.');
+      }
+      if(!g.br) m.push('AI− doit être relié au 0 V : le courant sort de l’entrée et revient au 0 V de l’alimentation. Au +24 V, la boucle n’aurait plus de tension.');
+    } else {
+      if(a.lp==='0 V'&&a.m==='+24 V') m.push('L+ et M sont inversés : le capteur est alimenté à l’envers.');
+      else { if(!g.lp) m.push('L+ alimente le capteur : il va au +24 V.'); if(!g.m) m.push('M est le 0 V du capteur : il va au 0 V.'); }
+      if(a.ip==='AI−'&&a.im==='AI+') m.push('I+ et I− sont inversés : le courant traverserait l’entrée à l’envers et le module ne mesurerait rien d’utile.');
+      else { if(!g.ip) m.push('La sortie I+ fournit le courant : elle va sur AI+.'); if(!g.im) m.push('Le courant revient au capteur par I− : I− va sur AI−.'); }
+      if([a.ip,a.im].some(t=>t==='+24 V'||t==='0 V')) m.push('La sortie courant ne se raccorde pas sur l’alimentation : sans passer par AI+ et AI−, le courant ne traverse pas l’entrée.');
+    }
+    const errs=Object.values(g).filter(v=>!v).length;
+    if(!X.counted){ X.counted=true; X.tot++; if(!errs) X.ok++; }
+    X.checked=true; X.sel=null;
+    X.msg=errs?`${errs} liaison${errs>1?'s':''} fausse${errs>1?'s':''}, en rouge. `+m.join(' '):'Juste ! '+RIGHT();
+    renderX();
+  }
+  function setA(k,v){ X.a[k]=v; X.checked=false; X.msg=''; renderX(); }
+  $('#bc-xsvg').addEventListener('click',e=>{ const gEl=e.target.closest('.pp-act'); if(!gEl) return; const d=gEl.dataset;
+    if(d.w){ X.sel=X.sel===d.w?null:d.w; X.msg=X.sel?`${WN[X.sel].replace(/^l/,'L')} est choisi : clique sur une borne du bornier.`:''; renderX(); }
+    else if(d.t){ if(!X.sel){ X.msg='Choisis d’abord un fil du capteur, puis clique sur la borne.'; renderX(); return; } const k=X.sel; X.sel=null; setA(k,d.t); }
+    else if(d.j){ setA('br',d.j); } });
+  $('#bc-xsel').addEventListener('change',e=>{ const el=e.target.closest('select[data-w]'); if(el){ X.sel=null; setA(el.dataset.w,el.value); } });
+  $('#bc-xchk').addEventListener('click',checkX);
+  $('#bc-xnew').addEventListener('click',newX);
+  $('#bc-xsol').addEventListener('click',()=>{ if(!X.counted){ X.counted=true; X.tot++; } X.a=SOL(); X.sel=null; X.checked=true; X.msg='Voici la solution. '+RIGHT(); renderX(); });
+  newX();
+
+  /* ---------- quiz : questions de cours et calculs générés ---------- */
+  const QA=(q,right,...wrong)=>({q,sel:[right,...wrong.map(w=>w[0])],why:Object.fromEntries(wrong)});
+  const QS=[
+    QA('Dans une boucle 4–20 mA, où le courant est-il le même ?','Partout dans la boucle : capteur, fils et entrée',['Seulement dans le capteur','la boucle est un seul circuit en série : le même courant passe partout.'],['Seulement dans l’entrée de l’automate','la boucle est un seul circuit en série : le même courant passe partout.']),
+    QA('Qui règle le courant dans une boucle 4–20 mA ?','Le capteur, selon la grandeur mesurée',['L’entrée de l’automate','l’entrée mesure le courant ; c’est le capteur qui le règle.'],['La résistance des fils','tant que la tension suffit, les fils ne changent pas le courant : le capteur le règle.']),
+    QA('Un capteur 2 fils : d’où vient son alimentation ?','De la boucle elle-même',['D’une alimentation séparée, par deux autres fils','c’est le capteur 4 fils qui a une alimentation séparée.'],['D’une pile dans le capteur','un capteur 2 fils est alimenté par la boucle : il utilise une partie des 4 mA.']),
+    QA('Combien de fils portent le signal sur un capteur 4 fils ?','Deux : les deux autres servent à l’alimentation',['Quatre','deux fils pour l’alimentation, deux fils pour le signal.'],['Un seul','le courant a besoin d’un aller et d’un retour : deux fils pour le signal.']),
+    QA('Sur un capteur 3 fils, quel fil est commun à l’alimentation et au signal ?','Le 0 V',['Le +24 V','le +24 V alimente le capteur ; c’est le 0 V qui est commun.'],['Le fil de sortie','la sortie porte le courant de mesure ; le retour se fait par le 0 V commun.']),
+    QA('Pour mesurer le courant de boucle avec un multimètre, on le place :','En série, après avoir ouvert la boucle, sur le calibre mA',['En parallèle sur l’alimentation','un ampèremètre en parallèle sur l’alimentation fait un court-circuit.'],['En parallèle sur le capteur, sur le calibre mA','l’ampèremètre en parallèle court-circuite le capteur. Il se met en série.']),
+    QA('Le courant de boucle vaut 0 mA. Que peut-il se passer ?','Un fil coupé ou un capteur branché à l’envers',['La pression vaut 0 bar','0 bar donne 4 mA : 0 mA est un défaut.'],['Tout va bien, la mesure est au début de la plage','le début de la plage donne 4 mA, pas 0 mA.']),
+    QA('Le courant de boucle vaut 2 mA. Selon NAMUR NE 43, c’est :','Un défaut',['Une mesure au début de la plage','sous 3,6 mA, c’est un défaut.'],['Une mesure un peu sous la plage','la mesure va jusqu’à 3,8 mA vers le bas. 2 mA est un défaut.']),
+    QA('Le courant de boucle vaut 22 mA. Selon NAMUR NE 43, c’est :','Un défaut',['Une mesure un peu au-dessus de la plage','la mesure va jusqu’à 20,5 mA. À 21 mA et plus, c’est un défaut.'],['Une mesure en fin de plage','la fin de la plage vaut 20 mA. 22 mA est un défaut.']),
+    QA('Selon NAMUR NE 43, quels courants sont encore une mesure ?','De 3,8 à 20,5 mA',['De 4 à 20 mA seulement','NE 43 accepte un petit dépassement : de 3,8 à 20,5 mA.'],['De 0 à 24 mA','sous 3,6 mA et dès 21 mA, c’est un défaut.']),
+    QA('Pourquoi la résistance des fils ne change-t-elle pas la mesure ?','Le capteur règle le courant, et le courant est le même partout',['Parce que les fils n’ont pas de résistance','les fils ont une résistance, mais le capteur garde le courant constant.'],['Parce que l’automate corrige la mesure','l’automate ne corrige rien : c’est le capteur qui règle le courant.']),
+    QA('La tension d’alimentation d’une boucle 2 fils est trop faible. Que se passe-t-il ?','Le courant plafonne : la mesure est fausse en haut de la plage, sans défaut visible',['L’automate affiche un défaut','le courant reste dans la plage : l’automate ne voit aucun défaut.'],['Rien : le courant ne dépend pas de la tension','le capteur a besoin d’une tension minimale pour régler son courant.']),
+    QA('Que veut dire U<sub>min</sub> sur la fiche technique d’un capteur 2 fils ?','La tension minimale à ses bornes pour qu’il fonctionne',['La tension minimale de l’alimentation','c’est la tension aux bornes du capteur. L’alimentation doit aussi couvrir R<sub>E</sub> et les fils.'],['La tension à 4 mA','U<sub>min</sub> est la tension qu’il faut au moins aux bornes du capteur, à tous les courants.']),
+    QA('Peut-on raccorder un capteur 4–20 mA sur les entrées analogiques intégrées de la CPU 1214C ?','Non : elles acceptent seulement 0–10 V, il faut un module d’entrées analogiques',['Oui, directement','les entrées intégrées de la CPU 1214C sont en 0–10 V.'],['Oui, avec un réglage dans TIA Portal','les entrées intégrées de la CPU 1214C ne mesurent que 0–10 V. Il faut un module, par exemple un SM 1231.']),
+    QA('Court-circuit aux bornes de sortie d’un capteur 4 fils : quel courant voit l’entrée ?','0 mA : le courant passe par le court-circuit',['20 mA','le courant revient au capteur par le court-circuit, sans traverser l’entrée.'],['Un très grand courant','la sortie du capteur règle son courant ; il passe par le court-circuit, pas par l’entrée.']),
+    QA('Court-circuit aux bornes d’un capteur 2 fils : que voit l’entrée ?','Un courant bien trop grand, limité seulement par l’entrée et les fils',['0 mA','le court-circuit remplace le capteur : rien ne règle plus le courant.'],['La mesure normale','le capteur est court-circuité : il ne règle plus le courant.']),
+    QA('Quel est le rôle de la résistance R<sub>E</sub> dans l’entrée analogique ?','Le module mesure la tension à ses bornes pour connaître le courant',['Elle limite le courant de la boucle','c’est le capteur qui règle le courant. R<sub>E</sub> sert à le mesurer : U = R<sub>E</sub> · I.'],['Elle alimente le capteur','R<sub>E</sub> ne fournit pas d’énergie : elle sert à mesurer le courant.']),
+    QA('Pourquoi un signal 4–20 mA passe-t-il bien sur de longues distances ?','Le courant ne se perd pas dans les fils',['Parce que 20 mA est un fort courant','20 mA est faible ; c’est le fait que le courant soit le même partout qui compte.'],['Parce que la tension est plus grande','la mesure est portée par le courant, qui reste le même dans toute la boucle.']),
+    QA('Quelle lettre de repère donne-t-on au capteur de pression dans le schéma ?','B',['P','P est pour les appareils de mesure et d’affichage, comme l’ampèremètre -P1.'],['S','S est pour les boutons et commutateurs actionnés à la main.']),
+    QA('Un capteur 2 fils est branché à l’envers. Que mesure le multimètre en série ?','0 mA',['20 mA','un capteur protégé contre l’inversion bloque le courant.'],['4 mA','à l’envers, le capteur ne fonctionne pas : 0 mA.'])
+  ];
+  const num=(short,label,unit,v,errs)=>({short,label,unit,v,tol:0.02,errs:errs.filter(([x])=>isFinite(x)&&x>0&&Math.abs(x-v)>0.02*Math.abs(v))});
+  const KP={n:'Un capteur de pression',il:'Il',le:'le capteur',g:'Pression'}, KT={n:'Une sonde de température',il:'Elle',le:'la sonde',g:'Température'}, KN={n:'Un capteur de niveau',il:'Il',le:'le capteur',g:'Niveau'};
+  const CAPS=[{...KP,lo:0,hi:10,u:'bar',xs:[1.5,2,2.5,3,4,6.5,7.5,8]},{...KP,lo:0,hi:16,u:'bar',xs:[2,4,6,8,10,12]},
+    {...KT,lo:0,hi:100,u:'°C',xs:[15,20,25,40,60,75,80]},{...KT,lo:-50,hi:150,u:'°C',xs:[0,10,25,50,100,120]},{...KN,lo:0,hi:5,u:'m',xs:[1,1.5,2,2.5,3,4]}];
+  const rng=c=>`${nf(c.lo,0)} à ${nf(c.hi,0)}${NS}${c.u}`;
+  const HF='I = 4 mA + 16 mA · (grandeur − MIN) / (MAX − MIN). Et dans l’autre sens : grandeur = MIN + (I − 4 mA) / 16 mA · (MAX − MIN).';
+  const genP2I={gen:()=>{ const c=pick(CAPS), x=pick(c.xs), f=(x-c.lo)/(c.hi-c.lo), I=4+16*f;
+    return {q:`${c.n} mesure de ${rng(c)} et donne 4 à 20 mA. ${c.il} mesure ${nf(x,2)}${NS}${c.u}. Quel courant envoie-t-${c.il.toLowerCase()} ?`,hint:HF+' Écris le courant en A avec le préfixe m, par exemple 12m.',
+      asks:[num('Courant','courant de boucle','A',I/1000,[[20*f/1000,'tu as compté de 0 à 20 mA : la plage du signal va de 4 à 20 mA, soit 16 mA.'],[16*f/1000,'tu as oublié d’ajouter les 4 mA du début de la plage.'],[(4+16*x/(c.hi-c.lo))/1000,'tu as oublié de retirer le MIN de la plage.']])]}; }};
+  const genI2P={gen:()=>{ let c, I, x; do{ c=pick(CAPS); I=pick([6,7,8,9,10,11,12,13,14,15,16,18]); x=c.lo+(I-4)/16*(c.hi-c.lo); }while(!(x>=1));
+    return {q:`${c.n} mesure de ${rng(c)} et donne 4 à 20 mA. Le multimètre en série indique ${I} mA. Que mesure ${c.le} ?`,hint:HF,
+      asks:[num(c.g,`${c.g.toLowerCase()} mesurée`,c.u,x,[[c.lo+I/20*(c.hi-c.lo),'tu as divisé par 20 mA : la plage du signal fait 16 mA (de 4 à 20 mA).'],[c.lo+I/16*(c.hi-c.lo),'tu as oublié de retirer les 4 mA : (I − 4 mA) / 16 mA.'],[(I-4)/16*(c.hi-c.lo),'tu as oublié d’ajouter le MIN de la plage.'],[(I-4)/16*c.hi,'MAX − MIN : attention au signe du MIN.']])]}; }};
+  const genRmax={gen:()=>{ const U=pick([20,24,24,24,30]), Um=pick([8,10,12]), R=pick([250,250,100]), v=(U-Um)/0.02-R;
+    return {q:`Boucle 2 fils : alimentation ${U} V, capteur avec U<sub>min</sub> = ${Um} V, entrée avec R<sub>E</sub> = ${R} Ω. Quelle résistance des fils (aller et retour) peut-on avoir au plus ?`,hint:'À 20 mA, il faut U<sub>alim</sub> ≥ U<sub>min</sub> + 20 mA · (R<sub>E</sub> + R<sub>fils</sub>). Donc R<sub>fils</sub> ≤ (U<sub>alim</sub> − U<sub>min</sub>) / 20 mA − R<sub>E</sub>.',
+      asks:[num('R fils max','résistance des fils au plus','Ω',v,[[U/0.02-R,'tu as oublié U<sub>min</sub> : le capteur a besoin de cette tension à ses bornes.'],[(U-Um)/0.02,'tu as oublié de retirer R<sub>E</sub> : le courant traverse aussi l’entrée.'],[(U-Um)/0.004-R,'on fait le bilan au plus grand courant, 20 mA, pas à 4 mA.']])]}; }};
+  const genUB={gen:()=>{ const U=pick([24,24,30]), I=pick([8,12,16,20]), Rf=pick([20,40,50,80,100,150]), R=250, v=U-I/1000*(Rf+R);
+    return {q:`Boucle 2 fils : alimentation ${U} V, R<sub>E</sub> = ${R} Ω, résistance des fils ${Rf} Ω (aller et retour). Le courant vaut ${I} mA. Quelle tension reste-t-il aux bornes du capteur ?`,hint:'Tout est en série : U<sub>capteur</sub> = U<sub>alim</sub> − I · (R<sub>E</sub> + R<sub>fils</sub>). Calcule I en A : 12 mA = 0,012 A.',
+      asks:[num('U capteur','tension aux bornes du capteur','V',v,[[U-I/1000*R,'tu as oublié la chute de tension dans les fils.'],[I/1000*(Rf+R),'c’est la chute de tension dans R<sub>E</sub> et les fils ; il faut la retirer de l’alimentation.'],[U-I/1000*Rf,'tu as oublié la chute de tension dans R<sub>E</sub>.']])]}; }};
+  const genUE={gen:()=>{ const R=250, I=pick([6,8,10,12,14,16,18]), Ue=R*I/1000, c=CAPS[0], x=(I-4)/16*10;
+    return {q:`On mesure ${nf(Ue,2)} V aux bornes de l’entrée (R<sub>E</sub> = ${R} Ω), sans ouvrir la boucle. Le capteur mesure de 0 à 10 bar. Quel est le courant de boucle ? Quelle pression mesure le capteur ?`,hint:'I = U / R<sub>E</sub>. Puis pression = (I − 4 mA) / 16 mA · 10 bar.',
+      asks:[num('Courant','courant de boucle','A',I/1000,[]),num('Pression','pression mesurée','bar',x,[[I/20*10,'tu as divisé par 20 mA : la plage du signal fait 16 mA.'],[I/16*10,'tu as oublié de retirer les 4 mA.']])]}; }};
+  QS.push(genP2I,genP2I,genP2I,genI2P,genI2P,genI2P,genRmax,genRmax,genUB,genUB,genUE);
+  const HG='I = 4 mA + 16 mA · part de la plage. Bilan 2 fils : U<sub>alim</sub> ≥ U<sub>min</sub> + 20 mA · (R<sub>E</sub> + R<sub>fils</sub>). NE 43 : 3,8 à 20,5 mA = mesure ; 3,6 mA ou moins, 21 mA ou plus = défaut. Tu peux vérifier avec le simulateur de la partie 6.';
+  let bag=[], task0=null;
+  function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; if(task0.gen) task0=task0.gen(); }
+  function task(){ const Q=task0;
+    if(Q.asks) return {enonce:Q.q,hint:Q.hint||HG,asks:Q.asks};
+    return {enonce:Q.q,hint:HG,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
+  const exo=makeExo({key:'bc',host:$('#bc-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
+  $('#bc-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('bc-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
 })();
 
 route();
