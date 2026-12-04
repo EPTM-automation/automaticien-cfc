@@ -314,6 +314,13 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 #bc-verdict:empty,#bc-xmsg:empty,#bc-xscore:empty{display:none}
 #bc-xsel select{width:100%;min-width:0;text-overflow:ellipsis}
 #bc-scale{padding:6px 10px}
+[data-tool="niveau"]{font-variant-ligatures:none}
+#rn-faults,#rn-xsel{display:grid;gap:8px}
+#rn-mode .btn{text-align:left}
+#rn-low[hidden],#rn-hiw[hidden],#rn-onew[hidden]{display:none}
+#rn-verdict .pill{font-size:15px;white-space:normal}
+#rn-verdict:empty,#rn-xmsg:empty,#rn-xscore:empty{display:none}
+#rn-xsel select{width:100%;min-width:0;text-overflow:ellipsis}
 .cp-tbl .cp-ok{color:var(--ok);font-weight:700}
 .cp-tbl .cp-ko{color:var(--bad);font-weight:700}
 #tr-fields .field[hidden]{display:none}
@@ -567,6 +574,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <div class="wrap toolrow" data-theme-tools="aana">
   <a class="tab" href="#capteur-420"><svg viewBox="0 0 26 14"><path d="M3 2H23V12H3Z"/><path d="M15 9.5L12 12L15 14.5"/></svg>Capteur 4–20 mA</a>
   <a class="tab" href="#mise-echelle"><svg viewBox="0 0 26 14"><path d="M3 1V13H25"/><path d="M5 11L23 2"/></svg>Mise à l’échelle</a>
+  <a class="tab" href="#niveau"><svg viewBox="0 0 26 14"><path d="M5 1V13H21V1"/><path d="M5 8H21"/></svg>Régulation de niveau</a>
 </div></nav>
 
 <main class="wrap main">
@@ -2454,6 +2462,158 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div id="me-quiz"></div>
 </section>
 
+<section class="tool" data-tool="niveau" hidden>
+  <div class="tool-head">
+    <h2>Régulation de niveau : comparateurs et deux seuils</h2>
+    <p class="lead">Une pompe remplit une cuve, la consommation la vide. L’automate lit le niveau avec un capteur 4–20 mA et commande la pompe : il la démarre quand le niveau est bas et l’arrête quand il est haut. Deux comparateurs et une bascule suffisent, à condition de surveiller le capteur.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Utiliser les contacts de comparaison de TIA Portal.</li>
+      <li>Expliquer pourquoi on régule avec deux seuils, et calculer le nombre de démarrages.</li>
+      <li>Programmer une régulation de niveau qui reste sûre en cas de rupture de fil.</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>La cuve à régler</h3>
+  <dl class="ls-voc">
+    <div><dt>Régulation tout-ou-rien</dt><dd>La pompe tourne à plein débit ou elle est arrêtée : l’automate ne règle pas sa vitesse. Il choisit seulement quand la démarrer et quand l’arrêter.</dd></div>
+    <div><dt>Seuil bas</dt><dd>Quand le niveau descend jusqu’au seuil bas, la pompe démarre.</dd></div>
+    <div><dt>Seuil haut</dt><dd>Quand le niveau monte jusqu’au seuil haut, la pompe s’arrête.</dd></div>
+    <div><dt>Hystérésis</dt><dd>L’écart entre les deux seuils. Entre les deux, la pompe garde son état : elle continue de tourner, ou elle reste arrêtée.</dd></div>
+  </dl>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Le matériel</h4><ul><li>-B1 : capteur de niveau 4–20 mA, de 0 à 100 %, sur un module d’entrées analogiques (%IW96).</li><li>-M1 : la pompe, commandée par %Q0.0 à travers le contacteur -K1.</li><li>-H1 : voyant de défaut du capteur, sur %Q0.1.</li><li>La vanne de sortie : la consommation, qui vide la cuve.</li></ul></article>
+    <article class="ls-card"><h4>Ce que l’automate doit faire</h4><ul><li>Garder le niveau entre deux limites, par exemple 30 et 80 %.</li><li>Ne pas faire démarrer la pompe trop souvent.</li><li>Arrêter la pompe et prévenir l’opérateur si le capteur tombe en panne.</li></ul></article>
+  </div>
+  <p class="hint">Le capteur et sa boucle sont expliqués dans <a href="#capteur-420">Capteur 4–20 mA</a>, le calcul du niveau dans <a href="#mise-echelle">Mise à l’échelle</a>.</p>
+
+  <h3 class="ls-h"><span>2</span>Les contacts de comparaison</h3>
+  <figure class="schema" id="rn-cmp"></figure>
+  <div id="rn-cmpleg"></div>
+  <div class="tbl-wrap"><table class="ad-tbl"><thead><tr><th>Comparaison</th><th>Le contact est fermé si…</th><th>Exemple avec "Niveau" = 45,0</th></tr></thead><tbody>
+    <tr><td>==</td><td>les deux valeurs sont égales</td><td>"Niveau" == 50.0 : ouvert</td></tr>
+    <tr><td>&lt;&gt;</td><td>les deux valeurs sont différentes</td><td>"Niveau" &lt;&gt; 50.0 : fermé</td></tr>
+    <tr><td>&gt;</td><td>la première est plus grande</td><td>"Niveau" &gt; 45.0 : ouvert (45 n’est pas plus grand que 45)</td></tr>
+    <tr><td>&gt;=</td><td>la première est plus grande ou égale</td><td>"Niveau" &gt;= 45.0 : fermé</td></tr>
+    <tr><td>&lt;</td><td>la première est plus petite</td><td>"Niveau" &lt; 80.0 : fermé</td></tr>
+    <tr><td>&lt;=</td><td>la première est plus petite ou égale</td><td>"Niveau" &lt;= 30.0 : ouvert</td></tr>
+  </tbody></table></div>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Le même type des deux côtés</h4><ul><li>"Niveau" est un Real : on le compare à 30.0, avec la virgule écrite en point, comme dans TIA Portal.</li><li>Une valeur brute est un Int : on la compare à un nombre entier, par exemple −4864.</li><li>TIA Portal affiche le type sous la comparaison : Real ou Int.</li></ul></article>
+    <article class="ls-card"><h4>Avec une mesure, évite ==</h4><ul class="minus"><li>Une mesure Real ne vaut presque jamais exactement 25,0 : elle passe de 24,98 à 25,03.</li><li>Le contact == ne se fermerait pas, ou seulement pendant un cycle. On utilise &lt;=, &gt;=, &lt; ou &gt;.</li></ul></article>
+    <article class="ls-card"><h4>Où les trouver</h4><ul><li>Dans les instructions de base, dossier « Comparaison ».</li><li>On glisse le contact dans le réseau, puis on choisit la comparaison et le type.</li></ul></article>
+  </div>
+
+  <h3 class="ls-h"><span>3</span>Pourquoi deux seuils ?</h3>
+  <figure class="schema" id="rn-hys"></figure>
+  <div id="rn-hysleg"></div>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Un seul seuil</h4><ul class="minus"><li>Le niveau reste autour du seuil : les vagues le font passer au-dessus, puis en dessous, sans arrêt.</li><li>La pompe démarre et s’arrête toutes les quelques secondes : le contacteur et le moteur s’usent vite.</li><li>Un moteur supporte un nombre limité de démarrages par heure, donné par le fabricant.</li></ul></article>
+    <article class="ls-card"><h4>Deux seuils</h4><ul><li>La pompe tourne longtemps, puis reste longtemps arrêtée.</li><li>Entre les deux seuils, elle garde son état : il faut une mémoire, une <a href="#bascules">bascule SR</a>.</li><li>Plus l’écart est grand, moins il y a de démarrages, mais plus le niveau varie.</li></ul></article>
+  </div>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Temps de remplissage</h4><div class="me-fx" id="rn-f1"></div><ul><li>ΔV : le volume entre les deux seuils.</li><li>Pendant le remplissage, la sortie continue de vider la cuve.</li></ul></article>
+    <article class="ls-card"><h4>Temps de vidange</h4><div class="me-fx" id="rn-f2"></div><ul><li>Pompe arrêtée : seule la sortie vide la cuve.</li></ul></article>
+    <article class="ls-card"><h4>Démarrages par heure</h4><div class="me-fx" id="rn-f3"></div><ul><li>Cuve de 2 000 L, seuils à 30 et 80 % : ΔV = 1 000 L.</li><li>Pompe 150 L/min, sortie 50 L/min : 1 000 / 100 = 10 min, puis 1 000 / 50 = 20 min.</li><li>Un cycle dure 30 min : 2 démarrages par heure.</li></ul></article>
+  </div>
+
+  <h3 class="ls-h"><span>4</span>Le programme</h3>
+  <div class="tbl-wrap"><table class="ad-tbl"><thead><tr><th>Mnémonique</th><th>Adresse</th><th>Type</th><th>Rôle</th></tr></thead><tbody>
+    <tr><td>"Niveau_brut"</td><td>%IW96</td><td>Int</td><td>valeur brute du capteur -B1</td></tr>
+    <tr><td>"Niveau_norm"</td><td>%MD10</td><td>Real</td><td>sortie de NORM_X, de 0,0 à 1,0</td></tr>
+    <tr><td>"Niveau"</td><td>%MD14</td><td>Real</td><td>niveau en %, sortie de SCALE_X</td></tr>
+    <tr><td>"Pompe"</td><td>%Q0.0</td><td>Bool</td><td>contacteur -K1 de la pompe -M1</td></tr>
+    <tr><td>"Defaut_capteur"</td><td>%Q0.1</td><td>Bool</td><td>voyant -H1</td></tr>
+  </tbody></table></div>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Réseau 1 · Mesure</h4><ul><li>NORM_X : MIN = 0, VALUE = "Niveau_brut", MAX = 27 648. Il donne "Niveau_norm".</li><li>SCALE_X : MIN = 0.0, MAX = 100.0. Il donne "Niveau", en %.</li></ul></article>
+    <article class="ls-card"><h4>Réseau 2 · Surveillance</h4><ul><li>"Niveau_brut" &lt; −4864, ou "Niveau_brut" &gt; 32511 : la mesure n’existe plus (fil coupé, court-circuit).</li><li>La bobine "Defaut_capteur" allume le voyant -H1.</li></ul></article>
+    <article class="ls-card"><h4>Réseau 3 · Pompe</h4><ul><li>Une bascule SR "Pompe".</li><li>S : "Niveau" &lt;= 30.0, la pompe démarre.</li><li>R1 : "Niveau" &gt;= 80.0, ou "Defaut_capteur" : la pompe s’arrête.</li></ul></article>
+  </div>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Pourquoi SR, et pas RS ?</h4><ul><li>Rupture de fil : le niveau lu tombe à −118,5 %. S est vrai, et R1 aussi, à cause du défaut.</li><li>Dans SR, R1 est prioritaire : la pompe s’arrête.</li><li>Avec RS, S1 gagnerait : la pompe tournerait et la cuve déborderait.</li></ul></article>
+    <article class="ls-card"><h4>Pompe de vidange</h4><ul><li>Une pompe de relevage vide la cuve : c’est l’inverse.</li><li>S : "Niveau" &gt;= seuil haut, la cuve est pleine.</li><li>R1 : "Niveau" &lt;= seuil bas, ou le défaut du capteur.</li></ul></article>
+    <article class="ls-card"><h4>Une sécurité câblée</h4><ul><li>Un flotteur de niveau très haut -B2 : son contact à ouverture est câblé en série avec la bobine de -K1.</li><li>Il coupe la pompe sans passer par l’automate, même si le capteur ou le programme se trompe.</li></ul></article>
+  </div>
+  <p class="hint">Les limites −4864 et 32511 sont les bornes des zones de dépassement (voir <a href="#mise-echelle">Mise à l’échelle</a>). Selon le module et le diagnostic activé, on peut aussi utiliser l’erreur signalée par le module.</p>
+
+  <h3 class="ls-h"><span>5</span>La régulation en action</h3>
+  <div class="tool-grid pp-grid">
+    <div class="panel pp-panel">
+      <div class="pp-col">
+        <h3 class="ph">Seuils</h3>
+        <div class="field"><span class="flabel">Programme</span>
+          <div class="seg" id="rn-mode" role="group" aria-label="Nombre de seuils">
+            <button class="btn" type="button" data-v="1">1 seuil<span class="lg-sub"> · un seul comparateur</span></button>
+            <button class="btn" type="button" data-v="2">2 seuils<span class="lg-sub"> · avec hystérésis</span></button>
+          </div></div>
+        <label class="field" for="rn-lo" id="rn-low"><span class="flabel">Seuil bas, la pompe démarre : <b id="rn-lov">30 %</b></span><input type="range" id="rn-lo" min="5" max="94" step="1" value="30"></label>
+        <label class="field" for="rn-hi" id="rn-hiw"><span class="flabel">Seuil haut, la pompe s’arrête : <b id="rn-hiv">80 %</b></span><input type="range" id="rn-hi" min="6" max="95" step="1" value="80"></label>
+        <label class="field" for="rn-one" id="rn-onew"><span class="flabel">Seuil : <b id="rn-onev">50 %</b></span><input type="range" id="rn-one" min="10" max="90" step="1" value="50"></label>
+      </div>
+      <div class="pp-col">
+        <h3 class="ph">Cuve</h3>
+        <label class="field" for="rn-q"><span class="flabel">Débit de sortie : <b id="rn-qv">50 L/min</b></span><input type="range" id="rn-q" min="0" max="140" step="5" value="50"></label>
+        <p class="hint" id="rn-data"></p>
+        <div class="row"><button class="btn" type="button" id="rn-run">Pause</button><button class="btn" type="button" id="rn-reset">Recommencer</button></div>
+      </div>
+      <div class="pp-col">
+        <h3 class="ph">Pannes</h3>
+        <div class="fields" id="rn-faults">
+          <button class="btn lg-sw" type="button" data-a="cut" aria-pressed="false"><span>Fil du capteur coupé</span><span class="bitv">non</span></button>
+          <button class="btn lg-sw" type="button" data-a="mon" aria-pressed="true"><span>Surveillance du capteur (réseau 2)</span><span class="bitv">oui</span></button>
+        </div>
+        <p class="hint">Tu peux aussi cliquer dans les schémas : sur le câble du capteur pour le couper, sur le réseau 2 pour le supprimer du programme ou le remettre.</p>
+      </div>
+    </div>
+    <div class="out">
+      <figure class="schema" id="rn-svg"></figure>
+      <div class="row" id="rn-verdict" aria-live="polite"></div>
+      <div class="summary" id="rn-state"></div>
+      <figure class="schema" id="rn-chr"></figure>
+      <div id="rn-leg"></div>
+      <p class="ls-why" id="rn-why" aria-live="polite"></p>
+      <figure class="schema" id="rn-prg"></figure>
+      <p class="hint">Temps accéléré : une seconde à l’écran correspond à une minute. La mesure bouge un peu, comme la surface de l’eau : c’est ce qui fait démarrer la pompe trop souvent quand les seuils sont trop proches.</p>
+    </div>
+  </div>
+
+  <h3 class="ls-h"><span>6</span>Programme à compléter</h3>
+  <div class="tool-grid">
+    <div class="panel">
+      <p class="enonce" id="rn-xinfo"></p>
+      <div id="rn-xsel"></div>
+      <div class="row"><button class="btn primary" type="button" id="rn-xchk">Vérifier</button><button class="btn" type="button" id="rn-xnew">Nouveau</button><button class="btn" type="button" id="rn-xsol">Solution</button></div>
+      <p class="hint" id="rn-xscore"></p>
+    </div>
+    <div class="out">
+      <figure class="schema" id="rn-xsvg"></figure>
+      <p class="hint">Clique sur une comparaison pour la changer, sur une valeur pour choisir l’autre seuil, et sur un emplacement en pointillé pour y placer le contact "Defaut_capteur". Tu peux aussi utiliser les menus.</p>
+      <p class="ls-why" id="rn-xmsg" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Un contact de comparaison est fermé quand la comparaison est vraie. Les deux côtés ont le même type : "Niveau" (Real) se compare à 30.0.</li>
+      <li>Avec une mesure, on compare avec &lt;=, &gt;=, &lt; ou &gt;, jamais avec ==.</li>
+      <li>Un seul seuil : la pompe démarre et s’arrête sans arrêt. Deux seuils : entre les deux, elle garde son état, grâce à une bascule SR.</li>
+      <li>Remplissage : S ← "Niveau" &lt;= seuil bas, R1 ← "Niveau" &gt;= seuil haut. Vidange : l’inverse.</li>
+      <li>t<sub>remplissage</sub> = ΔV / (Q<sub>pompe</sub> − Q<sub>sortie</sub>) et t<sub>vidange</sub> = ΔV / Q<sub>sortie</sub>. Plus l’écart entre les seuils est grand, moins il y a de démarrages.</li>
+      <li>On surveille le capteur : le défaut va sur R1, et la bascule SR (R1 prioritaire) arrête la pompe. Sans surveillance, une rupture de fil donne −118,5 % et la cuve déborde.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours et des calculs générés au hasard.</p></div>
+    <button class="btn primary" type="button" id="rn-go">Commencer le quiz</button>
+  </div>
+  <div id="rn-quiz"></div>
+</section>
+
+
 <!-- ============ NIBT ============ -->
 <section class="tool" data-tool="base-legale" hidden>
   <div class="tool-head">
@@ -3607,7 +3767,7 @@ const THEMES={
   // API
   abase:['cycle','adressage','capteurs'],
   afonc:['fronts','bascules','temporisations','compteurs'],
-  aana:['capteur-420','mise-echelle']
+  aana:['capteur-420','mise-echelle','niveau']
 };
 const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nleg','nprot','nddr'],api:['abase','afonc','aana']};
 const themeTools=sec=>SEC_THEMES[sec].flatMap(k=>THEMES[k]);
@@ -3621,7 +3781,7 @@ const MODS={
   'puissance-tri':['tri','T','Puissance triphasée','À partir des mesures de U (entre phases), I (courant de ligne) et P : puissances apparente, active et réactive, facteur de puissance et triangle des puissances, avec le facteur √3.'],
   transformateur:['ac','F','Transformateur','Rapport de transformation, tensions et courants, charge du transformateur et influence de la fréquence sur la taille du noyau.']
 };
-const ALIAS={'4-20':'capteur-420','420':'capteur-420',boucle:'capteur-420',analogique:'mise-echelle',norm_x:'mise-echelle',scale_x:'mise-echelle',pnp:'capteurs',npn:'capteurs',ac:'periodique',ptri:'puissance-tri',rc:'condensateur',rlc:'oscillants',bobine:'rl',inductance:'rl',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts',sr:'bascules',rs:'bascules',ton:'temporisations',tof:'temporisations',tp:'temporisations',ctu:'compteurs',ctd:'compteurs',ctud:'compteurs'};
+const ALIAS={regulation:'niveau',hysteresis:'niveau',comparateurs:'niveau',comparateur:'niveau','4-20':'capteur-420','420':'capteur-420',boucle:'capteur-420',analogique:'mise-echelle',norm_x:'mise-echelle',scale_x:'mise-echelle',pnp:'capteurs',npn:'capteurs',ac:'periodique',ptri:'puissance-tri',rc:'condensateur',rlc:'oscillants',bobine:'rl',inductance:'rl',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts',sr:'bascules',rs:'bascules',ton:'temporisations',tof:'temporisations',tp:'temporisations',ctu:'compteurs',ctd:'compteurs',ctud:'compteurs'};
 const SECTIONS={
   electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:themeTools('electro')},
   commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:themeTools('commande')},
@@ -11023,6 +11183,439 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
     return {enonce:Q.q,hint:HG,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
   const exo=makeExo({key:'bc',host:$('#bc-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
   $('#bc-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('bc-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
+})();
+
+/* =====================================================================
+   API · ANALOGIQUE : RÉGULATION DE NIVEAU, COMPARATEURS ET DEUX SEUILS
+   ===================================================================== */
+(function(){
+  const ON='var(--ok)', DEAD='var(--wire)', ACC='var(--accent)', BAD='var(--bad)', WRN='var(--warn)', AMP='var(--amp)', VOLT='var(--volt)', INK='var(--ink)', MUT='var(--muted)';
+  const NOM=27648, HI=32511, LOW=-4864, DEF=-32768, MI='−', NS=' ';
+  const VC=2000, QP=150;                                   // cuve de 2 000 L, pompe de 150 L/min
+  const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[Math.floor(Math.random()*a.length)], f1=x=>Math.round(x*10)/10;
+  // nombre affiché : virgule décimale, espace pour les milliers, vrai signe moins
+  function nf(x,d=2){
+    if(!isFinite(x)) return '—';
+    const p=10**d, r=Math.round(x*p)/p, [i,f='']=Math.abs(r).toFixed(d).split('.'), fr=f.replace(/0+$/,'');
+    return (r<0?MI:'')+i.replace(/\B(?=(\d{3})+(?!\d))/g,NS)+(fr?','+fr:'');
+  }
+  const pc=x=>`${nf(x,1)}${NS}%`, lpm=x=>`${nf(x,0)}${NS}L/min`, mn=x=>`${nf(x,1)}${NS}min`;
+  const real=x=>(Math.round(x*10)/10).toFixed(1).replace('-',MI);       // constante Real écrite comme dans TIA Portal : 30.0
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const ct=(x,y,t,col,a='middle',cls='tn')=>`<text x="${x}" y="${y}" class="${cls}" text-anchor="${a}" style="fill:${col}">${t}</text>`;
+  const PL=(pts,c,w,ex)=>`<polyline points="${pts.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="none" stroke="${c}" stroke-width="${w||2.2}" stroke-linejoin="round" stroke-linecap="round"${ex||''}/>`;
+  const wire=(x1,x2,y,on)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${on?ON:DEAD}" stroke-width="${on?3:2}"/>`;
+  const vw=(x,y1,y2,on)=>`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${on?ON:DEAD}" stroke-width="${on?3:2}"/>`;
+  const rail=(x,y1,y2)=>`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${ON}" stroke-width="3"/>`;
+  // contact de comparaison de TIA Portal : opérande 1 au-dessus, comparaison et type dans le contact, opérande 2 en dessous
+  const cmpC=(x,y,a,op,type,b,closed)=>(closed?`<rect x="${x-18}" y="${y-13}" width="36" height="26" fill="${ON}" opacity=".28"/>`:'')
+    +`<line x1="${x-20}" y1="${y-15}" x2="${x-20}" y2="${y+15}" stroke="${DEAD}" stroke-width="2.4"/><line x1="${x+20}" y1="${y-15}" x2="${x+20}" y2="${y+15}" stroke="${DEAD}" stroke-width="2.4"/>`
+    +S.t(x,y+1,esc(op),'tn')+S.t(x,y+12,type,'tm')+S.t(x,y-21,esc(a),'tn')+S.t(x,y+31,b,'tn');
+  const noC=(x,y,closed,lab)=>(closed?`<rect x="${x-6}" y="${y-10}" width="12" height="20" fill="${ON}" opacity=".35"/>`:'')
+    +`<line x1="${x-8}" y1="${y-12}" x2="${x-8}" y2="${y+12}" stroke="${DEAD}" stroke-width="2.4"/><line x1="${x+8}" y1="${y-12}" x2="${x+8}" y2="${y+12}" stroke="${DEAD}" stroke-width="2.4"/>`+S.t(x,y-18,esc(lab),'tn');
+  const coil=(x,y,on,lab)=>`<path d="M${x-8} ${y-12} A14 14 0 0 0 ${x-8} ${y+12}M${x+8} ${y-12} A14 14 0 0 1 ${x+8} ${y+12}" fill="none" stroke="${on?ON:DEAD}" stroke-width="2.4"/>`+S.t(x,y-18,esc(lab),'tn');
+  const lamp=(x,y,on,r=13)=>{ const d=r*0.707; return `<circle cx="${x}" cy="${y}" r="${r}" fill="${on?'#f2c200':'var(--surface)'}" stroke="${DEAD}" stroke-width="2"/><path d="M${f1(x-d)} ${f1(y-d)}L${f1(x+d)} ${f1(y+d)}M${f1(x+d)} ${f1(y-d)}L${f1(x-d)} ${f1(y+d)}" stroke="${on?'#8a6d00':DEAD}" stroke-width="1.6"/>`; };
+  const srBox=(x,yS,yR,top)=>{ const w=96, y0=yS-26, y1=yR+24;
+    return `<rect x="${x}" y="${y0}" width="${w}" height="${y1-y0}" rx="5" fill="var(--surface)" stroke="${INK}" stroke-width="1.6"/>`+S.t(x+w/2,(yS+yR)/2+5,'SR','tn')
+      +S.t(x+8,yS+5,'S','tn','start')+S.t(x+8,yR+5,'R<tspan style="fill:var(--accent)">1</tspan>','tn','start')+S.t(x+w-8,yS+5,'Q','tn','end')+S.t(x+w/2,y0-8,esc(top),'tn'); };
+  // symbole CEI 60617 du convertisseur (S00213) : grandeur d’entrée en haut, de sortie en bas
+  const conv=(x,y,a,inp,out)=>`<rect x="${x}" y="${y}" width="${a}" height="${a}" fill="var(--surface)" stroke="${INK}" stroke-width="1.6"/><line x1="${x}" y1="${y+a}" x2="${x+a}" y2="${y}" stroke="${INK}" stroke-width="1.4"/>`
+    +S.t(x+a*0.3,y+a*0.42,inp,'tn')+S.t(x+a*0.7,y+a*0.86,out,'tn');
+  const term=(x,y)=>`<circle cx="${x}" cy="${y}" r="4.6" fill="var(--surface)" stroke="${INK}" stroke-width="1.6"/>`;
+  const stat=(k,v,col)=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:16px;white-space:normal${col?';color:'+col:''}">${v}</div></div>`;
+  const legItem=(sw,t)=>`<li>${sw}<span>${t}</span></li>`;
+  const SW={
+    lvl:`<i style="height:3px;background:${ACC}"></i>`, meas:`<i style="height:2px;background:${VOLT}"></i>`,
+    thr:`<i style="height:0;border-top:2px dashed ${AMP};border-radius:0"></i>`,
+    on:`<i style="background:color-mix(in srgb,var(--ok) 45%,transparent)"></i>`, mix:`<i style="background:color-mix(in srgb,var(--warn) 55%,transparent)"></i>`
+  };
+
+  /* ---------- modèle : un cycle de 1 s de temps simulé ---------- */
+  // l’automate lit la mesure et commande la pompe (réseaux 1 à 3)
+  function scan(o){
+    const raw=o.cut?DEF:Math.max(LOW,Math.min(HI,Math.round(NOM*(o.L+o.w)/100)));
+    const niv=raw/NOM*100, def=o.mon&&(raw<LOW||raw>HI), two=o.mode==='2', lo=two?o.lo:o.one, hi=two?o.hi:o.one;
+    const sC=two?niv<=lo:niv<lo, rC=niv>=hi, r1=rC||def, q0=o.q;
+    o.q=r1?0:sC?1:o.q;                                     // bascule SR : R1 prioritaire
+    const started=!!(o.q&&!q0);
+    if(started) o.starts.push(o.t);
+    o.k={raw,niv,def,sC,rC,r1,lo,hi};
+    return started;
+  }
+  // puis la cuve se remplit ou se vide, et la surface de l’eau bouge un peu
+  function flow(o){
+    const out=o.L>0?o.qs:0;
+    o.L+=((o.q?QP:0)-out)/60/VC*100;
+    o.over=false;
+    if(o.L>=100){ o.L=100; o.over=!!o.q; }
+    if(o.L<0) o.L=0;
+    o.w=0.85*o.w+(o.rnd()*2-1)*0.5;
+    o.t++;
+  }
+  const newSim=p=>Object.assign({mode:'2',lo:30,hi:80,one:50,qs:50,cut:false,mon:true,L:55,q:0,w:0,t:0,starts:[],over:false,k:null,rnd:Math.random},p);
+  const lcg=seed=>{ let s=seed>>>0; return ()=>(s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296; };
+
+  // état de la pompe sur un graphique : en marche, ou démarrages et arrêts rapprochés
+  function band(H,X,x0,x1,yT,yB){
+    let s=`<rect x="${x0}" y="${yT}" width="${x1-x0}" height="${yB-yT}" fill="none" stroke="var(--line)"/>`;
+    const cls=h=>h.on>=1?'on':h.on>0?'mix':'off';
+    let i=0;
+    while(i<H.length){ const c=cls(H[i]); let j=i; while(j+1<H.length&&cls(H[j+1])===c) j++;
+      if(c!=='off'){ const xa=Math.max(x0,X(H[i].t-5/60)), xb=Math.min(x1,X(H[j].t)); if(xb>xa) s+=`<rect x="${f1(xa)}" y="${yT}" width="${f1(Math.max(0.8,xb-xa))}" height="${yB-yT}" fill="${c==='on'?ON:WRN}" opacity="${c==='on'?0.45:0.55}"/>`; }
+      i=j+1; }
+    return s;
+  }
+
+  /* ---------- fiche : contacts de comparaison ---------- */
+  function drawCmp(){
+    const y=88, mark=(n,x,yy)=>`<circle cx="${x}" cy="${yy}" r="9" fill="${ACC}"/><text x="${x}" y="${yy+4}" text-anchor="middle" style="fill:var(--accent-ink);font-size:11px;font-weight:700">${n}</text>`;
+    let s=ct(390,18,'Dans les deux réseaux, "Niveau" vaut 45,0',MUT,'middle','tm');
+    s+=rail(24,44,132)+wire(24,130,y,true)+cmpC(150,y,'"Niveau"','>=','Real','80.0',false)+wire(170,322,y,false)+coil(330,y,false,'"Cuve_pleine"');
+    s+=mark(1,100,y-26)+mark(2,188,y-15)+mark(3,188,y+15)+mark(4,104,y+27);
+    s+=rail(424,44,132)+wire(424,530,y,true)+cmpC(550,y,'"Niveau"','<','Real','50.0',true)+wire(570,722,y,true)+coil(730,y,true,'"Sous_moitie"');
+    s+=ct(150,140,'45 n’est pas ≥ 80 : ouvert',MUT,'middle','tm')+ct(550,140,'45 &lt; 50 : fermé',ON,'middle','tm');
+    return S.wrap(780,150,s,'Deux contacts de comparaison : l’un ouvert, l’autre fermé');
+  }
+  const numI=n=>`<i style="width:16px;height:16px;border-radius:50%;background:${ACC};color:var(--accent-ink);font-style:normal;font-size:11px;font-weight:700;display:inline-grid;place-items:center">${n}</i>`;
+  function cmpLegend(){
+    return '<ul class="me-leg">'+legItem(numI(1),'opérande 1 : la variable comparée')+legItem(numI(2),'la comparaison')+legItem(numI(3),'le type des deux opérandes')
+      +legItem(numI(4),'opérande 2 : une constante ou une variable')+legItem(`<i style="background:color-mix(in srgb,var(--ok) 35%,transparent)"></i>`,'contact fermé : la comparaison est vraie')+'</ul>';
+  }
+
+  /* ---------- fiche : un seuil ou deux seuils, pendant une heure ---------- */
+  function runFig(p,seed){
+    const o=newSim(Object.assign({rnd:lcg(seed)},p)), hist=[]; let on=0, n=0;
+    for(let i=0;i<3600;i++){ scan(o); flow(o); on+=o.q; n++; if(n===5){ hist.push({t:o.t/60,M:o.k.niv,on:on/5}); on=0; n=0; } }
+    return {hist,starts:o.starts.length};
+  }
+  function drawHys(){
+    const runs=[[runFig({mode:'1',one:50,L:56},7),'1 seuil : 50 %',[50]],[runFig({mode:'2',lo:30,hi:80,L:56},7),'2 seuils : 30 et 80 %',[30,80]]];
+    let s='';
+    runs.forEach(([r,tit,th],i)=>{
+      const ox=i*400, x0=ox+44, x1=ox+378, X=t=>x0+t/60*(x1-x0), yT=34, yB=144, Y=v=>f1(yB-(yB-yT)*Math.max(-4,Math.min(104,v))/100);
+      s+=S.t(x0,18,tit,'tn','start')+ct(x1,18,`${r.starts} démarrage${r.starts>1?'s':''} en 1 h`,r.starts>12?WRN:INK,'end','tm');
+      [0,50,100].forEach(v=>{ s+=`<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="var(--line)"/>`+S.t(x0-6,+Y(v)+4,`${v} %`,'tm','end'); });
+      th.forEach(v=>{ s+=`<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="${AMP}" stroke-width="1.6" stroke-dasharray="6 4"/>`; });
+      s+=PL(r.hist.map(h=>[X(h.t),Y(h.M)]),ACC,1.6);
+      s+=S.t(x0-6,170,'pompe','tm','end')+band(r.hist,X,x0,x1,156,174);
+      [0,30,60].forEach(t=>{ s+=S.t(f1(X(t)),192,t?`${t} min`:'0','tm',t===60?'end':t?'middle':'start'); });
+    });
+    return S.wrap(780,198,s,'Niveau mesuré et état de la pompe pendant une heure : un seuil, puis deux seuils');
+  }
+
+  /* ---------- simulateur ---------- */
+  const sim=newSim({});
+  let hist=[], acc={n:0,on:0}, run=true, frac=0;
+  function step(){
+    scan(sim); flow(sim);
+    acc.n++; acc.on+=sim.q;
+    if(acc.n===5){ hist.push({t:sim.t/60,L:sim.L,M:sim.k.niv,on:acc.on/5}); acc={n:0,on:0}; }
+    while(hist.length&&hist[0].t<sim.t/60-61) hist.shift();
+    while(sim.starts.length&&sim.starts[0]<=sim.t-3600) sim.starts.shift();
+  }
+  function advance(dt){ frac+=dt*60; let n=0; while(frac>=1&&n<300){ frac--; n++; step(); } }
+  const n10=()=>sim.starts.filter(t=>t>sim.t-600).length;      // démarrages des 10 dernières minutes
+
+  // l’installation : pompe, cuve, capteur, câble et automate
+  function drawSim(k){
+    const two=sim.mode==='2', yR=50, yF=250, xL=220, xR=400, Yl=v=>f1(yF-(yF-yR)*v/100), q=sim.q, fin=!!q, fout=sim.qs>0&&sim.L>0;
+    const pipe=(pts,fl)=>PL(pts,DEAD,8)+PL(pts,fl?ACC:'var(--surface)',4);
+    let s='';
+    // arrivée, pompe -M1 et refoulement dans la cuve
+    s+=pipe([[14,236],[70,236]],fin)+pipe([[110,236],[170,236],[170,26],[250,26],[250,54]],fin)+S.t(14,222,'arrivée','tm','start');
+    if(fin) s+=`<line x1="250" y1="60" x2="250" y2="${Yl(sim.L)}" stroke="${ACC}" stroke-width="3" opacity=".5" stroke-dasharray="4 5"/>`+S.arrow(40,236,'r')+S.arrow(170,130,'u')+S.arrow(210,26,'r');
+    s+=`<circle cx="90" cy="236" r="20" fill="${q?'color-mix(in srgb,var(--ok) 28%,var(--surface))':'var(--surface)'}" stroke="${INK}" stroke-width="2"/>`+S.t(90,241,'M','tn')
+      +S.t(90,276,'-M1','tn')+S.t(90,292,'pompe','tm')+ct(90,204,'%Q0.0 → -K1',q?ON:MUT,'middle','tm');
+    // cuve, eau et seuils
+    const yw=Yl(sim.L);
+    s+=`<rect x="${xL+1.2}" y="${yw}" width="${xR-xL-2.4}" height="${f1(yF-yw)}" fill="color-mix(in srgb,var(--accent) 26%,transparent)"/>`;
+    (two?[sim.lo,sim.hi]:[sim.one]).forEach(v=>{ const y=Yl(v); s+=`<line x1="${xL+2}" y1="${y}" x2="${xR-2}" y2="${y}" stroke="${AMP}" stroke-width="1.6" stroke-dasharray="6 4"/>`+ct(xL-6,y+4,`${v} %`,AMP,'end','tm'); });
+    s+=`<path d="M${xL} ${yR}V${yF}H${xR}V${yR}" fill="none" stroke="${INK}" stroke-width="2.4"/>`;
+    if(sim.over) s+=`<path d="M${xL} ${yR}Q${xL-9} ${yR+2} ${xL-9} ${yR+20}V${yF}M${xR} ${yR}Q${xR+9} ${yR+2} ${xR+9} ${yR+20}V${yF-30}" fill="none" stroke="${ACC}" stroke-width="3.4" opacity=".6"/>`+ct(310,16,'la cuve déborde',BAD,'middle','tn');
+    if(sim.L<0.3&&sim.qs>0&&!q) s+=ct(310,240,'cuve vide',WRN,'middle','tm');
+    // sortie : vanne et consommation
+    s+=pipe([[310,yF],[310,282],[560,282]],fout)+`<path d="M458 272L482 292V272L458 292Z" fill="var(--surface)" stroke="${INK}" stroke-width="1.6"/>`;
+    if(fout) s+=S.arrow(566,282,'r');
+    s+=S.t(580,286,`sortie · ${lpm(sim.qs)}`,'tm','start');
+    // capteur de niveau -B1
+    s+=PL([[xR,236],[420,236]],DEAD,3)+`<rect x="420" y="176" width="70" height="70" rx="2" fill="var(--surface)" stroke="${INK}" stroke-width="2"/>`+conv(435,186,40,'h','I')+S.t(455,166,'-B1','tn')+S.t(455,262,'4–20 mA','tm');
+    // câble du capteur (cliquable)
+    const cut=sim.cut, xc=545, yc=200, I=cut?0:4+16*k.raw/NOM;
+    let cab=cut?PL([[490,yc],[xc-12,yc]],DEAD,6)+PL([[xc+12,yc],[600,yc]],DEAD,6)+`<path d="M${xc-7} ${yc-7}L${xc+7} ${yc+7}M${xc+7} ${yc-7}L${xc-7} ${yc+7}" stroke="${BAD}" stroke-width="2.6" stroke-linecap="round"/>`
+      :PL([[490,yc],[600,yc]],DEAD,6)+PL([[490,yc],[600,yc]],AMP,2);
+    cab+=ct(xc,yc-14,cut?'0 mA · coupé':`${nf(I,1)} mA`,cut?BAD:AMP,'middle','tm');
+    s+=`<g class="pp-act" data-a="cut"><rect x="498" y="${yc-36}" width="94" height="62" rx="6" fill="transparent"/><title>${cut?'Réparer':'Couper'} le câble du capteur</title>${cab}</g>`;
+    // automate
+    const zc=k.raw===DEF?BAD:k.raw<0||k.raw>NOM?WRN:ACC;
+    s+=`<rect x="600" y="40" width="164" height="206" rx="6" fill="var(--surface)" stroke="${INK}" stroke-width="1.6"/>`+S.t(682,62,'Automate','tn');
+    s+=ct(612,98,`%Q0.0 = ${q} → -K1`,q?ON:INK,'start','tm');
+    s+=ct(612,130,`%Q0.1 = ${k.def?1:0}`,k.def?BAD:INK,'start','tm')+lamp(738,126,k.def,11)+S.t(738,154,'-H1','tm');
+    s+=ct(612,204,`%IW96 = ${nf(k.raw,0)}`,zc,'start','tm')+ct(612,226,`"Niveau" = ${pc(k.niv)}`,k.niv<0||k.niv>100?BAD:INK,'start','tm')+term(600,yc);
+    return S.wrap(780,300,s,'Régulation de niveau : pompe, cuve, capteur 4–20 mA et automate');
+  }
+
+  // le programme, en schéma simplifié, avec l’état de chaque contact
+  function drawPrg(k){
+    const W=780, two=sim.mode==='2', mon=sim.mon, q=sim.q, zc=k.raw===DEF?BAD:k.raw<0||k.raw>NOM?WRN:ACC, nc=k.niv<0||k.niv>100?BAD:INK;
+    const frame=(y,h,tit,sub)=>`<rect x="6" y="${y}" width="${W-12}" height="${h}" rx="6" fill="none" stroke="var(--line)"/>`+S.t(16,y+18,tit,'tn','start')+S.t(92,y+18,sub,'tm','start');
+    let s='';
+    // réseau 1 : mesure
+    const y1=6, h1=86, yl=y1+52;
+    const box=(x,name,type,rng)=>`<rect x="${x}" y="${yl-26}" width="120" height="54" rx="5" fill="var(--surface)" stroke="${INK}" stroke-width="1.6"/>`+S.t(x+60,yl-8,name,'tn')+S.t(x+60,yl+7,type,'tm')+S.t(x+60,yl+21,rng,'tm');
+    s+=frame(y1,h1,'Réseau 1','mesure : NORM_X puis SCALE_X');
+    s+=wire(150,190,yl,true)+box(190,'NORM_X','Int to Real',`0 … ${nf(NOM,0)}`)+wire(310,470,yl,true)+box(470,'SCALE_X','Real to Real','0.0 … 100.0')+wire(590,760,yl,true);
+    s+=S.t(84,yl-8,'"Niveau_brut"','tn')+ct(84,yl+18,nf(k.raw,0),zc,'middle','tn')+S.t(390,yl-8,'"Niveau_norm"','tn')+ct(390,yl+18,nf(k.niv/100,4),nc,'middle','tn')
+      +S.t(690,yl-8,'"Niveau"','tn')+ct(690,yl+18,pc(k.niv),nc,'middle','tn');
+    // réseau 2 : surveillance du capteur (cliquable : supprimer ou remettre)
+    const y2=y1+h1+8, h2=142, yu=y2+56, yo=yu+46, cU=mon&&k.raw<LOW, cO=mon&&k.raw>HI;
+    let n2=frame(y2,h2,'Réseau 2','surveillance du capteur')+rail(24,y2+28,y2+h2-8);
+    n2+=wire(24,130,yu,true)+cmpC(150,yu,'"Niveau_brut"','<','Int',`${MI}4864`,cU)+wire(170,330,yu,cU);
+    n2+=wire(24,240,yo,true)+cmpC(260,yo,'"Niveau_brut"','>','Int','32511',cO)+wire(280,330,yo,cO)+vw(330,yu,yo,cO);
+    n2+=wire(330,592,yu,k.def)+coil(600,yu,k.def,'"Defaut_capteur"')+S.t(600,yu+30,'%Q0.1 · voyant -H1','tm');
+    s+=`<g class="pp-act" data-a="mon"><rect x="6" y="${y2}" width="${W-12}" height="${h2}" rx="6" fill="transparent"/><title>${mon?'Supprimer le réseau 2 du programme':'Remettre le réseau 2 dans le programme'}</title>`
+      +(mon?n2+ct(W-16,y2+18,`"Niveau_brut" = ${nf(k.raw,0)}`,zc,'end','tm'):`<g opacity=".32">${n2}</g>`+ct(W-16,yo+4,'supprimé du programme',BAD,'end','tn'))+'</g>';
+    // réseau 3 : la pompe, bascule SR
+    const y3=y2+h2+8, ys=y3+56, yr=y3+124, yd=yr+56, h3=(mon?yd+30:yr+46)-y3;
+    s+=frame(y3,h3,'Réseau 3','pompe : bascule SR')+ct(W-16,y3+18,`"Niveau" = ${pc(k.niv)}`,nc,'end','tm')+rail(24,y3+28,(mon?yd:yr)+16);
+    s+=wire(24,130,ys,true)+cmpC(150,ys,'"Niveau"',two?'<=':'<','Real',real(k.lo),k.sC)+wire(170,380,ys,k.sC);
+    s+=wire(24,130,yr,true)+cmpC(150,yr,'"Niveau"','>=','Real',real(k.hi),k.rC)+wire(170,330,yr,k.rC)+wire(330,380,yr,k.r1);
+    if(mon) s+=vw(60,yr,yd,true)+wire(60,222,yd,true)+noC(230,yd,k.def,'"Defaut_capteur"')+wire(238,330,yd,k.def)+vw(330,yr,yd,k.def);
+    s+=srBox(380,ys,yr,'%Q0.0 "Pompe"')+wire(476,560,ys,q)+ct(568,ys+4,q?'pompe en marche':'pompe arrêtée',q?ON:MUT,'start','tm');
+    return S.wrap(W,y3+h3+6,s,'Programme : mesure, surveillance du capteur et bascule SR de la pompe');
+  }
+
+  // graphique : la dernière heure
+  function drawChr(){
+    const W=780, x0=58, x1=766, t1=Math.max(60,sim.t/60), t0=t1-60, X=t=>x0+(t-t0)/60*(x1-x0), yT=14, yB=134, Y=v=>f1(yB-(yB-yT)*Math.max(-4,Math.min(104,v))/100), bT=148, bB=166;
+    const H=hist.filter(h=>h.t>=t0);
+    let s='';
+    for(let t=Math.ceil(t0/10)*10;t<=t1+1e-9;t+=10){ const x=f1(X(t)); s+=`<line x1="${x}" y1="${yT}" x2="${x}" y2="${bB}" stroke="var(--line)" stroke-dasharray="2 4"/>`+S.t(x,184,String(Math.round(t)),'tm'); }
+    s+=S.t(x1,200,'t en min','tm','end');
+    [0,50,100].forEach(v=>{ s+=`<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="var(--line)"/>`+S.t(x0-6,+Y(v)+4,`${v} %`,'tm','end'); });
+    (sim.mode==='2'?[sim.lo,sim.hi]:[sim.one]).forEach(v=>{ s+=`<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="${AMP}" stroke-width="1.6" stroke-dasharray="6 4"/>`; });
+    s+=S.t(x0-6,bB-4,'pompe','tm','end')+band(H,X,x0,x1,bT,bB);
+    if(H.length>1) s+=PL(H.map(h=>[X(h.t),Y(h.M)]),VOLT,1.3)+PL(H.map(h=>[X(h.t),Y(h.L)]),ACC,2.4);
+    return S.wrap(W,206,s,'Niveau réel, niveau lu et état de la pompe pendant la dernière heure');
+  }
+
+  function verdict(k,r){
+    if(sim.cut&&sim.mon) return ['bad','Défaut du capteur : pompe arrêtée, voyant -H1 allumé'];
+    if(sim.cut) return ['bad',sim.over?'La cuve déborde : la rupture de fil n’est pas surveillée':'Rupture de fil non surveillée : la pompe ne s’arrête plus'];
+    if(r>2) return ['lin',`La pompe démarre trop souvent : environ ${r*6} démarrages par heure`];
+    return ['sat',`Régulation normale · pompe ${sim.q?'en marche':'arrêtée'}`];
+  }
+  function why(k,r){
+    const two=sim.mode==='2', lo=k.lo, hi=k.hi, qs=sim.qs;
+    if(sim.cut&&sim.mon) return `Le fil du capteur est coupé : 0 mA, et le module donne ${nf(DEF,0)} (selon le module). Le réseau 2 le voit : "Niveau_brut" &lt; ${MI}4864, donc "Defaut_capteur" = 1 et le voyant -H1 s’allume. Le niveau lu vaut ${pc(k.niv)} : la comparaison de S est vraie, mais R1 aussi, à cause du défaut. Dans la bascule SR, R1 est prioritaire : la pompe reste arrêtée. La cuve se vide peu à peu (niveau réel : ${pc(sim.L)}), mais rien ne déborde, et l’opérateur est prévenu. Répare le fil pour reprendre la régulation.`;
+    if(sim.cut) return `Le fil du capteur est coupé : le module donne ${nf(DEF,0)}. Sans le réseau 2, rien ne le remarque : NORM_X et SCALE_X calculent un niveau de ${pc(k.niv)}, ils ne limitent rien. Pour le programme, la cuve est vide : "Niveau" ${two?'&lt;=':'&lt;'} ${real(lo)} est vrai, la pompe tourne sans arrêt. Le seuil haut n’est jamais atteint`
+      +(sim.over?' : la cuve déborde.':`, et le niveau réel monte (${pc(sim.L)}) : la cuve va déborder.`)+' Remets la surveillance (réseau 2) : le défaut arrêtera la pompe.';
+    const mon=sim.mon?'':' Attention : la surveillance du capteur est supprimée. Tant que le capteur fonctionne, rien ne change. Coupe le fil pour voir le danger.';
+    if(r>2) return (two?`Les seuils sont trop proches : ${hi-lo} % d’écart. La mesure bouge d’environ 1 à 2 % avec les vagues, et cela suffit pour passer d’un seuil à l’autre. La pompe démarre et s’arrête sans arrêt : le contacteur et le moteur s’usent vite. Écarte les seuils.`
+      :`Un seul seuil à ${lo} % : la pompe démarre dès que le niveau lu passe sous ${lo} %, et s’arrête dès qu’il repasse au-dessus. La mesure bouge d’environ 1 à 2 % avec les vagues : la pompe démarre et s’arrête toutes les quelques secondes. Le contacteur et le moteur s’usent vite. Passe à 2 seuils.`)+mon;
+    if(!two) return `Un seul seuil à ${lo} % : S reçoit "Niveau" &lt; ${real(lo)}, R1 reçoit "Niveau" &gt;= ${real(lo)}. Pour l’instant, le niveau est loin du seuil. Quand il l’atteindra, les vagues de la mesure feront démarrer et arrêter la pompe sans arrêt.`+mon;
+    let t;
+    if(sim.q) t=`La pompe tourne : le niveau a atteint le seuil bas (${lo} %), et "Niveau" &lt;= ${real(lo)} a mis la bascule à 1. Elle remplit la cuve à ${QP} − ${qs} = ${lpm(QP-qs)}. À ${hi} %, "Niveau" &gt;= ${real(hi)} mettra la bascule à 0.`;
+    else if(k.rC) t=`La pompe est arrêtée : le niveau est au seuil haut ou au-dessus, "Niveau" &gt;= ${real(hi)} met la bascule à 0.`+(qs>0?` La sortie vide la cuve à ${lpm(qs)}.`:' Sans consommation, le niveau ne bouge plus.');
+    else t=`La pompe est arrêtée${qs>0?` : la sortie vide la cuve à ${lpm(qs)}`:''}. Le niveau est entre les seuils : aucune comparaison n’est vraie, la bascule garde son état. C’est la mémoire. À ${lo} %, la pompe redémarrera.`;
+    if(qs>0){ const dV=(hi-lo)/100*VC, tr=dV/(QP-qs), tv=dV/qs, n=60/(tr+tv);
+      t+=` Entre les seuils, il y a ${nf(dV,0)} L : la pompe les remplit en ${mn(tr)}, la sortie les vide en ${mn(tv)}. Soit environ ${nf(n,1)} démarrage${n>=2?'s':''} par heure.`; }
+    return t+mon;
+  }
+  const cache={};
+  const put=(sel,html)=>{ if(cache[sel]!==html){ cache[sel]=html; $(sel).innerHTML=html; } };
+  function render(){
+    const k=sim.k, two=sim.mode==='2', r=n10();
+    put('#rn-svg',drawSim(k)); put('#rn-prg',drawPrg(k)); put('#rn-chr',drawChr());
+    const [cls,txt]=verdict(k,r);
+    put('#rn-verdict',`<span class="pill ${cls}">${txt}</span>`);
+    put('#rn-state',stat('Niveau réel',pc(sim.L),ACC)+stat('"Niveau" lu',pc(k.niv),k.niv<0||k.niv>100?BAD:'')+stat('Valeur brute %IW96',nf(k.raw,0),k.raw===DEF?BAD:'')
+      +stat('Pompe · %Q0.0',sim.q?'en marche':'arrêtée',sim.q?ON:'')+stat('Démarrages, dernière heure',String(sim.starts.length),r>2?WRN:''));
+    put('#rn-why',why(k,r));
+    $$('#rn-mode [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===sim.mode)));
+    $('#rn-low').hidden=!two; $('#rn-hiw').hidden=!two; $('#rn-onew').hidden=two;
+    $('#rn-lov').textContent=`${sim.lo} %`; $('#rn-hiv').textContent=`${sim.hi} %`; $('#rn-onev').textContent=`${sim.one} %`; $('#rn-qv').textContent=lpm(sim.qs);
+    $$('#rn-faults [data-a]').forEach(b=>{ const on=!!sim[b.dataset.a]; b.setAttribute('aria-pressed',String(on)); b.querySelector('.bitv').textContent=on?'oui':'non'; });
+    $('#rn-run').textContent=run?'Pause':'Reprendre';
+  }
+  // une action pendant la pause : l’automate fait un cycle sans que le temps avance
+  const touch=()=>{ if(!run) scan(sim); render(); };
+  function act(a){ if(a==='cut'||a==='mon'){ sim[a]=!sim[a]; touch(); } }
+  function reset(){ Object.assign(sim,{L:55,q:0,w:0,t:0,starts:[],over:false}); hist=[]; acc={n:0,on:0}; frac=0; scan(sim); render(); }
+  $('#rn-mode').addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(!b) return; sim.mode=b.dataset.v; touch(); });
+  $('#rn-lo').addEventListener('input',e=>{ sim.lo=+e.target.value; if(sim.hi<=sim.lo){ sim.hi=sim.lo+1; $('#rn-hi').value=sim.hi; } touch(); });
+  $('#rn-hi').addEventListener('input',e=>{ sim.hi=+e.target.value; if(sim.lo>=sim.hi){ sim.lo=sim.hi-1; $('#rn-lo').value=sim.lo; } touch(); });
+  $('#rn-one').addEventListener('input',e=>{ sim.one=+e.target.value; touch(); });
+  $('#rn-q').addEventListener('input',e=>{ sim.qs=+e.target.value; touch(); });
+  $('#rn-faults').addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(b) act(b.dataset.a); });
+  ['#rn-svg','#rn-prg'].forEach(id=>$(id).addEventListener('pointerdown',e=>{ const g=e.target.closest('.pp-act'); if(!g) return; e.preventDefault(); act(g.dataset.a); }));
+  $('#rn-run').addEventListener('click',()=>{ run=!run; render(); });
+  $('#rn-reset').addEventListener('click',reset);
+  $('#rn-data').textContent=`Cuve de 2 000 L, pompe -M1 de ${QP} L/min. Le niveau part de 55 %.`;
+  $('#rn-leg').innerHTML='<ul class="me-leg">'+legItem(SW.lvl,'niveau réel')+legItem(SW.meas,'"Niveau" lu par l’automate')+legItem(SW.thr,'seuils')+legItem(SW.on,'pompe en marche')+legItem(SW.mix,'démarrages et arrêts rapprochés')+'</ul>';
+
+  /* ---------- formules et figures de la fiche ---------- */
+  const FML={
+    'rn-f1':'t_\\text{remplissage}=\\dfrac{\\Delta V}{Q_\\text{pompe}-Q_\\text{sortie}}',
+    'rn-f2':'t_\\text{vidange}=\\dfrac{\\Delta V}{Q_\\text{sortie}}',
+    'rn-f3':'n=\\dfrac{60\\,\\text{min}}{t_\\text{remplissage}+t_\\text{vidange}}'
+  };
+  Object.keys(FML).forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=T(FML[id]); });
+  $('#rn-cmp').innerHTML=drawCmp(); $('#rn-cmpleg').innerHTML=cmpLegend();
+  $('#rn-hys').innerHTML=drawHys();
+  $('#rn-hysleg').innerHTML='<ul class="me-leg">'+legItem(SW.lvl,'niveau mesuré')+legItem(SW.thr,'seuils')+legItem(SW.on,'pompe en marche')+legItem(SW.mix,'démarrages et arrêts rapprochés')+'</ul>';
+  scan(sim); render();
+  const sec=$('[data-tool="niveau"]');
+  let prevTs=null, lastDraw=0;
+  function loop(ts){
+    if(prevTs==null) prevTs=ts; const dt=Math.min(0.25,(ts-prevTs)/1000); prevTs=ts;
+    if(!sec.hidden){ if(run) advance(dt); if(ts-lastDraw>60){ lastDraw=ts; render(); } }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  /* ---------- programme à compléter ---------- */
+  const OPS=['==','<>','>','>=','<','<='];
+  const dirOf=o=>o==='<'||o==='<='?'low':o==='>'||o==='>='?'high':o;
+  const X={fill:true,lo:30,hi:80,lop:'<=',hop:'>=',a:{},checked:false,counted:false,ok:0,tot:0,msg:''};
+  const SOLX=()=>X.fill?{sop:X.lop,sval:X.lo,rop:X.hop,rval:X.hi,def:'R'}:{sop:X.hop,sval:X.hi,rop:X.lop,rval:X.lo,def:'R'};
+  const goodX=()=>{ const S0=SOLX(), g={}; Object.keys(S0).forEach(k=>{ g[k]=X.a[k]===S0[k]; }); return g; };
+  const lowPh=()=>X.lop==='<='?`descend à ${X.lo} % ou moins`:`descend sous ${X.lo} %`;
+  const highPh=()=>X.hop==='>='?`atteint ${X.hi} % ou plus`:`dépasse ${X.hi} %`;
+  function drawX(){
+    const W=700, H=254, ys=74, yr=172, g=goodX(), a=X.a, mk=k=>X.checked?(g[k]?ON:BAD):null;
+    let s=`<rect x="6" y="6" width="${W-12}" height="${H-12}" rx="6" fill="none" stroke="var(--line)"/>`+S.t(16,26,'Réseau 3','tn','start')+S.t(92,26,X.fill?'pompe de remplissage : bascule SR':'pompe de vidange : bascule SR','tm','start');
+    s+=rail(24,40,236);
+    // contact de comparaison à compléter : la comparaison et la valeur sont cliquables
+    const slotC=(y,ko,kv)=>{ const op=a[ko], v=a[kv];
+      let t=wire(24,120,y,true)+S.t(140,y-22,'"Niveau"','tn');
+      t+=`<g class="pp-act" data-k="${ko}"><rect x="114" y="${y-19}" width="52" height="38" rx="6" fill="transparent"/><title>Changer la comparaison</title>`
+        +`<line x1="120" y1="${y-15}" x2="120" y2="${y+15}" stroke="${DEAD}" stroke-width="2.4"/><line x1="160" y1="${y-15}" x2="160" y2="${y+15}" stroke="${DEAD}" stroke-width="2.4"/>`
+        +ct(140,y+1,op?esc(op):'?',op?INK:ACC)+S.t(140,y+12,'Real','tm')
+        +(mk(ko)?`<rect x="114" y="${y-19}" width="52" height="38" rx="6" fill="none" stroke="${mk(ko)}" stroke-width="2.4"/>`:'')+'</g>';
+      t+=`<g class="pp-act" data-k="${kv}"><rect x="112" y="${y+18}" width="56" height="25" rx="6" fill="transparent"/><title>Choisir la valeur</title>`
+        +(v==null?`<rect x="118" y="${y+21}" width="44" height="19" rx="4" fill="none" stroke="${ACC}" stroke-dasharray="3 3"/>`:'')
+        +ct(140,y+35,v==null?'?':real(v),v==null?ACC:INK)
+        +(mk(kv)?`<rect x="112" y="${y+18}" width="56" height="25" rx="6" fill="none" stroke="${mk(kv)}" stroke-width="2.4"/>`:'')+'</g>';
+      return t+wire(160,400,y,false); };
+    // emplacement du contact "Defaut_capteur", en parallèle sur S ou sur R1
+    const slotD=(yb,v)=>{ const y=yb+52, on=a.def===v, col=on?INK:MUT, dash=on?'':' stroke-dasharray="4 4"', w=on?2.4:1.4;
+      return `<g class="pp-act" data-k="def" data-v="${v}"><rect x="172" y="${y-32}" width="170" height="48" rx="6" fill="transparent"/><title>Placer "Defaut_capteur" sur ${v==='S'?'S':'R1'}</title>`
+        +`<path d="M60 ${yb}V${y}H222M238 ${y}H330V${yb}" fill="none" stroke="${col}" stroke-width="${w}"${dash}/>`
+        +`<line x1="222" y1="${y-12}" x2="222" y2="${y+12}" stroke="${col}" stroke-width="${w+0.4}"${dash}/><line x1="238" y1="${y-12}" x2="238" y2="${y+12}" stroke="${col}" stroke-width="${w+0.4}"${dash}/>`
+        +ct(230,y-18,'"Defaut_capteur"',col)
+        +(on&&X.checked?`<rect x="210" y="${y-16}" width="40" height="32" rx="6" fill="none" stroke="${g.def?ON:BAD}" stroke-width="2.4"/>`:'')+'</g>'; };
+    s+=slotC(ys,'sop','sval')+slotC(yr,'rop','rval')+slotD(ys,'S')+slotD(yr,'R');
+    s+=srBox(400,ys,yr,'%Q0.0 "Pompe"')+wire(496,560,ys,false)+S.t(568,ys+4,'-K1 · pompe -M1','tm','start');
+    return S.wrap(W,H,s,'Réseau 3 à compléter : bascule SR de la pompe');
+  }
+  function buildSelX(){
+    const sel=(k,lab,opts)=>`<label class="field"><span class="flabel">${lab}</span><span class="finput"><select data-k="${k}" aria-label="${esc(lab)}"><option value="">— choisir —</option>${opts.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select></span></label>`;
+    const ops=OPS.map(o=>[o,o]), vals=[[X.lo,real(X.lo)],[X.hi,real(X.hi)]];
+    $('#rn-xsel').innerHTML=sel('sop','S : comparaison',ops)+sel('sval','S : valeur',vals)+sel('rop','R1 : comparaison',ops)+sel('rval','R1 : valeur',vals)
+      +sel('def','"Defaut_capteur" en parallèle sur',[['S','S (mise à 1)'],['R','R1 (mise à 0)']]);
+  }
+  function renderX(){
+    $('#rn-xsvg').innerHTML=drawX();
+    const g=goodX();
+    $$('#rn-xsel select').forEach(el=>{ const k=el.dataset.k; el.value=X.a[k]==null?'':String(X.a[k]); const f=el.closest('.field'); f.classList.toggle('ans-ok',X.checked&&g[k]); f.classList.toggle('ans-ko',X.checked&&!g[k]); });
+    $('#rn-xinfo').textContent=(X.fill?`Pompe de remplissage -M1 : elle démarre quand le niveau ${lowPh()}, et s’arrête quand il ${highPh()}.`:`Pompe de vidange -M1 : elle démarre quand le niveau ${highPh()}, et s’arrête quand il ${lowPh()}.`)
+      +' Si le capteur est en défaut, elle s’arrête. Complète le réseau 3.';
+    $('#rn-xmsg').innerHTML=X.msg;
+    $('#rn-xscore').textContent=X.tot?`Justes du premier coup : ${X.ok} sur ${X.tot}`:'';
+  }
+  function newX(){ X.fill=Math.random()<0.5; X.lo=pick([15,20,25,30,35]); X.hi=pick([65,70,75,80,85,90]); X.lop=pick(['<=','<']); X.hop=pick(['>=','>']);
+    X.a={}; X.checked=false; X.counted=false; X.msg=''; buildSelX(); renderX(); }
+  const RIGHT=()=>X.fill?'S démarre la pompe quand le niveau est bas ; R1 l’arrête quand il est haut, ou quand le capteur est en défaut. R1 est prioritaire : en cas de doute, l’arrêt gagne.'
+    :'S démarre la pompe de vidange quand la cuve est pleine ; R1 l’arrête quand elle est vide, ou quand le capteur est en défaut. R1 est prioritaire : en cas de doute, l’arrêt gagne.';
+  const STRICT={'<':v=>`« sous ${v} % » veut dire strictement plus petit : c’est &lt;. Le signe &lt;= voudrait dire « ${v} % ou moins ».`,
+    '<=':v=>`« ${v} % ou moins » inclut ${v} % : c’est &lt;=.`, '>':v=>`« dépasse ${v} % » veut dire strictement plus grand : c’est &gt;.`, '>=':v=>`« ${v} % ou plus » inclut ${v} % : c’est &gt;=.`};
+  function checkX(){
+    const S0=SOLX(), a=X.a;
+    if(Object.keys(S0).some(k=>a[k]==null)){ X.checked=false; X.msg='Complète d’abord les cinq choix : comparaison et valeur pour S, comparaison et valeur pour R1, et la place de "Defaut_capteur".'; renderX(); return; }
+    const g=goodX(), m=[];
+    const swapped=a.sval===S0.rval&&a.rval===S0.sval&&dirOf(a.sop)===dirOf(S0.rop)&&dirOf(a.rop)===dirOf(S0.sop);
+    if(swapped) m.push(`S et R1 sont inversés : la pompe démarrerait quand la cuve est ${X.fill?'pleine':'vide'}, et s’arrêterait quand elle est ${X.fill?'vide':'pleine'}.`);
+    else [['S','sop','sval','démarre'],['R1','rop','rval','s’arrête']].forEach(([nm,ko,kv,verb])=>{
+      const need=S0[ko], got=a[ko], v=S0[kv];
+      if(got==='==') m.push(`Sur ${nm}, == ne convient pas : une mesure Real ne vaut presque jamais exactement ${real(v)}. Le niveau passe de ${nf(v-0.02,2)} à ${nf(v+0.03,2)} % sans s’arrêter dessus.`);
+      else if(got==='<>') m.push(`Sur ${nm}, &lt;&gt; est vrai presque tout le temps : la bascule serait mise à ${nm==='S'?'1':'0'} en permanence.`);
+      else if(dirOf(got)!==dirOf(need)) m.push(`Sur ${nm}, la pompe ${verb} quand le niveau est ${dirOf(need)==='low'?'bas':'haut'} : il faut ${dirOf(need)==='low'?'&lt; ou &lt;=':'&gt; ou &gt;='}.`);
+      else if(got!==need) m.push(STRICT[need](v));
+      if(!g[kv]) m.push(`${nm} : la pompe ${verb} à ${v} %, la valeur à comparer est ${real(v)}.`);
+    });
+    if(!g.def) m.push('"Defaut_capteur" sur S démarrerait la pompe lors d’une rupture de fil : elle tournerait sans fin. Il va sur R1, et la bascule SR, R1 prioritaire, arrête la pompe.');
+    const errs=Object.values(g).filter(v=>!v).length;
+    if(!X.counted){ X.counted=true; X.tot++; if(!errs) X.ok++; }
+    X.checked=true;
+    X.msg=errs?`${errs} choix faux, en rouge. `+m.join(' '):'Juste ! '+RIGHT();
+    renderX();
+  }
+  $('#rn-xsvg').addEventListener('click',e=>{ const gEl=e.target.closest('.pp-act'); if(!gEl) return; const k=gEl.dataset.k;
+    if(k==='sop'||k==='rop') X.a[k]=OPS[(OPS.indexOf(X.a[k])+1)%OPS.length];
+    else if(k==='sval'||k==='rval') X.a[k]=X.a[k]===X.lo?X.hi:X.lo;
+    else if(k==='def') X.a.def=gEl.dataset.v;
+    X.checked=false; X.msg=''; renderX(); });
+  $('#rn-xsel').addEventListener('change',e=>{ const el=e.target.closest('select[data-k]'); if(!el) return; const k=el.dataset.k, v=el.value;
+    X.a[k]=v===''?undefined:(k==='sval'||k==='rval')?+v:v; X.checked=false; X.msg=''; renderX(); });
+  $('#rn-xchk').addEventListener('click',checkX);
+  $('#rn-xnew').addEventListener('click',newX);
+  $('#rn-xsol').addEventListener('click',()=>{ if(!X.counted){ X.counted=true; X.tot++; } X.a=SOLX(); X.checked=true; X.msg='Voici la solution. '+RIGHT(); renderX(); });
+  newX();
+
+  /* ---------- quiz : questions de cours et calculs générés ---------- */
+  const QA=(q,right,...wrong)=>({q,sel:[right,...wrong.map(w=>w[0])],why:Object.fromEntries(wrong)});
+  const QS=[
+    QA('Un contact de comparaison &lt;= est fermé quand…','la comparaison est vraie',['la comparaison est fausse','c’est l’inverse : le contact se ferme quand la comparaison est vraie.'],['la variable vaut 0','le contact compare deux valeurs ; il se ferme quand la comparaison est vraie.']),
+    QA('Pourquoi écrit-on 30.0, et pas 30, pour comparer « Niveau » ?','« Niveau » est un Real : les deux côtés doivent avoir le même type',['30 serait arrondi à 0','le problème est le type : un Real se compare à un Real.'],['TIA Portal refuse les nombres entiers','on compare des valeurs du même type : un Int à un Int, un Real à un Real.']),
+    QA('Pourquoi évite-t-on == pour comparer une mesure ?','La mesure ne vaut presque jamais exactement la valeur',['== est plus lent','la vitesse n’y est pour rien : une mesure Real ne vaut presque jamais exactement 25,0.'],['== n’existe pas pour les Real','== existe, mais une mesure ne tombe presque jamais pile sur la valeur.']),
+    QA('« Niveau » vaut 45,0. Le contact « Niveau » &gt; 45.0 est :','ouvert',['fermé','45 n’est pas strictement plus grand que 45 : il faudrait &gt;=.']),
+    QA('Un seul seuil à 50 % : que fait la pompe quand le niveau est proche de 50 % ?','Elle démarre et s’arrête sans arrêt',['Elle tourne sans arrêt','les vagues font passer la mesure au-dessus et en dessous de 50 % : elle démarre et s’arrête sans cesse.'],['Elle reste arrêtée','à chaque passage sous 50 %, elle redémarre.']),
+    QA('Comment appelle-t-on l’écart entre le seuil bas et le seuil haut ?','L’hystérésis',['La plage nominale','la plage nominale, c’est 0 à 27 648 pour la valeur brute.'],['Le zéro vivant','le zéro vivant, ce sont les 4 mA du début de la plage.']),
+    QA('Le niveau est entre les deux seuils. Que fait la pompe ?','Elle garde son état',['Elle s’arrête','entre les seuils, aucune comparaison n’est vraie : la bascule garde son état.'],['Elle démarre','entre les seuils, aucune comparaison n’est vraie : la bascule garde son état.']),
+    QA('Quel bloc garde l’état de la pompe entre les deux seuils ?','Une bascule SR',['Une temporisation TON','une temporisation retarde ; il faut une mémoire : une bascule.'],['Un compteur CTU','un compteur compte des fronts ; il faut une mémoire : une bascule.']),
+    QA('On écarte les seuils. Que se passe-t-il ?','Moins de démarrages, mais le niveau varie plus',['Plus de démarrages','plus l’écart est grand, plus le remplissage et la vidange durent : moins de démarrages.'],['Le niveau varie moins','le niveau va du seuil bas au seuil haut : plus l’écart est grand, plus il varie.']),
+    QA('Rupture de fil, sans surveillance du capteur. Que se passe-t-il ?','Le niveau lu vaut environ −118 % : la pompe tourne sans arrêt et la cuve déborde',['Le niveau lu vaut 0 % et la pompe s’arrête','la valeur brute de défaut (par exemple −32 768) donne −118,5 % : pour le programme, la cuve est vide.'],['Le programme garde le dernier niveau mesuré','NORM_X et SCALE_X calculent avec la valeur de défaut : −118,5 %.']),
+    QA('Pourquoi une bascule SR, et pas RS, pour la pompe ?','En cas de défaut, S et R1 peuvent valoir 1 ensemble : R1 prioritaire arrête la pompe',['SR est plus rapide','les deux sont aussi rapides ; c’est la priorité qui compte.'],['RS n’existe pas dans TIA Portal','RS existe, mais S1 y est prioritaire : la pompe tournerait malgré le défaut.']),
+    QA('Sur quelle entrée de la bascule branche-t-on « Defaut_capteur » ?','R1, pour arrêter la pompe',['S, pour démarrer la pompe','un défaut doit arrêter la pompe : il va sur R1.'],['Sur aucune : le voyant suffit','le voyant prévient, mais la pompe doit aussi s’arrêter : le défaut va sur R1.']),
+    QA('Pompe de vidange : quelle comparaison met-on sur S ?','« Niveau » >= seuil haut',['« Niveau » <= seuil bas','pour vider, la pompe démarre quand la cuve est pleine : « Niveau » &gt;= seuil haut.'],['« Niveau » == seuil haut','évite == avec une mesure ; et la pompe démarre au seuil haut ou au-dessus : &gt;=.']),
+    QA('À quoi sert un flotteur de niveau très haut, câblé en série avec la bobine de -K1 ?','À couper la pompe même si l’automate ou le capteur se trompe',['À remplacer le capteur 4–20 mA','il ne mesure pas le niveau ; il coupe seulement la pompe en cas de niveau très haut.'],['À compter les démarrages','il coupe la pompe sans passer par l’automate.']),
+    QA('Capteur 4–20 mA de 0 à 100 % : la valeur brute vaut 0. Que vaut le niveau ?','0 % : la cuve est vide (4 mA)',['Rupture de fil','une rupture de fil donne une valeur de défaut, par exemple −32 768. 0 correspond à 4 mA.'],['50 %','50 % donne 13 824.']),
+    QA('Pourquoi ne raccorde-t-on pas le capteur 4–20 mA sur %IW64 de la CPU 1214C ?','Ces entrées intégrées n’acceptent que 0–10 V',['%IW64 est réservé aux sorties','%IW64 est une entrée analogique intégrée, mais en 0–10 V seulement.'],['Il faudrait %QW64','un capteur se lit sur une entrée (I), pas sur une sortie (Q).']),
+    QA('Le moteur supporte 10 démarrages par heure. La régulation en fait 30. Que fais-tu ?','J’écarte les seuils',['Je rapproche les seuils','des seuils plus proches donnent encore plus de démarrages.'],['Je garde un seul seuil','avec un seul seuil, la pompe démarrerait sans arrêt.']),
+    QA('Dans quel dossier des instructions de base trouve-t-on les contacts de comparaison ?','Comparaison',['Opérations logiques sur bits','ce dossier contient les contacts, les bobines et les bascules.'],['Conversion','ce dossier contient NORM_X, SCALE_X et CONV.'])
+  ];
+  const num=(short,label,unit,v,errs)=>({short,label,unit,v,tol:0.02,errs:errs.filter(([x])=>isFinite(x)&&x>0&&Math.abs(x-v)>0.02*Math.abs(v))});
+  const genRaw={gen:()=>{ const L=pick([12.5,20,25,37.5,40,50,60,62.5,75,80,87.5]), raw=Math.round(NOM*L/100), v=raw/NOM*100;
+    return {q:`Capteur de niveau 4–20 mA, de 0 à 100 %. La valeur brute vaut %IW96 = ${nf(raw,0)}. Quel niveau donnent NORM_X puis SCALE_X (MIN = 0.0, MAX = 100.0) ?`,hint:'NORM_X : valeur brute / 27 648. Puis SCALE_X : × (100 − 0) + 0.',
+      asks:[num('Niveau','niveau','%',v,[[raw/32767*100,'tu as divisé par 32 767 : la fin de la plage nominale vaut 27 648.'],[raw/NOM,'c’est la sortie de NORM_X, entre 0,0 et 1,0 ; SCALE_X la multiplie par 100 %.']])]}; }};
+  const genmA={gen:()=>{ const I=pick([5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]), v=(I-4)/16*100;
+    return {q:`Le capteur de niveau (0 à 100 %, 4–20 mA) envoie ${I} mA. Quel niveau lit le programme ?`,hint:'Niveau = (I − 4 mA) / 16 mA · 100 %.',
+      asks:[num('Niveau','niveau','%',v,[[I/20*100,'tu as divisé par 20 mA : la plage du signal fait 16 mA (de 4 à 20 mA).'],[I/16*100,'tu as oublié de retirer les 4 mA du début de la plage.']])]}; }};
+  const genState={gen:()=>{ const lo=pick([20,25,30,35]), hi=pick([70,75,80,85]), on=Math.random()<0.5, z=pick(['b','m','h']);
+    const x=z==='b'?lo-ri(2,8):z==='h'?Math.min(98,hi+ri(1,8)):ri(lo+5,hi-5), res=z==='b'?true:z==='h'?false:on;
+    const R='en marche', A='arrêtée', right=res?R:A, wrong=res?A:R;
+    const ex=z==='b'?`sous le seuil bas, « Niveau » &lt;= ${real(lo)} est vrai : S met la bascule à 1, la pompe tourne.`:z==='h'?`au-dessus du seuil haut, « Niveau » &gt;= ${real(hi)} est vrai : R1 met la bascule à 0, la pompe s’arrête.`:`entre les seuils, aucune comparaison n’est vraie : la bascule garde son état, la pompe reste ${on?R:A}.`;
+    return QA(`Pompe de remplissage, seuils à ${lo} % et ${hi} %. La pompe est ${on?R:A}, et le niveau vaut maintenant ${x} %. Après le prochain cycle de l’automate, la pompe est :`,right,[wrong,ex]); }};
+  function tank(){ for(;;){ const V=pick([1000,1500,2000,3000,4000,5000]), [lo,hi]=pick([[20,80],[30,80],[25,75],[20,70],[30,90],[40,90]]), Qp=pick([100,120,150,200,250,300]),
+      Qs=10*ri(Math.ceil(Qp*0.02),Math.floor(Qp*0.07)), dV=V*(hi-lo)/100, tr=dV/(Qp-Qs), tv=dV/Qs;
+    if(tr>=2&&tv>=2&&tr<=120&&tv<=120) return {V,lo,hi,Qp,Qs,dV,tr,tv}; } }
+  const tankTxt=c=>`Cuve de ${nf(c.V,0)} L, seuils à ${c.lo} % et ${c.hi} %. La pompe débite ${c.Qp} L/min, la sortie ${c.Qs} L/min.`;
+  const dVtxt=c=>`ΔV = ${c.hi-c.lo} % de ${nf(c.V,0)} L = ${nf(c.dV,0)} L.`;
+  const genFill={gen:()=>{ const c=tank(); return {q:`${tankTxt(c)} Combien de temps faut-il pour remplir la cuve de ${c.lo} à ${c.hi} % ?`,hint:'ΔV = (seuil haut − seuil bas) · volume de la cuve. Puis t = ΔV / (Q<sub>pompe</sub> − Q<sub>sortie</sub>).',
+      asks:[num('Temps','temps de remplissage','min',c.tr,[[c.dV/c.Qp,'tu as oublié la sortie : pendant le remplissage, l’eau sort aussi. Divise par Q<sub>pompe</sub> − Q<sub>sortie</sub>.'],[c.V/(c.Qp-c.Qs),'on remplit seulement entre les deux seuils : '+dVtxt(c)],[c.dV/(c.Qp+c.Qs),'la sortie retire de l’eau : Q<sub>pompe</sub> − Q<sub>sortie</sub>.']])]}; }};
+  const genEmpty={gen:()=>{ const c=tank(); return {q:`${tankTxt(c)} La pompe vient de s’arrêter au seuil haut. Combien de temps faut-il pour que le niveau redescende au seuil bas ?`,hint:'Pompe arrêtée : seule la sortie vide la cuve. t = ΔV / Q<sub>sortie</sub>.',
+      asks:[num('Temps','temps de vidange','min',c.tv,[[c.V/c.Qs,'on vide seulement entre les deux seuils : '+dVtxt(c)],[c.dV/(c.Qp-c.Qs),'la pompe est arrêtée : seule la sortie vide la cuve.'],[c.dV/c.Qp,'c’est la sortie qui vide la cuve, pas la pompe.']])]}; }};
+  const genStarts={gen:()=>{ const c=tank(), n=60/(c.tr+c.tv); return {q:`${tankTxt(c)} Combien de fois par heure la pompe démarre-t-elle ?`,hint:'Un cycle = remplissage + vidange. t<sub>r</sub> = ΔV / (Q<sub>pompe</sub> − Q<sub>sortie</sub>), t<sub>v</sub> = ΔV / Q<sub>sortie</sub>. Puis 60 min / (t<sub>r</sub> + t<sub>v</sub>).',
+      asks:[num('Démarrages','démarrages par heure','',n,[[60/c.tr,'tu as compté seulement le remplissage : un cycle, c’est le remplissage plus la vidange.'],[60/c.tv,'tu as compté seulement la vidange : un cycle, c’est le remplissage plus la vidange.']])]}; }};
+  QS.push(genRaw,genRaw,genmA,genState,genState,genState,genFill,genFill,genEmpty,genStarts,genStarts);
+  const HG='Remplissage : S ← « Niveau » &lt;= seuil bas ; R1 ← « Niveau » &gt;= seuil haut, ou le défaut. Entre les seuils, la bascule garde son état. t<sub>r</sub> = ΔV / (Q<sub>pompe</sub> − Q<sub>sortie</sub>), t<sub>v</sub> = ΔV / Q<sub>sortie</sub>. Tu peux vérifier avec le simulateur de la partie 5.';
+  let bag=[], task0=null;
+  function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; if(task0.gen) task0=task0.gen(); }
+  function task(){ const Q=task0;
+    if(Q.asks) return {enonce:Q.q,hint:Q.hint||HG,asks:Q.asks};
+    return {enonce:Q.q,hint:HG,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
+  const exo=makeExo({key:'rn',host:$('#rn-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
+  $('#rn-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('rn-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
 })();
 
 route();
