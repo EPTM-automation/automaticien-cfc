@@ -9008,13 +9008,13 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   ip();
 
   /* ---------- prise triphasée vue de face ---------- */
-  $('#mt-socket').innerHTML=`<svg viewBox="0 0 200 170" role="img" aria-label="Prise triphasée ronde vue de face : L1, L2, L3 dans le sens des aiguilles d’une montre">
-    <circle cx="100" cy="82" r="70" fill="var(--surface-2)" stroke="var(--wire)" stroke-width="2.4"/>
-    ${[[100,30,'L1'],[148,98,'L2'],[52,98,'L3']].map(([x,y,t])=>`<circle cx="${x}" cy="${y}" r="9" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/>`+S.t(x,y+(y<50?-14:24),t,'tn')).join('')}
+  $('#mt-socket').innerHTML=`<svg viewBox="0 0 200 184" role="img" aria-label="Prise triphasée ronde vue de face : L1, L2, L3 dans le sens des aiguilles d’une montre">
+    <circle cx="100" cy="82" r="76" fill="var(--surface-2)" stroke="var(--wire)" stroke-width="2.4"/>
+    ${[[100,30,'L1'],[148,98,'L2'],[52,98,'L3']].map(([x,y,t])=>`<circle cx="${x}" cy="${y}" r="9" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/>`+S.t(x,y+24,t,'tn')).join('')}
     <circle cx="100" cy="88" r="7" fill="var(--surface)" stroke="#3b82f6" stroke-width="2"/>${S.t(100,110,'N','tm')}
     <path d="M118 40 A50 50 0 0 1 146 74" fill="none" stroke="var(--accent)" stroke-width="2.4"/><polygon points="146,74 139,66 150,64" fill="var(--accent)"/>
     <path d="M136 114 A50 50 0 0 1 64 114" fill="none" stroke="var(--accent)" stroke-width="2.4"/><polygon points="64,114 72,108 74,119" fill="var(--accent)"/>
-    ${S.t(100,166,'vue de face : sens horaire','tm')}</svg>`;
+    ${S.t(100,178,'vue de face : sens horaire','tm')}</svg>`;
 
   /* ---------- quiz ---------- */
   const SEL=(q,sel,ref,why)=>({q,sel,ref,why:why||{}});
