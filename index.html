@@ -5277,7 +5277,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   }
   const diacH=(cx,cy)=>`<rect x="${cx-12}" y="${cy-15}" width="24" height="30" fill="var(--surface)"/><line class="w" x1="${cx-12}" y1="${cy-15}" x2="${cx-12}" y2="${cy+15}"/><line class="w" x1="${cx+12}" y1="${cy-15}" x2="${cx+12}" y2="${cy+15}"/><polygon points="${cx-12},${cy-14} ${cx-12},${cy-1} ${cx+12},${cy-7.5}" fill="none" stroke="var(--wire)" stroke-width="2"/><polygon points="${cx+12},${cy+1} ${cx+12},${cy+14} ${cx-12},${cy+7.5}" fill="none" stroke="var(--wire)" stroke-width="2"/>`;
   const pushH=(cx,cy,closed)=>{const by=closed?cy:cy-9; return `<rect x="${cx-16}" y="${cy-3}" width="32" height="6" fill="var(--surface)"/><circle cx="${cx-14}" cy="${cy}" r="3" fill="var(--surface)" stroke="var(--wire)" stroke-width="1.5"/><circle cx="${cx+14}" cy="${cy}" r="3" fill="var(--surface)" stroke="var(--wire)" stroke-width="1.5"/><line class="w" x1="${cx-17}" y1="${by}" x2="${cx+17}" y2="${by}"/><line class="w" x1="${cx}" y1="${by}" x2="${cx}" y2="${by-12}"/><line class="w" x1="${cx-6}" y1="${by-12}" x2="${cx+6}" y2="${by-12}"/>`;};
-  const cmdBox=(x,y,label)=>`<rect class="res" x="${x-50}" y="${y-14}" width="100" height="28" rx="4"/>`+S.t(x,y+4,label,'tm');
+  const cmdBox=(x,y,label)=>`<rect class="res" x="${x-62}" y="${y-14}" width="124" height="28" rx="4"/>`+S.t(x,y+4,label,'tm');
   const radDeg=x=>x*180/Math.PI;
 
   /* ---------- Thyristor ---------- */
@@ -5316,7 +5316,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       s+=S.wire([[L,cy0-17],[L,T],[xr,T],[xr,B],[L,B],[L,cy0+17]])+acSrc(L,cy0)+S.t(L+26,cy0-6,'U = '+fmt(v.U,'V'),'tv','start')+S.t(L+26,cy0+12,'f = '+fmt(v.f,'Hz'),'tm','start');
       s+=lampG(260,T,lum,'thg')+S.t(260,T-24,'Lampe R = '+fmt(v.R,'Ω'),'tn');
       const sc=scrV(xr,cy0,1); s+=sc.g;
-      s+=S.wire([[sc.gx,sc.gy],[446,sc.gy]])+cmdBox(396,sc.gy,'impulsions à α')+S.t(396,sc.gy+32,'α = '+Math.round(a)+'°','tn');
+      s+=S.wire([[sc.gx,sc.gy],[458,sc.gy]])+cmdBox(396,sc.gy,'impulsions à α')+S.t(396,sc.gy+32,'α = '+Math.round(a)+'°','tn');
       return S.wrap(620,290,s,'Redressement commandé par thyristor');
     }
     function renderDC(v,M,Q){
@@ -5447,7 +5447,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       const rc=m==='rc'?rcCalc(v,x):null, a=rc?radDeg(rc.a):x, ar=a*Math.PI/180, fires=rc?rc.fires:a<180;
       const Uh=Math.SQRT2*v.U, T=1/v.f, w=2*Math.PI*v.f, ta=a/360*T, Ue=fires?UeffT(v.U,ar):0, P=Ue*Ue/v.R, Pmax=v.U*v.U/v.R;
       $('#tc-svg').innerHTML=baseSchema(v,M?0.5:P/Pmax,tc=>{
-        if(m==='alpha') return S.wire([[tc.gx,tc.gy],[452,tc.gy]])+cmdBox(402,tc.gy,'impulsions à α')+S.t(402,tc.gy+32,'α = '+Math.round(a)+'°','tn');
+        if(m==='alpha') return S.wire([[tc.gx,tc.gy],[464,tc.gy]])+cmdBox(402,tc.gy,'impulsions à α')+S.t(402,tc.gy+32,'α = '+Math.round(a)+'°','tn');
         let e=S.wire([[400,60],[400,270]])+S.dot(400,60)+S.dot(400,270)+S.dot(400,180)+S.resV(400,110)+vec(384,132,416,88,'var(--wire)',1.5)+capV(400,228);
         e+=S.t(384,104,S.lab('R','min')+' + '+S.lab('R','P'),'tn','end')+S.t(384,120,'= '+fmt(rc.R,'Ω'),'','end')+S.t(384,232,'C = '+fmt(v.c,'F'),'tn','end')+S.t(414,214,S.lab('u','C'),'tv','start');
         e+=S.wire([[400,180],[438,180]])+S.wire([[462,180],[478,180],[478,tc.gy],[tc.gx,tc.gy]])+diacH(450,180)+S.t(450,158,'DIAC','tn');
