@@ -4538,7 +4538,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   function chart(o){
     // légende : courbes nommées, puis lignes horizontales marquées legend:true (sur une ou plusieurs rangées)
     const W=o.W||660, ml=64, mr=18, plain=t=>String(t).replace(/<[^>]*>/g,'');
-    const leg=o.legend?[...(o.series||[]).filter(x=>x.label).map(se=>({label:se.label,color:se.color,dash:se.dash,w:2.4})),...(o.hlines||[]).filter(h=>h.legend&&h.label&&h.y>=o.y[0]&&h.y<=o.y[1]).map(h=>({label:h.label,color:h.color,dash:h.dash||'6 4',w:1.8})),...(o.dots&&o.dots.label&&o.dots.pts.length?[{label:o.dots.label,color:o.dots.color,dot:true}]:[])]:[];
+    const leg=o.legend?[...(o.series||[]).filter(x=>x.label&&!x.legAfter).map(se=>({label:se.label,color:se.color,dash:se.dash,w:2.4})),...(o.hlines||[]).filter(h=>h.legend&&h.label&&h.y>=o.y[0]&&h.y<=o.y[1]).map(h=>({label:h.label,color:h.color,dash:h.dash||'6 4',w:1.8})),...(o.series||[]).filter(x=>x.label&&x.legAfter).map(se=>({label:se.label,color:se.color,dash:se.dash,w:se.legW||2.4})),...(o.dots&&o.dots.label&&o.dots.pts.length?[{label:o.dots.label,color:o.dots.color,dot:true}]:[])]:[];
     let lx=ml, row=0; const place=leg.map(e=>{const w=36+plain(e.label).length*6.9; if(lx+w>W-mr&&lx>ml){row++; lx=ml;} const at={x:lx,y:14+row*18}; lx+=w+12; return at;});
     const H=(o.H||260)+(row*18),mt=o.legend?34+row*18:16,mb=34,[x0,x1]=o.x,[y0,y1]=o.y;
     const X=v=>ml+(v-x0)/(x1-x0)*(W-ml-mr), Y=v=>H-mb-(v-y0)/(y1-y0)*(H-mt-mb), cid='clip-'+o.id;
@@ -5437,7 +5437,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       ALL.forEach(id=>{$('#'+id).closest('.field').hidden=!VIS[m].includes(id);});
       $('#tc-reveal').hidden=!M; $('#tc-figs').hidden=M;
       $('#tc-reveal-txt').innerHTML={diac:'À toi : le DIAC conduit-il pour la tension choisie ? Que devient sa tension s’il bascule ?',alpha:'À toi : calcule t<sub>α</sub>, la tension efficace sur la lampe et sa puissance pour l’angle α donné.',rc:'À toi : calcule R, X<sub>C</sub>, le retard ψ, Û<sub>C</sub>, puis l’angle α et la puissance de la lampe.'}[m];
-      $('#tc-hint').innerHTML={diac:'Le DIAC est symétrique : il bloque tant que |U| reste sous U<sub>BO</sub>, puis bascule brusquement.',alpha:'L’angle α est imposé par une commande électronique. Charge résistive (lampe à incandescence).',rc:'Tourne le potentiomètre : plus R est grand, plus le condensateur se charge tard, plus α augmente et moins la lampe brille. Modèle simplifié.'}[m];
+      $('#tc-hint').innerHTML={diac:'Le DIAC est symétrique : il bloque tant que |U| reste sous U<sub>BO</sub>, puis bascule brusquement.',alpha:'L’angle α est imposé par une commande électronique. Charge résistive (lampe à incandescence).',rc:'Tourne le potentiomètre : plus R est grand, plus la constante de temps τ = R · C est grande : le condensateur se charge plus lentement, α augmente et la lampe brille moins. Modèle simplifié.'}[m];
       $('#tc-box-title').textContent={diac:'Tension appliquée au DIAC',alpha:'Angle d’amorçage α',rc:'Potentiomètre R_P'}[m];
       const v={}; let bad=false; VIS[m].forEach(id=>{v[KEY[id]]=readField(id); if(!(v[KEY[id]]>0)) bad=true;});
       if(m==='diac'&&v.du>=v.ubo) bad=true;
@@ -5472,27 +5472,31 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
           const ym=1.2*Math.max(rc.UhC,1.3*v.ubo), yt=ticks(-ym,ym,4);
           const cmd=chart({id:'tcu',W:440,H:210,...XS,y:[-ym,ym],yTicks:yt.length<3?ticks(-ym,ym,8):yt,yFmt:y=>fmt(y,'V'),vlines:G,
             hlines:[{y:v.ubo,color:'var(--muted)',dash:'6 4',label:'± '+S.lab('U','BO'),legend:true},{y:-v.ubo,color:'var(--muted)',dash:'6 4'}],
-            series:[{pts:pc,color:'var(--amp)',label:S.lab('u','C')}],
+            series:[{pts:pc,color:'var(--amp)',label:S.lab('u','C',' (charge du condensateur)')},
+              // de u_C = 0 (condensateur vide, à ψ) jusqu'au basculement (à α), sur chaque alternance
+              ...G.map((g,k)=>{const th0=rc.psi+k*Math.PI, th1=ar+k*Math.PI, pts=[]; for(let j=0;j<=24;j++){const th=th0+(th1-th0)*j/24; pts.push([th/w,rc.UhC*Math.sin(th-rc.psi)]);}
+                return {pts,color:'var(--amp)',w:6,...(k?{}:{label:'charge jusqu’à '+S.lab('U','BO'),legAfter:true,legW:6})};})],
             dots:{pts:G.map((g,k)=>[g.x,k%2?-v.ubo:v.ubo]),color:'var(--amp)',label:'basculement du DIAC'},
-            legend:true,label:'Commande : tension du condensateur et seuils du DIAC'});
-          $('#tc-chart').innerHTML=`<p class="pp-cap">Commande : condensateur et DIAC</p>${cmd}<p class="pp-cap tc-cap2">Lampe</p>${lamp}`;
+            legend:true,label:'Commande : charge du condensateur et seuils du DIAC'});
+          $('#tc-chart').innerHTML=`<p class="pp-cap">Commande : charge du condensateur</p>${cmd}<p class="pp-cap tc-cap2">Lampe</p>${lamp}`;
         } else $('#tc-chart').innerHTML=lamp;
         const pp=[]; for(let al=0;al<=180;al+=2) pp.push([al,Math.pow(UeffT(v.U,al*Math.PI/180),2)/v.R]);
         $('#tc-pchart').innerHTML=chart({id:'tcp',W:440,H:280,x:[0,180],y:[0,Pmax*1.15],xTicks:[0,30,60,90,120,150,180],xFmt:y=>y+'°',yTicks:ticks(0,Pmax*1.15,4),yFmt:y=>fmt(y,'W'),
           hlines:[{y:Pmax,color:'var(--muted)',label:'P max = '+fmt(Pmax,'W'),pos:'end'}],series:[{pts:pp,color:'var(--accent)',label:'P(α) : puissance de la lampe',lw:240}],marks:fires?[{x:a,y:P}]:[],legend:true,xTitle:'α',label:'Puissance en fonction de l’angle d’amorçage'});
       }
-      $('#tc-sum').innerHTML=(rc?stat('R = R<sub>min</sub> + R<sub>P</sub>',fmt(rc.R,'Ω'))+stat('Réactance X<sub>C</sub>',Q(rc.Xc,'Ω'))+stat('Retard ψ',M?qq:deg(radDeg(rc.psi)))+stat('Crête Û<sub>C</sub>',Q(rc.UhC,'V'),'u')+stat('Angle α',M?qq:fires?deg(a):'—'):stat('Retard t<sub>α</sub>',Q(ta,'s')))+
+      $('#tc-sum').innerHTML=(rc?stat('R = R<sub>min</sub> + R<sub>P</sub>',fmt(rc.R,'Ω'))+stat('Constante de temps τ',Q(rc.R*v.c,'s'))+stat('Réactance X<sub>C</sub>',Q(rc.Xc,'Ω'))+stat('Retard ψ',M?qq:deg(radDeg(rc.psi)))+stat('Crête Û<sub>C</sub>',Q(rc.UhC,'V'),'u')+stat('Angle α',M?qq:fires?deg(a):'—'):stat('Retard t<sub>α</sub>',Q(ta,'s')))+
         stat('U<sub>eff</sub> sur la lampe',Q(Ue,'V'),'u')+stat('Puissance P',Q(P,'W'))+stat('P / P<sub>max</sub>',M?qq:n3(P/Pmax*100)+' %');
       if(M){$('#tc-steps').innerHTML=NOTE_HIDDEN; return;}
       const out=[];
       if(rc){
         out.push(step(`R=R_{\\min}+R_P=${tv(v.rmin,'Ω')}+${tv(rc.R-v.rmin,'Ω')}=${tr(rc.R,'Ω')}`,`Potentiomètre réglé à ${Math.round(x)} % de sa valeur maximale.`));
+        out.push(step(`\\tau=R\\cdot C=${tv(rc.R,'Ω')}\\cdot ${tv(v.c,'F')}=${tr(rc.R*v.c,'s')}`,'Constante de temps du circuit R–C : plus elle est grande, plus le condensateur se charge lentement.'));
         out.push(step(`X_C=\\dfrac{1}{2\\pi\\cdot f\\cdot C}=\\dfrac{1}{2\\pi\\cdot ${tv(v.f,'Hz')}\\cdot ${tv(v.c,'F')}}=${tr(rc.Xc,'Ω')}`));
-        out.push(step(`\\psi=\\arctan\\dfrac{R}{X_C}=\\arctan\\dfrac{${tv(rc.R,'Ω')}}{${tv(rc.Xc,'Ω')}}=${rT(tdeg(radDeg(rc.psi)))}`,'Retard de la tension du condensateur sur celle du réseau : plus R est grand, plus le retard est grand.'));
+        out.push(step(`\\psi=\\arctan\\dfrac{R}{X_C}=\\arctan(\\omega\\cdot\\tau)=\\arctan\\dfrac{${tv(rc.R,'Ω')}}{${tv(rc.Xc,'Ω')}}=${rT(tdeg(radDeg(rc.psi)))}`,'Retard de la tension du condensateur sur celle du réseau, avec ω = 2π · f : plus τ est grand, plus le retard est grand.'));
         out.push(step(`\\hat{U}_C=\\dfrac{\\hat{U}}{\\sqrt{1+\\left(\\dfrac{R}{X_C}\\right)^2}}=\\dfrac{${tv(rc.Uh,'V')}}{\\sqrt{1+\\left(\\dfrac{${tv(rc.R,'Ω')}}{${tv(rc.Xc,'Ω')}}\\right)^2}}=${tr(rc.UhC,'V')}`,'Valeur de crête de la tension du condensateur (Û = √2 · U).'));
         if(!fires){
           out.push(step(rc.UhC<=v.ubo?`\\hat{U}_C=${tv(rc.UhC,'V')}<U_{BO}=${tv(v.ubo,'V')}`:`\\psi+\\arcsin\\dfrac{U_{BO}}{\\hat{U}_C}\\geq 180^{\\circ}`,'Le DIAC ne bascule jamais : le TRIAC n’est pas amorcé et la lampe reste éteinte.'));
-        } else out.push(step(`\\alpha=\\psi+\\arcsin\\dfrac{U_{BO}}{\\hat{U}_C}=${tdeg(radDeg(rc.psi))}+\\arcsin\\dfrac{${tv(v.ubo,'V')}}{${tv(rc.UhC,'V')}}=${rT(tdeg(a))}`,'Le DIAC bascule quand u<sub>C</sub> atteint U<sub>BO</sub> : il décharge le condensateur dans la gâchette et amorce le TRIAC.'));
+        } else out.push(step(`\\alpha=\\psi+\\arcsin\\dfrac{U_{BO}}{\\hat{U}_C}=${tdeg(radDeg(rc.psi))}+\\arcsin\\dfrac{${tv(v.ubo,'V')}}{${tv(rc.UhC,'V')}}=${rT(tdeg(a))}`,'α = retard ψ (le condensateur est vide) + temps de charge jusqu’à U<sub>BO</sub>. Le DIAC bascule alors : il décharge le condensateur dans la gâchette et amorce le TRIAC.'));
       } else out.push(step([`T=\\dfrac{1}{f}=\\dfrac{1}{${tv(v.f,'Hz')}}=${tv(T,'s')}`,`t_{\\alpha}=\\dfrac{\\alpha}{360^{\\circ}}\\cdot T=\\dfrac{${tdeg(a)}}{360^{\\circ}}\\cdot ${tv(T,'s')}=${tr(ta,'s')}`],'Retard de l’impulsion après chaque passage par zéro, sur les deux alternances.'));
       if(fires){
         out.push(step(`\\alpha=${tdeg(a)}\\cdot\\dfrac{\\pi}{180^{\\circ}}=${rT(n3T(ar))}\\,\\text{rad}`,'Dans la formule suivante, α est en radians.'));
