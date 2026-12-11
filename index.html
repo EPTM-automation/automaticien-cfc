@@ -323,6 +323,7 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .pp-duo svg{min-width:0!important}
 @media (max-width:760px){.pp-duo{grid-template-columns:minmax(0,1fr)}}
 .pp-cap{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
+.tc-cap2{margin-top:14px}
 #pp-ctrl{display:grid;gap:8px}
 .pp-rot{transform-box:fill-box;transform-origin:center}
 @media (prefers-reduced-motion:no-preference){.pp-rot.cw{animation:ppspin .9s linear infinite}.pp-rot.ccw{animation:ppspin .9s linear infinite reverse}.pp-rot.slow{animation-duration:1.8s}}
@@ -4537,7 +4538,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   function chart(o){
     // légende : courbes nommées, puis lignes horizontales marquées legend:true (sur une ou plusieurs rangées)
     const W=o.W||660, ml=64, mr=18, plain=t=>String(t).replace(/<[^>]*>/g,'');
-    const leg=o.legend?[...(o.series||[]).filter(x=>x.label).map(se=>({label:se.label,color:se.color,dash:se.dash,w:2.4})),...(o.hlines||[]).filter(h=>h.legend&&h.label&&h.y>=o.y[0]&&h.y<=o.y[1]).map(h=>({label:h.label,color:h.color,dash:h.dash||'6 4',w:1.8}))]:[];
+    const leg=o.legend?[...(o.series||[]).filter(x=>x.label).map(se=>({label:se.label,color:se.color,dash:se.dash,w:2.4})),...(o.hlines||[]).filter(h=>h.legend&&h.label&&h.y>=o.y[0]&&h.y<=o.y[1]).map(h=>({label:h.label,color:h.color,dash:h.dash||'6 4',w:1.8})),...(o.dots&&o.dots.label&&o.dots.pts.length?[{label:o.dots.label,color:o.dots.color,dot:true}]:[])]:[];
     let lx=ml, row=0; const place=leg.map(e=>{const w=36+plain(e.label).length*6.9; if(lx+w>W-mr&&lx>ml){row++; lx=ml;} const at={x:lx,y:14+row*18}; lx+=w+12; return at;});
     const H=(o.H||260)+(row*18),mt=o.legend?34+row*18:16,mb=34,[x0,x1]=o.x,[y0,y1]=o.y;
     const X=v=>ml+(v-x0)/(x1-x0)*(W-ml-mr), Y=v=>H-mb-(v-y0)/(y1-y0)*(H-mt-mb), cid='clip-'+o.id;
@@ -4550,8 +4551,9 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     (o.hlines||[]).forEach(h=>{if(h.y<y0||h.y>y1) return; const pos=h.pos||'end', tx=pos==='start'?ml+6:pos==='mid'?(ml+W-mr)/2:W-mr-6, an=pos==='start'?'start':pos==='mid'?'middle':'end';
       s+=`<line x1="${ml}" y1="${Y(h.y).toFixed(1)}" x2="${W-mr}" y2="${Y(h.y).toFixed(1)}" stroke="${h.color}" stroke-dasharray="${h.dash||'6 4'}" stroke-width="1.6"/>`+(h.label&&!(o.legend&&h.legend)?`<text class="halo" x="${tx}" y="${(Y(h.y)-6).toFixed(1)}" text-anchor="${an}" style="fill:${h.color}">${h.label}</text>`:'');});
     (o.series||[]).forEach(se=>{s+=`<polyline clip-path="url(#${cid})" fill="none" stroke="${se.color}" stroke-width="${se.w||2.4}" ${se.dash?`stroke-dasharray="${se.dash}"`:''} stroke-linejoin="round" points="${se.pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`;});
+    if(o.dots) o.dots.pts.forEach(([x,y])=>{s+=`<circle cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="5" fill="var(--surface)" stroke="${o.dots.color}" stroke-width="2.4"/>`;});
     (o.marks||[]).forEach(m=>{s+=`<line class="guide" x1="${X(m.x).toFixed(1)}" y1="${Y(m.y).toFixed(1)}" x2="${X(m.x).toFixed(1)}" y2="${ya}"/><circle class="mark" cx="${X(m.x).toFixed(1)}" cy="${Y(m.y).toFixed(1)}" r="6"/>`;});
-    leg.forEach((e,i)=>{const {x,y}=place[i]; s+=`<line x1="${x}" y1="${y}" x2="${x+26}" y2="${y}" stroke="${e.color}" stroke-width="${e.w}" ${e.dash?`stroke-dasharray="${e.dash}"`:''}/>`+S.t(x+32,y+4,e.label,'tm','start');});
+    leg.forEach((e,i)=>{const {x,y}=place[i]; s+=(e.dot?`<circle cx="${x+13}" cy="${y}" r="5" fill="var(--surface)" stroke="${e.color}" stroke-width="2.4"/>`:`<line x1="${x}" y1="${y}" x2="${x+26}" y2="${y}" stroke="${e.color}" stroke-width="${e.w}" ${e.dash?`stroke-dasharray="${e.dash}"`:''}/>`)+S.t(x+32,y+4,e.label,'tm','start');});
     if(o.xTitle) s+=S.t(W-mr,H-4,o.xTitle,'tm','end');
     return S.wrap(W,H,s,o.label||'Graphique');
   }
@@ -5460,11 +5462,21 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       if(!M){
         const pu=[],pr=[],pt=[],pc=[];
         for(let j=0;j<=600;j++){const t=2*T*j/600, th=((w*t)%Math.PI+Math.PI)%Math.PI, u=Uh*Math.sin(w*t), on=fires&&th>=ar; const ur=on?u:0; pu.push([t,u]); pr.push([t,ur]); pt.push([t,u-ur]); if(rc) pc.push([t,rc.UhC*Math.sin(w*t-rc.psi)]);}
-        const ser=[{pts:pu,color:'var(--muted)',dash:'5 4',w:1.5,label:'u (réseau)',lw:110},{pts:pr,color:'var(--accent)',label:'u sur la lampe',lw:130},{pts:pt,color:'var(--volt)',label:'u TRIAC',lw:90}];
-        if(rc) ser.push({pts:pc,color:'var(--amp)',dash:'3 3',label:S.lab('u','C'),lw:60});
-        $('#tc-chart').innerHTML=chart({id:'tcc',W:440,H:280,x:[0,2*T],y:[-1.2*Uh,1.2*Uh],xTicks:[0,1,2,3,4].map(k=>k*T/2),xFmt:y=>fmt(y,'s'),yTicks:ticks(-1.2*Uh,1.2*Uh,4),yFmt:y=>fmt(y,'V'),
-          hlines:rc?[{y:v.ubo,color:'var(--amp)',label:'+U_BO',pos:'start',dash:'2 3'},{y:-v.ubo,color:'var(--amp)',label:'−U_BO',pos:'start',dash:'2 3'}]:[],
-          vlines:fires?[0,1,2,3].map(k=>({x:(a/360+k/2)*T,color:'var(--amp)',label:'G'})):[],series:ser,legend:true,xTitle:'t',label:'Tensions du gradateur'});
+        const G=fires?[0,1,2,3].map(k=>({x:(a/360+k/2)*T,color:'var(--amp)',label:'G'})):[];
+        const XS={x:[0,2*T],xTicks:[0,1,2,3,4].map(k=>k*T/2),xFmt:y=>fmt(y,'s'),xTitle:'t'};
+        const lamp=chart({id:'tcc',W:440,H:rc?230:280,...XS,y:[-1.2*Uh,1.2*Uh],yTicks:ticks(-1.2*Uh,1.2*Uh,4),yFmt:y=>fmt(y,'V'),vlines:G,
+          series:[{pts:pu,color:'var(--muted)',dash:'5 4',w:1.5,label:'u (réseau)'},{pts:pr,color:'var(--accent)',label:'u sur la lampe'},{pts:pt,color:'var(--volt)',label:'u TRIAC'}],
+          legend:true,label:rc?'Lampe : tensions du gradateur':'Tensions du gradateur'});
+        if(rc){
+          // échelle adaptée à u_C : le croisement avec ±U_BO, qui donne α, devient lisible
+          const ym=1.2*Math.max(rc.UhC,1.3*v.ubo), yt=ticks(-ym,ym,4);
+          const cmd=chart({id:'tcu',W:440,H:210,...XS,y:[-ym,ym],yTicks:yt.length<3?ticks(-ym,ym,8):yt,yFmt:y=>fmt(y,'V'),vlines:G,
+            hlines:[{y:v.ubo,color:'var(--muted)',dash:'6 4',label:'± '+S.lab('U','BO'),legend:true},{y:-v.ubo,color:'var(--muted)',dash:'6 4'}],
+            series:[{pts:pc,color:'var(--amp)',label:S.lab('u','C')}],
+            dots:{pts:G.map((g,k)=>[g.x,k%2?-v.ubo:v.ubo]),color:'var(--amp)',label:'basculement du DIAC'},
+            legend:true,label:'Commande : tension du condensateur et seuils du DIAC'});
+          $('#tc-chart').innerHTML=`<p class="pp-cap">Commande : condensateur et DIAC</p>${cmd}<p class="pp-cap tc-cap2">Lampe</p>${lamp}`;
+        } else $('#tc-chart').innerHTML=lamp;
         const pp=[]; for(let al=0;al<=180;al+=2) pp.push([al,Math.pow(UeffT(v.U,al*Math.PI/180),2)/v.R]);
         $('#tc-pchart').innerHTML=chart({id:'tcp',W:440,H:280,x:[0,180],y:[0,Pmax*1.15],xTicks:[0,30,60,90,120,150,180],xFmt:y=>y+'°',yTicks:ticks(0,Pmax*1.15,4),yFmt:y=>fmt(y,'W'),
           hlines:[{y:Pmax,color:'var(--muted)',label:'P max = '+fmt(Pmax,'W'),pos:'end'}],series:[{pts:pp,color:'var(--accent)',label:'P(α) : puissance de la lampe',lw:240}],marks:fires?[{x:a,y:P}]:[],legend:true,xTitle:'α',label:'Puissance en fonction de l’angle d’amorçage'});
