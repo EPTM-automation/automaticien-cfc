@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Outils interactifs pour apprentis automaticiens CFC : électrotechnique, commande électrique, pneumatique, API et NIBT.">
+<meta name="description" content="Outils interactifs pour apprentis automaticiens CFC : électrotechnique, commande électrique, pneumatique, automatisation et NIBT.">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef2f4">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1317">
 <link rel="manifest" href="manifest.webmanifest">
@@ -519,7 +519,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <a class="sec" href="#ohm" data-sec="electro">Électrotechnique</a>
   <a class="sec" href="#logique" data-sec="commande">Commande électrique</a>
   <a class="sec" href="#distributeurs" data-sec="pneu">Pneumatique</a>
-  <a class="sec" href="#cycle" data-sec="api">API</a>
+  <a class="sec" href="#cycle" data-sec="api">Automatisation</a>
   <a class="sec" href="#base-legale" data-sec="nibt">NIBT</a>
 </div>
 <div class="wrap themes" data-sec-tools="electro">
@@ -3837,7 +3837,7 @@ const SECTIONS={
   commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:themeTools('commande')},
   pneu:{title:'Pneumatique',sub:'Pneumatique et électropneumatique : distributeurs, vérins et commande électrique des vérins. Actionne les composants et observe le circuit.',tools:themeTools('pneu')},
   nibt:{title:'NIBT',sub:'Norme sur les installations électriques à basse tension (NIBT 2025). Fiches de cours, schémas interactifs et quiz, à utiliser avec ton classeur NIBT.',tools:themeTools('nibt')},
-  api:{title:'API',sub:'Automate programmable (API) avec Siemens TIA Portal : cycle, adressage, capteurs PNP et NPN, fonctions de base et valeurs analogiques. Manipule les entrées et observe le programme cycle par cycle.',tools:themeTools('api')}
+  api:{title:'Automatisation',sub:'Automate programmable (API) avec Siemens TIA Portal : cycle, adressage, capteurs PNP et NPN, fonctions de base et valeurs analogiques. Manipule les entrées et observe le programme cycle par cycle.',tools:themeTools('api')}
 };
 const TOOLS=Object.values(SECTIONS).flatMap(x=>x.tools);
 const lastTool={};
