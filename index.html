@@ -369,7 +369,11 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .cp-tbl .cp-ko{color:var(--bad);font-weight:700}
 #tr-fields .field[hidden]{display:none}
 .tr-part{display:grid;gap:14px;min-width:0}
-.tr-part[hidden],#tr-com-out[hidden],#tr-mes-out[hidden]{display:none}
+.tr-part[hidden],#tr-com-out[hidden],#tr-mes-out[hidden],#tr-amp-out[hidden]{display:none}
+#tra-amp{font-family:var(--f-mono);font-weight:600;min-width:8.5em}
+#tra-ce[aria-pressed="true"]{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+#tra-zone{font-size:13px}
+.tra-cap{margin:8px 0 0}
 #trm-pos{font-family:var(--f-mono);font-weight:600;min-width:9em;text-align:center}
 #trm-short[aria-pressed="true"]{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
 .trm-tbl .trm-empty{white-space:normal;font-family:var(--f-body);color:var(--muted);text-align:left}
@@ -1083,13 +1087,16 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="seg" id="tr-part" role="group" aria-label="Partie">
         <button class="btn" type="button" data-v="com" aria-pressed="true">En commutation</button>
         <button class="btn" type="button" data-v="mes" aria-pressed="false">Circuit de mesure</button>
+        <button class="btn" type="button" data-v="amp" aria-pressed="false">Amplificateur</button>
       </div>
+      <div class="tr-part" id="tr-type-wrap">
       <h3 class="ph">Type de transistor</h3>
       <div class="seg" id="tr-type" role="group" aria-label="Type de transistor">
         <button class="btn" type="button" data-v="NPN" aria-pressed="true">NPN · charge côté 0 V</button>
         <button class="btn" type="button" data-v="PNP" aria-pressed="false">PNP · charge côté +</button>
       </div>
       <p class="hint" id="tr-type-hint">NPN : l’émetteur est au 0 V et la charge entre le collecteur et +U<sub>CC</sub>. Le transistor conduit quand la commande U<sub>e</sub> est au + : il commute la charge côté 0 V.</p>
+      </div>
       <div class="tr-part" id="tr-com-panel">
       <h3 class="ph">Données</h3>
       <div class="fields" id="tr-fields"></div>
@@ -1109,6 +1116,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <div class="fields" id="trm-fields"></div>
         <div class="row"><button class="btn" id="trm-reset" type="button">Reprendre les valeurs du labo</button></div>
         <p class="hint">Liste de matériel : potentiomètre R = 1 kΩ, R<sub>v</sub> = 100 Ω, voyant P 12 V / 62 mA, U<sub>1</sub> = 5 V et U<sub>2</sub> = 12 V.</p>
+      </div>
+      <div class="tr-part" id="tr-amp-panel" hidden>
+        <h3 class="ph">Données</h3>
+        <div class="fields" id="tra-fields"></div>
+        <div class="row"><button class="btn" id="tra-reset" type="button">Reprendre les valeurs de base</button></div>
+        <p class="hint">Condensateurs : C1 = C2 = 10 µF et C<sub>E</sub> = 470 µF. Générateur G : sinus de 1 kHz. Transistor NPN.</p>
       </div>
     </div>
     <div class="out">
@@ -1159,6 +1172,32 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <button class="btn primary" type="button" id="trm-go">Commencer le quiz</button>
         </div>
         <div id="trm-quiz"></div>
+      </div>
+      <div class="out" id="tr-amp-out" hidden>
+        <h3 class="ph">L’essentiel</h3>
+        <div class="ls-cards">
+          <article class="ls-card"><h4>R1 et R2 · point de repos</h4><ul><li>Le diviseur fixe la tension de la base U<sub>B</sub> : le transistor conduit à moitié, même sans signal.</li><li>Au repos, U<sub>C</sub> est loin de 0 V et de U<sub>CC</sub> : la sortie a de la place pour monter et descendre.</li></ul></article>
+          <article class="ls-card"><h4>R<sub>C</sub> · du courant à la tension</h4><ul><li>Le signal fait varier I<sub>C</sub>. R<sub>C</sub> transforme cette variation de courant en variation de tension : c’est la sortie.</li><li>Quand I<sub>C</sub> augmente, u<sub>C</sub> baisse : la sortie est inversée (déphasage de 180°).</li></ul></article>
+          <article class="ls-card"><h4>R<sub>E</sub> et C<sub>E</sub></h4><ul><li>R<sub>E</sub> stabilise le point de repos : si le transistor chauffe et que I<sub>C</sub> augmente, U<sub>E</sub> monte et freine la base.</li><li>C<sub>E</sub> court-circuite R<sub>E</sub> pour l’alternatif : le gain passe de R<sub>C</sub> ∥ R<sub>L</sub> / R<sub>E</sub> à R<sub>C</sub> ∥ R<sub>L</sub> / r<sub>e</sub>.</li></ul></article>
+          <article class="ls-card"><h4>C1 et C2 · liaison</h4><ul><li>Ils laissent passer l’alternatif et bloquent le continu.</li><li>Le générateur ne déplace pas le point de repos, et la charge ne reçoit que le signal.</li></ul></article>
+        </div>
+        <figure class="schema" id="tra-svg"></figure>
+        <div class="simbox">
+          <div class="top"><strong>Règle le signal d’entrée</strong><span class="pill" id="tra-state"></span></div>
+          <input type="range" id="tra-s" min="0" max="50" step="0.5" value="10" aria-label="Amplitude de la tension d’entrée, en mV">
+          <div class="row"><span id="tra-amp"></span><button class="btn" id="tra-ce" type="button" aria-pressed="false">Retirer C<sub>E</sub></button></div>
+          <label class="field"><span class="flabel">Provoquer une panne</span><span class="finput"><select id="tra-fault"><option value="none">Aucune panne</option><option value="c1o">C1 coupé</option><option value="c1s">C1 en court-circuit</option><option value="c2o">C2 coupé</option><option value="c2s">C2 en court-circuit</option><option value="r1o">R1 coupée</option><option value="r2o">R2 coupée</option></select></span></label>
+          <p id="tra-txt"></p>
+          <p id="tra-zone"></p>
+        </div>
+        <figure class="schema" id="tra-scope"></figure>
+        <div class="summary" id="tra-sum"></div>
+        <details class="steps" open><summary>Étapes de calcul</summary><ol id="tra-steps"></ol></details>
+        <div class="ls-box ls-quiz">
+          <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : rôle des composants, pannes et calculs générés au hasard.</p></div>
+          <button class="btn primary" type="button" id="tra-go">Commencer le quiz</button>
+        </div>
+        <div id="tra-quiz"></div>
       </div>
     </div>
   </div>
@@ -3882,7 +3921,7 @@ const MODS={
   'puissance-tri':['tri','T','Puissance triphasée','À partir des mesures de U (entre phases), I (courant de ligne) et P : puissances apparente, active et réactive, facteur de puissance et triangle des puissances, avec le facteur √3.'],
   transformateur:['ac','F','Transformateur','Rapport de transformation, tensions et courants, charge du transformateur et influence de la fréquence sur la taille du noyau.']
 };
-const ALIAS={'transistor-mesure':'transistor',amplification:'transistor',regulation:'niveau',hysteresis:'niveau',comparateurs:'niveau',comparateur:'niveau','4-20':'capteur-420','420':'capteur-420',boucle:'capteur-420',analogique:'mise-echelle',norm_x:'mise-echelle',scale_x:'mise-echelle',pnp:'capteurs',npn:'capteurs',ac:'periodique',ptri:'puissance-tri',rc:'condensateur',rlc:'oscillants',bobine:'rl',inductance:'rl',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts',sr:'bascules',rs:'bascules',ton:'temporisations',tof:'temporisations',tp:'temporisations',ctu:'compteurs',ctd:'compteurs',ctud:'compteurs'};
+const ALIAS={'transistor-mesure':'transistor','transistor-ampli':'transistor',amplificateur:'transistor',amplification:'transistor',regulation:'niveau',hysteresis:'niveau',comparateurs:'niveau',comparateur:'niveau','4-20':'capteur-420','420':'capteur-420',boucle:'capteur-420',analogique:'mise-echelle',norm_x:'mise-echelle',scale_x:'mise-echelle',pnp:'capteurs',npn:'capteurs',ac:'periodique',ptri:'puissance-tri',rc:'condensateur',rlc:'oscillants',bobine:'rl',inductance:'rl',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts',sr:'bascules',rs:'bascules',ton:'temporisations',tof:'temporisations',tp:'temporisations',ctu:'compteurs',ctd:'compteurs',ctud:'compteurs'};
 const SECTIONS={
   electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:themeTools('electro')},
   commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:themeTools('commande')},
@@ -5990,22 +6029,294 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   $('#trm-clear').addEventListener('click',()=>{ sm.rows=[]; updM(); });
   $('#trm-fields').addEventListener('input',()=>{ sm.dead=false; sm.again=false; renderM(false); });
   $('#trm-reset').addEventListener('click',()=>{ FM.forEach(f=>{$('#'+f[0]).value=LAB[f[3]];}); sm.x=null; sm.short=false; sm.dead=false; sm.again=false; renderM(false); });
+  /* ---------- partie « Amplificateur » : montage à émetteur commun (NPN) ---------- */
+  // Point de repos : diviseur R1–R2 (I_B négligé), U_E = U_B − U_BE, I_C ≈ I_E = U_E / R_E.
+  // Alternatif à 1 kHz : C1, C2 et C_E se comportent comme des fils. Gain A_u = R_C∥R_L / r_e avec C_E,
+  // R_C∥R_L / R_E sans C_E, r_e = 26 mV / I_E. Sortie linéaire jusqu'à l'écrêtage (saturation en bas, blocage en haut).
+  const LEAD_A='L’amplificateur à émetteur commun agrandit un petit signal alternatif. Le diviseur R1–R2 fixe le point de repos du transistor ; les condensateurs laissent passer le signal et bloquent le continu. Augmente u<sub>e</sub>, retire C<sub>E</sub> ou provoque une panne, puis observe la sortie.';
+  const DEF_A={ucc:'12',r1:'22k',r2:'4,7k',rc:'2,2k',re:'470',rl:'10k',B:'200',ube:'0,7'};
+  const FA=[['tra-ucc',sub('U','CC')+' · alimentation','V','ucc'],['tra-r1','R1 · diviseur, côté +U<sub>CC</sub>','Ω','r1'],['tra-r2','R2 · diviseur, côté 0 V','Ω','r2'],
+    ['tra-rc',sub('R','C')+' · résistance de collecteur','Ω','rc'],['tra-re',sub('R','E')+' · résistance d’émetteur','Ω','re'],['tra-rl',sub('R','L')+' · charge','Ω','rl'],
+    ['tra-b','B (h<sub>FE</sub>) · gain en courant','','B'],['tra-ube',sub('U','BE')+' · tension base-émetteur','V','ube']];
+  $('#tra-fields').innerHTML=FA.map(f=>fieldHTML(f[0],f[1],f[2],DEF_A[f[3]])).join('');
+  const CA={c1:10e-6,c2:10e-6,ce:470e-6,f:1000,ut:0.026,ucs:0.2};
+  const ma={}, sa={ue:0.01,ceOff:false,fault:'none'};
+  const FAULT_A={c1o:'C1 est coupé : le signal du générateur n’arrive plus à la base.',c1s:'C1 est en court-circuit : le générateur, à 0 V en continu, relie la base au 0 V.',
+    c2o:'C2 est coupé : le signal du collecteur n’arrive plus à la charge.',c2s:'C2 est en court-circuit : la charge R<sub>L</sub> est reliée au collecteur, aussi en continu.',
+    r1o:'R1 est coupée : plus aucun courant ne descend du +U<sub>CC</sub> vers la base.',r2o:'R2 est coupée : R1 tire la base vers le +U<sub>CC</sub>.'};
+  const par=(a,b)=>a*b/(a+b);
+  const fv=x=>fmt(x,'V').replace('-','−');
+  function readA(){
+    const v={}; let bad=false; FA.forEach(f=>{v[f[3]]=readField(f[0]); if(!(v[f[3]]>0)) bad=true;});
+    return bad||v.ucc<=v.ube?null:v;
+  }
+  // point de repos (continu) : les condensateurs sont des interrupteurs ouverts
+  function dcA(){
+    const a=ma, f=sa.fault, c2s=f==='c2s';
+    const uc0=c2s?a.ucc*a.rl/(a.rc+a.rl):a.ucc, rc0=c2s?par(a.rc,a.rl):a.rc;   // collecteur vu par le transistor
+    const iq=a.ucc/(a.r1+a.r2), base={uc0,rc0,iq};
+    const off=ub=>({...base,ub,ue:0,ie:0,ic:0,ib:0,uc:uc0,uce:uc0,state:'off'});
+    const sat=()=>{ const ic=(uc0-CA.ucs)/(rc0+a.re), ue=a.re*ic, ub=ue+a.ube;
+      return {...base,ub,ue,ie:ic,ic,ib:f==='r2o'?(a.ucc-ub)/a.r1:ic/a.B,uc:ue+CA.ucs,uce:CA.ucs,state:'sat'}; };
+    if(f==='r1o'||f==='c1s') return off(0);
+    if(f==='r2o') return sat();
+    const ub=a.ucc*a.r2/(a.r1+a.r2);
+    if(ub<=a.ube) return off(ub);
+    const ue=ub-a.ube, ie=ue/a.re, ic=ie, uc=uc0-rc0*ic;
+    if(uc-ue<CA.ucs) return {...sat(),fromFields:true};
+    return {...base,ub,ue,ie,ic,ib:ic/a.B,uc,uce:uc-ue,state:'lin'};
+  }
+  // signaux sur deux périodes
+  function acA(dc){
+    const a=ma, f=sa.fault, rac=f==='c2o'?a.rc:par(a.rc,a.rl), re=dc.ie>0?CA.ut/dc.ie:Infinity;
+    const A=dc.state==='lin'?(sa.ceOff?rac/a.re:rac/re):0;
+    const lo=dc.ue+CA.ucs, hi=dc.uc+dc.ic*rac, dn=dc.uc-lo, up=hi-dc.uc;
+    const sig=f==='c1o'?0:sa.ue, ueMax=A>0?Math.min(dn,up)/A:0, pts=[];
+    let smin=Infinity, smax=-Infinity;
+    for(let i=0;i<=400;i++){ const t=2e-3*i/400, ue=sa.ue*Math.sin(2*Math.PI*CA.f*t);
+      const uc=dc.state==='lin'?Math.min(hi,Math.max(lo,dc.uc-A*(f==='c1o'?0:ue))):dc.uc;
+      const us=f==='c2o'?0:f==='c2s'?uc:uc-dc.uc;
+      pts.push([t,ue,uc,us]); smin=Math.min(smin,us); smax=Math.max(smax,us); }
+    return {rac,re,A,lo,hi,dn,up,sig,ueMax,pts,us:(smax-smin)/2,clipLo:A*sig>dn+1e-12,clipHi:A*sig>up+1e-12};
+  }
+  const capHA=(cx,cy)=>`<rect x="${cx-4}" y="${cy-3}" width="8" height="6" fill="var(--surface)"/><line class="plate" x1="${cx-4}" y1="${cy-13}" x2="${cx-4}" y2="${cy+13}"/><line class="plate" x1="${cx+4}" y1="${cy-13}" x2="${cx+4}" y2="${cy+13}"/>`;
+  const capVA=(x,cy)=>`<rect x="${x-3}" y="${cy-4}" width="6" height="8" fill="var(--surface)"/><line class="plate" x1="${x-14}" y1="${cy-4}" x2="${x+14}" y2="${cy-4}"/><line class="plate" x1="${x-14}" y1="${cy+4}" x2="${x+14}" y2="${cy+4}"/>`;
+  const uArrA=(x,y1,y2)=>`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2-10}" stroke="var(--volt)" stroke-width="1.5"/><polygon points="${x},${y2} ${x-5},${y2-10} ${x+5},${y2-10}" fill="var(--volt)"/>`;
+  const crossA=(x,y)=>`<line x1="${x-11}" y1="${y-11}" x2="${x+11}" y2="${y+11}" stroke="var(--bad)" stroke-width="3"/><line x1="${x+11}" y1="${y-11}" x2="${x-11}" y2="${y+11}" stroke="var(--bad)" stroke-width="3"/>`;
+  const badT=(x,y,t,an='middle')=>`<text x="${x}" y="${y}" text-anchor="${an}" style="fill:var(--bad);font-weight:600">${t}</text>`;
+  const shortA=pts=>`<polyline points="${pts}" fill="none" stroke="var(--bad)" stroke-width="2.5"/>`;
+  function schemaA(dc,ac){
+    const a=ma, f=sa.fault, V=fv, I=x=>fmt(x,'A');
+    let s='';
+    // fils d'abord : les condensateurs masquent le fil entre leurs plaques
+    s+=S.wire([[210,40],[470,40]])+S.wire([[70,360],[540,360]]);
+    s+=S.wire([[70,302],[70,360]])+S.wire([[70,268],[70,210],[316,210]]);
+    s+=S.wire([[210,40],[210,101]])+S.resV(210,125)+S.wire([[210,149],[210,266]])+S.resV(210,290)+S.wire([[210,314],[210,360]]);
+    s+=S.wire([[342,40],[342,66]])+S.resV(342,90)+S.wire([[342,114],[342,182]])+S.wire([[342,140],[540,140],[540,226]])+S.resV(540,250)+S.wire([[540,274],[540,360]]);
+    s+=S.wire([[342,238],[342,286]])+S.resV(342,310)+S.wire([[342,334],[342,360]]);
+    const ce=S.wire([[342,270],[420,270],[420,360]])+capVA(420,310)+S.t(440,306,S.lab('C','E'),'tn','start')+S.t(440,322,fmt(CA.ce,'F'),'tm','start');
+    s+=sa.ceOff?`<g opacity=".25">${ce}</g>`+S.t(440,340,'retiré','tm','start'):ce+S.dot(342,270)+S.dot(420,360);
+    s+=capHA(140,210)+capHA(470,140);
+    s+=S.dot(210,210)+S.dot(342,140)+S.dot(342,40)+S.dot(210,360)+S.dot(342,360);
+    s+=`<circle cx="474" cy="40" r="4" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/>`+S.t(484,44,'+'+S.lab('U','CC',' = '+V(a.ucc)),'tv','start')+S.t(470,378,'0 V','tm');
+    // générateur, transistor
+    s+=`<circle class="res" cx="70" cy="285" r="17"/><path class="w" d="M61 285 q4.5 -8 9 0 t9 0"/>`+S.t(46,289,'G','tn','end')+S.t(46,305,fmt(CA.f,'Hz'),'tm','end');
+    s+=`<circle cx="330" cy="210" r="30" fill="none" stroke="var(--wire)" stroke-width="1.5"/><line x1="316" y1="190" x2="316" y2="230" stroke="var(--wire)" stroke-width="4"/>`
+      +S.wire([[316,200],[342,182]])+S.wire([[316,220],[342,238]])+arrowOn(316,220,342,238,0.9)+S.t(298,180,'K · NPN','tn','end');
+    // repères des composants
+    s+=S.t(140,190,'C1','tn')+S.t(140,240,fmt(CA.c1,'F'),'tm');
+    s+=S.t(226,121,'R1','tn','start')+S.t(226,137,fmt(a.r1,'Ω'),'tm','start');
+    s+=S.t(226,286,'R2','tn','start')+S.t(226,302,fmt(a.r2,'Ω'),'tm','start');
+    s+=S.t(326,86,S.lab('R','C'),'tn','end')+S.t(326,102,fmt(a.rc,'Ω'),'tm','end');
+    s+=S.t(326,306,S.lab('R','E'),'tn','end')+S.t(326,322,fmt(a.re,'Ω'),'tm','end');
+    s+=S.t(470,122,'C2','tn')+S.t(470,170,fmt(CA.c2,'F'),'tm');
+    s+=S.t(556,246,S.lab('R','L'),'tn','start')+S.t(556,262,fmt(a.rl,'Ω'),'tm','start');
+    // valeurs de repos (continu)
+    s+=S.arrow(262,210,'r')+S.t(258,198,S.lab('I','B',' = '+I(dc.ib)),'ti')+S.t(258,230,S.lab('U','B',' = '+V(dc.ub)),'tv');
+    s+=S.arrow(342,162,'d')+S.t(352,166,S.lab('I','C',' = '+I(dc.ic)),'ti','start');
+    s+=S.t(352,132,S.lab('U','C',' = '+V(dc.uc)),'tv','start')+S.t(368,214,S.lab('U','CE',' = '+V(dc.uce)),'tv','start')+S.t(352,262,S.lab('U','E',' = '+V(dc.ue)),'tv','start');
+    // signaux (amplitudes)
+    s+=uArrA(110,226,346)+S.t(118,256,S.lab('u','e'),'tv','start')+S.t(118,272,'û = '+V(sa.ue),'tv','start');
+    s+=uArrA(600,152,348)+S.t(608,244,S.lab('u','s'),'tv','start')+S.t(608,260,'û = '+V(ac.us),'tv','start');
+    if(f==='c2s') s+=badT(608,276,'+ '+V(dc.uc),'start')+badT(608,292,'continu','start');
+    // pannes
+    if(f==='c1o') s+=crossA(140,210)+badT(140,174,'coupé');
+    if(f==='c1s') s+=shortA('128,210 128,224 152,224 152,210')+badT(140,174,'court-circuit');
+    if(f==='c2o') s+=crossA(470,140)+badT(470,104,'coupé');
+    if(f==='c2s') s+=shortA('458,140 458,154 482,154 482,140')+badT(470,104,'court-circuit');
+    if(f==='r1o') s+=crossA(210,125)+badT(194,129,'coupée','end');
+    if(f==='r2o') s+=crossA(210,290)+badT(194,294,'coupée','end');
+    // C_E cliquable : même effet que le bouton « Retirer C_E »
+    s+=`<g class="pp-act" data-a="ce"><rect x="396" y="278" width="100" height="70" rx="6" fill="transparent"/><title>${sa.ceOff?'Remettre CE':'Retirer CE'}</title></g>`;
+    $('#tra-svg').innerHTML=S.wrap(700,390,s,'Amplificateur à émetteur commun');
+  }
+  function scopeA(dc,ac){
+    const W=620, ml=64, mr=20, X=t=>ml+t/2e-3*(W-ml-mr), tc=X(0.25e-3).toFixed(1);
+    const tAxis=(mt,H,mb)=>{ let s=''; for(let k=0;k<=4;k++){ const x=X(k*0.5e-3).toFixed(1); s+=`<line class="grid" x1="${x}" y1="${mt}" x2="${x}" y2="${H-mb}"/>`+S.t(x,H-mb+16,k?String(k*0.5).replace('.',',')+' ms':'0','tm'); } return s+S.t(W-mr,H-3,'t','tm','end'); };
+    const line=(pts,Y,col,dash,w=2.5)=>`<polyline points="${pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}"${dash?' stroke-dasharray="6 4"':''} stroke-linejoin="round"/>`;
+    const leg=(x,col,dash,txt)=>`<line x1="${x}" y1="14" x2="${x+26}" y2="14" stroke="${col}" stroke-width="2.5"${dash?' stroke-dasharray="6 4"':''}/>`+S.t(x+32,18,txt,'tm','start');
+    const frame=(mt,H,mb,y0)=>`<line class="axis" x1="${ml}" y1="${y0.toFixed(1)}" x2="${W-mr}" y2="${y0.toFixed(1)}"/><line class="axis" x1="${ml}" y1="${mt}" x2="${ml}" y2="${H-mb}"/><line class="guide" x1="${tc}" y1="${mt}" x2="${tc}" y2="${H-mb}"/>`;
+    // entrée : échelle fixe ±50 mV (le maximum du curseur)
+    let H=150, mt=30, mb=34; const ym=0.05, Y1=v=>mt+(H-mt-mb)*(0.5-v/(2*ym));
+    let s=tAxis(mt,H,mb);
+    [-ym,-ym/2,0,ym/2,ym].forEach(v=>{ s+=`<line class="grid" x1="${ml}" y1="${Y1(v).toFixed(1)}" x2="${W-mr}" y2="${Y1(v).toFixed(1)}"/>`+S.t(ml-6,Y1(v)+4,fv(v),'tm','end'); });
+    s+=frame(mt,H,mb,Y1(0))+line(ac.pts.map(p=>[p[0],p[1]]),Y1,'var(--accent)')+leg(ml,'var(--accent)',false,S.lab('u','e',' · générateur G'));
+    const svg1=S.wrap(W,H,s,'Tension d’entrée en fonction du temps');
+    // sortie : de −U_CC/2 à U_CC
+    H=250;
+    const st=[1,2,2.5,3,4,5,6,10,12,15,20,25,30,50].find(x=>x>=ma.ucc/4-1e-9)||Math.ceil(ma.ucc/4);
+    const yHi=st*Math.ceil(ma.ucc/st-1e-9), yLo=-st*Math.ceil(ma.ucc/2/st-1e-9), Y2=v=>mt+(H-mt-mb)*(yHi-v)/(yHi-yLo);
+    s=tAxis(mt,H,mb);
+    for(let v=yLo;v<=yHi+1e-9;v+=st) s+=`<line class="grid" x1="${ml}" y1="${Y2(v).toFixed(1)}" x2="${W-mr}" y2="${Y2(v).toFixed(1)}"/>`+S.t(ml-6,Y2(v)+4,fv(Math.abs(v)<1e-9?0:v),'tm','end');
+    s+=frame(mt,H,mb,Y2(0))+line(ac.pts.map(p=>[p[0],p[2]]),Y2,'var(--muted)',true,2)+line(ac.pts.map(p=>[p[0],p[3]]),Y2,'var(--volt)',false);
+    s+=leg(ml,'var(--muted)',true,S.lab('u','C',' · collecteur, avant C2'))+leg(ml+250,'var(--volt)',false,S.lab('u','s',' · charge, après C2'));
+    if(ac.clipLo||ac.clipHi) s+=`<text x="${W-mr}" y="18" text-anchor="end" style="fill:var(--warn);font-weight:600">écrêtée</text>`;
+    const svg2=S.wrap(W,H,s,'Tensions de sortie en fonction du temps');
+    $('#tra-scope').innerHTML=`<p class="pp-cap">Entrée</p>${svg1}<p class="pp-cap tc-cap2">Sortie</p>${svg2}<p class="hint tra-cap">Trait pointillé vertical : crête de u<sub>e</sub>. Au même instant, u<sub>s</sub> est au plus bas : la sortie est inversée (déphasage de 180°).</p>`;
+  }
+  function stepsA(dc,ac){
+    const a=ma, f=sa.fault, o=[], g=Number(ac.A.toPrecision(3)), rlT=f==='c2o'?'R_C':'R_C\\parallel R_L';
+    if(f!=='none') o.push(`<li><span class="note" style="color:var(--bad);font-weight:600">Panne : ${FAULT_A[f]}</span></li>`);
+    const NOTE_UB='Point de repos, en continu : C1, C2 et C<sub>E</sub> ne laissent passer aucun courant continu. Le diviseur R1–R2 fixe la tension de la base (on néglige I<sub>B</sub>).';
+    const stUB=()=>step(`U_B=U_{CC}\\cdot\\dfrac{R_2}{R_1+R_2}=${tv(a.ucc,'V')}\\cdot\\dfrac{${tv(a.r2,'Ω')}}{${tv(a.r1+a.r2,'Ω')}}=${tr(dc.ub,'V')}`,NOTE_UB);
+    const stUE=()=>step(`U_E=U_B-U_{BE}=${tv(dc.ub,'V')}-${tv(a.ube,'V')}=${tr(dc.ub-a.ube,'V')}`,'L’émetteur est 0,7 V plus bas que la base.');
+    if(f==='r1o'||f==='c1s') o.push(step([`U_B=0\\ \\text{V}<U_{BE}\\ \\Rightarrow\\ I_C=0`,`U_C=U_{CC}=${tr(dc.uc,'V')}`],
+      (f==='r1o'?'Plus rien ne pousse de courant dans la base.':'La base est reliée au 0 V par le générateur.')+' Le transistor est bloqué : R<sub>C</sub> ne prend aucune tension et le collecteur monte à U<sub>CC</sub>. Rien n’est amplifié.'));
+    else if(dc.state==='off') o.push(step(`U_B=U_{CC}\\cdot\\dfrac{R_2}{R_1+R_2}=${tv(dc.ub,'V')}<U_{BE}=${tv(a.ube,'V')}`,'Le diviseur ne donne pas assez de tension à la base : le transistor est bloqué et U<sub>C</sub> = U<sub>CC</sub>. Augmente R2 ou diminue R1.'));
+    else if(dc.state==='sat'){
+      if(dc.fromFields) o.push(stUB(),stUE());
+      o.push(step([`I_C\\approx\\dfrac{U_{CC}-U_{CE\\,sat}}{R_C+R_E}=\\dfrac{${tv(a.ucc,'V')}-${tv(CA.ucs,'V')}}{${tv(a.rc+a.re,'Ω')}}=${tr(dc.ic,'A')}`,`U_{CE}\\approx U_{CE\\,sat}=${tv(CA.ucs,'V')}`],
+        f==='r2o'?'R1 envoie un grand courant dans la base. Le transistor est saturé : il conduit à fond et ne peut plus amplifier.'
+          :'Avec ces valeurs, R<sub>C</sub> devrait prendre plus que la tension disponible : le transistor est saturé et ne peut pas amplifier. Diminue R<sub>C</sub> ou R2.'));
+    } else {
+      o.push(stUB(),stUE());
+      o.push(step([`I_C\\approx I_E=\\dfrac{U_E}{R_E}=\\dfrac{${tv(dc.ue,'V')}}{${tv(a.re,'Ω')}}=${tr(dc.ie,'A')}`,`I_B=\\dfrac{I_C}{B}=\\dfrac{${tv(dc.ic,'A')}}{${tn(a.B)}}=${tv(dc.ib,'A')}`],'R<sub>E</sub> fixe le courant de repos. I<sub>B</sub> est très petit : I<sub>C</sub> ≈ I<sub>E</sub>.'));
+      const okq=dc.iq>=10*dc.ib;
+      o.push(step(`I_q=\\dfrac{U_{CC}}{R_1+R_2}=${tv(dc.iq,'A')}\\ ${okq?'\\geq':'<'}\\ 10\\cdot I_B=${tv(10*dc.ib,'A')}`,
+        okq?'Le courant du diviseur est au moins 10 fois plus grand que I<sub>B</sub> : on a eu raison de négliger I<sub>B</sub>.':'<span style="color:var(--bad)">✗ Le diviseur est trop chargé par la base : le calcul simplifié devient imprécis. Diminue R1 et R2.</span>'));
+      if(f==='c2s') o.push(step(`U_C=\\dfrac{U_{CC}\\cdot R_L-R_C\\cdot R_L\\cdot I_C}{R_C+R_L}=${tr(dc.uc,'V')}`,'R<sub>L</sub> est reliée au collecteur aussi en continu : elle forme un diviseur avec R<sub>C</sub>. U<sub>C</sub> baisse et la charge reçoit cette tension continue.'));
+      else o.push(step(`U_C=U_{CC}-R_C\\cdot I_C=${tv(a.ucc,'V')}-${tv(a.rc,'Ω')}\\cdot ${tv(dc.ic,'A')}=${tr(dc.uc,'V')}`,'R<sub>C</sub> prend une partie de U<sub>CC</sub> : le reste est la tension du collecteur.'));
+      o.push(step(`U_{CE}=U_C-U_E=${tv(dc.uc,'V')}-${tv(dc.ue,'V')}=${tr(dc.uce,'V')}`,'Au repos, le transistor conduit à moitié : la sortie peut monter et descendre autour de U<sub>C</sub>.'));
+      const xc=1/(2*Math.PI*CA.f*CA.c1), xce=1/(2*Math.PI*CA.f*CA.ce);
+      o.push(step([`X_{C1}=X_{C2}=\\dfrac{1}{2\\pi\\cdot f\\cdot C}=\\dfrac{1}{2\\pi\\cdot ${tv(CA.f,'Hz')}\\cdot ${tv(CA.c1,'F')}}=${tv(xc,'Ω')}`,`X_{CE}=\\dfrac{1}{2\\pi\\cdot ${tv(CA.f,'Hz')}\\cdot ${tv(CA.ce,'F')}}=${tv(xce,'Ω')}`],
+        'En alternatif, à 1 kHz : ces réactances sont très petites devant les résistances du montage. Pour le signal, les condensateurs sont presque des fils.'));
+      o.push(step(f==='c2o'?`R_C=${tv(a.rc,'Ω')}`:`R_C\\parallel R_L=\\dfrac{R_C\\cdot R_L}{R_C+R_L}=${tv(ac.rac,'Ω')}`,
+        f==='c2o'?'C2 coupé : la charge n’est plus reliée, R<sub>C</sub> travaille seule.':'Pour le signal, la charge R<sub>L</sub> est en parallèle avec R<sub>C</sub> : l’alimentation est un court-circuit pour l’alternatif.'));
+      if(!sa.ceOff) o.push(step([`r_e=\\dfrac{${tv(CA.ut,'V')}}{I_E}=\\dfrac{${tv(CA.ut,'V')}}{${tv(dc.ie,'A')}}=${tv(ac.re,'Ω')}`,`A_u=\\dfrac{${rlT}}{r_e}=\\dfrac{${tv(ac.rac,'Ω')}}{${tv(ac.re,'Ω')}}=${tr(ac.A,'')}`],
+        'r<sub>e</sub> est la résistance interne de l’émetteur : plus le courant de repos est grand, plus elle est petite. C<sub>E</sub> court-circuite R<sub>E</sub> pour le signal : seule r<sub>e</sub> le freine.'));
+      else o.push(step(`A_u=\\dfrac{${rlT}}{R_E}=\\dfrac{${tv(ac.rac,'Ω')}}{${tv(a.re,'Ω')}}=${tr(ac.A,'')}`,'Sans C<sub>E</sub>, R<sub>E</sub> freine aussi le signal : le gain est bien plus petit, mais il ne dépend plus du transistor.'));
+      if(f==='c1o') o.push(step(`\\hat u_s=0`,'C1 coupé : le signal n’arrive pas à la base, rien n’est amplifié. Les tensions de repos restent pourtant normales.'));
+      else{
+        o.push(step(`\\hat u_s=A_u\\cdot\\hat u_e=${tn(g)}\\cdot ${tv(sa.ue,'V')}=${tr(ac.A*sa.ue,'V')}`,'La sortie est inversée : quand u<sub>e</sub> monte, u<sub>C</sub> descend (déphasage de 180°).'+(f==='c2o'?' Cette tension apparaît au collecteur, mais C2 coupé ne la transmet pas à la charge.':'')));
+        const clip=ac.clipLo||ac.clipHi;
+        o.push(step([`\\text{vers le bas : }U_C-U_E-U_{CE\\,sat}=${tv(ac.dn,'V')}`,`\\text{vers le haut : }I_C\\cdot ${f==='c2o'?'R_C':'(R_C\\parallel R_L)'}=${tv(ac.up,'V')}`,`\\hat u_{e\\,max}=\\dfrac{${tv(Math.min(ac.dn,ac.up),'V')}}{A_u}=${tr(ac.ueMax,'V')}`],
+          'Place disponible pour la sortie autour de U<sub>C</sub>. En bas, le transistor arrive à saturation ; en haut, il se bloque.'+(clip?' <b style="color:var(--warn)">û<sub>e</sub> dépasse cette valeur : la sortie est écrêtée.</b>':'')));
+      }
+    }
+    o.push(`<li><span class="note">Modèle simplifié : U<sub>BE</sub> = ${fmt(a.ube,'V')} constante, I<sub>B</sub> négligé dans le diviseur, condensateurs parfaits à 1 kHz, générateur idéal. L’amplification est linéaire jusqu’à l’écrêtage ; un vrai transistor déforme déjà un peu avant.</span></li>`);
+    $('#tra-steps').innerHTML=o.join('');
+  }
+  function updA(){
+    const dc=dcA(), ac=acA(dc), f=sa.fault, g=r3M(ac.A);
+    $('#tra-s').value=String(Math.round(sa.ue*2000)/2); $('#tra-amp').innerHTML='û<sub>e</sub> = '+fv(sa.ue);
+    const cb=$('#tra-ce'); cb.setAttribute('aria-pressed',String(sa.ceOff)); cb.innerHTML=sa.ceOff?'Remettre C<sub>E</sub>':'Retirer C<sub>E</sub>';
+    schemaA(dc,ac); scopeA(dc,ac);
+    const clip=ac.clipLo||ac.clipHi;
+    const PL=dc.state==='off'?['off','Bloqué']:dc.state==='sat'?['bad','Saturé']:f==='c1o'?['off','Pas de signal']:f==='c2o'?['off','Sortie coupée']:f==='c2s'?['bad','Continu sur la charge']:sa.ue===0?['off','Au repos']:clip?['lin','Écrêté']:['sat','Amplifie'];
+    const pill=$('#tra-state'); pill.className='pill '+PL[0]; pill.textContent=PL[1];
+    let txt;
+    if(f==='r1o') txt='R1 est coupée : la base n’est plus alimentée, U<sub>B</sub> = 0 V. Le transistor est bloqué : I<sub>C</sub> = 0 et U<sub>C</sub> = U<sub>CC</sub>. Rien n’est amplifié.';
+    else if(f==='c1s') txt=`C1 est en court-circuit : le générateur relie la base au 0 V. Le transistor est bloqué (U<sub>C</sub> = U<sub>CC</sub>) : le signal de ${fv(sa.ue)} ne suffit pas à atteindre ${fv(ma.ube)}. La sortie reste à 0 V.`;
+    else if(f==='r2o') txt='R2 est coupée : R1 tire la base vers le +. Le transistor est saturé, U<sub>CE</sub> ≈ 0,2 V : il conduit à fond et ne peut plus amplifier. La sortie reste à 0 V.';
+    else if(dc.state==='off') txt=`U<sub>B</sub> = ${fv(dc.ub)} reste sous U<sub>BE</sub> = ${fv(ma.ube)} : le transistor est bloqué et n’amplifie rien. Augmente R2 ou diminue R1.`;
+    else if(dc.state==='sat') txt='Le point de repos est trop haut : le transistor est saturé (U<sub>CE</sub> ≈ 0,2 V) et ne peut pas amplifier. Diminue R<sub>C</sub> ou R2.';
+    else if(f==='c1o') txt=`C1 est coupé : le signal n’arrive pas à la base. Les tensions de repos sont normales (U<sub>CE</sub> = ${fv(dc.uce)}), mais la sortie reste à 0 V. C’est l’indice de cette panne : repos correct, aucun signal sur la base.`;
+    else if(f==='c2o') txt=`C2 est coupé : au collecteur, u<sub>C</sub> varie bien de ± ${fv((Math.max(...ac.pts.map(p=>p[2]))-Math.min(...ac.pts.map(p=>p[2])))/2)}, mais rien n’arrive sur la charge : u<sub>s</sub> = 0 V.`;
+    else if(sa.ue===0) txt=`Pas de signal à l’entrée : le transistor reste à son point de repos, U<sub>CE</sub> = ${fv(dc.uce)}. Augmente û<sub>e</sub>.`;
+    else{
+      txt=(sa.ceOff?`Sans C<sub>E</sub>, R<sub>E</sub> freine aussi le signal : le gain tombe à ${g}. `:'')
+        +`û<sub>e</sub> = ${fv(sa.ue)} à l’entrée donne û<sub>s</sub> = ${fv(ac.us)} sur la charge${clip?'':` : le signal est amplifié ${g} fois`}. La sortie est inversée : quand u<sub>e</sub> monte, I<sub>C</sub> augmente, R<sub>C</sub> prend plus de tension et u<sub>C</sub> descend.`;
+      if(f==='c2s') txt+=` <b style="color:var(--bad)">C2 est en court-circuit : la charge reçoit aussi ${fv(dc.uc)} en continu.</b>`;
+      if(clip) txt+=` <b style="color:var(--warn)">La sortie est écrêtée ${ac.clipLo&&ac.clipHi?'des deux côtés':ac.clipLo?'en bas : le transistor arrive à saturation':'en haut : le transistor se bloque'}. Diminue û<sub>e</sub> sous ${fv(ac.ueMax)}.</b>`;
+    }
+    $('#tra-txt').innerHTML=txt;
+    $('#tra-zone').innerHTML=dc.state==='lin'&&ac.A>0?`Sortie sans déformation jusqu’à û<sub>e</sub> = ${fv(ac.ueMax)} (û<sub>s</sub> ≈ ${fv(Math.min(ac.dn,ac.up))}). Au-delà, elle est écrêtée d’abord ${ac.dn<=ac.up?'en bas (saturation)':'en haut (blocage)'}.`:'';
+    $('#tra-sum').innerHTML=statM('U<sub>CE</sub> au repos',fv(dc.uce),'u')+statM('I<sub>C</sub> au repos',fmt(dc.ic,'A'),'i')+statM('Gain A<sub>u</sub>',ac.A>0?g:'—')
+      +statM('Sortie û<sub>s</sub>',fv(ac.us),'u')+statM('Déphasage',ac.us>1e-9?'180°':'—')+statM('Écrêtage dès û<sub>e</sub>',ac.A>0?fv(ac.ueMax):'—','u');
+    stepsA(dc,ac);
+  }
+  function renderA(){
+    const v=readA();
+    if(!v){ $('#tra-steps').innerHTML='<li><span class="note">Vérifie les données : toutes positives, et U<sub>CC</sub> plus grande que U<sub>BE</sub>.</span></li>'; return; }
+    Object.assign(ma,v); updA();
+  }
+  $('#tra-fields').addEventListener('input',renderA);
+  $('#tra-reset').addEventListener('click',()=>{ FA.forEach(f=>{$('#'+f[0]).value=DEF_A[f[3]];}); sa.ue=0.01; sa.ceOff=false; sa.fault='none'; $('#tra-fault').value='none'; renderA(); });
+  $('#tra-s').addEventListener('input',e=>{ sa.ue=parseFloat(e.target.value)/1000; updA(); });
+  const toggleCE=()=>{ sa.ceOff=!sa.ceOff; updA(); };
+  $('#tra-ce').addEventListener('click',toggleCE);
+  $('#tra-svg').addEventListener('click',e=>{ const g=e.target.closest('.pp-act'); if(g&&g.dataset.a==='ce') toggleCE(); });
+  $('#tra-fault').addEventListener('change',e=>{ sa.fault=e.target.value; updA(); });
+
+  /* ---------- quiz de la partie « Amplificateur » ---------- */
+  (function(){
+    const QA=(q,right,...wrong)=>({q,sel:[right,...wrong.map(w=>w[0])],why:Object.fromEntries(wrong)});
+    const QS=[
+      QA('À quoi servent les condensateurs de liaison C1 et C2 ?','À laisser passer l’alternatif et bloquer le continu',['À fixer le point de repos du transistor','c’est le rôle du diviseur R1–R2.'],['À stocker l’énergie de l’alimentation','ils sont sur le chemin du signal : ils laissent passer l’alternatif et bloquent le continu.']),
+      QA('Quel est le rôle du diviseur R1–R2 ?','Fixer le point de repos du transistor',['Régler le gain','le gain dépend de R<sub>C</sub>, R<sub>L</sub> et r<sub>e</sub> (ou R<sub>E</sub> sans C<sub>E</sub>).'],['Limiter le courant de la charge','le signal arrive à la charge par C2, pas par R1–R2.']),
+      QA('À quoi sert le condensateur C<sub>E</sub> ?','À augmenter le gain pour l’alternatif',['À stabiliser le point de repos','c’est le rôle de R<sub>E</sub>. C<sub>E</sub> la court-circuite seulement pour l’alternatif.'],['À bloquer le continu vers la charge','c’est le rôle de C2.']),
+      QA('On retire C<sub>E</sub>. Le gain…','chute fortement',['augmente','sans C<sub>E</sub>, R<sub>E</sub> freine le signal : A<sub>u</sub> ≈ R<sub>C</sub> ∥ R<sub>L</sub> / R<sub>E</sub>, beaucoup plus petit.'],['ne change pas','sans C<sub>E</sub>, R<sub>E</sub> freine le signal : le gain chute.']),
+      QA('À quoi sert la résistance R<sub>E</sub> ?','À stabiliser le point de repos quand le transistor chauffe',['À augmenter le gain','au contraire, R<sub>E</sub> diminue le gain : c’est pour ça qu’on la court-circuite avec C<sub>E</sub> pour l’alternatif.'],['À protéger la charge','son rôle est de stabiliser le point de repos : si I<sub>C</sub> augmente, U<sub>E</sub> monte et freine la base.']),
+      QA('Quel est le déphasage entre u<sub>e</sub> et u<sub>s</sub> ?','180°',['0°','quand u<sub>e</sub> monte, I<sub>C</sub> augmente et u<sub>C</sub> descend : la sortie est inversée.'],['90°','90°, c’est le déphasage entre le courant et la tension d’un condensateur seul.']),
+      QA('Où place-t-on idéalement le point de repos ?','Au milieu : la sortie peut autant monter que descendre',['UCE ≈ 0,2 V','le transistor serait saturé : la sortie ne pourrait plus descendre.'],['UCE ≈ UCC','le transistor serait bloqué : la sortie ne pourrait plus monter.']),
+      QA('L’amplitude d’entrée est trop grande. Que voit-on à la sortie ?','Les sommets de la sinusoïde sont aplatis (écrêtés)',['Une sinusoïde plus grande, sans déformation','la sortie ne peut ni dépasser sa limite haute (blocage) ni descendre sous U<sub>E</sub> + 0,2 V (saturation) : les sommets sont coupés.'],['Une tension continue','le signal passe toujours, mais ses sommets sont coupés.']),
+      QA('En continu, un condensateur se comporte comme…','un interrupteur ouvert',['un fil','c’est presque le cas en alternatif, quand X<sub>C</sub> est petite. En continu, il ne laisse passer aucun courant.'],['une résistance de 1 kΩ','en continu, aucun courant ne traverse un condensateur chargé.']),
+      QA('On double la fréquence du signal. La réactance X<sub>C</sub> d’un condensateur…','diminue de moitié',['double','X<sub>C</sub> = 1 / (2π · f · C) : quand f double, X<sub>C</sub> est divisée par 2.'],['ne change pas','X<sub>C</sub> = 1 / (2π · f · C) dépend de la fréquence.']),
+      QA('R1 est coupée. Que mesure-t-on au collecteur ?','UC = UCC : le transistor est bloqué',['UC ≈ UE + 0,2 V','ce serait la saturation (R2 coupée). Sans R1, la base est à 0 V : le transistor est bloqué.'],['La tension normale, seulement sans signal','sans R1, la base est à 0 V : le transistor est bloqué et U<sub>C</sub> monte à U<sub>CC</sub>.']),
+      QA('R2 est coupée. Le transistor est…','saturé',['bloqué','c’est le cas si R1 est coupée. Sans R2, R1 tire la base vers le + : saturé.'],['à son point de repos normal','sans R2, R1 tire la base vers le + : le transistor est saturé.']),
+      QA('Les tensions de repos sont normales, mais aucun signal n’arrive sur la base. Quelle panne ?','C1 coupé',['R1 coupée','sans R1, les tensions de repos changeraient : U<sub>C</sub> = U<sub>CC</sub>.'],['CE retiré','sans C<sub>E</sub>, le signal arrive bien sur la base ; seul le gain baisse.']),
+      QA('u<sub>C</sub> varie bien au collecteur, mais la charge ne reçoit rien. Quelle panne ?','C2 coupé',['C1 coupé','u<sub>C</sub> ne varierait pas : le signal n’arriverait même pas à la base.'],['R2 coupée','le transistor serait saturé : u<sub>C</sub> ne varierait pas.']),
+      QA('C2 est en court-circuit. Que reçoit la charge ?','Une tension continue, en plus du signal',['Rien','le signal passe toujours, et le continu aussi.'],['Seulement le signal','sans C2 pour le bloquer, le continu du collecteur arrive sur la charge.']),
+      QA('Pourquoi peut-on négliger I<sub>B</sub> dans le calcul du diviseur R1–R2 ?','Le courant du diviseur est au moins 10 fois plus grand que IB',['Parce que IB est nul','I<sub>B</sub> n’est pas nul, mais il est très petit devant le courant du diviseur.'],['Parce que C1 bloque IB','I<sub>B</sub> est un courant continu qui arrive par R1 : C1 n’y change rien.']),
+      QA('Le courant de repos I<sub>E</sub> augmente. Que fait r<sub>e</sub> ?','Elle diminue',['Elle augmente','r<sub>e</sub> = 26 mV / I<sub>E</sub> : plus I<sub>E</sub> est grand, plus r<sub>e</sub> est petite.'],['Elle ne change pas','r<sub>e</sub> = 26 mV / I<sub>E</sub> dépend du courant de repos.'])
+    ];
+    const num=(short,label,unit,v,errs,tol=0.02)=>({short,label,unit,v,tol,errs:errs.filter(([x])=>isFinite(x)&&x>0&&Math.abs(x-v)>tol*Math.abs(v))});
+    const genUB={gen:()=>{ let ucc,r1,r2,ub; do{ ucc=pick([9,12,15,24]); r1=pick([22,33,47,56,68,82,100])*1e3; r2=pick([3.3,4.7,5.6,6.8,8.2,10,12,15])*1e3; ub=ucc*r2/(r1+r2); }while(ub<1.2||ub>ucc/3);
+      return {q:`Amplificateur à émetteur commun : U<sub>CC</sub> = ${fmt(ucc,'V')}, R1 = ${fmt(r1,'Ω')} (côté +) et R2 = ${fmt(r2,'Ω')} (côté 0 V). On néglige I<sub>B</sub>. Quelle est la tension de la base U<sub>B</sub> au repos ?`,hint:'Diviseur de tension : U<sub>B</sub> = U<sub>CC</sub> · R2 / (R1 + R2).',
+        asks:[num('U<sub>B</sub>','tension de la base U<sub>B</sub>','V',ub,[[ucc*r1/(r1+r2),'tu as pris R1 : U<sub>B</sub> est la tension sur R2, côté 0 V.'],[ucc*r2/r1,'divise par la somme R1 + R2.']])]}; }};
+    const genIE={gen:()=>{ const ub=pick([1.7,1.9,2.1,2.2,2.5,2.8,3.2]), re=pick([220,330,470,560,680,1000]), ue=ub-0.7;
+      return {q:`Au repos, la base est à U<sub>B</sub> = ${fmt(ub,'V')} et R<sub>E</sub> = ${fmt(re,'Ω')}. On prend U<sub>BE</sub> = 0,7 V. Calcule la tension de l’émetteur U<sub>E</sub>, puis le courant I<sub>E</sub>.`,hint:'U<sub>E</sub> = U<sub>B</sub> − U<sub>BE</sub>, puis I<sub>E</sub> = U<sub>E</sub> / R<sub>E</sub>.',
+        asks:[num('U<sub>E</sub>','tension de l’émetteur U<sub>E</sub>','V',ue,[[ub+0.7,'l’émetteur est 0,7 V plus bas que la base.'],[ub,'enlève U<sub>BE</sub> : U<sub>E</sub> = U<sub>B</sub> − 0,7 V.']]),
+          num('I<sub>E</sub>','courant d’émetteur I<sub>E</sub>','A',ue/re,[[ub/re,'utilise U<sub>E</sub>, pas U<sub>B</sub> : I<sub>E</sub> = U<sub>E</sub> / R<sub>E</sub>.']])]}; }};
+    const genUC={gen:()=>{ let ucc,rc,ic,ue,uc; do{ ucc=pick([12,15,24]); rc=pick([1,1.5,2.2,2.7,3.3,4.7])*1e3; ic=pick([1,1.5,2,2.5,3])*1e-3; ue=pick([1,1.2,1.4,1.5,2]); uc=ucc-rc*ic; }while(uc-ue<1.5);
+      return {q:`Au repos : U<sub>CC</sub> = ${fmt(ucc,'V')}, R<sub>C</sub> = ${fmt(rc,'Ω')}, I<sub>C</sub> = ${fmt(ic,'A')} et U<sub>E</sub> = ${fmt(ue,'V')}. Calcule la tension du collecteur U<sub>C</sub>, puis U<sub>CE</sub>.`,hint:'U<sub>C</sub> = U<sub>CC</sub> − R<sub>C</sub> · I<sub>C</sub>, puis U<sub>CE</sub> = U<sub>C</sub> − U<sub>E</sub>.',
+        asks:[num('U<sub>C</sub>','tension du collecteur U<sub>C</sub>','V',uc,[[rc*ic,'c’est la tension sur R<sub>C</sub>. U<sub>C</sub> = U<sub>CC</sub> − R<sub>C</sub> · I<sub>C</sub>.']]),
+          num('U<sub>CE</sub>','tension U<sub>CE</sub>','V',uc-ue,[[uc,'enlève U<sub>E</sub> : U<sub>CE</sub> = U<sub>C</sub> − U<sub>E</sub>.'],[uc+ue,'soustrais U<sub>E</sub> : U<sub>CE</sub> = U<sub>C</sub> − U<sub>E</sub>.']])]}; }};
+    const genRe={gen:()=>{ const ie=pick([0.5,1,1.3,2,2.5,3,4,5])*1e-3;
+      return {q:`Le courant de repos de l’émetteur vaut I<sub>E</sub> = ${fmt(ie,'A')}. Quelle est la résistance interne de l’émetteur r<sub>e</sub> ?`,hint:'r<sub>e</sub> = 26 mV / I<sub>E</sub>.',
+        asks:[num('r<sub>e</sub>','résistance interne r<sub>e</sub>','Ω',0.026/ie,[[ie/0.026,'c’est l’inverse : r<sub>e</sub> = 26 mV / I<sub>E</sub>.']])]}; }};
+    const genGain={gen:()=>{ const rc=pick([1.5,2.2,2.7,3.3,4.7])*1e3, rl=pick([4.7,10,22,47])*1e3, ie=pick([1,1.3,2,2.5,3])*1e-3, re=0.026/ie, rp=par(rc,rl);
+      return {q:`Amplificateur avec C<sub>E</sub> : R<sub>C</sub> = ${fmt(rc,'Ω')}, charge R<sub>L</sub> = ${fmt(rl,'Ω')} et I<sub>E</sub> = ${fmt(ie,'A')}. Calcule r<sub>e</sub>, puis le gain en tension A<sub>u</sub>.`,hint:'r<sub>e</sub> = 26 mV / I<sub>E</sub>, puis A<sub>u</sub> = (R<sub>C</sub> ∥ R<sub>L</sub>) / r<sub>e</sub>.',
+        asks:[num('r<sub>e</sub>','résistance interne r<sub>e</sub>','Ω',re,[[ie/0.026,'r<sub>e</sub> = 26 mV / I<sub>E</sub>.']]),
+          num('A<sub>u</sub>','gain en tension A<sub>u</sub>','',rp/re,[[rc/re,'n’oublie pas la charge : R<sub>C</sub> ∥ R<sub>L</sub>.'],[(rc+rl)/re,'R<sub>C</sub> et R<sub>L</sub> sont en parallèle, pas en série.']])]}; }};
+    const genGainNoCE={gen:()=>{ const rc=pick([1.5,2.2,2.7,3.3,4.7])*1e3, rl=pick([4.7,10,22,47])*1e3, re=pick([220,330,470,560,680,1000]), rp=par(rc,rl);
+      return {q:`On retire C<sub>E</sub>. R<sub>C</sub> = ${fmt(rc,'Ω')}, R<sub>L</sub> = ${fmt(rl,'Ω')} et R<sub>E</sub> = ${fmt(re,'Ω')}. Quel est le gain en tension A<sub>u</sub> ?`,hint:'Sans C<sub>E</sub> : A<sub>u</sub> ≈ (R<sub>C</sub> ∥ R<sub>L</sub>) / R<sub>E</sub>.',
+        asks:[num('A<sub>u</sub>','gain en tension A<sub>u</sub>','',rp/re,[[rc/re,'n’oublie pas la charge : R<sub>C</sub> ∥ R<sub>L</sub>.'],[re/rp,'c’est l’inverse : A<sub>u</sub> = (R<sub>C</sub> ∥ R<sub>L</sub>) / R<sub>E</sub>.']])]}; }};
+    const genUs={gen:()=>{ const A=pick([50,80,120,150,180,200,250]), ue=pick([2,5,8,10,15,20])*1e-3;
+      return {q:`Un amplificateur a un gain A<sub>u</sub> = ${A}. Le signal d’entrée vaut û<sub>e</sub> = ${fmt(ue,'V')}. Quelle est l’amplitude de la sortie û<sub>s</sub>, sans écrêtage ?`,hint:'û<sub>s</sub> = A<sub>u</sub> · û<sub>e</sub>.',
+        asks:[num('û<sub>s</sub>','amplitude de sortie û<sub>s</sub>','V',A*ue,[[ue/A,'multiplie : û<sub>s</sub> = A<sub>u</sub> · û<sub>e</sub>.']])]}; }};
+    const genXC={gen:()=>{ const f=pick([50,100,500,1000,2000,10000]), C=pick([1,2.2,4.7,10,22,47,100,220,470])*1e-6;
+      return {q:`Quelle est la réactance d’un condensateur C = ${fmt(C,'F')} à la fréquence f = ${fmt(f,'Hz')} ?`,hint:'X<sub>C</sub> = 1 / (2π · f · C).',
+        asks:[num('X<sub>C</sub>','réactance X<sub>C</sub>','Ω',1/(2*Math.PI*f*C),[[2*Math.PI*f*C,'c’est l’inverse : X<sub>C</sub> = 1 / (2π · f · C).'],[1/(f*C),'n’oublie pas 2π : X<sub>C</sub> = 1 / (2π · f · C).']])]}; }};
+    QS.push(genUB,genUB,genIE,genIE,genUC,genUC,genRe,genGain,genGain,genGainNoCE,genUs,genXC);
+    const HG='Repos : U<sub>B</sub> = U<sub>CC</sub> · R2 / (R1 + R2), U<sub>E</sub> = U<sub>B</sub> − 0,7 V, I<sub>E</sub> = U<sub>E</sub> / R<sub>E</sub>, U<sub>C</sub> = U<sub>CC</sub> − R<sub>C</sub> · I<sub>C</sub>. Signal : r<sub>e</sub> = 26 mV / I<sub>E</sub>, A<sub>u</sub> = (R<sub>C</sub> ∥ R<sub>L</sub>) / r<sub>e</sub> avec C<sub>E</sub>.';
+    let bag=[], task0=null;
+    function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; if(task0.gen) task0=task0.gen(); }
+    function task(){ const Q=task0;
+      if(Q.asks) return {enonce:Q.q,hint:Q.hint||HG,asks:Q.asks};
+      return {enonce:Q.q,hint:HG,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
+    const xq=makeExo({key:'tra',host:$('#tra-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
+    $('#tra-go').addEventListener('click',()=>{ if(!xq.on) xq.start(); const card=document.getElementById('tra-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
+  })();
+  const PARTS={com:{h:'#transistor',t:'Transistor en commutation'},mes:{h:'#transistor-mesure',t:'Transistor : circuit de mesure'},amp:{h:'#transistor-ampli',t:'Transistor : amplificateur'}};
   function setPart(pv,fromHash){
-    part=pv; const M=pv==='mes';
+    part=pv; const M=pv==='mes', A=pv==='amp', C=pv==='com';
     $$('#tr-part [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===pv)));
-    $('#tr-com-panel').hidden=M; $('#tr-com-out').hidden=M; $('#tr-mes-panel').hidden=!M; $('#tr-mes-out').hidden=!M;
-    $('#tr-title').textContent=M?'Transistor : circuit de mesure':'Transistor en commutation';
-    $('#tr-lead').innerHTML=M?LEAD_M:LEAD_C;
-    if(M&&exo&&exo.on){ $('#tr-exo').checked=false; exo.stop(); }
+    $('#tr-com-panel').hidden=!C; $('#tr-com-out').hidden=!C; $('#tr-mes-panel').hidden=!M; $('#tr-mes-out').hidden=!M;
+    $('#tr-amp-panel').hidden=!A; $('#tr-amp-out').hidden=!A; $('#tr-type-wrap').hidden=A;
+    $('#tr-title').textContent=PARTS[pv].t;
+    $('#tr-lead').innerHTML=M?LEAD_M:A?LEAD_A:LEAD_C;
+    if(!C&&exo&&exo.on){ $('#tr-exo').checked=false; exo.stop(); }
     typeHint();
-    if(M) renderM(true); else render();
-    if(!fromHash){ const h=M?'#transistor-mesure':'#transistor'; if(location.hash!==h&&/^#(transistor|transistor-mesure|amplification)$/.test(location.hash)) history.replaceState(null,'',h); }
+    if(M) renderM(true); else if(A) renderA(); else render();
+    if(!fromHash){ const h=PARTS[pv].h; if(location.hash!==h&&/^#(transistor|transistor-mesure|transistor-ampli|amplificateur|amplification)$/.test(location.hash)) history.replaceState(null,'',h); }
   }
   $('#tr-part').addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(!b||b.dataset.v===part) return; setPart(b.dataset.v); });
-  // adresse directe : #transistor-mesure (ou #amplification) ouvre cette partie, utile pour le QR code
+  // adresses directes (QR code) : #transistor-mesure, #transistor-ampli (ou #amplificateur)
   function partFromHash(){ const h=location.hash.slice(1);
-    if(h==='transistor-mesure'||h==='amplification'){ if(part!=='mes') setPart('mes',true); }
-    else if(h==='transistor'&&part==='mes') history.replaceState(null,'','#transistor-mesure'); }
+    const want=h==='transistor-mesure'?'mes':/^(transistor-ampli|amplificateur|amplification)$/.test(h)?'amp':null;
+    if(want){ if(part!==want) setPart(want,true); }
+    else if(h==='transistor'&&part!=='com') history.replaceState(null,'',PARTS[part].h); }
   window.addEventListener('hashchange',partFromHash);
 
   /* ---------- quiz de la partie « Circuit de mesure » ---------- */
