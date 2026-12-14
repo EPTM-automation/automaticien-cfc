@@ -412,8 +412,9 @@ svg .hl-com{stroke:#8e5cc4}
 #ct-xmsg:empty,#ct-xinfo:empty{display:none}
 #me-cap .btn{text-align:left}
 #me-cut[aria-pressed="true"]{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
-.me-fx{overflow-x:auto;overflow-y:hidden;padding:2px 0 4px}
-.me-fx math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",math;font-size:1.12em}
+.me-fx{overflow-x:auto;overflow-y:hidden;padding:2px 0 4px;container-type:inline-size}
+.me-fx .fx-l+.fx-l{margin-top:6px}
+.me-fx math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Times New Roman",math;font-size:min(1.12em,6.8cqi)}
 .me-leg{list-style:none;margin:8px 4px 2px;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
 .me-leg li{display:flex;align-items:center;gap:7px}
 .me-leg i{display:inline-block;width:16px;height:10px;border-radius:3px;flex:none}
@@ -2423,7 +2424,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <article class="ls-card"><h4>Grandeur → courant</h4><div class="me-fx" id="bc-f1"></div><ul><li>Capteur de 0 à 10 bar : 6,5 bar donne 4 + 16 · 0,65 = 14,4 mA.</li></ul></article>
     <article class="ls-card"><h4>Courant → grandeur</h4><div class="me-fx" id="bc-f2"></div><ul><li>12 mA sur 0 à 10 bar : (12 − 4) / 16 = 0,5, donc 5 bar.</li><li>8 mA sur une sonde de −50 à 150 °C : 0,25 · 200 − 50 = 0 °C.</li></ul></article>
   </div>
-  <p class="hint">16 mA, c’est l’étendue du signal : de 4 à 20 mA. Piège fréquent : diviser par 20 mA, ou oublier d’ajouter (ou de retirer) les 4 mA.</p>
+  <p class="hint">« part » : la part de la plage, entre 0 et 1. 16 mA, c’est l’étendue du signal : de 4 à 20 mA. Piège fréquent : diviser par 20 mA, ou oublier d’ajouter (ou de retirer) les 4 mA.</p>
 
   <h3 class="ls-h"><span>3</span>Capteur 2, 3 ou 4 fils</h3>
   <figure class="schema" id="bc-fils"></figure>
@@ -2607,12 +2608,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 
   <h3 class="ls-h"><span>5</span>Calcule</h3>
   <div class="ls-cards">
-    <article class="ls-card"><h4>Valeur brute → grandeur</h4><div class="me-fx" id="me-f3"></div><ul><li>Capteur 0 à 10 bar, valeur brute 13 824 : 13 824 / 27 648 = 0,5, puis 0,5 · 10 bar = 5 bar.</li></ul></article>
-    <article class="ls-card"><h4>Grandeur → valeur brute</h4><div class="me-fx" id="me-f4"></div><ul><li>6,5 bar sur 0 à 10 bar : 27 648 · 6,5 / 10 ≈ 17 971.</li></ul></article>
-    <article class="ls-card"><h4>Courant → valeur brute</h4><div class="me-fx" id="me-f5"></div><ul><li>12 mA : 27 648 · (12 − 4) / 16 = 13 824, soit 5 bar sur 0 à 10 bar.</li><li>En 0–10 V : valeur brute = 27 648 · U / 10 V.</li></ul></article>
-    <article class="ls-card"><h4>Plage décalée</h4><div class="me-fx" id="me-f6"></div><ul><li>Sonde de −50 à 150 °C : MAX − MIN = 200 °C.</li><li>13 824 donne NORM_X = 0,5, puis 50 °C.</li></ul></article>
+    <article class="ls-card"><h4>Valeur brute → grandeur</h4><div class="me-fx" id="me-f3"></div><ul><li>Capteur 0 à 10 bar, valeur brute 13 824 : 13 824 / 27 648 = 0,5, puis 0,5 · 10 bar = 5 bar.</li></ul></article>
+    <article class="ls-card"><h4>Grandeur → valeur brute</h4><div class="me-fx" id="me-f4"></div><ul><li>6,5 bar sur 0 à 10 bar : 27 648 · 6,5 / 10 ≈ 17 971.</li></ul></article>
+    <article class="ls-card"><h4>Courant → valeur brute</h4><div class="me-fx" id="me-f5"></div><ul><li>12 mA : 27 648 · (12 − 4) / 16 = 13 824, soit 5 bar sur 0 à 10 bar.</li><li>En 0–10 V : valeur brute = 27 648 · U / 10 V.</li></ul></article>
+    <article class="ls-card"><h4>Plage décalée</h4><div class="me-fx" id="me-f6"></div><ul><li>Sonde de −50 à 150 °C : MAX − MIN = 200 °C.</li><li>13 824 donne NORM_X = 0,5, puis 50 °C.</li></ul></article>
   </div>
-  <p class="hint">Pièges fréquents : diviser par 32 767 au lieu de 27 648, oublier le MIN, compter depuis 0 mA au lieu de 4 mA. Le quiz ci-dessous contient des calculs générés au hasard.</p>
+  <p class="hint">« part » : la part de la plage, entre 0 et 1 (la sortie de NORM_X). Pièges fréquents : diviser par 32 767 au lieu de 27 648, oublier le MIN, compter depuis 0 mA au lieu de 4 mA. Le quiz ci-dessous contient des calculs générés au hasard.</p>
 
   <div class="ls-box ls-key">
     <h3 class="ph">À retenir</h3>
@@ -11684,13 +11685,13 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
   /* ---------- formules de la fiche ---------- */
   const FML={
     'me-f1':'\\text{OUT}=\\dfrac{\\text{VALUE}-\\text{MIN}}{\\text{MAX}-\\text{MIN}}',
-    'me-f2':'\\text{OUT}=\\text{VALUE}\\cdot(\\text{MAX}-\\text{MIN})+\\text{MIN}',
-    'me-f3':'\\text{grandeur}=\\dfrac{\\text{valeur brute}}{27\\,648}\\cdot(\\text{MAX}-\\text{MIN})+\\text{MIN}',
-    'me-f4':'\\text{valeur brute}=27\\,648\\cdot\\dfrac{\\text{grandeur}-\\text{MIN}}{\\text{MAX}-\\text{MIN}}',
-    'me-f5':'\\text{valeur brute}=27\\,648\\cdot\\dfrac{I-4\\,\\text{mA}}{16\\,\\text{mA}}',
-    'me-f6':'\\text{OUT}=0{,}5\\cdot\\big(150-(-50)\\big)+(-50)=50\\,\\text{°C}'
+    'me-f2':['\\text{OUT}=\\text{VALUE}\\cdot(\\text{MAX}-\\text{MIN})','\\qquad+\\:\\text{MIN}'],
+    'me-f3':['\\text{part}=\\dfrac{\\text{valeur brute}}{27\\,648}','\\text{grandeur}=\\text{part}\\cdot(\\text{MAX}-\\text{MIN})','\\qquad+\\:\\text{MIN}'],
+    'me-f4':['\\text{part}=\\dfrac{\\text{grandeur}-\\text{MIN}}{\\text{MAX}-\\text{MIN}}','\\text{valeur brute}=27\\,648\\cdot\\text{part}'],
+    'me-f5':['\\text{part}=\\dfrac{I-4\\,\\text{mA}}{16\\,\\text{mA}}','\\text{valeur brute}=27\\,648\\cdot\\text{part}'],
+    'me-f6':['\\text{OUT}=0{,}5\\cdot\\big(150-(-50)\\big)','\\qquad+\\:(-50)=50\\,\\text{°C}']
   };
-  Object.keys(FML).forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=T(FML[id]); });
+  Object.keys(FML).forEach(id=>{ const el=document.getElementById(id), v=FML[id]; if(el) el.innerHTML=Array.isArray(v)?v.map(l=>'<div class="fx-l">'+T(l)+'</div>').join(''):T(v); });
   setCap('p');
 
   /* ---------- quiz : questions de cours et calculs générés ---------- */
@@ -11967,11 +11968,11 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
 
   /* ---------- formules et figure de la fiche ---------- */
   const FML={
-    'bc-f1':'I=4\\,\\text{mA}+16\\,\\text{mA}\\cdot\\dfrac{\\text{grandeur}-\\text{MIN}}{\\text{MAX}-\\text{MIN}}',
-    'bc-f2':'\\text{grandeur}=\\text{MIN}+\\dfrac{I-4\\,\\text{mA}}{16\\,\\text{mA}}\\cdot(\\text{MAX}-\\text{MIN})',
-    'bc-f3':'U_\\text{alim}\\geq U_\\text{min}+20\\,\\text{mA}\\cdot(R_\\text{E}+R_\\text{fils})'
+    'bc-f1':['\\text{part}=\\dfrac{\\text{grandeur}-\\text{MIN}}{\\text{MAX}-\\text{MIN}}','I=4\\,\\text{mA}+16\\,\\text{mA}\\cdot\\text{part}'],
+    'bc-f2':['\\text{part}=\\dfrac{I-4\\,\\text{mA}}{16\\,\\text{mA}}','\\text{grandeur}=\\text{part}\\cdot(\\text{MAX}-\\text{MIN})','\\qquad+\\:\\text{MIN}'],
+    'bc-f3':['U_\\text{alim}\\geq U_\\text{min}','\\qquad+\\:20\\,\\text{mA}\\cdot(R_\\text{E}+R_\\text{fils})']
   };
-  Object.keys(FML).forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=T(FML[id]); });
+  Object.keys(FML).forEach(id=>{ const el=document.getElementById(id), v=FML[id]; if(el) el.innerHTML=Array.isArray(v)?v.map(l=>'<div class="fx-l">'+T(l)+'</div>').join(''):T(v); });
   $('#bc-fils').innerHTML=drawFils();
   render();
 
@@ -12387,7 +12388,7 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
     'rn-f2':'t_\\text{vidange}=\\dfrac{\\Delta V}{Q_\\text{sortie}}',
     'rn-f3':'n=\\dfrac{60\\,\\text{min}}{t_\\text{remplissage}+t_\\text{vidange}}'
   };
-  Object.keys(FML).forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=T(FML[id]); });
+  Object.keys(FML).forEach(id=>{ const el=document.getElementById(id), v=FML[id]; if(el) el.innerHTML=Array.isArray(v)?v.map(l=>'<div class="fx-l">'+T(l)+'</div>').join(''):T(v); });
   $('#rn-cmp').innerHTML=drawCmp(); $('#rn-cmpleg').innerHTML=cmpLegend();
   $('#rn-hys').innerHTML=drawHys();
   $('#rn-hysleg').innerHTML='<ul class="me-leg">'+legItem(SW.lvl,'niveau mesuré')+legItem(SW.thr,'seuils')+legItem(SW.on,'pompe en marche')+legItem(SW.mix,'démarrages et arrêts rapprochés')+'</ul>';
