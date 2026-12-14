@@ -368,6 +368,12 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .cp-tbl .cp-ok{color:var(--ok);font-weight:700}
 .cp-tbl .cp-ko{color:var(--bad);font-weight:700}
 #tr-fields .field[hidden]{display:none}
+.tr-part{display:grid;gap:14px;min-width:0}
+.tr-part[hidden],#tr-com-out[hidden],#tr-mes-out[hidden]{display:none}
+#trm-pos{font-family:var(--f-mono);font-weight:600;min-width:9em;text-align:center}
+#trm-short[aria-pressed="true"]{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.trm-tbl .trm-empty{white-space:normal;font-family:var(--f-body);color:var(--muted);text-align:left}
+#trm-zone{font-size:13px}
 #dd-tri svg,#dt-tri svg{max-width:480px;margin:0 auto;display:block}
 .cm-act,.lg-act,.tp-act,.pp-act,.pn-act,.rp-act,.api-ct,.pb-slot{cursor:pointer}
 .cm-act:hover>rect:first-child,.lg-act:hover>rect:first-child,.tp-act:hover>rect:first-child,.pp-act:hover>rect:first-child,.pn-act:hover>rect:first-child,.rp-act:hover>rect:first-child,.api-ct:hover>rect:first-child{fill:var(--accent-soft);fill-opacity:.35}
@@ -1068,17 +1074,23 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <!-- ============ TRANSISTOR ============ -->
 <section class="tool" data-tool="transistor" hidden>
   <div class="tool-head">
-    <h2>Transistor en commutation</h2>
-    <p class="lead">Le transistor sert d’interrupteur commandé : une petite tension de commande U<sub>e</sub> enclenche une charge plus gourmande (lampe, relais). Un NPN commute la charge côté 0 V, un PNP côté +. On dimensionne R<sub>B</sub> pour que le transistor soit bien saturé.</p>
+    <h2 id="tr-title">Transistor en commutation</h2>
+    <p class="lead" id="tr-lead">Le transistor sert d’interrupteur commandé : une petite tension de commande U<sub>e</sub> enclenche une charge plus gourmande (lampe, relais). Un NPN commute la charge côté 0 V, un PNP côté +. On dimensionne R<sub>B</sub> pour que le transistor soit bien saturé.</p>
   </div>
   <div class="tool-grid">
     <div class="panel">
+      <h3 class="ph">Partie</h3>
+      <div class="seg" id="tr-part" role="group" aria-label="Partie">
+        <button class="btn" type="button" data-v="com" aria-pressed="true">En commutation</button>
+        <button class="btn" type="button" data-v="mes" aria-pressed="false">Circuit de mesure</button>
+      </div>
       <h3 class="ph">Type de transistor</h3>
       <div class="seg" id="tr-type" role="group" aria-label="Type de transistor">
         <button class="btn" type="button" data-v="NPN" aria-pressed="true">NPN · charge côté 0 V</button>
         <button class="btn" type="button" data-v="PNP" aria-pressed="false">PNP · charge côté +</button>
       </div>
       <p class="hint" id="tr-type-hint">NPN : l’émetteur est au 0 V et la charge entre le collecteur et +U<sub>CC</sub>. Le transistor conduit quand la commande U<sub>e</sub> est au + : il commute la charge côté 0 V.</p>
+      <div class="tr-part" id="tr-com-panel">
       <h3 class="ph">Données</h3>
       <div class="fields" id="tr-fields"></div>
       <div id="tr-rb-wrap" class="fields">
@@ -1091,8 +1103,16 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <label class="check"><input type="checkbox" id="tr-exo"> Mode exercice</label>
         <div class="row"><button class="btn" id="tr-rand" type="button">Valeurs au hasard</button></div>
       </div>
+      </div>
+      <div class="tr-part" id="tr-mes-panel" hidden>
+        <h3 class="ph">Données du labo</h3>
+        <div class="fields" id="trm-fields"></div>
+        <div class="row"><button class="btn" id="trm-reset" type="button">Reprendre les valeurs du labo</button></div>
+        <p class="hint">Liste de matériel : potentiomètre R = 1 kΩ, R<sub>v</sub> = 100 Ω, voyant P 12 V / 62 mA, U<sub>1</sub> = 5 V et U<sub>2</sub> = 12 V.</p>
+      </div>
     </div>
     <div class="out">
+      <div class="out" id="tr-com-out">
       <figure class="schema" id="tr-svg"></figure>
       <div class="reveal" id="tr-reveal" hidden><p>À toi : calcule I<sub>C</sub>, I<sub>B min</sub>, I<sub>B</sub> avec la sursaturation, puis R<sub>B</sub> et sa valeur E12.</p><button class="btn primary" id="tr-show" type="button">Afficher la solution</button></div>
       <div class="simbox">
@@ -1109,6 +1129,37 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <figure class="schema" id="tr-chart"></figure>
       <div class="summary" id="tr-sum"></div>
       <details class="steps" open><summary>Étapes de dimensionnement</summary><ol id="tr-steps"></ol></details>
+      </div>
+      <div class="out" id="tr-mes-out" hidden>
+        <h3 class="ph">L’essentiel</h3>
+        <div class="ls-cards">
+          <article class="ls-card"><h4>I<sub>C</sub> = B · I<sub>B</sub></h4><ul><li>Un petit courant de base I<sub>B</sub> commande un courant de collecteur B fois plus grand : le transistor amplifie le courant.</li><li>B est le gain en courant (h<sub>FE</sub> dans la fiche technique).</li></ul></article>
+          <article class="ls-card"><h4>I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub></h4><ul><li>Les deux courants se rejoignent dans l’émetteur.</li><li>I<sub>B</sub> est petit : I<sub>E</sub> ≈ I<sub>C</sub>.</li></ul></article>
+          <article class="ls-card"><h4>Trois états</h4><ul><li><b>Bloqué</b> : U<sub>BE</sub> reste sous 0,7 V (U<sub>EB</sub> pour un PNP). Aucun courant ne passe.</li><li><b>Zone active</b> : I<sub>C</sub> = B · I<sub>B</sub>. La lampe brille à moitié et le transistor chauffe : P = U<sub>CE</sub> · I<sub>C</sub>.</li><li><b>Saturé</b> : la lampe limite I<sub>C</sub> et U<sub>CE</sub> ≈ 0,2 V. Plus de courant de base ne change plus rien.</li></ul></article>
+          <article class="ls-card"><h4>R et R<sub>v</sub></h4><ul><li>Le potentiomètre R est un diviseur de tension : son curseur règle la tension de la base.</li><li>R<sub>v</sub> protège la base : quand le curseur arrive de son côté, elle limite le courant de base. Sans elle, la base recevrait directement U<sub>1</sub>.</li></ul></article>
+        </div>
+        <figure class="schema" id="trm-svg"></figure>
+        <div class="simbox">
+          <div class="top"><strong>Tourne le potentiomètre R</strong><span class="pill" id="trm-state"></span></div>
+          <input type="range" id="trm-s" min="0" max="100" step="0.1" value="16.4" aria-label="Position du curseur du potentiomètre, en %">
+          <div class="row"><button class="btn" id="trm-minus" type="button" aria-label="Reculer le curseur de 0,1 %">− 0,1 %</button><span id="trm-pos"></span><button class="btn" id="trm-plus" type="button" aria-label="Avancer le curseur de 0,1 %">+ 0,1 %</button><button class="btn" id="trm-short" type="button" aria-pressed="false">Court-circuiter R<sub>v</sub></button><button class="btn primary" id="trm-fix" type="button" hidden>Remplacer le transistor</button></div>
+          <p id="trm-txt"></p>
+          <p id="trm-zone"></p>
+        </div>
+        <div class="summary" id="trm-sum"></div>
+        <figure class="schema" id="trm-chart"></figure>
+        <div class="simbox">
+          <div class="top"><strong>Relevé de mesures</strong><span class="row"><button class="btn primary" id="trm-note" type="button">Noter la mesure</button><button class="btn" id="trm-clear" type="button">Effacer</button></span></div>
+          <div class="tbl-wrap"><table class="trm-tbl"><thead><tr><th>N°</th><th>Curseur</th><th>I<sub>B</sub></th><th>I<sub>C</sub></th><th>I<sub>E</sub></th><th id="trm-hce">U<sub>CE</sub></th><th>I<sub>C</sub> / I<sub>B</sub></th><th>État</th></tr></thead><tbody id="trm-rows"></tbody></table></div>
+          <p>En zone active, I<sub>C</sub> / I<sub>B</sub> donne le gain B. En saturation, le rapport devient plus petit : c’est la lampe qui limite I<sub>C</sub>.</p>
+        </div>
+        <details class="steps" open><summary>Étapes de calcul</summary><ol id="trm-steps"></ol></details>
+        <div class="ls-box ls-quiz">
+          <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours et des calculs générés au hasard.</p></div>
+          <button class="btn primary" type="button" id="trm-go">Commencer le quiz</button>
+        </div>
+        <div id="trm-quiz"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -3831,7 +3882,7 @@ const MODS={
   'puissance-tri':['tri','T','Puissance triphasée','À partir des mesures de U (entre phases), I (courant de ligne) et P : puissances apparente, active et réactive, facteur de puissance et triangle des puissances, avec le facteur √3.'],
   transformateur:['ac','F','Transformateur','Rapport de transformation, tensions et courants, charge du transformateur et influence de la fréquence sur la taille du noyau.']
 };
-const ALIAS={regulation:'niveau',hysteresis:'niveau',comparateurs:'niveau',comparateur:'niveau','4-20':'capteur-420','420':'capteur-420',boucle:'capteur-420',analogique:'mise-echelle',norm_x:'mise-echelle',scale_x:'mise-echelle',pnp:'capteurs',npn:'capteurs',ac:'periodique',ptri:'puissance-tri',rc:'condensateur',rlc:'oscillants',bobine:'rl',inductance:'rl',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts',sr:'bascules',rs:'bascules',ton:'temporisations',tof:'temporisations',tp:'temporisations',ctu:'compteurs',ctd:'compteurs',ctud:'compteurs'};
+const ALIAS={'transistor-mesure':'transistor',amplification:'transistor',regulation:'niveau',hysteresis:'niveau',comparateurs:'niveau',comparateur:'niveau','4-20':'capteur-420','420':'capteur-420',boucle:'capteur-420',analogique:'mise-echelle',norm_x:'mise-echelle',scale_x:'mise-echelle',pnp:'capteurs',npn:'capteurs',ac:'periodique',ptri:'puissance-tri',rc:'condensateur',rlc:'oscillants',bobine:'rl',inductance:'rl',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts',sr:'bascules',rs:'bascules',ton:'temporisations',tof:'temporisations',tp:'temporisations',ctu:'compteurs',ctd:'compteurs',ctud:'compteurs'};
 const SECTIONS={
   electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:themeTools('electro')},
   commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:themeTools('commande')},
@@ -5710,8 +5761,8 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     $('#tr-ue').closest('.field').hidden=P;
     $('#tr-ube').closest('.field').querySelector('.flabel').innerHTML=P?sub('U','EB')+' · tension émetteur-base':sub('U','BE')+' · tension base-émetteur';
     $('#tr-ucesat').closest('.field').querySelector('.flabel').innerHTML=sub('U',P?'ECsat':'CEsat')+' · tension de saturation';
-    $('#tr-type-hint').innerHTML=TYPE_HINT[t];
-    rbTouched=false; render();
+    typeHint();
+    rbTouched=false; render(); if(part==='mes') renderM();
   }
   $('#tr-type').addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(!b||b.disabled||b.dataset.v===typ) return; setType(b.dataset.v); });
   $('#tr-fields').addEventListener('input',render);
@@ -5742,7 +5793,286 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   $('#tr-rb-reset').addEventListener('click',()=>{rbTouched=false;render();});
   $('#tr-sim').addEventListener('input',simUpdate);
   $('#tr-breal').addEventListener('input',whyUpdate);
+  /* ---------- partie « Circuit de mesure » : le transistor amplifie le courant ---------- */
+  // Montage du labo : U1 alimente un diviseur R_v + potentiomètre R ; le curseur attaque directement la base.
+  // U2 alimente la lampe P dans le collecteur. NPN : émetteur au 0 V commun. PNP : émetteur au + commun (schéma retourné).
+  let part='com';
+  const LEAD_C=$('#tr-lead').innerHTML;
+  const LEAD_M='Dans ce circuit de mesure, le transistor amplifie le courant : le potentiomètre règle un petit courant de base I<sub>B</sub>, qui commande le courant de la lampe I<sub>C</sub>. On relève I<sub>B</sub>, I<sub>C</sub> et I<sub>E</sub> pour trouver le gain B.';
+  const TYPE_HINT_M={NPN:'NPN : l’émetteur est au 0 V commun. Le curseur doit dépasser 0,7 V pour qu’un courant de base circule. I<sub>B</sub> entre dans la base.',
+    PNP:'PNP : l’émetteur est au + commun et la lampe va vers le 0 V. Le curseur doit descendre de 0,7 V sous l’émetteur. Tous les courants changent de sens : I<sub>B</sub> sort de la base.'};
+  function typeHint(){ $('#tr-type-hint').innerHTML=part==='mes'?TYPE_HINT_M[typ]:TYPE_HINT[typ]; }
+  const LAB={u1:'5',u2:'12',rv:'100',r:'1k',un:'12',in:'62m',B:'100',ube:'0,7',ucesat:'0,2',ibmax:'100m'};
+  const FM=[['trm-u1',sub('U','1')+' · alimentation de la base','V','u1'],['trm-u2',sub('U','2')+' · alimentation de la lampe','V','u2'],
+    ['trm-rv',sub('R','v')+' · résistance de protection','Ω','rv'],['trm-r','R · potentiomètre','Ω','r'],
+    ['trm-un','Voyant P · tension nominale','V','un'],['trm-in','Voyant P · courant nominal','A','in'],
+    ['trm-b','B (h<sub>FE</sub>) · gain en courant','','B'],['trm-ube',sub('U','BE')+' · tension base-émetteur','V','ube'],
+    ['trm-ucesat',sub('U','CEsat')+' · tension de saturation','V','ucesat'],['trm-ibmax',sub('I','B max')+' · courant de base maximal (indicatif)','A','ibmax']];
+  $('#trm-fields').innerHTML=FM.map(f=>fieldHTML(f[0],f[1],f[2],LAB[f[3]])).join('');
+  const ms={}, sm={x:null,short:false,dead:false,again:false,rows:[]};
+  const pcM=x=>(Math.round(x*1000)/10).toFixed(1).replace('.',',')+' %';
+  const r3M=x=>String(Number(Number(x).toPrecision(3))).replace('.',',');
+  const statM=(k,v,cl='')=>`<div class="stat ${cl}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  const ST_M={off:'bloqué',lin:'zone active',sat:'saturé'};
+  function readM(){
+    const v={}; let bad=false; FM.forEach(f=>{v[f[3]]=readField(f[0]); if(!(v[f[3]]>0)) bad=true;});
+    if(bad||v.u2<=v.ucesat||v.u1<=v.ube) return null;
+    v.rp=v.un/v.in; v.icSat=(v.u2-v.ucesat)/v.rp; v.ibSat=v.icSat/v.B; return v;
+  }
+  // x : position du curseur, de 0 (côté émetteur) à 1 (côté R_v)
+  function simM(x,short=sm.short){
+    const Ra=ms.r*x, Rb=(short?0:ms.rv)+ms.r*(1-x), Rs=Ra+Rb;
+    const u0=Rs>0?ms.u1*Ra/Rs:0, ri=Rs>0?Ra*Rb/Rs:0;
+    let ib=0, ube=u0, ic=0, state='off';
+    if(u0>ms.ube){ ib=ri>0?(u0-ms.ube)/ri:Infinity; ube=ms.ube; ic=ms.B*ib; state='lin'; if(ic>=ms.icSat){ic=ms.icSat; state='sat';} }
+    const uce=state==='sat'?ms.ucesat:ms.u2-ms.rp*ic;
+    return {x,Ra,Rb,u0,ri,ib,ube,ic,ie:ib+ic,uce,pt:uce*ic,state,over:ib>ms.ibmax};
+  }
+  // zone utile : début de la conduction et début de la saturation (sans court-circuit)
+  function zoneM(){
+    const xOn=ms.ube*(ms.rv+ms.r)/(ms.u1*ms.r); let xSat=null;
+    if(xOn<1) for(let i=0;i<=4000;i++){const x=xOn+(1-xOn)*i/4000; if(simM(x,false).state==='sat'){xSat=x; break;}}
+    return {xOn,xSat};
+  }
+  function defaultX(z){
+    if(z.xOn<1&&z.xSat!==null) return Math.round((z.xOn+z.xSat)/2*1000)/1000;
+    if(z.xOn<1) return Math.min(1,Math.round((z.xOn+0.05)*1000)/1000);
+    return 0.5;
+  }
+  function labelsM(){
+    const P=isP();
+    $('#trm-ube').closest('.field').querySelector('.flabel').innerHTML=P?sub('U','EB')+' · tension émetteur-base':sub('U','BE')+' · tension base-émetteur';
+    $('#trm-ucesat').closest('.field').querySelector('.flabel').innerHTML=sub('U',P?'ECsat':'CEsat')+' · tension de saturation';
+  }
+  const lampM=(cx,cy,lum)=>`<circle class="glow" cx="${cx}" cy="${cy}" r="34" fill="url(#trmg)" opacity="${lum.toFixed(2)}"/>`
+    +`<circle cx="${cx}" cy="${cy}" r="16" class="res"/><line class="w" x1="${cx-11.3}" y1="${cy-11.3}" x2="${cx+11.3}" y2="${cy+11.3}"/><line class="w" x1="${cx+11.3}" y1="${cy-11.3}" x2="${cx-11.3}" y2="${cy+11.3}"/>`;
+  const arrowOn=(x1,y1,x2,y2,t)=>{const L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,ax=x1+t*(x2-x1),ay=y1+t*(y2-y1),bx=ax-10*ux,by=ay-10*uy;
+    return `<polygon points="${ax.toFixed(1)},${ay.toFixed(1)} ${(bx-4.5*uy).toFixed(1)},${(by+4.5*ux).toFixed(1)} ${(bx+4.5*uy).toFixed(1)},${(by-4.5*ux).toFixed(1)}" fill="var(--wire)"/>`;};
+  function schemaM(c){
+    // dessin du NPN ; le PNP est le même dessin retourné de haut en bas (Yf)
+    const P=isP(), Yf=y=>P?340-y:y, D=sm.dead, be=P?'EB':'BE', ce=P?'EC':'CE';
+    const V=(x,u)=>D?'—':fmt(x,u), Wf=pts=>S.wire(pts.map(([x,y])=>[x,Yf(y)]));
+    const term=(x,y)=>`<circle cx="${x}" cy="${Yf(y)}" r="4" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/>`;
+    const lum=D?0:Math.min(1,Math.pow(c.ic/ms.in,2));
+    let s=`<defs><radialGradient id="trmg"><stop offset="0" stop-color="#ffc21a" stop-opacity=".95"/><stop offset="1" stop-color="#ffc21a" stop-opacity="0"/></radialGradient></defs>`;
+    // fils d'alimentation : NPN, le 0 V (en bas) est commun ; PNP, le + (en haut) est commun
+    s+=Wf([[40,40],[150,40]])+Wf([[400,40],[596,40]])+Wf([[40,300],[596,300]]);
+    s+=term(36,40)+term(36,300)+term(600,40)+term(600,300)+S.dot(150,Yf(300))+S.dot(400,Yf(300));
+    // diviseur : R_v puis le potentiomètre R
+    s+=Wf([[150,40],[150,76]])+S.resV(150,Yf(100))+Wf([[150,124],[150,191]])+S.resV(150,Yf(215))+Wf([[150,239],[150,300]]);
+    if(sm.short) s+=`<polyline points="150,${Yf(66)} 178,${Yf(66)} 178,${Yf(134)} 150,${Yf(134)}" fill="none" stroke="var(--bad)" stroke-width="2.5"/>`+S.dot(150,Yf(66))+S.dot(150,Yf(134))
+      +`<text x="186" y="${Yf(100)+4}" style="fill:var(--bad)">court-circuit</text>`;
+    s+=S.t(134,Yf(100)-4,S.lab('R','v'),'tn','end')+S.t(134,Yf(100)+12,fmt(ms.rv,'Ω'),'tm','end');
+    s+=S.t(134,Yf(215)-4,'R','tn','end')+S.t(134,Yf(215)+12,fmt(ms.r,'Ω'),'tm','end');
+    // curseur : 0 % côté émetteur, 100 % côté R_v
+    const yw=Yf(239-48*sm.x);
+    s+=S.wire([[374,170],[200,170],[200,yw],[163,yw]])+`<polygon points="159,${yw} 169,${yw-4.5} 169,${yw+4.5}" fill="var(--wire)"/>`;
+    s+=S.t(206,P?yw-6:yw+14,pcM(sm.x),'tm','start');
+    // branche de la lampe et transistor
+    s+=Wf([[400,40],[400,79]])+lampM(400,Yf(95),lum)+Wf([[400,111],[400,142]])+Wf([[400,198],[400,300]]);
+    s+=S.t(378,Yf(95)+4,'P','tn','end')+S.t(424,Yf(95)+4,fmt(ms.un,'V')+' · '+fmt(ms.in,'A'),'tm','start');
+    s+=`<circle cx="388" cy="170" r="30" fill="none" stroke="var(--wire)" stroke-width="1.5"/><line x1="374" y1="150" x2="374" y2="190" stroke="var(--wire)" stroke-width="4"/>`;
+    s+=Wf([[374,160],[400,142]])+Wf([[374,180],[400,198]]);
+    s+=P?arrowOn(400,Yf(198),374,Yf(180),0.62):arrowOn(374,180,400,198,0.9);
+    s+=S.t(346,136,'K · '+(P?'PNP':'NPN'),'tn','end');
+    if(D) s+=`<line x1="364" y1="146" x2="412" y2="194" stroke="var(--bad)" stroke-width="3"/><line x1="412" y1="146" x2="364" y2="194" stroke="var(--bad)" stroke-width="3"/>`
+      +`<text x="352" y="${P?132:216}" text-anchor="end" style="fill:var(--bad);font-weight:600">détruit</text>`;
+    // courants (le PNP inverse tout : avec le dessin retourné, I_C et I_E restent vers le bas, I_B sort de la base)
+    const yIC=P?213:127, yIE=P?90:250;
+    s+=S.arrow(400,yIC,'d')+S.t(412,yIC+4,S.lab('I','C',' = '+V(c.ic,'A')),'ti','start');
+    s+=S.arrow(400,yIE,'d')+S.t(412,yIE+4,S.lab('I','E',' = '+V(c.ie,'A')),'ti','start');
+    s+=S.arrow(300,170,P?'l':'r')+S.t(300,158,S.lab('I','B',' = '+V(c.ib,'A')),'ti');
+    s+=S.t(300,192,S.lab('U',be,' = '+V(c.ube,'V')),'tv');
+    s+=S.t(432,174,S.lab('U',ce,' = '+V(c.uce,'V')),'tv','start');
+    // tensions d'alimentation (flèche du + vers le −)
+    const uArr=x=>`<line x1="${x}" y1="62" x2="${x}" y2="272" stroke="var(--volt)" stroke-width="1.5"/><polygon points="${x},282 ${x-5},272 ${x+5},272" fill="var(--volt)"/>`;
+    s+=uArr(70)+S.t(78,174,S.lab('U','1',' = '+fmt(ms.u1,'V')),'tv','start');
+    s+=uArr(560)+S.t(568,174,S.lab('U','2',' = '+fmt(ms.u2,'V')),'tv','start');
+    // R_v cliquable : même effet que le bouton « Court-circuiter R_v »
+    s+=`<g class="pp-act" data-a="rv"><rect x="116" y="${Yf(100)-32}" width="70" height="64" rx="6" fill="transparent"/><title>${sm.short?'Enlever le court-circuit de Rv':'Court-circuiter Rv'}</title></g>`;
+    $('#trm-svg').innerHTML=S.wrap(640,340,s,`Circuit de mesure avec transistor ${typ}`);
+  }
+  function chartM(c){
+    const W=620,H=250,ml=64,mr=20,mt=34,mb=40, xMax=nice(3*ms.ibSat), yMax=ms.icSat*1.2;
+    const X=x=>ml+Math.min(x,xMax)/xMax*(W-ml-mr), Y=y=>H-mb-y/yMax*(H-mt-mb);
+    let s=`<rect class="z-lin" x="${X(0)}" y="${mt}" width="${(X(ms.ibSat)-X(0)).toFixed(1)}" height="${H-mt-mb}"/><rect class="z-sat" x="${X(ms.ibSat).toFixed(1)}" y="${mt}" width="${(X(xMax)-X(ms.ibSat)).toFixed(1)}" height="${H-mt-mb}"/>`;
+    s+=S.t((X(0)+X(ms.ibSat))/2,mt+14,'zone active','tm')+S.t((X(ms.ibSat)+X(xMax))/2,mt+14,'saturé','tm');
+    const stp=nice(xMax/6); for(let x=0;x<=xMax+1e-12;x+=stp) s+=`<line class="grid" x1="${X(x).toFixed(1)}" y1="${mt}" x2="${X(x).toFixed(1)}" y2="${H-mb}"/>`+S.t(X(x),H-mb+16,fmt(x,'A'),'tm');
+    [0,ms.icSat/2,ms.icSat].forEach(y=>{s+=`<line class="grid" x1="${ml}" y1="${Y(y).toFixed(1)}" x2="${W-mr}" y2="${Y(y).toFixed(1)}"/>`+S.t(ml-6,Y(y)+4,fmt(y,'A'),'tm','end');});
+    s+=`<line class="axis" x1="${ml}" y1="${H-mb}" x2="${W-mr}" y2="${H-mb}"/><line class="axis" x1="${ml}" y1="${mt}" x2="${ml}" y2="${H-mb}"/>`;
+    s+=`<polyline class="curve" points="${X(0)},${Y(0)} ${X(ms.ibSat).toFixed(1)},${Y(ms.icSat).toFixed(1)} ${X(xMax)},${Y(ms.icSat).toFixed(1)}"/>`;
+    s+=S.t(W-mr-6,Y(ms.icSat)-8,S.lab('I','C max',' = '+fmt(ms.icSat,'A')),'tm','end');
+    sm.rows.forEach(r=>{const out=r.ib>xMax; s+=`<circle cx="${X(r.ib).toFixed(1)}" cy="${Y(r.ic).toFixed(1)}" r="4.5" fill="${out?'var(--surface)':'var(--amp)'}" stroke="${out?'var(--amp)':'var(--surface)'}" stroke-width="${out?2:1.5}"><title>I_B = ${fmt(r.ib,'A')}${out?' : hors du graphique':''}</title></circle>`;});
+    if(!sm.dead){ const xm=X(c.ib), ym=Y(c.ic);
+      s+=`<line class="guide" x1="${xm.toFixed(1)}" y1="${ym.toFixed(1)}" x2="${xm.toFixed(1)}" y2="${H-mb}"/><line class="guide" x1="${ml}" y1="${ym.toFixed(1)}" x2="${xm.toFixed(1)}" y2="${ym.toFixed(1)}"/><circle class="mark" cx="${xm.toFixed(1)}" cy="${ym.toFixed(1)}" r="6"/>`;
+      if(c.ib>xMax) s+=S.t(xm-10,ym+22,S.lab('I','B',' = '+fmt(c.ib,'A')+' →'),'tm','end'); }
+    // légende
+    s+=`<line x1="${ml}" y1="14" x2="${ml+26}" y2="14" stroke="var(--accent)" stroke-width="2.5"/>`+S.t(ml+32,18,S.lab('I','C',' = B · I')+'<tspan class="ssub" dy="4">B</tspan><tspan dy="-4">, B = '+r3M(ms.B)+'</tspan>','tm','start');
+    s+=`<circle cx="${ml+250}" cy="14" r="4.5" fill="var(--amp)"/>`+S.t(ml+260,18,'mesures notées','tm','start');
+    s+=S.t(W-mr,H-6,S.lab('I','B'),'tm','end')+S.t(ml-8,mt-6,S.lab('I','C'),'tm','end');
+    if(sm.rows.some(r=>r.ib>xMax)) s+=S.t(ml,H-6,'○ : mesure au-delà de '+fmt(xMax,'A'),'tm','start');
+    $('#trm-chart').innerHTML=S.wrap(W,H,s,'Courant de collecteur en fonction du courant de base');
+  }
+  function tableM(){
+    $('#trm-hce').innerHTML='U<sub>'+(isP()?'EC':'CE')+'</sub>';
+    $('#trm-rows').innerHTML=sm.rows.length?sm.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${pcM(r.x)}</td><td class="i">${fmt(r.ib,'A')}</td><td class="i">${fmt(r.ic,'A')}</td><td class="i">${fmt(r.ie,'A')}</td><td class="u">${fmt(r.uce,'V')}</td><td>${r.ib>0?r3M(r.ic/r.ib):'—'}</td><td>${ST_M[r.state]}</td></tr>`).join('')
+      :'<tr><td colspan="8" class="trm-empty">Aucune mesure. Règle le potentiomètre, puis clique sur « Noter la mesure ».</td></tr>';
+  }
+  function stepsM(c){
+    const P=isP(), be=P?'EB':'BE', ce=P?'EC':'CE', x=sm.x, o=[];
+    if(sm.dead&&!c.over) o.push('<li><span class="note" style="color:var(--bad)">Le transistor a été détruit : remplace-le pour reprendre les mesures.</span></li>');
+    o.push(step(`R_P=\\dfrac{U_N}{I_N}=\\dfrac{${tv(ms.un,'V')}}{${tv(ms.in,'A')}}=${tr(ms.rp,'Ω')}`,'Le voyant est remplacé par une résistance fixe : sa valeur à chaud, quand il brille normalement.'));
+    o.push(step([`R_1=x\\cdot R=${tn(Number(x.toFixed(3)))}\\cdot ${tv(ms.r,'Ω')}=${tv(c.Ra,'Ω')}`,
+      sm.short?`R_2=(1-x)\\cdot R=${tv(c.Rb,'Ω')}`:`R_2=R_v+(1-x)\\cdot R=${tv(ms.rv,'Ω')}+${tv(ms.r*(1-x),'Ω')}=${tv(c.Rb,'Ω')}`],
+      `x = ${pcM(x)} : position du curseur. R<sub>1</sub> est la partie du potentiomètre entre le curseur et l’émetteur, R<sub>2</sub> le reste${sm.short?' (R<sub>v</sub> est court-circuitée)':', plus R<sub>v</sub>'}.`));
+    o.push(step(`U_0=U_1\\cdot\\dfrac{R_1}{R_1+R_2}=${tv(ms.u1,'V')}\\cdot\\dfrac{${tv(c.Ra,'Ω')}}{${tv(c.Ra+c.Rb,'Ω')}}=${tr(c.u0,'V')}`,'Tension du curseur quand la base est débranchée (diviseur de tension).'));
+    if(c.state==='off') o.push(step(`U_0=${tv(c.u0,'V')}<U_{${be}}=${tv(ms.ube,'V')}\\ \\Rightarrow\\ I_B=0,\\ I_C=0`,`Bloqué : aucune tension ne tombe sur la lampe, U<sub>${ce}</sub> = U<sub>2</sub> = ${fmt(ms.u2,'V')}.`));
+    else {
+      if(isFinite(c.ib)) o.push(step([`R_i=\\dfrac{R_1\\cdot R_2}{R_1+R_2}=${tv(c.ri,'Ω')}`,`I_B=\\dfrac{U_0-U_{${be}}}{R_i}=\\dfrac{${tv(c.u0,'V')}-${tv(ms.ube,'V')}}{${tv(c.ri,'Ω')}}=${tr(c.ib,'A')}`],
+        'Branché sur la base, le curseur se comporte comme une source de tension U<sub>0</sub> avec la résistance R<sub>i</sub> en série.'));
+      else o.push(step(`R_i=0\\ \\Rightarrow\\ I_B\\to\\infty`,'Rien ne limite le courant de base, sauf l’alimentation U<sub>1</sub> elle-même.'));
+      if(c.over) o.push(step(`I_B>I_{B\\,\\max}=${tv(ms.ibmax,'A')}`,'<span style="color:var(--bad);font-weight:600">✗ La jonction base-émetteur brûle : le transistor est détruit.</span>'));
+      else {
+        o.push(step([`I_{C\\,\\max}=\\dfrac{U_2-U_{${ce}\\,\\text{sat}}}{R_P}=\\dfrac{${tv(ms.u2,'V')}-${tv(ms.ucesat,'V')}}{${tv(ms.rp,'Ω')}}=${tv(ms.icSat,'A')}`,`B\\cdot I_B=${tn(ms.B)}\\cdot ${tv(c.ib,'A')}=${tv(ms.B*c.ib,'A')}`],
+          c.state==='sat'?`B · I<sub>B</sub> dépasse I<sub>C max</sub> : le transistor est saturé, I<sub>C</sub> = ${fmt(c.ic,'A')}.`:`B · I<sub>B</sub> reste sous I<sub>C max</sub> : zone active, I<sub>C</sub> = B · I<sub>B</sub> = ${fmt(c.ic,'A')}.`));
+        o.push(step(`I_E=I_B+I_C=${tv(c.ib,'A')}+${tv(c.ic,'A')}=${tr(c.ie,'A')}`,'Les deux courants se rejoignent dans l’émetteur.'));
+        o.push(step([c.state==='sat'?`U_{${ce}}\\approx U_{${ce}\\,\\text{sat}}=${tv(c.uce,'V')}`:`U_{${ce}}=U_2-R_P\\cdot I_C=${tv(ms.u2,'V')}-${tv(ms.rp,'Ω')}\\cdot ${tv(c.ic,'A')}=${tv(c.uce,'V')}`,
+          `P=U_{${ce}}\\cdot I_C=${tv(c.uce,'V')}\\cdot ${tv(c.ic,'A')}=${tr(c.pt,'W')}`],'Puissance dissipée par le transistor : elle est la plus grande en zone active.'));
+      }
+    }
+    o.push(`<li><span class="note">Modèle simplifié : U<sub>${be}</sub> = ${fmt(ms.ube,'V')} dès que le transistor conduit, gain B constant, voyant à résistance fixe. Sur le banc, le voyant froid a une résistance plus faible et B varie d’un transistor à l’autre.</span></li>`);
+    $('#trm-steps').innerHTML=o.join('');
+  }
+  function updM(){
+    const c=simM(sm.x); if(c.over&&!sm.dead){ sm.dead=true; }
+    const P=isP(), ce=P?'EC':'CE', be=P?'EB':'BE', D=sm.dead;
+    $('#trm-s').value=String(Math.round(sm.x*1000)/10); $('#trm-pos').textContent='Curseur : '+pcM(sm.x);
+    schemaM(c);
+    const pill=$('#trm-state'), PL=D?['bad','Détruit']:{off:['off','Bloqué'],lin:['lin','Zone active'],sat:['sat','Saturé']}[c.state];
+    pill.className='pill '+PL[0]; pill.textContent=PL[1];
+    const pos=`Curseur à ${pcM(sm.x)}`, lampPct=Math.round(Math.min(1,Math.pow(c.ic/ms.in,2))*100);
+    let txt;
+    if(D) txt=(sm.again?'Le nouveau transistor est détruit lui aussi : enlève d’abord le court-circuit ou éloigne le curseur de R<sub>v</sub>. ':'')+`I<sub>B</sub> a dépassé ${fmt(ms.ibmax,'A')} : la jonction base-émetteur a brûlé, le transistor est détruit et la lampe s’éteint.`
+      +(sm.short?' Avec R<sub>v</sub> court-circuitée, le curseur relie la base presque directement à U<sub>1</sub>.':' R<sub>v</sub> est trop petite pour protéger la base.');
+    else txt={off:`${pos} : U<sub>${be}</sub> = ${fmt(c.ube,'V')}, sous ${fmt(ms.ube,'V')}. Aucun courant de base : le transistor est bloqué et la lampe reste éteinte.`,
+      lin:`${pos} : I<sub>B</sub> = ${fmt(c.ib,'A')} donne I<sub>C</sub> = B · I<sub>B</sub> = ${fmt(c.ic,'A')}. Zone active : la lampe reçoit ${lampPct} % de sa puissance et le transistor dissipe ${fmt(c.pt,'W')}.`,
+      sat:`${pos} : I<sub>B</sub> = ${fmt(c.ib,'A')} permettrait ${fmt(ms.B*c.ib,'A')}, mais la lampe limite I<sub>C</sub> à ${fmt(c.ic,'A')}. Le transistor est saturé : U<sub>${ce}</sub> ≈ ${fmt(ms.ucesat,'V')}.`}[c.state]
+      +(sm.short?' <b style="color:var(--bad)">R<sub>v</sub> est court-circuitée : attention en approchant le curseur de R<sub>v</sub>.</b>':'');
+    $('#trm-txt').innerHTML=txt;
+    const z=sm.z;
+    $('#trm-zone').innerHTML=z.xOn>=1?'Avec ces valeurs, la base n’atteint jamais '+fmt(ms.ube,'V')+' : le transistor reste bloqué sur toute la course.'
+      :z.xSat===null?`La lampe s’allume à partir de ${pcM(z.xOn)} de la course, mais n’atteint jamais sa pleine puissance.`
+      :`Zone utile : la lampe s’allume à partir de ${pcM(z.xOn)} de la course, et le transistor est saturé dès ${pcM(z.xSat)}. Utilise − et + pour le réglage fin.`;
+    const sb=$('#trm-short'); sb.setAttribute('aria-pressed',String(sm.short)); sb.innerHTML=sm.short?'Enlever le court-circuit de R<sub>v</sub>':'Court-circuiter R<sub>v</sub>';
+    $('#trm-fix').hidden=!D; $('#trm-note').disabled=D;
+    const V=(x,u)=>D?'—':fmt(x,u);
+    $('#trm-sum').innerHTML=statM('I<sub>B</sub>',V(c.ib,'A'),'i')+statM('I<sub>C</sub>',V(c.ic,'A'),'i')+statM('I<sub>E</sub>',V(c.ie,'A'),'i')
+      +statM('U<sub>'+ce+'</sub>',V(c.uce,'V'),'u')+statM('Puissance du transistor',V(c.pt,'W'))+statM('I<sub>C</sub> / I<sub>B</sub>',D||!(c.ib>0)?'—':r3M(c.ic/c.ib));
+    chartM(c); tableM(); stepsM(c);
+  }
+  function renderM(keepRows){
+    labelsM();
+    const v=readM();
+    if(!v){ $('#trm-steps').innerHTML='<li><span class="note">Vérifie les données : toutes positives, U<sub>1</sub> plus grande que U<sub>BE</sub> et U<sub>2</sub> plus grande que U<sub>CEsat</sub>.</span></li>'; return; }
+    Object.assign(ms,v); if(!keepRows) sm.rows=[];
+    sm.z=zoneM(); if(sm.x===null) sm.x=defaultX(sm.z);
+    updM();
+  }
+  const moveM=d=>{ sm.x=Math.min(1,Math.max(0,Math.round(sm.x*1000+d)/1000)); updM(); };
+  $('#trm-s').addEventListener('input',e=>{ sm.x=Math.round(parseFloat(e.target.value)*10)/1000; updM(); });
+  $('#trm-minus').addEventListener('click',()=>moveM(-1));
+  $('#trm-plus').addEventListener('click',()=>moveM(1));
+  const toggleShort=()=>{ sm.short=!sm.short; sm.z=zoneM(); updM(); };
+  $('#trm-short').addEventListener('click',toggleShort);
+  $('#trm-svg').addEventListener('click',e=>{ const g=e.target.closest('.pp-act'); if(g&&g.dataset.a==='rv') toggleShort(); });
+  $('#trm-fix').addEventListener('click',()=>{ sm.dead=false; const c=simM(sm.x); sm.again=c.over; updM(); if(!sm.dead) sm.again=false; });
+  $('#trm-note').addEventListener('click',()=>{ if(sm.dead) return; const c=simM(sm.x); sm.rows.push({x:sm.x,ib:c.ib,ic:c.ic,ie:c.ie,uce:c.uce,state:c.state}); if(sm.rows.length>10) sm.rows.shift(); updM(); });
+  $('#trm-clear').addEventListener('click',()=>{ sm.rows=[]; updM(); });
+  $('#trm-fields').addEventListener('input',()=>{ sm.dead=false; sm.again=false; renderM(false); });
+  $('#trm-reset').addEventListener('click',()=>{ FM.forEach(f=>{$('#'+f[0]).value=LAB[f[3]];}); sm.x=null; sm.short=false; sm.dead=false; sm.again=false; renderM(false); });
+  function setPart(pv,fromHash){
+    part=pv; const M=pv==='mes';
+    $$('#tr-part [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===pv)));
+    $('#tr-com-panel').hidden=M; $('#tr-com-out').hidden=M; $('#tr-mes-panel').hidden=!M; $('#tr-mes-out').hidden=!M;
+    $('#tr-title').textContent=M?'Transistor : circuit de mesure':'Transistor en commutation';
+    $('#tr-lead').innerHTML=M?LEAD_M:LEAD_C;
+    if(M&&exo&&exo.on){ $('#tr-exo').checked=false; exo.stop(); }
+    typeHint();
+    if(M) renderM(true); else render();
+    if(!fromHash){ const h=M?'#transistor-mesure':'#transistor'; if(location.hash!==h&&/^#(transistor|transistor-mesure|amplification)$/.test(location.hash)) history.replaceState(null,'',h); }
+  }
+  $('#tr-part').addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(!b||b.dataset.v===part) return; setPart(b.dataset.v); });
+  // adresse directe : #transistor-mesure (ou #amplification) ouvre cette partie, utile pour le QR code
+  function partFromHash(){ const h=location.hash.slice(1);
+    if(h==='transistor-mesure'||h==='amplification'){ if(part!=='mes') setPart('mes',true); }
+    else if(h==='transistor'&&part==='mes') history.replaceState(null,'','#transistor-mesure'); }
+  window.addEventListener('hashchange',partFromHash);
+
+  /* ---------- quiz de la partie « Circuit de mesure » ---------- */
+  (function(){
+    const QA=(q,right,...wrong)=>({q,sel:[right,...wrong.map(w=>w[0])],why:Object.fromEntries(wrong)});
+    const QS=[
+      QA('Quelle relation est juste pour un transistor ?','IE = IB + IC',['IE = IC − IB','les deux courants se rejoignent dans l’émetteur : ils s’additionnent.'],['IE = B · IB','B · I<sub>B</sub>, c’est I<sub>C</sub> en zone active. I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub>.']),
+      QA('En zone active, on double le courant de base. Le courant de collecteur…','double aussi',['ne change pas','c’est le cas en saturation. En zone active, I<sub>C</sub> = B · I<sub>B</sub>.'],['diminue de moitié','I<sub>C</sub> = B · I<sub>B</sub> : il suit I<sub>B</sub>.']),
+      QA('Le transistor est saturé. On augmente encore le courant de base. Le courant de la lampe…','ne change presque pas',['augmente B fois plus','en saturation, c’est la lampe qui limite I<sub>C</sub>.'],['diminue','il reste à sa valeur maximale, fixée par la lampe.']),
+      QA('Transistor NPN : la tension base-émetteur vaut 0,4 V. Le transistor est :','bloqué',['en zone active','il faut environ 0,7 V pour qu’un courant de base circule.'],['saturé','il faut environ 0,7 V pour qu’un courant de base circule.']),
+      QA('À quoi sert R<sub>v</sub> dans le circuit de mesure ?','À limiter le courant de base',['À limiter le courant de la lampe','le courant de la lampe passe par le collecteur, pas par R<sub>v</sub>.'],['À régler la luminosité','c’est le potentiomètre qui règle ; R<sub>v</sub> protège la base.']),
+      QA('R<sub>v</sub> est court-circuitée et le curseur arrive tout du côté de R<sub>v</sub>. Que se passe-t-il ?','Le courant de base devient énorme et le transistor est détruit',['La lampe s’éteint simplement','la base reçoit directement U<sub>1</sub> : le courant de base devient énorme et le transistor brûle.'],['Rien, la lampe brille normalement','la base reçoit directement U<sub>1</sub> : le courant de base devient énorme et le transistor brûle.']),
+      QA('Dans quel état le transistor chauffe-t-il le plus ?','En zone active',['Bloqué','bloqué, I<sub>C</sub> = 0 : P = U<sub>CE</sub> · I<sub>C</sub> = 0.'],['Saturé','saturé, U<sub>CE</sub> ≈ 0,2 V : P reste petite.']),
+      QA('Transistor saturé : que vaut environ U<sub>CE</sub> ?','0,2 V',['0,7 V','0,7 V, c’est U<sub>BE</sub>.'],['Toute la tension U2','U<sub>CE</sub> = U<sub>2</sub> quand le transistor est bloqué.']),
+      QA('Transistor bloqué : que vaut U<sub>CE</sub> ?','Toute la tension U2',['0 V','aucun courant ne passe : aucune tension ne tombe sur la lampe, tout reste sur le transistor.'],['0,2 V','0,2 V, c’est la saturation.']),
+      QA('Dans un transistor PNP, où est relié l’émetteur ?','Au + de l’alimentation',['Au 0 V','c’est le NPN. Le PNP a son émetteur au +.'],['À la lampe','la lampe est sur le collecteur.']),
+      QA('Transistor PNP : dans quel sens circule le courant de base ?','Il sort de la base',['Il entre dans la base','c’est le NPN. Dans un PNP, tous les courants changent de sens.']),
+      QA('Que montre la flèche du symbole du transistor ?','Le sens du courant dans l’émetteur',['Le sens du courant de base','la flèche est sur l’émetteur : elle montre le sens du courant d’émetteur.'],['Le côté de la lampe','la lampe est sur le collecteur ; la flèche est sur l’émetteur.']),
+      QA('Sur quel symbole la flèche de l’émetteur pointe-t-elle vers la base ?','PNP',['NPN','sur le NPN, la flèche sort du transistor.']),
+      QA('Pourquoi la lampe ne varie-t-elle que sur une petite partie de la course du potentiomètre ?','La base n’a besoin que d’un peu plus de 0,7 V pour saturer le transistor',['Le potentiomètre est défectueux','ce n’est pas une panne : le transistor amplifie, il lui faut très peu de courant de base.'],['Le voyant ne s’allume qu’à 12 V','la tension du voyant suit I<sub>C</sub>, qui suit I<sub>B</sub> jusqu’à la saturation.']),
+      QA('En saturation, on calcule I<sub>C</sub> / I<sub>B</sub>. Le résultat est :','plus petit que B',['égal à B','B n’est valable qu’en zone active : en saturation, la lampe limite I<sub>C</sub>.'],['plus grand que B','I<sub>C</sub> est limité alors que I<sub>B</sub> augmente : le rapport diminue.'])
+    ];
+    const num=(short,label,unit,v,errs,tol=0.02)=>({short,label,unit,v,tol,errs:errs.filter(([x])=>isFinite(x)&&x>0&&Math.abs(x-v)>tol*Math.abs(v))});
+    const LAMPS=[[12,0.062],[12,0.1],[24,0.05],[24,0.083],[12,0.25],[24,0.1]];
+    const lampTxt=(un,i)=>`voyant ${fmt(un,'V')} / ${fmt(i,'A')} alimenté sous U<sub>2</sub> = ${fmt(un,'V')}`;
+    const genIE={gen:()=>{ const ib=pick([0.2,0.25,0.4,0.5,0.6,0.8,1,1.5,2])*1e-3, B=pick([60,80,100,120,150,200]), ic=ib*B;
+      return {q:`Transistor ${pick(['NPN','PNP'])} en zone active : on mesure I<sub>B</sub> = ${fmt(ib,'A')} et I<sub>C</sub> = ${fmt(ic,'A')}. Que vaut le courant d’émetteur I<sub>E</sub> ?`,hint:'Les deux courants se rejoignent dans l’émetteur : I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub>.',
+        asks:[num('I<sub>E</sub>','courant d’émetteur I<sub>E</sub>','A',ib+ic,[[ic-ib,'les deux courants s’additionnent : I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub>.'],[ic,'tu as oublié I<sub>B</sub> : I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub>.']],0.003)]}; }};
+    const genB={gen:()=>{ const ib=pick([0.2,0.25,0.4,0.5,0.6,0.8,1,1.5,2])*1e-3, B=pick([50,75,80,100,120,150,180,200,250]), ic=ib*B;
+      return {q:`Relevé en zone active : I<sub>B</sub> = ${fmt(ib,'A')} et I<sub>C</sub> = ${fmt(ic,'A')}. Quel est le gain en courant B du transistor ?`,hint:'B = I<sub>C</sub> / I<sub>B</sub>.',
+        asks:[num('B','gain en courant B','',B,[[ib/ic,'c’est l’inverse : B = I<sub>C</sub> / I<sub>B</sub>.']])]}; }};
+    const genIC={gen:()=>{ const ib=pick([0.1,0.15,0.2,0.25,0.3,0.4,0.5])*1e-3, B=pick([50,80,100,120,150,200,250]);
+      return {q:`Transistor en zone active, gain B = ${B}. Le courant de base vaut I<sub>B</sub> = ${fmt(ib,'A')}. Que vaut le courant de collecteur I<sub>C</sub> ?`,hint:'En zone active : I<sub>C</sub> = B · I<sub>B</sub>.',
+        asks:[num('I<sub>C</sub>','courant de collecteur I<sub>C</sub>','A',B*ib,[[ib/B,'multiplie : I<sub>C</sub> = B · I<sub>B</sub>.']])]}; }};
+    const genRP={gen:()=>{ const [un,i]=pick(LAMPS);
+      return {q:`Un voyant porte l’inscription ${fmt(un,'V')} / ${fmt(i,'A')}. Quelle est sa résistance R<sub>P</sub> quand il brille normalement ?`,hint:'Loi d’Ohm : R<sub>P</sub> = U<sub>N</sub> / I<sub>N</sub>.',
+        asks:[num('R<sub>P</sub>','résistance du voyant R<sub>P</sub>','Ω',un/i,[[un*i,'c’est la puissance du voyant (U · I). R<sub>P</sub> = U<sub>N</sub> / I<sub>N</sub>.'],[i/un,'c’est l’inverse : R<sub>P</sub> = U<sub>N</sub> / I<sub>N</sub>.']])]}; }};
+    const genIBsat={gen:()=>{ const [un,i]=pick(LAMPS), B=pick([50,80,100,120,150,200]);
+      return {q:`Le transistor (gain B = ${B}) commande un ${lampTxt(un,i)}. On néglige U<sub>CEsat</sub>. Quel courant de base faut-il au minimum pour saturer le transistor ?`,hint:'Saturé, le transistor laisse passer le courant nominal du voyant : I<sub>B min</sub> = I<sub>N</sub> / B.',
+        asks:[num('I<sub>B min</sub>','courant de base minimal I<sub>B min</sub>','A',i/B,[[i*B,'divise par B : I<sub>B min</sub> = I<sub>C</sub> / B.']])]}; }};
+    const genUCE={gen:()=>{ const [un,i]=pick(LAMPS), k=pick([0.3,0.4,0.6,0.7]), ic=k*i, rp=un/i, uce=un-rp*ic, pt=uce*ic;
+      return {q:`Le transistor commande un ${lampTxt(un,i)} (R<sub>P</sub> = ${fmt(rp,'Ω')}). En zone active, I<sub>C</sub> = ${fmt(ic,'A')}. Calcule U<sub>CE</sub>, puis la puissance dissipée par le transistor.`,hint:'U<sub>CE</sub> = U<sub>2</sub> − R<sub>P</sub> · I<sub>C</sub>, puis P = U<sub>CE</sub> · I<sub>C</sub>.',
+        asks:[num('U<sub>CE</sub>','tension U<sub>CE</sub>','V',uce,[[rp*ic,'c’est la tension du voyant. U<sub>CE</sub> = U<sub>2</sub> − R<sub>P</sub> · I<sub>C</sub>.']]),
+          num('P','puissance du transistor P','W',pt,[[un*ic,'utilise U<sub>CE</sub>, pas U<sub>2</sub> : P = U<sub>CE</sub> · I<sub>C</sub>.'],[rp*ic*ic,'c’est la puissance du voyant. Celle du transistor : P = U<sub>CE</sub> · I<sub>C</sub>.']])]}; }};
+    const genU0={gen:()=>{ const U1=pick([5,10,12]), Rv=pick([100,220,470]), R=pick([1000,2200,4700]), xp=pick([10,20,30,40,50,60,70,80,90]), u0=U1*xp/100*R/(Rv+R);
+      return {q:`Diviseur du circuit de mesure : U<sub>1</sub> = ${fmt(U1,'V')}, R<sub>v</sub> = ${fmt(Rv,'Ω')} et potentiomètre R = ${fmt(R,'Ω')}. Le curseur est réglé de sorte que R<sub>1</sub> = ${xp} % de R (R<sub>1</sub> : la partie entre le curseur et l’émetteur). La base est débranchée. Quelle tension U<sub>0</sub> mesure-t-on entre le curseur et l’émetteur ?`,
+        hint:'Le courant traverse R<sub>v</sub> et tout le potentiomètre : U<sub>0</sub> = U<sub>1</sub> · R<sub>1</sub> / (R<sub>v</sub> + R).',
+        asks:[num('U<sub>0</sub>','tension du curseur U<sub>0</sub>','V',u0,[[U1*xp/100,'n’oublie pas R<sub>v</sub> : le courant traverse R<sub>v</sub> + R.'],[U1*(1-xp/100)*R/(Rv+R),'tu as pris l’autre partie du potentiomètre : R<sub>1</sub> est entre le curseur et l’émetteur.']])]}; }};
+    const genState={gen:()=>{ const [un,i]=pick(LAMPS), B=pick([50,80,100,150,200]), z=pick(['off','lin','lin','sat','sat']);
+      const ib=z==='off'?0:i/B*(z==='lin'?pick([0.3,0.5,0.7]):pick([1.5,2,3,5])), cond=`B · I<sub>B</sub> = ${fmt(B*ib,'A')}`;
+      const mes=z==='off'?`On mesure U<sub>BE</sub> = ${pick(['0,3','0,4','0,5'])} V.`:`On mesure I<sub>B</sub> = ${fmt(ib,'A')}.`;
+      const q=`Transistor NPN de gain B = ${B}, qui commande un ${lampTxt(un,i)}. ${mes} Dans quel état est le transistor ?`;
+      if(z==='off') return QA(q,'Bloqué',['Zone active','sous 0,7 V, aucun courant de base ne circule : le transistor est bloqué.'],['Saturé','sous 0,7 V, aucun courant de base ne circule : le transistor est bloqué.']);
+      if(z==='lin') return QA(q,'Zone active',['Saturé',`${cond} reste sous le courant du voyant (${fmt(i,'A')}) : zone active.`],['Bloqué','un courant de base circule : le transistor conduit.']);
+      return QA(q,'Saturé',['Zone active',`${cond} dépasse le courant du voyant (${fmt(i,'A')}) : le voyant limite I<sub>C</sub>, le transistor est saturé.`],['Bloqué','un courant de base circule : le transistor conduit.']); }};
+    QS.push(genIE,genIE,genB,genB,genIC,genRP,genIBsat,genIBsat,genUCE,genU0,genU0,genState,genState,genState);
+    const HG='En zone active : I<sub>C</sub> = B · I<sub>B</sub>. Toujours : I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub>. Voyant : R<sub>P</sub> = U<sub>N</sub> / I<sub>N</sub>. U<sub>CE</sub> = U<sub>2</sub> − R<sub>P</sub> · I<sub>C</sub> et P = U<sub>CE</sub> · I<sub>C</sub>.';
+    let bag=[], task0=null;
+    function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; if(task0.gen) task0=task0.gen(); }
+    function task(){ const Q=task0;
+      if(Q.asks) return {enonce:Q.q,hint:Q.hint||HG,asks:Q.asks};
+      return {enonce:Q.q,hint:HG,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
+    const xq=makeExo({key:'trm',host:$('#trm-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
+    $('#trm-go').addEventListener('click',()=>{ if(!xq.on) xq.start(); const card=document.getElementById('trm-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
+  })();
   render();
+  partFromHash();
 })();
 
 /* =====================================================================
