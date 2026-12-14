@@ -486,8 +486,10 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 .ls-voc div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
 .ls-voc dt{font-family:var(--f-mono);font-weight:700;color:var(--accent)}
 .ls-voc dd{margin:3px 0 0;font-size:14px}
-.ls-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;align-items:start}
-.ls-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:6px}
+.ls-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;align-items:stretch}
+/* 4 cartes : une ligne de 4 si la place suffit (1076 px), sinon 2 × 2, sinon une colonne ; jamais 3 + 1 */
+.ls-cards:has(>.ls-card:nth-child(4):last-child){grid-template-columns:repeat(auto-fit,minmax(max(min(100%,260px),min(calc((100% - 24px)/3 + 1px),calc((1076px - 100%)*1000))),1fr))}
+.ls-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:6px;align-content:start}
 .ls-card h4{margin:0;font-size:18px;font-family:var(--f-mono)}
 .ls-card .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
 .ls-card ul{margin:0;padding-left:18px;display:grid;gap:3px;font-size:14px}
