@@ -1100,7 +1100,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="seg" id="tr-part" role="group" aria-label="Partie">
         <button class="btn" type="button" data-v="com" aria-pressed="true">En commutation</button>
         <button class="btn" type="button" data-v="mes" aria-pressed="false">Circuit de mesure</button>
-        <button class="btn" type="button" data-v="amp" aria-pressed="false">Amplificateur</button>
+        <button class="btn" type="button" data-v="ec" aria-pressed="false">Émetteur commun</button>
+        <button class="btn" type="button" data-v="cc" aria-pressed="false">Collecteur commun</button>
+        <button class="btn" type="button" data-v="bc" aria-pressed="false">Base commune</button>
       </div>
       <div class="tr-part" id="tr-type-wrap">
       <h3 class="ph">Type de transistor</h3>
@@ -1131,12 +1133,6 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <p class="hint">Liste de matériel : potentiomètre R = 1 kΩ, R<sub>v</sub> = 100 Ω, voyant P 12 V / 62 mA, U<sub>1</sub> = 5 V et U<sub>2</sub> = 12 V.</p>
       </div>
       <div class="tr-part" id="tr-amp-panel" hidden>
-        <h3 class="ph">Montage</h3>
-        <div class="seg" id="tra-mont" role="group" aria-label="Montage de l’amplificateur">
-          <button class="btn" type="button" data-v="ec" aria-pressed="true">Émetteur commun</button>
-          <button class="btn" type="button" data-v="cc" aria-pressed="false">Collecteur commun</button>
-          <button class="btn" type="button" data-v="bc" aria-pressed="false">Base commune</button>
-        </div>
         <h3 class="ph">Données</h3>
         <div class="fields" id="tra-fields"></div>
         <div class="row"><button class="btn" id="tra-reset" type="button">Reprendre les valeurs de base</button></div>
@@ -6066,11 +6062,10 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   // bc : A_u = R_C∥R_L / r_e (r_e + (R1∥R2)/B sans C_B), 0°. Sortie linéaire jusqu'à l'écrêtage.
   const MONT=['ec','cc','bc'];
   const MNAME={ec:'émetteur commun',cc:'collecteur commun',bc:'base commune'};
-  const MHASH={ec:'#transistor-ampli',cc:'#collecteur-commun',bc:'#base-commune'};
   const TR_HASH=/^#(transistor|transistor-mesure|transistor-ampli|amplificateur|amplification|emetteur-commun|collecteur-commun|base-commune)$/;
-  const titleA=()=>'Transistor : amplificateur à '+MNAME[sa.mont];
+  const titleA=()=>'Transistor : montage à '+MNAME[sa.mont];
   const LEADS_A={
-    ec:'L’amplificateur à émetteur commun agrandit un petit signal alternatif. Le diviseur R1–R2 fixe le point de repos du transistor ; les condensateurs laissent passer le signal et bloquent le continu. Augmente u<sub>e</sub>, retire C<sub>E</sub> ou provoque une panne, puis observe la sortie.',
+    ec:'Le montage à émetteur commun agrandit un petit signal alternatif. Le diviseur R1–R2 fixe le point de repos du transistor ; les condensateurs laissent passer le signal et bloquent le continu. Augmente u<sub>e</sub>, retire C<sub>E</sub> ou provoque une panne, puis observe la sortie.',
     cc:'Le montage à collecteur commun, ou émetteur suiveur, recopie le signal sans l’agrandir : sa sortie, prise sur l’émetteur, suit l’entrée. Il a une grande résistance d’entrée et une très petite résistance de sortie : il sert d’adaptateur d’impédance. Augmente u<sub>e</sub> ou provoque une panne, puis observe la sortie.',
     bc:'Le montage à base commune reçoit le signal sur l’émetteur et le rend sur le collecteur. Il amplifie la tension autant que l’émetteur commun, sans l’inverser, mais sa résistance d’entrée est très petite. Augmente u<sub>e</sub>, retire C<sub>B</sub> ou provoque une panne, puis observe la sortie.'};
   const HINT_A={
@@ -6452,7 +6447,6 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   // adapte le panneau et la théorie au montage choisi
   function montUI(){
     const m=sa.mont, col=MONT.indexOf(m)+2;
-    $$('#tra-mont [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===m)));
     $('#tra-rc').closest('.field').hidden=m==='cc';
     $('#tra-hint').innerHTML=HINT_A[m];
     $('#tra-cards').innerHTML=CARDS_A[m];
@@ -6460,18 +6454,18 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     const sl=$('#tra-s'); sl.max=m==='cc'?'6':'50'; sl.step=m==='cc'?'0.05':'0.5'; sl.setAttribute('aria-label','Amplitude de la tension d’entrée, en '+(m==='cc'?'V':'mV'));
     $$('#tra-cmp tr').forEach(r=>[...r.children].forEach((c,i)=>c.classList.toggle('on',i+1===col)));
     $$('#tra-cmp [data-m]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
-    if(part==='amp'){ $('#tr-title').textContent=titleA(); $('#tr-lead').innerHTML=LEADS_A[m]; }
+    if(MONT.includes(part)){ $('#tr-title').textContent=titleA(); $('#tr-lead').innerHTML=LEADS_A[m]; }
   }
-  function setMont(m,fromHash){
+  // change de montage (appelé par setPart) : chaque montage garde ses valeurs saisies
+  function setMont(m){
     if(!MONT.includes(m)||m===sa.mont) return;
     valsA[sa.mont]=Object.fromEntries(FA.map(f=>[f[3],$('#'+f[0]).value]));
     sa.mont=m; sa.ue=UE0[m]; sa.ceOff=false; sa.cbOff=false; sa.fault='none';
     const v=valsA[m]||DEF_A[m]; FA.forEach(f=>{$('#'+f[0]).value=v[f[3]];});
-    montUI(); renderA();
-    if(!fromHash&&part==='amp'){ const h=MHASH[m]; if(location.hash!==h&&TR_HASH.test(location.hash)) history.replaceState(null,'',h); }
+    montUI();
   }
-  $('#tra-mont').addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(b) setMont(b.dataset.v); });
-  $('#tra-cmp').addEventListener('click',e=>{ const b=e.target.closest('[data-m]'); if(b) setMont(b.dataset.m); });
+  // en-têtes du tableau comparatif : même effet que les boutons « Partie »
+  $('#tra-cmp').addEventListener('click',e=>{ const b=e.target.closest('[data-m]'); if(b&&b.dataset.m!==part) setPart(b.dataset.m); });
   $('#tra-fields').addEventListener('input',renderA);
   $('#tra-reset').addEventListener('click',()=>{ FA.forEach(f=>{$('#'+f[0]).value=DEF_A[sa.mont][f[3]];}); sa.ue=UE0[sa.mont]; sa.ceOff=false; sa.cbOff=false; sa.fault='none'; $('#tra-fault').value='none'; renderA(); });
   $('#tra-s').addEventListener('input',e=>{ sa.ue=parseFloat(e.target.value)/(sa.mont==='cc'?1:1000); updA(); });
@@ -6568,10 +6562,12 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     const xq=makeExo({key:'tra',host:$('#tra-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
     $('#tra-go').addEventListener('click',()=>{ if(!xq.on) xq.start(); const card=document.getElementById('tra-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
   })();
-  const PARTS={com:{h:'#transistor',t:'Transistor en commutation'},mes:{h:'#transistor-mesure',t:'Transistor : circuit de mesure'},amp:{h:'#transistor-ampli',t:'Transistor : amplificateur'}};
+  const PARTS={com:{h:'#transistor',t:'Transistor en commutation'},mes:{h:'#transistor-mesure',t:'Transistor : circuit de mesure'},
+    ec:{h:'#emetteur-commun'},cc:{h:'#collecteur-commun'},bc:{h:'#base-commune'}};
   function setPart(pv,fromHash){
-    part=pv; const M=pv==='mes', A=pv==='amp', C=pv==='com';
+    part=pv; const M=pv==='mes', A=MONT.includes(pv), C=pv==='com';
     $$('#tr-part [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===pv)));
+    if(A) setMont(pv);
     $('#tr-com-panel').hidden=!C; $('#tr-com-out').hidden=!C; $('#tr-mes-panel').hidden=!M; $('#tr-mes-out').hidden=!M;
     $('#tr-amp-panel').hidden=!A; $('#tr-amp-out').hidden=!A; $('#tr-type-wrap').hidden=A;
     $('#tr-title').textContent=A?titleA():PARTS[pv].t;
@@ -6579,16 +6575,14 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     if(!C&&exo&&exo.on){ $('#tr-exo').checked=false; exo.stop(); }
     typeHint();
     if(M) renderM(true); else if(A) renderA(); else render();
-    if(!fromHash){ const h=A?MHASH[sa.mont]:PARTS[pv].h; if(location.hash!==h&&TR_HASH.test(location.hash)) history.replaceState(null,'',h); }
+    if(!fromHash){ const h=PARTS[pv].h; if(location.hash!==h&&TR_HASH.test(location.hash)) history.replaceState(null,'',h); }
   }
   $('#tr-part').addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(!b||b.dataset.v===part) return; setPart(b.dataset.v); });
-  // adresses directes (QR code) : #transistor-mesure, #transistor-ampli (ou #amplificateur), #collecteur-commun, #base-commune
-  const HMONT={'transistor-ampli':'ec',amplificateur:'ec',amplification:'ec','emetteur-commun':'ec','collecteur-commun':'cc','base-commune':'bc'};
-  function partFromHash(){ const h=location.hash.slice(1), mh=HMONT[h];
-    const want=h==='transistor-mesure'?'mes':mh?'amp':null;
-    if(mh&&mh!==sa.mont) setMont(mh,true);
+  // adresses directes (QR code) : #transistor-mesure, #emetteur-commun (ou #transistor-ampli, #amplificateur), #collecteur-commun, #base-commune
+  const HPART={'transistor-mesure':'mes','emetteur-commun':'ec','transistor-ampli':'ec',amplificateur:'ec',amplification:'ec','collecteur-commun':'cc','base-commune':'bc'};
+  function partFromHash(){ const h=location.hash.slice(1), want=HPART[h];
     if(want){ if(part!==want) setPart(want,true); }
-    else if(h==='transistor'&&part!=='com') history.replaceState(null,'',part==='amp'?MHASH[sa.mont]:PARTS[part].h); }
+    else if(h==='transistor'&&part!=='com') history.replaceState(null,'',PARTS[part].h); }
   window.addEventListener('hashchange',partFromHash);
 
   /* ---------- quiz de la partie « Circuit de mesure » ---------- */
