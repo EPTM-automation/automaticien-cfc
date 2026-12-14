@@ -373,6 +373,7 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 #tra-amp{font-family:var(--f-mono);font-weight:600;min-width:8.5em}
 #tra-zone{font-size:13px}
 #tra-fields .field[hidden]{display:none}
+#mx-pos-wrap[hidden]{display:none}
 /* montages du transistor : entrée, sortie et borne commune surlignées */
 svg .hl{fill:none;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;opacity:.32}
 svg .hl-in{stroke:var(--accent)}
@@ -765,6 +766,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <h3 class="ph">Données</h3>
       <div class="fields" id="mx-src"></div>
       <div class="rlist" id="mx-list"></div>
+      <div class="fields" id="mx-pos-wrap" hidden></div>
       <div class="exo">
         <label class="check"><input type="checkbox" id="mx-exo"> Mode exercice</label>
         <div class="row"><button class="btn" id="mx-rand" type="button">Valeurs au hasard</button></div>
@@ -4438,43 +4440,144 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
         s+=S.arrow(xG,220,'d')+S.t(xG+14,226,S.lab('I',56,' = '+V(r.rows[4].I,'A')),'ti','start');
         s+=S.arrow(xI,239,'d')+S.t(xI+14,252,S.lab('I',7,' = '+V(r.rows[6].I,'A')),'ti','start');
         return S.wrap(640,335,s,'Réseau de sept résistances alimenté en 15 V, nœuds A à J');
+      }},
+    F:{label:'Pont de mesure',U:'12',vals:['1k','1k5','2k2','3k9'],names:[sub('R',1),sub('R',2),sub('R','x'),sub('R',3)],
+      hint:'Pont de Wheatstone : deux diviseurs de tension, R1–R2 et Rx–R3, sur la même source. Le millivoltmètre mesure la tension entre leurs points milieux C et D ; on le considère parfait : il ne prend aucun courant.',
+      calc(U,R){
+        const [R1,R2,Rx,R3]=R, s=[], I12=U/(R1+R2), Ix3=U/(Rx+R3), U2=R2*I12, U3=R3*Ix3, ucd=U2-U3, rxe=R1*R3/R2, Rt=par(R1+R2,Rx+R3), I=U/Rt, bal=Math.abs(ucd)<=1e-4*U;
+        const rows=[{n:1,R:R1,U:R1*I12,I:I12},{n:2,R:R2,U:U2,I:I12},{name:sub('R','x'),R:Rx,U:Rx*Ix3,I:Ix3},{n:3,R:R3,U:U3,I:Ix3}];
+        s.push(step(`U_2=U\\cdot\\dfrac{R_2}{R_1+R_2}=${tv(U,'V')}\\cdot\\dfrac{${tv(R2,'Ω')}}{${tv(R1+R2,'Ω')}}=${tr(U2,'V')}`,'Le millivoltmètre ne prend aucun courant : R1 et R2 forment un diviseur de tension. U<sub>2</sub> est la tension du point C.'));
+        s.push(step(`U_3=U\\cdot\\dfrac{R_3}{R_x+R_3}=${tv(U,'V')}\\cdot\\dfrac{${tv(R3,'Ω')}}{${tv(Rx+R3,'Ω')}}=${tr(U3,'V')}`,'Même chose à droite : U<sub>3</sub> est la tension du point D.'));
+        s.push(step(`U_{CD}=U_2-U_3=${tv(U2,'V')}-${tv(U3,'V')}=${tr(ucd,'V')}`,bal?'C et D sont au même potentiel : le pont est équilibré, le millivoltmètre indique 0.'
+          :`Le millivoltmètre indique ${fmt(Math.abs(ucd),'V')}. ${ucd>0?'U<sub>CD</sub> est positive : C est plus haut que D.':'U<sub>CD</sub> est négative : D est plus haut que C.'}`));
+        s.push(step([`\\dfrac{R_1}{R_2}=\\dfrac{R_x}{R_3}`,`R_x=\\dfrac{R_1\\cdot R_3}{R_2}=\\dfrac{${tv(R1,'Ω')}\\cdot ${tv(R3,'Ω')}}{${tv(R2,'Ω')}}=${tr(rxe,'Ω')}`],
+          'Condition d’équilibre (U<sub>CD</sub> = 0). C’est ainsi qu’on mesure une résistance inconnue R<sub>x</sub> : on règle le pont jusqu’à ce que le millivoltmètre indique 0.'));
+        s.push(step([`R_{\\text{tot}}=\\dfrac{(R_1+R_2)\\cdot(R_x+R_3)}{(R_1+R_2)+(R_x+R_3)}=\\dfrac{${tv(R1+R2,'Ω')}\\cdot ${tv(Rx+R3,'Ω')}}{${tv(R1+R2,'Ω')}+${tv(Rx+R3,'Ω')}}=${tr(Rt,'Ω')}`,`I=\\dfrac{U}{R_{\\text{tot}}}=\\dfrac{${tv(U,'V')}}{${tv(Rt,'Ω')}}=${tr(I,'A')}`],'Les deux branches sont en parallèle sur la source.'));
+        s.push(step([`I_{12}=\\dfrac{U}{R_1+R_2}=${tr(I12,'A')}`,`I_{x3}=\\dfrac{U}{R_x+R_3}=${tr(Ix3,'A')}`,`I_{12}+I_{x3}=${tv(I12+Ix3,'A')}=I`],OK+' Loi des nœuds.'));
+        return {Rt,I,rows,steps:s,ucd,rxe,bal,stats:[['Tension du pont U<sub>CD</sub>',ucd,'V','u'],['R<sub>x</sub> pour l’équilibre',rxe,'Ω',''],['Pont',null,bal?'équilibré':'déséquilibré','']]};
+      },
+      svg(U,R,r,V){
+        const L=90,T=50,Bt=250,xl=260,xr=480,ym=150; let s='';
+        s+=S.wire([[L,ym-6],[L,T],[xr,T],[xr,76]])+S.wire([[xr,124],[xr,176]])+S.wire([[xr,224],[xr,Bt],[L,Bt],[L,ym+6]])+S.battery(L,ym)+S.t(L-26,ym+4,'U = '+fmt(U,'V'),'tv','end');
+        s+=S.wire([[xl,T],[xl,76]])+S.wire([[xl,124],[xl,176]])+S.wire([[xl,224],[xl,Bt]])+S.resV(xl,100)+S.resV(xl,200)+S.resV(xr,100)+S.resV(xr,200);
+        // millivoltmètre entre les points milieux C et D
+        s+=S.wire([[xl,ym],[352,ym]])+S.wire([[388,ym],[xr,ym]])+`<circle cx="370" cy="${ym}" r="18" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/>`+S.t(370,ym+4,'mV','tn');
+        [[xl,T],[xl,Bt],[xl,ym],[xr,ym]].forEach(([x,y])=>{s+=S.dot(x,y);});
+        s+=S.t(xl-10,ym-7,'C','tn','end')+S.t(xr+10,ym-7,'D','tn','start');
+        const lab=(x,cy,k,i,an)=>S.t(x,cy-4,S.lab('R',k,' · '+fmt(R[i],'Ω')),'tn',an)+S.t(x,cy+14,S.lab('U',k,' = '+V(r.rows[i].U,'V')),'tv',an);
+        s+=lab(xl-16,100,1,0,'end')+lab(xl-16,200,2,1,'end')+lab(xr+16,100,'x',2,'start')+lab(xr+16,200,3,3,'start');
+        s+=S.arrow(xl,63,'d')+S.t(xl-16,67,S.lab('I',12,' = '+V(r.rows[0].I,'A')),'ti','end');
+        s+=S.arrow(xr,63,'d')+S.t(xr+16,67,S.lab('I','x3',' = '+V(r.rows[2].I,'A')),'ti','start');
+        s+=S.arrow(160,T,'r')+S.t(160,T-10,'I = '+V(r.I,'A'),'ti');
+        // tension du pont : flèche de C vers D
+        s+=`<line x1="290" y1="${ym-34}" x2="440" y2="${ym-34}" stroke="var(--volt)" stroke-width="1.5"/><polygon points="450,${ym-34} 440,${ym-39} 440,${ym-29}" fill="var(--volt)"/>`
+          +S.t(370,ym-42,S.lab('U','CD',' = '+V(r.ucd,'V').replace('-','−')),'tv');
+        return S.wrap(640,275,s,'Pont de mesure : R1 et R2 à gauche, Rx et R3 à droite, millivoltmètre entre les points milieux C et D');
+      },
+      rand(d){ let v;
+        // valeurs E12 d'un même ordre de grandeur ; Rx proche de l'équilibre, sans l'atteindre
+        do{ const dec=pick([100,1000]), e=()=>pick(E12)*dec*pick([1,1,10]); const R1=e(), R2=e(), R3=e(), f=pick([0.5,0.68,0.82,1.2,1.5,2.2]);
+          const t=R1*R3/R2*f, ex=Math.pow(10,Math.floor(Math.log10(t))), m=E12.reduce((a,c)=>Math.abs(c*ex-t)<Math.abs(a*ex-t)?c:a);
+          v=[R1,R2,m*ex,R3]; }while(Math.abs(v[1]/(v[0]+v[1])-v[3]/(v[2]+v[3]))<0.02||v[2]<10||v[2]>100000);
+        d.vals=v.map(rStr); d.U=String(pick([5,9,12,15,24])); },
+      task(U,R,r){ const [R1,R2,Rx,R3]=R;
+        return {enonce:`Montage 6 (schéma ci-dessous) : U = ${fmt(U,'V')}, R<sub>1</sub> = ${fmt(R1,'Ω')}, R<sub>2</sub> = ${fmt(R2,'Ω')}, R<sub>x</sub> = ${fmt(Rx,'Ω')} et R<sub>3</sub> = ${fmt(R3,'Ω')}. Le millivoltmètre ne prend aucun courant. Calcule U<sub>2</sub> et U<sub>3</sub>, la tension indiquée par le millivoltmètre (sans le signe), puis la valeur de R<sub>x</sub> qui équilibrerait le pont.`,
+          hint:'Deux diviseurs de tension : U<sub>2</sub> = U · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>) et U<sub>3</sub> = U · R<sub>3</sub> / (R<sub>x</sub> + R<sub>3</sub>). Le millivoltmètre indique la différence. Équilibre : R<sub>x</sub> = R<sub>1</sub> · R<sub>3</sub> / R<sub>2</sub>.',
+          asks:[{short:'U<sub>2</sub>',label:'la tension U<sub>2</sub>',unit:'V',v:r.rows[1].U,errs:[[r.rows[0].U,'c’est la tension sur R<sub>1</sub>. U<sub>2</sub> est sur R<sub>2</sub>, côté 0 V.']]},
+            {short:'U<sub>3</sub>',label:'la tension U<sub>3</sub>',unit:'V',v:r.rows[3].U,errs:[[r.rows[2].U,'c’est la tension sur R<sub>x</sub>. U<sub>3</sub> est sur R<sub>3</sub>, côté 0 V.']]},
+            {short:'|U<sub>CD</sub>|',label:'la tension du millivoltmètre, sans le signe',unit:'V',v:Math.abs(r.ucd),errs:[[r.rows[1].U+r.rows[3].U,'le millivoltmètre mesure la différence U<sub>2</sub> − U<sub>3</sub>, pas la somme.']]},
+            {short:'R<sub>x</sub>',label:'R<sub>x</sub> pour équilibrer le pont',unit:'Ω',v:r.rxe,errs:[[R1*R2/R3,'à l’équilibre, R<sub>1</sub> / R<sub>2</sub> = R<sub>x</sub> / R<sub>3</sub>, donc R<sub>x</sub> = R<sub>1</sub> · R<sub>3</sub> / R<sub>2</sub>.'],[R2*R3/R1,'à l’équilibre, R<sub>1</sub> / R<sub>2</sub> = R<sub>x</sub> / R<sub>3</sub>, donc R<sub>x</sub> = R<sub>1</sub> · R<sub>3</sub> / R<sub>2</sub>.']]}]};
+      }},
+    G:{label:'Potentiomètre chargé',U:'12',vals:['1k','220','330'],pos:'40',names:['P · potentiomètre',sub('R',1),sub('R',2)],
+      hint:'Le curseur coupe le potentiomètre P en deux parties ; 0 % est du côté de B. R1 est en parallèle avec la partie haute (entre A et le curseur), R2 avec la partie basse (entre le curseur et B). La sortie U2 est prise sur R2.',
+      calc(U,R,X){
+        const [P,R1,R2]=R, s=[], Pb=X*P, Ph=P-Pb, RA=par(Ph,R1), RB=par(Pb,R2), Rt=RA+RB, I=U/Rt, U2=RB*I, U1=U-U2, xs=tn(Number(X.toFixed(4)));
+        const rows=[{name:'P<sub>haut</sub>',R:Ph,U:U1,I:U1/Ph},{name:'P<sub>bas</sub>',R:Pb,U:U2,I:U2/Pb},{n:1,R:R1,U:U1,I:U1/R1},{n:2,R:R2,U:U2,I:U2/R2}];
+        s.push(step([`P_{\\text{bas}}=x\\cdot P=${xs}\\cdot ${tv(P,'Ω')}=${tv(Pb,'Ω')}`,`P_{\\text{haut}}=P-P_{\\text{bas}}=${tv(P,'Ω')}-${tv(Pb,'Ω')}=${tv(Ph,'Ω')}`],
+          `Curseur à ${String(Number((X*100).toFixed(1))).replace('.',',')} % : le potentiomètre est coupé en deux résistances. La partie basse va du curseur à B (0 %).`));
+        s.push(step(`R_A=${P2('P_{\\text{haut}}','R_1',tv(Ph,'Ω'),tv(R1,'Ω'))}=${tr(RA,'Ω')}`,'Entre A et le curseur, R1 est en parallèle avec la partie haute.'));
+        s.push(step(`R_B=${P2('P_{\\text{bas}}','R_2',tv(Pb,'Ω'),tv(R2,'Ω'))}=${tr(RB,'Ω')}`,'Entre le curseur et B, R2 est en parallèle avec la partie basse.'));
+        s.push(step([`R_{\\text{tot}}=R_A+R_B=${tv(RA,'Ω')}+${tv(RB,'Ω')}=${tr(Rt,'Ω')}`,`I=\\dfrac{U}{R_{\\text{tot}}}=\\dfrac{${tv(U,'V')}}{${tv(Rt,'Ω')}}=${tr(I,'A')}`],'R<sub>A</sub> et R<sub>B</sub> sont en série entre A et B.'));
+        s.push(step([`U_2=R_B\\cdot I=${tv(RB,'Ω')}\\cdot ${tv(I,'A')}=${tr(U2,'V')}`,`U_1=U-U_2=${tv(U,'V')}-${tv(U2,'V')}=${tr(U1,'V')}`],'U<sub>2</sub>, la sortie, est sur R2 et sur la partie basse. U<sub>1</sub> est sur R1 et sur la partie haute.'));
+        s.push(step([`I_1=\\dfrac{U_1}{R_1}=\\dfrac{${tv(U1,'V')}}{${tv(R1,'Ω')}}=${tr(U1/R1,'A')}`,`I_{\\text{haut}}=\\dfrac{U_1}{P_{\\text{haut}}}=\\dfrac{${tv(U1,'V')}}{${tv(Ph,'Ω')}}=${tr(U1/Ph,'A')}`,
+          `I_2=\\dfrac{U_2}{R_2}=\\dfrac{${tv(U2,'V')}}{${tv(R2,'Ω')}}=${tr(U2/R2,'A')}`,`I_{\\text{bas}}=\\dfrac{U_2}{P_{\\text{bas}}}=\\dfrac{${tv(U2,'V')}}{${tv(Pb,'Ω')}}=${tr(U2/Pb,'A')}`],
+          OK+` Loi des nœuds : I<sub>1</sub> + I<sub>haut</sub> = I<sub>2</sub> + I<sub>bas</sub> = I = ${fmt(I,'A')}.`));
+        s.push(step(`U_{2\\,\\text{vide}}=x\\cdot U=${xs}\\cdot ${tv(U,'V')}=${tv(X*U,'V')}`,`Comparaison : sans R1 ni R2, la sortie suivrait simplement la position du curseur. Avec elles, U<sub>2</sub> = ${fmt(U2,'V')}.`));
+        return {Rt,I,rows,steps:s,u2:U2,RB,Pb,Ph,stats:[['Tension de sortie U<sub>2</sub>',U2,'V','u']]};
+      },
+      svg(U,R,r,V,X){
+        const L=90,T=50,Bt=250,xp=260,xr=400,xo=520,yw=Math.round(210-120*X); let s='';
+        s+=S.wire([[L,144],[L,T],[xr,T],[xr,76]])+S.wire([[xr,124],[xr,176]])+S.wire([[xr,224],[xr,Bt]])+S.wire([[xo,Bt],[L,Bt],[L,156]])+S.battery(L,150)+S.t(L-26,154,'U = '+fmt(U,'V'),'tv','end');
+        s+=S.wire([[xp,T],[xp,90]])+`<rect class="res" x="${xp-8}" y="90" width="16" height="120"/>`+S.wire([[xp,210],[xp,Bt]])+S.resV(xr,100)+S.resV(xr,200);
+        // curseur : 0 % en bas (côté B), 100 % en haut (côté A)
+        s+=S.wire([[xp+20,yw],[330,yw],[330,150],[xo,150]])+`<polygon points="${xp+9},${yw} ${xp+20},${yw-5} ${xp+20},${yw+5}" fill="var(--wire)"/>`;
+        [[xp,T],[xp,Bt],[xr,150],[xr,Bt]].forEach(([x,y])=>{s+=S.dot(x,y);});
+        s+=S.t(xp+8,T-8,'A','tn','start')+S.t(xp+8,Bt+18,'B','tn','start');
+        s+=S.t(xp-16,146,'P','tn','end')+S.t(xp-16,162,fmt(R[0],'Ω'),'tm','end')+S.t(xp-16,96,'100 %','tm','end')+S.t(xp-16,212,'0 %','tm','end');
+        s+=S.t(xp+24,yw-8,String(Number((X*100).toFixed(1))).replace('.',',')+' %','tm','start');
+        s+=S.t(xr+16,96,S.lab('R',1,' · '+fmt(R[1],'Ω')),'tn','start')+S.t(xr+16,112,S.lab('U',1,' = '+V(r.rows[2].U,'V')),'tv','start');
+        s+=S.t(xr+16,196,S.lab('R',2,' · '+fmt(R[2],'Ω')),'tn','start');
+        s+=S.arrow(xr,63,'d')+S.t(xr+16,67,S.lab('I',1,' = '+V(r.rows[2].I,'A')),'ti','start');
+        s+=S.arrow(xr,234,'d')+S.t(xr+16,238,S.lab('I',2,' = '+V(r.rows[3].I,'A')),'ti','start');
+        s+=S.arrow(160,T,'r')+S.t(160,T-10,'I = '+V(r.I,'A'),'ti');
+        s+=term(xo,150)+term(xo,Bt)+`<line x1="545" y1="160" x2="545" y2="230" stroke="var(--volt)" stroke-width="1.5"/><polygon points="545,240 540,230 550,230" fill="var(--volt)"/>`
+          +S.t(553,204,S.lab('U',2,' = '+V(r.u2,'V')),'tv','start');
+        return S.wrap(640,275,s,'Potentiomètre chargé : R1 entre A et le curseur, R2 entre le curseur et B, sortie U2 sur R2');
+      },
+      rand(d){ const P=pick([470,1000,2200,4700,10000]), dec=Math.pow(10,Math.floor(Math.log10(P))), e=()=>pick(E12)*dec*pick([0.1,1]); d.vals=[rStr(P),rStr(e()),rStr(e())]; d.pos=String(pick([10,20,25,30,36,40,45,50,55,60,64,70,75,80,90])); d.U=String(pick([9,12,15,24])); },
+      task(U,R,r,X){ const [P,R1,R2]=R, pc=String(Number((X*100).toFixed(1))).replace('.',',')+' %';
+        return {enonce:`Montage 7 (schéma ci-dessous) : un potentiomètre P = ${fmt(P,'Ω')} est réglé à ${pc} (0 % du côté de B). R<sub>1</sub> = ${fmt(R1,'Ω')}, R<sub>2</sub> = ${fmt(R2,'Ω')} et U = ${fmt(U,'V')}. Calcule la résistance R<sub>B</sub> entre le curseur et B, le courant total I, puis la tension de sortie U<sub>2</sub>.`,
+          hint:'P<sub>bas</sub> = x · P et P<sub>haut</sub> = P − P<sub>bas</sub>. R<sub>A</sub> = P<sub>haut</sub> // R<sub>1</sub>, R<sub>B</sub> = P<sub>bas</sub> // R<sub>2</sub>, puis I = U / (R<sub>A</sub> + R<sub>B</sub>) et U<sub>2</sub> = R<sub>B</sub> · I.',
+          asks:[{short:'R<sub>B</sub>',label:'la résistance R<sub>B</sub> (P<sub>bas</sub> // R<sub>2</sub>)',unit:'Ω',v:r.RB,errs:[[r.Pb+R2,'P<sub>bas</sub> et R<sub>2</sub> sont en parallèle, pas en série.'],[par(r.Ph,R2),'utilise la partie basse : P<sub>bas</sub> = x · P, avec x compté depuis B.']]},
+            {short:'I',label:'le courant total I',unit:'A',v:r.I,errs:[[U/P,'R<sub>1</sub> et R<sub>2</sub> changent la résistance totale : I = U / (R<sub>A</sub> + R<sub>B</sub>).']]},
+            {short:'U<sub>2</sub>',label:'la tension de sortie U<sub>2</sub>',unit:'V',v:r.u2,errs:[[X*U,'c’est la tension à vide. R<sub>1</sub> et R<sub>2</sub> chargent le potentiomètre.'],[U*R2/(R1+R2),'tu as oublié le potentiomètre : R<sub>2</sub> est en parallèle avec la partie basse.']]}]};
       }}
   };
   const ORDER=Object.keys(TOPOS);
   const st={topo:'A',masked:false,data:{}};
-  ORDER.forEach(k=>{st.data[k]={U:TOPOS[k].U,vals:TOPOS[k].vals.slice()};});
+  ORDER.forEach(k=>{st.data[k]={U:TOPOS[k].U,vals:TOPOS[k].vals.slice(),pos:TOPOS[k].pos};});
   $('#mx-topo').innerHTML=ORDER.map((k,i)=>`<button class="btn" type="button" data-topo="${k}" aria-pressed="false">Montage ${i+1}</button>`).join('');
   $('#mx-src').innerHTML=fieldHTML('mx-u','Tension de la source U','V','24');
+  // position du curseur (montage 7) : champ en % et glissière liés
+  $('#mx-pos-wrap').innerHTML=fieldHTML('mx-pos','Position du curseur · 0 % côté B','%','40')+'<input type="range" id="mx-pos-s" min="1" max="99" step="1" value="40" aria-label="Position du curseur du potentiomètre, en %">';
   function build(){
     const T=TOPOS[st.topo], d=st.data[st.topo];
     $('#mx-u').value=d.U;
     $('#mx-u').closest('.field').querySelector('.flabel').innerHTML=T.ulabel||'Tension de la source U';
-    $('#mx-list').innerHTML=d.vals.map((v,i)=>fieldHTML(`mx-r${i}`,sub('R',i+1),'Ω',v)).join('');
+    $('#mx-list').innerHTML=d.vals.map((v,i)=>fieldHTML(`mx-r${i}`,T.names?T.names[i]:sub('R',i+1),'Ω',v)).join('');
+    $('#mx-pos-wrap').hidden=!T.pos;
+    if(T.pos){ $('#mx-pos').value=d.pos; const p=parseVal(d.pos); if(p>0&&p<100) $('#mx-pos-s').value=String(p); }
     $$('#mx-topo .btn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.topo===st.topo?'true':'false'));
     $('#mx-topo-hint').textContent=T.hint;
-    if(exo&&exo.on) $$('#mx-src input,#mx-list input').forEach(i=>{i.readOnly=true;});
+    if(exo&&exo.on){ $$('#mx-src input,#mx-list input,#mx-pos').forEach(i=>{i.readOnly=true;}); $('#mx-pos-s').disabled=true; }
   }
   $('#mx-topo').addEventListener('click',e=>{const b=e.target.closest('[data-topo]'); if(!b) return; st.topo=b.dataset.topo; if(exo&&exo.on){build(); exo.next();} else {st.masked=false; build(); render();}});
   $('#mx-list').addEventListener('input',e=>{const m=e.target.id.match(/-r(\d+)$/); if(m){st.data[st.topo].vals[+m[1]]=e.target.value; render();}});
   $('#mx-u').addEventListener('input',e=>{st.data[st.topo].U=e.target.value; render();});
+  $('#mx-pos').addEventListener('input',e=>{st.data[st.topo].pos=e.target.value; const p=parseVal(e.target.value); if(p>0&&p<100) $('#mx-pos-s').value=String(p); render();});
+  $('#mx-pos-s').addEventListener('input',e=>{st.data[st.topo].pos=e.target.value; $('#mx-pos').value=e.target.value; render();});
   let exo=null;
   $('#mx-show').addEventListener('click',()=>{st.masked=false;render();});
-  function randomize(){const d=st.data[st.topo]; d.vals=d.vals.map(()=>rStr(randR())); d.U=String(pick([5,9,12,15,24,48])); build(); render();}
+  function randomize(){const T=TOPOS[st.topo], d=st.data[st.topo]; if(T.rand) T.rand(d); else { d.vals=d.vals.map(()=>rStr(randR())); d.U=String(pick([5,9,12,15,24,48])); } build(); render();}
   $('#mx-rand').addEventListener('click',randomize);
   function render(){
     const T=TOPOS[st.topo], d=st.data[st.topo]; const U=readField('mx-u'); const R=d.vals.map((_,i)=>readField('mx-r'+i));
+    let X=null;
+    if(T.pos){ const p=parseVal($('#mx-pos').value), okp=p>0&&p<100; $('#mx-pos').closest('.field').classList.toggle('bad',!okp); X=okp?p/100:NaN; }
     const M=st.masked; $('#mx-reveal').hidden=!M||!!(exo&&exo.on);
-    if(!(U>0)||R.some(x=>!(x>0))){ $('#mx-sum').innerHTML='<div class="stat"><div class="k">Données</div><div class="v q">à corriger</div></div>'; $('#mx-tbl').innerHTML=''; $('#mx-steps').innerHTML='<li><span class="note">Une valeur est vide ou illisible.</span></li>'; return; }
-    const r=T.calc(U,R); r.rows.forEach(x=>{x.P=x.U*x.I;}); r.P=U*r.I; st.last={U,R,r};
+    if(!(U>0)||R.some(x=>!(x>0))||(T.pos&&!(X>0))){ $('#mx-sum').innerHTML='<div class="stat"><div class="k">Données</div><div class="v q">à corriger</div></div>'; $('#mx-tbl').innerHTML=''; $('#mx-steps').innerHTML='<li><span class="note">Une valeur est vide ou illisible.</span></li>'; return; }
+    const r=T.calc(U,R,X); r.rows.forEach(x=>{x.P=x.U*x.I;}); r.P=U*r.I; st.last={U,R,r,X};
     const q='<span class="q">?</span>'; const V=(x,u)=>M?q:fmt(x,u);
-    $('#mx-svg').innerHTML=T.svg(U,R,r,(x,u)=>M?'?':fmt(x,u));
-    $('#mx-sum').innerHTML=`<div class="stat"><div class="k">${T.rt||'R<sub>tot</sub>'}</div><div class="v">${V(r.Rt,'Ω')}</div></div><div class="stat i"><div class="k">Courant total I</div><div class="v">${V(r.I,'A')}</div></div><div class="stat"><div class="k">Puissance totale P</div><div class="v">${V(r.P,'W')}</div></div>`;
+    $('#mx-svg').innerHTML=T.svg(U,R,r,(x,u)=>M?'?':fmt(x,u),X);
+    $('#mx-sum').innerHTML=`<div class="stat"><div class="k">${T.rt||'R<sub>tot</sub>'}</div><div class="v">${V(r.Rt,'Ω')}</div></div><div class="stat i"><div class="k">Courant total I</div><div class="v">${V(r.I,'A')}</div></div><div class="stat"><div class="k">Puissance totale P</div><div class="v">${V(r.P,'W')}</div></div>`
+      +(r.stats||[]).map(([k,v,u,c])=>`<div class="stat ${c}"><div class="k">${k}</div><div class="v">${v===null?(M?q:u):V(v,u).replace('-','−')}</div></div>`).join('');
     $('#mx-tbl').innerHTML='<thead><tr><th>Résistance</th><th>Valeur</th><th>Tension U</th><th>Courant I</th><th>Puissance P</th></tr></thead><tbody>'+
-      r.rows.map(x=>`<tr><td>${sub('R',x.n)}</td><td>${fmt(x.R,'Ω')}</td><td class="u">${V(x.U,'V')}</td><td class="i">${V(x.I,'A')}</td><td>${V(x.P,'W')}</td></tr>`).join('')+'</tbody>';
+      r.rows.map(x=>`<tr><td>${x.name||sub('R',x.n)}</td><td>${fmt(x.R,'Ω')}</td><td class="u">${V(x.U,'V')}</td><td class="i">${V(x.I,'A')}</td><td>${V(x.P,'W')}</td></tr>`).join('')+'</tbody>';
     $('#mx-steps').innerHTML=M?'<li><span class="note">Les étapes s’affichent avec la solution.</span></li>':r.steps.join('');
   }
   build(); render();
   function task(){
+    if(TOPOS[st.topo].task) return TOPOS[st.topo].task(st.last.U,st.last.R,st.last.r,st.last.X);
     const T=TOPOS[st.topo], {U,R,r}=st.last, rows=r.rows, k=Math.floor(Math.random()*rows.length), j=k+1, askU=Math.random()<0.5, AB=st.topo==='D';
     const rt=T.rt||'R<sub>tot</sub>', sum=R.reduce((a,b)=>a+b,0), par=1/R.reduce((a,b)=>a+1/b,0);
     const vals=R.map((x,i)=>`R<sub>${i+1}</sub> = ${fmt(x,'Ω')}`).join(', ');
@@ -4486,7 +4589,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
             :{short:`I<sub>${j}</sub>`,label:`le courant I<sub>${j}</sub>`,unit:'A',v:rows[k].I,errs:[[U/R[k],`R<sub>${j}</sub> ne reçoit pas toute la tension U. Calcule d’abord la tension à ses bornes.`],[r.I,`le courant total se partage : I<sub>${j}</sub> n’est pas égal à I.`]]}]};
   }
   exo=makeExo({key:'mx',host:$('#mx-svg'),randomize,mask:m=>{st.masked=m; render();},task,
-    onToggle:on=>{$('#mx-rand').closest('.row').hidden=on; $$('#mx-src input,#mx-list input').forEach(i=>{i.readOnly=on;});}});
+    onToggle:on=>{$('#mx-rand').closest('.row').hidden=on; $$('#mx-src input,#mx-list input,#mx-pos').forEach(i=>{i.readOnly=on;}); $('#mx-pos-s').disabled=on;}});
   $('#mx-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
 })();
 
