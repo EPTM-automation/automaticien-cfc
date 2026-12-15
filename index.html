@@ -672,6 +672,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <h2>Loi d’Ohm et puissance</h2>
     <p class="lead">Remplis deux grandeurs parmi U, I, R et P : l’outil calcule les deux autres et montre la formule utilisée.</p>
   </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Calculer U, I ou R avec la loi d’Ohm quand deux grandeurs sont connues.</li>
+      <li>Calculer la puissance P à partir de U, I ou R.</li>
+      <li>Écrire un résultat avec son unité et le bon préfixe : m, k ou M.</li>
+    </ul>
+  </div>
   <div class="tool-grid">
     <div class="panel">
       <h3 class="ph">Données</h3>
@@ -713,6 +721,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <h2>Circuit série</h2>
     <p class="lead">Un seul chemin pour le courant : il est le même partout, et la tension de la source se partage entre les résistances.</p>
   </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Calculer la résistance totale d’un circuit série.</li>
+      <li>Calculer le courant, puis la tension et la puissance de chaque résistance.</li>
+      <li>Expliquer comment la tension de la source se partage entre les résistances.</li>
+    </ul>
+  </div>
   <div class="tool-grid">
     <div class="panel">
       <h3 class="ph">Données</h3>
@@ -741,6 +757,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <h2>Circuit parallèle</h2>
     <p class="lead">Chaque branche reçoit toute la tension de la source, et le courant total se partage entre les branches.</p>
   </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Calculer la résistance équivalente de résistances en parallèle.</li>
+      <li>Calculer le courant et la puissance de chaque branche, puis le courant total.</li>
+      <li>Expliquer comment le courant total se partage entre les branches.</li>
+    </ul>
+  </div>
   <div class="tool-grid">
     <div class="panel">
       <h3 class="ph">Données</h3>
@@ -768,6 +792,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="tool-head">
     <h2>Circuit mixte</h2>
     <p class="lead">Série et parallèle dans le même circuit. On réduit le circuit pas à pas jusqu’à une seule résistance, puis on remonte pour trouver chaque tension et chaque courant.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Réduire un circuit mixte pas à pas jusqu’à une seule résistance.</li>
+      <li>Remonter le circuit pour trouver la tension et le courant de chaque résistance.</li>
+      <li>Calculer la tension d’un pont de mesure et la tension de sortie d’un potentiomètre chargé.</li>
+    </ul>
   </div>
   <div class="tool-grid">
     <div class="panel">
@@ -798,6 +830,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="tool-head">
     <h2>Résistance de ligne et chute de tension</h2>
     <p class="lead">Les conducteurs d’une ligne ont une résistance. Plus la ligne est longue et fine, plus la tension perdue en route est grande : le récepteur reçoit moins que la tension du réseau.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Calculer la résistance d’une ligne à partir de sa longueur, de sa section et du matériau.</li>
+      <li>Calculer la chute de tension, la tension au récepteur et les pertes, en continu, en monophasé et en triphasé.</li>
+      <li>Choisir la section minimale pour que la chute de tension ne dépasse pas 4 %.</li>
+    </ul>
   </div>
   <div class="tool-grid">
     <div class="panel">
@@ -1074,6 +1114,56 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <h2 id="ac-title">Grandeurs périodiques</h2>
     <p class="lead" id="ac-lead"></p>
   </div>
+  <div class="ls-box" data-m="A">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Calculer la période, la fréquence et la pulsation d’un signal.</li>
+      <li>Distinguer les valeurs crête, crête à crête, moyenne, efficace et instantanée.</li>
+      <li>Comparer ces valeurs pour un sinus, un signal redressé, un carré et un triangle.</li>
+    </ul>
+  </div>
+  <div class="ls-box" data-m="B">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Calculer la constante de temps τ et la durée de la charge.</li>
+      <li>Calculer la tension et le courant à un instant donné, en charge et en décharge.</li>
+      <li>Calculer la charge, l’énergie stockée et la réactance X<sub>C</sub> en alternatif.</li>
+    </ul>
+  </div>
+  <div class="ls-box" data-m="G">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Calculer la constante de temps τ et le courant établi dans une bobine.</li>
+      <li>Calculer le courant et les tensions à un instant donné, à l’enclenchement et à la coupure.</li>
+      <li>Expliquer le rôle de la diode de roue libre.</li>
+      <li>Calculer la réactance X<sub>L</sub> et l’impédance en alternatif.</li>
+    </ul>
+  </div>
+  <div class="ls-box" data-m="C">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Calculer les réactances, l’impédance et le courant d’un circuit RLC en série ou en parallèle.</li>
+      <li>Déterminer le déphasage et le cos φ du circuit.</li>
+      <li>Calculer la fréquence de résonance et le facteur de qualité.</li>
+      <li>Expliquer la surtension du circuit série et la surintensité du circuit parallèle à la résonance.</li>
+    </ul>
+  </div>
+  <div class="ls-box" data-m="D">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Calculer les puissances apparente, active et réactive d’un récepteur monophasé.</li>
+      <li>Calculer le facteur de puissance cos φ à partir des mesures.</li>
+      <li>Construire le triangle des puissances d’une charge inductive ou capacitive.</li>
+    </ul>
+  </div>
+  <div class="ls-box" data-m="F">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Calculer le rapport de transformation et la tension secondaire.</li>
+      <li>Calculer les courants primaire et secondaire d’un transformateur chargé.</li>
+      <li>Expliquer pourquoi la section du noyau dépend de la puissance et de la fréquence.</li>
+    </ul>
+  </div>
 
   <!-- A : grandeurs périodiques -->
   <div class="tool-grid" data-m="A">
@@ -1274,6 +1364,22 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <h2 id="tri-title">Triphasé : étoile et triangle</h2>
     <p class="lead" id="tri-lead"></p>
   </div>
+  <div class="ls-box" data-m="E">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Expliquer comment on obtient trois tensions décalées de 120°.</li>
+      <li>Calculer les tensions et les courants de phase et de ligne, en étoile et en triangle.</li>
+      <li>Calculer la puissance d’une charge et comparer les couplages étoile et triangle.</li>
+    </ul>
+  </div>
+  <div class="ls-box" data-m="T">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Calculer les puissances apparente, active et réactive d’un récepteur triphasé, avec le facteur √3.</li>
+      <li>Calculer le cos φ à partir des mesures de U, de I et de P.</li>
+      <li>Construire le triangle des puissances d’une charge inductive ou capacitive.</li>
+    </ul>
+  </div>
 
   <!-- E : étoile et triangle -->
   <div class="tool-grid" data-m="E">
@@ -1347,6 +1453,15 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="tool-head">
     <h2 id="tr-title">Transistor en commutation</h2>
     <p class="lead" id="tr-lead">Le transistor sert d’interrupteur commandé : une petite tension de commande U<sub>e</sub> enclenche une charge plus gourmande (lampe, relais). Un NPN commute la charge côté 0 V, un PNP côté +. On dimensionne R<sub>B</sub> pour que le transistor soit bien saturé.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Expliquer comment un transistor NPN ou PNP commute une charge.</li>
+      <li>Dimensionner la résistance de base pour que le transistor soit saturé.</li>
+      <li>Relever et interpréter les mesures du circuit de labo.</li>
+      <li>Distinguer les montages émetteur commun, collecteur commun et base commune.</li>
+    </ul>
   </div>
   <div class="tool-grid">
     <div class="panel">
@@ -1487,6 +1602,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <h2>Résistance série d’une LED</h2>
     <p class="lead">Une LED se commande en courant. La résistance en série absorbe la tension en trop et limite le courant. En alternatif, la LED ne conduit que pendant les alternances positives.</p>
   </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Expliquer pourquoi une LED se commande en courant.</li>
+      <li>Calculer la résistance série d’une LED et choisir la valeur normalisée E12.</li>
+      <li>Dimensionner la résistance en alternatif et protéger la LED en sens inverse.</li>
+    </ul>
+  </div>
   <div class="tool-grid">
     <div class="panel">
       <h3 class="ph">Alimentation</h3>
@@ -1520,6 +1643,15 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="tool-head">
     <h2>Diode à jonction et diode Zener</h2>
     <p class="lead">Une diode laisse passer le courant dans un seul sens. La diode Zener conduit aussi en sens inverse dès que sa tension atteint U<sub>Z</sub> : elle sert à stabiliser ou à limiter une tension. Change la polarité ou passe en alternatif pour voir ce qui se passe.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Distinguer le sens direct et le sens inverse d’une diode.</li>
+      <li>Calculer le courant, les tensions et la puissance dans un circuit avec une diode.</li>
+      <li>Expliquer comment une diode Zener stabilise ou limite une tension.</li>
+      <li>Prévoir ce que fait une diode en courant alternatif.</li>
+    </ul>
   </div>
   <div class="tool-grid">
     <div class="panel">
@@ -1566,6 +1698,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <h2>Thyristor</h2>
     <p class="lead">Le thyristor est une diode commandée : en sens direct, il ne conduit qu’après une impulsion sur sa gâchette, puis il reste passant tant que le courant ne descend pas sous le courant de maintien I<sub>H</sub>.</p>
   </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Expliquer comment on amorce un thyristor et pourquoi il reste passant.</li>
+      <li>Dimensionner la résistance de gâchette et vérifier le courant de maintien I<sub>H</sub>.</li>
+      <li>Décrire le redressement commandé en courant alternatif.</li>
+    </ul>
+  </div>
   <div class="tool-grid">
     <div class="panel">
       <h3 class="ph">Alimentation</h3>
@@ -1608,6 +1748,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <h2>TRIAC et DIAC</h2>
     <p class="lead">Le TRIAC est un thyristor qui conduit dans les deux sens : c’est le cœur des variateurs de lumière (gradateurs). Le DIAC lui envoie l’impulsion de gâchette quand la tension de son condensateur atteint U<sub>BO</sub>.</p>
   </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Lire la caractéristique d’un DIAC et sa tension de basculement U<sub>BO</sub>.</li>
+      <li>Expliquer comment un gradateur règle la puissance d’une lampe avec l’angle d’amorçage α.</li>
+      <li>Calculer le retard, la tension efficace et la puissance sur la lampe.</li>
+    </ul>
+  </div>
   <div class="tool-grid">
     <div class="panel">
       <h3 class="ph">Partie</h3>
@@ -1645,6 +1793,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <h2>Code couleurs des résistances</h2>
     <p class="lead">Clique sur les couleurs pour lire une résistance, ou tape une valeur pour trouver ses anneaux.</p>
   </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Lire la valeur et la tolérance d’une résistance à 4 ou à 5 anneaux.</li>
+      <li>Trouver les anneaux qui correspondent à une valeur donnée.</li>
+      <li>Calculer la plage réelle d’une résistance et reconnaître sa série normalisée.</li>
+    </ul>
+  </div>
   <div class="tool-grid">
     <div class="panel">
       <h3 class="ph">Type de résistance</h3>
@@ -1679,6 +1835,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <h2>Simulateur de schémas de commande</h2>
     <p class="lead">Schémas développés de commande câblée. Appuie sur les boutons, dans le schéma ou dans le panneau, et suis le chemin du courant : en rouge, les conducteurs reliés à L (sous tension).</p>
   </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Lire un schéma développé de commande et suivre le chemin du courant.</li>
+      <li>Expliquer l’auto-maintien, la priorité à l’arrêt ou à la marche et le verrouillage.</li>
+      <li>Décrire le fonctionnement des schémas courants : deux postes, inversion du sens, étoile-triangle, télérupteur.</li>
+    </ul>
+  </div>
   <div class="tool-grid">
     <div class="panel">
       <h3 class="ph">Schéma</h3>
@@ -1702,6 +1866,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="tool-head">
     <h2>Logique à contacts</h2>
     <p class="lead">Les fonctions logiques réalisées avec des contacts : en série pour le ET, en parallèle pour le OU, contact à ouverture pour le NON. Actionne les interrupteurs et compare le schéma, la table de vérité, l’équation et le symbole logique.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Réaliser les fonctions ET, OU et NON avec des contacts.</li>
+      <li>Passer du schéma à la table de vérité, à l’équation et au symbole logique.</li>
+      <li>Analyser les fonctions NON-ET, NON-OU, OU exclusif et des combinaisons simples.</li>
+    </ul>
   </div>
   <div class="tool-grid">
     <div class="panel">
@@ -1733,6 +1905,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <h2>Repérage normalisé</h2>
     <p class="lead">Lettres d’identification des appareils et repères des bornes : bobines, contacts à fermeture et à ouverture, contacts temporisés, relais thermique. Clique sur un élément du schéma pour lire son repère.</p>
   </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Identifier un appareil d’après sa lettre : -K, -S, -H, -F, -M…</li>
+      <li>Lire les repères des bornes : bobines, contacts à fermeture, à ouverture et temporisés, relais thermique.</li>
+      <li>Lire un schéma de commande à l’aide de ses repères.</li>
+    </ul>
+  </div>
   <div class="tool-grid">
     <div class="panel">
       <h3 class="ph">Schéma d’exemple</h3>
@@ -1755,6 +1935,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="tool-head">
     <h2>Relais temporisés et chronogrammes</h2>
     <p class="lead">Retard à l’enclenchement, retard au déclenchement et clignoteur. Règle le temps t, actionne -S1 et observe le chronogramme se tracer en même temps que le schéma.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Distinguer le retard à l’enclenchement, le retard au déclenchement et le clignoteur.</li>
+      <li>Lire les repères des contacts temporisés : 55-56 et 67-68.</li>
+      <li>Tracer le chronogramme d’une temporisation.</li>
+    </ul>
   </div>
   <div class="tool-grid">
     <div class="panel">
@@ -1783,6 +1971,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="tool-head">
     <h2>Plaque à bornes : couplage étoile ou triangle</h2>
     <p class="lead">Choisis le réseau et la plaque du moteur, puis pose les barrettes sur la plaque à bornes. L’outil vérifie que chaque enroulement reçoit sa tension nominale.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Lire les tensions sur la plaque d’un moteur : 230/400 V ou 400/690 V.</li>
+      <li>Choisir le couplage étoile ou triangle selon le réseau.</li>
+      <li>Poser les barrettes sur la plaque à bornes.</li>
+    </ul>
   </div>
   <div class="tool-grid">
     <div class="panel">
@@ -1813,6 +2009,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <h2>Plaque signalétique : départ moteur</h2>
     <p class="lead">À partir des données de la plaque d’un moteur asynchrone triphasé : puissance absorbée, courant nominal, couple, vitesse de synchronisme et glissement, puis réglage de la protection du départ moteur.</p>
   </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Lire les données de la plaque signalétique d’un moteur asynchrone triphasé.</li>
+      <li>Calculer la puissance absorbée, les pertes, le couple, la vitesse de synchronisme et le glissement.</li>
+      <li>Régler le relais thermique ou choisir la plage du disjoncteur-moteur.</li>
+    </ul>
+  </div>
   <div class="tool-grid">
     <div class="panel">
       <h3 class="ph">Moteur</h3>
@@ -1836,6 +2040,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="tool-head">
     <h2>Schéma de puissance du départ moteur</h2>
     <p class="lead">Le circuit principal qui alimente le moteur : interrupteur principal, fusibles, contacteurs, relais thermique et moteur. Commande-le avec les boutons et observe quels contacts se ferment et dans quel sens tourne le moteur.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Identifier les éléments du circuit principal : interrupteur principal, fusibles, contacteurs, relais thermique et moteur.</li>
+      <li>Expliquer le démarrage direct, l’inversion du sens avec verrouillage et le démarrage étoile-triangle.</li>
+      <li>Prévoir quels contacts se ferment et dans quel sens tourne le moteur.</li>
+    </ul>
   </div>
   <div class="tool-grid pp-grid">
     <div class="panel pp-panel">
@@ -1871,6 +2083,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <h2>Distributeurs pneumatiques</h2>
     <p class="lead">Le distributeur aiguille l’air comprimé vers le vérin. Choisis un distributeur et sa commande, actionne-le et observe les cases basculer, l’air passer et le vérin bouger.</p>
   </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Lire le symbole d’un distributeur : cases, orifices, commande et rappel.</li>
+      <li>Distinguer les distributeurs 5/2, 5/3, 3/2 normalement fermé et 3/2 normalement ouvert.</li>
+      <li>Distinguer un distributeur monostable d’un distributeur bistable et prévoir le mouvement du vérin.</li>
+    </ul>
+  </div>
   <div class="tool-grid">
     <div class="panel">
       <h3 class="ph">Distributeur</h3>
@@ -1900,6 +2120,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div class="tool-head">
     <h2>Électrodistributeur et vérin</h2>
     <p class="lead">En électropneumatique, la commande est électrique et la puissance est pneumatique. La bobine de l’électrodistributeur fait le lien entre les deux. Appuie sur les boutons et observe le courant dans le schéma électrique, puis l’air et le vérin dans le schéma pneumatique.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Expliquer le lien entre la commande électrique et la puissance pneumatique.</li>
+      <li>Lire ensemble un schéma électrique et un schéma pneumatique : -S1, -Y1, 1V1 et 1A1.</li>
+      <li>Expliquer l’auto-maintien par relais et la commande d’un distributeur bistable.</li>
+    </ul>
   </div>
   <div class="tool-grid pp-grid">
     <div class="panel pp-panel">
@@ -4217,7 +4445,7 @@ function route(){
   const mod=MODS[h], target=mod?mod[0]:h;
   $$('.tool').forEach(s=>{s.hidden=s.dataset.tool!==target;});
   if(mod){
-    $$(`section[data-tool="${mod[0]}"] .tool-grid[data-m]`).forEach(g=>{g.hidden=g.dataset.m!==mod[1];});
+    $$(`section[data-tool="${mod[0]}"] :is(.tool-grid,.ls-box)[data-m]`).forEach(g=>{g.hidden=g.dataset.m!==mod[1];});
     $('#'+mod[0]+'-title').textContent=mod[2]; $('#'+mod[0]+'-lead').textContent=mod[3];
   }
   if(theme) lastTool[theme]=h; lastTool['§'+sec]=h;
@@ -4986,7 +5214,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   /* ---------- outils communs ---------- */
   function showMod(m){
     $$('#ac-mod .btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
-    $$('section[data-tool="ac"] .tool-grid[data-m]').forEach(g=>{g.hidden=g.dataset.m!==m;});
+    $$('section[data-tool="ac"] :is(.tool-grid,.ls-box)[data-m]').forEach(g=>{g.hidden=g.dataset.m!==m;});
   }
   const nice=x=>{const e=Math.pow(10,Math.floor(Math.log10(x)));const m=x/e;return (m<=1?1:m<=2?2:m<=5?5:10)*e;};
   const ticks=(a,b,n)=>{const s=nice((b-a)/n),o=[]; for(let v=Math.ceil(a/s-1e-9)*s;v<=b+1e-9*Math.abs(b||1);v+=s) o.push(Math.abs(v)<s*1e-6?0:v); return o;};
@@ -5559,7 +5787,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   /* ---------- onglet Triphasé : sélecteur ---------- */
   function showTri(m){
     $$('#tri-mod .btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
-    $$('section[data-tool="tri"] .tool-grid[data-m]').forEach(g=>{g.hidden=g.dataset.m!==m;});
+    $$('section[data-tool="tri"] :is(.tool-grid,.ls-box)[data-m]').forEach(g=>{g.hidden=g.dataset.m!==m;});
   }
   const k3=Math.sqrt(3);
 
