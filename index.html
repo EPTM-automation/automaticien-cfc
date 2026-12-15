@@ -2197,6 +2197,22 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <details class="steps" open><summary>Comment ça marche</summary><ol id="cm-steps"></ol></details>
     </div>
   </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Auto-maintien : un contact à fermeture de -K1 (13-14), en parallèle sur le bouton marche, garde la bobine alimentée quand on relâche le bouton. Après une coupure de réseau, il est perdu : la machine ne redémarre pas seule.</li>
+      <li>Le bouton d’arrêt est un contact à ouverture, en série : un fil coupé ou un mauvais contact arrête la machine.</li>
+      <li>Priorité à l’arrêt : l’arrêt est en série avec la marche et l’auto-maintien. Priorité à la marche : la marche est en parallèle sur l’arrêt et l’auto-maintien.</li>
+      <li>Commande depuis plusieurs postes : les boutons d’arrêt en série, les boutons de marche en parallèle.</li>
+      <li>Verrouillage : un contact à ouverture de -K2 en série avec la bobine -K1, et inversement. Les deux contacteurs ne peuvent jamais être enclenchés ensemble.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours et de raisonnement sur les schémas. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
+    <button class="btn primary" type="button" id="tt-commande-go">Commencer le quiz</button>
+  </div>
+  <div id="tt-commande-quiz"></div>
 </section>
 
 <section class="tool" data-tool="logique" hidden>
@@ -2235,6 +2251,22 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <details class="steps" open><summary>Comment ça marche</summary><ol id="lg-steps"></ol></details>
     </div>
   </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Contacts en série : fonction ET (H = a · b). Contacts en parallèle : fonction OU (H = a + b). Contact à ouverture : fonction NON (H = ā).</li>
+      <li>Une table de vérité à n entrées a 2<sup>n</sup> lignes : 4 lignes pour 2 entrées, 8 pour 3.</li>
+      <li>Comme en calcul, le ET passe avant le OU : a · b + c veut dire (a · b) + c.</li>
+      <li>NON-ET et NON-OU donnent l’inverse du ET et du OU. Le OU exclusif donne 1 quand une seule des deux entrées vaut 1.</li>
+      <li>Les dispositifs de sécurité utilisent des contacts à ouverture : un fil coupé fait tomber la sortie à 0.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours et de raisonnement sur les fonctions logiques. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
+    <button class="btn primary" type="button" id="tt-logique-go">Commencer le quiz</button>
+  </div>
+  <div id="tt-logique-quiz"></div>
 </section>
 
 <section class="tool" data-tool="reperage" hidden>
@@ -2266,6 +2298,22 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <p class="lg-ph" id="rp-refph" hidden>Les tableaux de référence s’affichent après la vérification.</p>
     </div>
   </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>La lettre donne le type d’appareil : -K contacteur ou relais, -S commande manuelle, -H signalisation, -F protection, -Q coupure de puissance, -M moteur. Le chiffre qui suit est le numéro d’ordre.</li>
+      <li>Contacts auxiliaires : la dizaine est le numéro d’ordre du contact, l’unité sa fonction. 1-2 à ouverture, 3-4 à fermeture, 5-6 et 7-8 temporisés.</li>
+      <li>Inverseur : …1 commun, …2 côté ouverture, …4 côté fermeture.</li>
+      <li>Relais thermique : 95-96 à ouverture, 97-98 à fermeture. Bobine : A1-A2.</li>
+      <li>La bobine et les contacts d’un même appareil portent le même repère, même s’ils sont dessinés loin l’un de l’autre.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours et de lecture de repères. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
+    <button class="btn primary" type="button" id="tt-reperage-go">Commencer le quiz</button>
+  </div>
+  <div id="tt-reperage-quiz"></div>
 </section>
 
 <section class="tool" data-tool="tempo" hidden>
@@ -2302,6 +2350,22 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <details class="steps" open><summary>Comment ça marche</summary><ol id="tp-steps"></ol></details>
     </div>
   </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Retard à l’enclenchement (temporisé au travail) : les contacts basculent t après l’alimentation de la bobine et reviennent aussitôt quand on la coupe. Coupée avant t, rien ne bascule.</li>
+      <li>Retard au déclenchement (temporisé au repos) : les contacts basculent dès l’alimentation et ne reviennent que t après la coupure.</li>
+      <li>Clignoteur : tant que la bobine est alimentée, les contacts sont actionnés pendant t, puis au repos pendant t. Une période dure 2 · t.</li>
+      <li>Contacts temporisés : 55-56 à ouverture, 67-68 à fermeture. On les reconnaît au « parachute » du symbole.</li>
+      <li>Exemples : démarrage étoile-triangle (retard à l’enclenchement), ventilation qui continue après l’arrêt (retard au déclenchement), voyant de défaut (clignoteur).</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours, de choix du relais et de réglage. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
+    <button class="btn primary" type="button" id="tt-tempo-go">Commencer le quiz</button>
+  </div>
+  <div id="tt-tempo-quiz"></div>
 </section>
 
 <section class="tool" data-tool="bornes" hidden>
@@ -2339,6 +2403,22 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <details class="steps" open><summary>Comment choisir le couplage</summary><ol id="pb-steps"></ol></details>
     </div>
   </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>La plaque indique deux tensions : la petite est la tension d’un enroulement, la grande celle du réseau en étoile.</li>
+      <li>Réseau = petite tension de la plaque : triangle. Réseau = grande tension : étoile.</li>
+      <li>Étoile : 2 barrettes horizontales relient W2, U2 et V2. Triangle : 3 barrettes verticales U1–W2, V1–U2, W1–V2.</li>
+      <li>Couplé en triangle au lieu d’étoile, chaque enroulement reçoit √3 fois trop de tension et brûle. Couplé en étoile au lieu de triangle, le moteur n’a qu’un tiers de son couple.</li>
+      <li>Démarrage étoile-triangle : seulement si le moteur tourne en triangle sur le réseau, par exemple 400/690 V sur 3 × 400 V. Les barrettes sont alors retirées.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours, de raisonnement et de couplage. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
+    <button class="btn primary" type="button" id="tt-bornes-go">Commencer le quiz</button>
+  </div>
+  <div id="tt-bornes-quiz"></div>
 </section>
 
 <section class="tool" data-tool="plaque" hidden>
@@ -2371,6 +2451,22 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <details class="steps" open><summary>Étapes de calcul</summary><ol id="ps-steps"></ol></details>
     </div>
   </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>P<sub>2</sub> sur la plaque est la puissance mécanique utile sur l’arbre. Le moteur absorbe plus : P<sub>1</sub> = P<sub>2</sub> / η.</li>
+      <li>I<sub>N</sub> = P<sub>1</sub> / (√3 · U · cos φ). La plaque donne un courant pour chaque tension : le plus grand pour la petite tension (triangle).</li>
+      <li>Couple : M = 9550 · P<sub>2</sub> / n, avec P<sub>2</sub> en kW et n en min<sup>−1</sup>.</li>
+      <li>Vitesse de synchronisme n<sub>s</sub> = 60 · f / p, juste au-dessus de n. Glissement s = (n<sub>s</sub> − n) / n<sub>s</sub> : quelques %.</li>
+      <li>Le relais thermique se règle sur I<sub>N</sub> du couplage utilisé. Le disjoncteur-moteur se choisit avec une plage qui contient I<sub>N</sub>.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours, de valeurs inconnues et de choix de la protection. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
+    <button class="btn primary" type="button" id="tt-plaque-go">Commencer le quiz</button>
+  </div>
+  <div id="tt-plaque-quiz"></div>
 </section>
 
 <section class="tool" data-tool="puissance-moteur" hidden>
@@ -2412,6 +2508,22 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <details class="steps" open><summary>Comment ça marche</summary><ol id="pp-steps"></ol></details>
     </div>
   </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>-Q1 sépare tout le départ du réseau ; on le cadenasse pour travailler en sécurité. -F1 protège contre les courts-circuits, -F2 contre les surcharges.</li>
+      <li>Le contacteur commute le moteur à distance et supporte de nombreuses manœuvres. Il retombe en cas de coupure de réseau.</li>
+      <li>Le relais thermique ne coupe pas le circuit de puissance : son contact 95-96 coupe la bobine du contacteur.</li>
+      <li>Démarrage direct : 5 à 8 fois I<sub>N</sub>. Étoile-triangle : courant et couple de démarrage divisés par 3.</li>
+      <li>En étoile-triangle, -F2 est dans les enroulements : on le règle sur I<sub>N</sub> / √3.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours, de raisonnement et de réglage. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
+    <button class="btn primary" type="button" id="tt-puissance-moteur-go">Commencer le quiz</button>
+  </div>
+  <div id="tt-puissance-moteur-quiz"></div>
 </section>
 
 <!-- ============ PNEUMATIQUE ============ -->
@@ -4637,7 +4749,7 @@ const mathInline=t=>T(t,false);
 
 /* ---------- moteur d'exercice commun : énoncé, réponses, vérification, indices, score ---------- */
 function makeExo(o){
-  const FX=(x,u)=>(u&&!['°','%','mm²','cm²','kWh','CHF'].includes(u))?fmt(x,u):String(Number(Number(x).toPrecision(3))).replace('.',',')+(u?' '+u:'');
+  const FX=(x,u)=>(u&&!['°','%','mm²','cm²','kWh','CHF','min⁻¹','N·m'].includes(u))?fmt(x,u):String(Number(Number(x).toPrecision(3))).replace('.',',')+(u?' '+u:'');
   const id=o.key, SERIE=10, near=(a,b,t)=>isFinite(a)&&isFinite(b)&&(b===0?Math.abs(a)<1e-9:Math.abs(a-b)/Math.abs(b)<=t);
   o.host.insertAdjacentHTML('beforebegin',`<div class="simbox" id="${id}-xc" hidden>
     <div class="top"><strong>Exercice <span data-x="n"></span></strong><span class="pill sat" data-x="score"></span></div>
@@ -4698,7 +4810,7 @@ function makeExo(o){
     E.task.asks.forEach((a,i)=>{const h=document.getElementById(`${id}-a${i}`);
       if(a.type==='pick'){const r=card.querySelector(`input[name="${id}-p${i}"][value="${a.v}"]`); if(r){r.checked=true; h.value=a.v;}}
       if(a.type==='bits'){h.value=a.v; card.querySelectorAll(`.bit[data-h="${id}-a${i}"]`).forEach((b,j)=>{b.textContent=a.v[j]; b.classList.remove('wrong');});}});
-    X('fb').innerHTML=`<p class="fb-hint">Solution : ${E.task.asks.map(a=>a.type==='bits'?`${a.short} : <b>colonne ${a.out} complétée ci-dessus</b>`:`${a.short} = <b>${a.type==='select'||a.type==='pick'?a.v:FX(a.v,a.unit)}</b>`).join(' · ')}. Le détail est affiché dans l’outil.</p>`+(E.series.done>=SERIE?`<p class="fb-end">Série terminée : ${E.series.ok} / ${SERIE} réussis.</p>`:'');
+    X('fb').innerHTML=`<p class="fb-hint">Solution : ${E.task.asks.map(a=>a.type==='bits'?`${a.short} : <b>colonne ${a.out} complétée ci-dessus</b>`:`${a.short} = <b>${a.type==='select'||a.type==='pick'?a.v:FX(a.v,a.unit)}</b>`).join(' · ')}.${/-quiz$/.test(o.host.id||'')?(E.task.method?' Méthode : '+E.task.method:''):' Le détail est affiché dans l’outil.'}</p>`+(E.series.done>=SERIE?`<p class="fb-end">Série terminée : ${E.series.ok} / ${SERIE} réussis.</p>`:'');
     score();
   }
   X('chk').addEventListener('click',check); X('hint').addEventListener('click',hint); X('sol').addEventListener('click',reveal); X('new').addEventListener('click',next);
@@ -13872,7 +13984,7 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
     const key='tt-'+tool; let bag=[], task0=null;
     function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; if(task0.gen) task0=task0.gen(); }
     function task(){ const Q=task0, fig=Q.fig?`<span class="mg-qfig">${Q.fig}</span>`:'';
-      if(Q.asks) return {enonce:Q.q+fig,hint:Q.hint||HG,asks:Q.asks};
+      if(Q.asks) return {enonce:Q.q+fig,hint:Q.hint||HG,method:Q.hint||'',asks:Q.asks};
       return {enonce:Q.q+fig,hint:Q.hint||HG,asks:[sel(Q.sel,Q.sel[0],raw=>Q.why[raw]||'ce n’est pas la bonne réponse.')]}; }
     const exo=makeExo({key,host:$('#'+key+'-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
     $('#'+key+'-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById(key+'-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
@@ -14663,6 +14775,226 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
         hint:'R = U² / P<sub>max</sub>. Avec une lampe, α = 90° donne P<sub>max</sub> / 2.'}; }};
     QS.push(genTal,genTal,genLamp,genLamp);
     quiz('triac',QS,HG);
+  }
+  /* ================= COMMANDE ÉLECTRIQUE ================= */
+
+  /* ---------- Schémas de commande ---------- */
+  {
+    const QS=[
+      QA('À quoi sert le contact 13-14 de -K1 branché en parallèle sur le bouton marche ?','À garder -K1 alimenté quand on relâche le bouton',['À arrêter le moteur en cas de surcharge','c’est le rôle du contact 95-96 du relais thermique.'],['À allumer le voyant de marche','le voyant se branche sur un autre contact de -K1. 13-14 en parallèle sur -S2 assure l’auto-maintien.']),
+      QA('Pourquoi le bouton d’arrêt est-il un contact à ouverture ?','Un fil coupé arrête la machine au lieu d’empêcher l’arrêt',['Parce qu’il coûte moins cher','la raison est la sécurité : un défaut de câblage doit provoquer l’arrêt.'],['Pour que la machine démarre à la mise sous tension','c’est justement ce qu’on veut éviter.']),
+      QA('Le réseau est coupé quelques secondes pendant que la machine tourne, puis revient. Que fait la machine (schéma avec auto-maintien) ?','Elle reste arrêtée jusqu’au prochain appui sur marche',['Elle redémarre seule','-K1 est retombé pendant la coupure : l’auto-maintien est perdu.'],['Elle redémarre après une temporisation','ce schéma n’a pas de temporisation : il faut appuyer sur marche.']),
+      QA('Quand choisit-on la priorité à la marche plutôt que la priorité à l’arrêt ?','Rarement, pour un appareil qui doit tourner même si on appuie sur arrêt (pompe de secours…)',['Presque toujours','la règle est la priorité à l’arrêt : un appui sur arrêt doit toujours arrêter la machine.'],['Pour tous les moteurs triphasés','la priorité ne dépend pas du type de moteur.']),
+      QA('Commande depuis deux postes : comment branche-t-on les boutons ?','Arrêts en série, marches en parallèle',['Arrêts en parallèle, marches en série','il faudrait appuyer sur les deux marches pour démarrer, et un seul arrêt n’arrêterait pas la machine.'],['Tous en série','il faudrait maintenir les deux boutons marche, et les marches couperaient le circuit au repos.']),
+      QA('Inversion du sens : comment réalise-t-on le verrouillage électrique ?','Un contact à ouverture de -K2 en série avec la bobine -K1, et inversement',['Un contact à fermeture de -K2 en série avec la bobine -K1','-K1 ne pourrait s’enclencher que si -K2 l’est déjà.'],['Un contact de -K1 en parallèle sur le bouton marche','c’est l’auto-maintien.']),
+      QA('Étoile-triangle : quel relais commande le passage de l’étoile au triangle ?','Un relais temporisé au travail (retard à l’enclenchement)',['Un relais temporisé au repos (retard au déclenchement)','le passage se fait un certain temps après la mise en marche : retard à l’enclenchement.'],['Le relais thermique','il protège le moteur, il ne commande pas le couplage.']),
+      QA('Étoile-triangle : pourquoi le contacteur étoile et le contacteur triangle sont-ils verrouillés ?','Fermés ensemble, ils court-circuiteraient le réseau',['Pour réduire le courant de démarrage','c’est le couplage étoile qui réduit le courant. Le verrouillage évite le court-circuit.'],['Pour que le moteur démarre plus vite','le verrouillage n’a pas d’effet sur la vitesse.']),
+      QA('Télérupteur : comment branche-t-on plusieurs poussoirs ?','En parallèle : chacun envoie une impulsion',['En série','il faudrait appuyer sur tous à la fois.'],['On ne peut en brancher qu’un','on peut en brancher autant qu’on veut, en parallèle.']),
+      QA('Que fait un télérupteur à chaque impulsion ?','Il change d’état : allumé devient éteint, éteint devient allumé',['Il allume pendant un temps réglé','c’est une minuterie, avec un retard au déclenchement.'],['Il allume tant qu’on appuie','c’est un contacteur sans auto-maintien.']),
+      QA('Le relais thermique a déclenché. Que faut-il faire avant de redémarrer ?','Chercher la cause, laisser refroidir, réarmer -F2, puis appuyer sur marche',['Appuyer plusieurs fois sur marche','95-96 reste ouvert tant que -F2 n’est pas réarmé.'],['Remplacer les fusibles','les fusibles protègent contre les courts-circuits. Le relais thermique se réarme.']),
+      QA('À quoi sert le contact 97-98 du relais thermique ?','À allumer un voyant de défaut',['À couper la bobine du contacteur','c’est 95-96, le contact à ouverture.'],['À l’auto-maintien','l’auto-maintien se fait avec 13-14 de -K1.']),
+      QA('Le bouton marche reste bloqué enfoncé. On appuie sur arrêt (priorité à l’arrêt). Que se passe-t-il ?','Le moteur s’arrête tant qu’on appuie, puis redémarre au relâchement',['Le moteur s’arrête définitivement','le bouton marche, toujours fermé, réalimente -K1 dès qu’on relâche l’arrêt.'],['Rien ne se passe','l’arrêt est prioritaire : -K1 retombe tant qu’on appuie.']),
+      QA('Dans un schéma développé, où dessine-t-on la bobine d’un contacteur ?','En bas de la branche, du côté de N (ou du 0 V)',['En haut, du côté de L','les contacts sont en haut. La bobine est en bas, reliée à N.'],['N’importe où dans la branche','par convention, la bobine est en bas, contre N.']),
+    ];
+    const HG='Auto-maintien : 13-14 de -K1 en parallèle sur marche. Arrêt : contact à ouverture en série. Verrouillage : contact à ouverture de l’autre contacteur.';
+    quiz('commande',QS,HG);
+  }
+
+  /* ---------- Logique à contacts ---------- */
+  {
+    const QS=[
+      QA('Deux contacts à fermeture en série réalisent quelle fonction ?','ET',['OU','en série, les deux doivent être fermés : c’est le ET.'],['NON','le NON se réalise avec un contact à ouverture.']),
+      QA('Deux contacts à fermeture en parallèle réalisent quelle fonction ?','OU',['ET','en parallèle, un seul contact fermé suffit : c’est le OU.'],['OU exclusif','avec les deux contacts fermés, la lampe reste allumée : c’est un OU simple.']),
+      QA('Quel contact réalise la fonction NON ?','Un contact à ouverture',['Un contact à fermeture','il donne a, pas ā.'],['Deux contacts en série','c’est le ET.']),
+      QA('Deux contacts à ouverture en parallèle réalisent quelle fonction ?','NON-ET',['NON-OU','en parallèle, il suffit qu’un contact reste fermé : H = 0 seulement si a et b valent 1. C’est le NON-ET.'],['ET','avec des contacts à ouverture, la sortie est inversée.']),
+      QA('Deux contacts à ouverture en série réalisent quelle fonction ?','NON-OU',['NON-ET','en série, un seul contact actionné coupe : H = 1 seulement si a = 0 et b = 0. C’est le NON-OU.'],['OU','avec des contacts à ouverture, la sortie est inversée.']),
+      QA('Dans l’équation H = a · b + c, que calcule-t-on en premier ?','a · b, puis on ajoute c',['b + c, puis on multiplie par a','le ET passe avant le OU, comme la multiplication avant l’addition.'],['L’ordre n’a pas d’importance','a · (b + c) et a · b + c ne sont pas la même fonction.']),
+      QA('Que donne le OU exclusif ?','H = 1 quand une seule des deux entrées vaut 1',['H = 1 quand au moins une entrée vaut 1','c’est le OU. Avec a = b = 1, le OU exclusif donne 0.'],['H = 1 quand les deux entrées valent 1','c’est le ET.']),
+      QA('Quel montage d’installation se comporte comme un OU exclusif ?','Le va-et-vient : deux interrupteurs commandent une lampe',['La commande à deux mains d’une presse','elle demande les deux boutons à la fois : c’est un ET.'],['L’arrêt d’urgence','c’est un contact à ouverture en série.']),
+      QA('Pourquoi les dispositifs de sécurité (arrêt d’urgence, interrupteur de porte) utilisent-ils des contacts à ouverture ?','Un fil coupé ou un mauvais contact provoque l’arrêt',['Ils consomment moins de courant','la raison est la sécurité, pas la consommation.'],['Ils réagissent plus vite','la vitesse est la même : on veut qu’un défaut provoque l’arrêt.']),
+      QA('La lampe obéit à H = ā · b. Quand est-elle allumée ?','Quand b est actionné et a ne l’est pas',['Quand a et b sont actionnés','ā vaut 1 seulement si a n’est pas actionné.'],['Quand a ou b est actionné','le point est un ET : il faut les deux conditions.']),
+    ];
+    const HG='Série : ET. Parallèle : OU. Contact à ouverture : NON. Une table à n entrées a 2<sup>n</sup> lignes.';
+    const genLines={gen:()=>{ const n=pick([2,3,4,5]);
+      return {q:`Une fonction logique a ${n} entrées. Combien de lignes compte sa table de vérité ?`,
+        asks:[num('Lignes','nombre de lignes','',2**n,[[2*n,'chaque entrée double le nombre de lignes : 2<sup>n</sup>, pas 2 · n.'],[n*n,'chaque entrée double le nombre de lignes : 2<sup>n</sup>.']])],
+        hint:'Chaque entrée vaut 0 ou 1 : avec n entrées, il y a 2<sup>n</sup> combinaisons.'}; }};
+    const F=[['ET',n=>1,'Le ET ne donne 1 que si toutes les entrées valent 1 : une seule ligne.'],
+             ['OU',n=>2**n-1,'Le OU donne 1 dès qu’une entrée vaut 1 : seule la ligne où toutes valent 0 donne H = 0.'],
+             ['NON-ET',n=>2**n-1,'Le NON-ET ne donne 0 que si toutes les entrées valent 1 : une seule ligne donne H = 0.'],
+             ['NON-OU',n=>1,'Le NON-OU ne donne 1 que si toutes les entrées valent 0 : une seule ligne.']];
+    const genOnes={gen:()=>{ const [f,cnt,why]=pick(F), n=pick([2,3,4]), v=cnt(n);
+      return {q:`Une fonction ${f} a ${n} entrées. Combien de lignes de sa table de vérité donnent H = 1 ?`,
+        asks:[num('H = 1','lignes avec H = 1','',v,[[2**n,why],[v===1?2**n-1:1,why],[2**(n-1),why]])],
+        hint:`La table compte 2<sup>n</sup> lignes. ${why}`}; }};
+    QS.push(genLines,genLines,genOnes,genOnes,genOnes);
+    quiz('logique',QS,HG);
+  }
+
+  /* ---------- Repérage normalisé ---------- */
+  {
+    const QS=[
+      QA('Sur la bobine d’un contacteur, on lit A1 et A2. Qu’est-ce que c’est ?','Les deux bornes de la bobine',['Deux contacts auxiliaires','les contacts auxiliaires portent des chiffres : 13-14, 21-22…'],['Les bornes de l’alimentation du moteur','côté moteur, on trouve 1-2, 3-4, 5-6.']),
+      QA('Pourquoi les contacts du relais thermique commencent-ils par 9 (95-96, 97-98) ?','Le 9 est réservé aux relais de protection',['Ce sont ses 9e contacts','le 9 ne compte pas les contacts : il marque un relais de protection.'],['Ils sont temporisés','les contacts temporisés se terminent par 5-6 ou 7-8.']),
+      QA('Pourquoi repère-t-on les bornes sur le schéma et sur l’appareil ?','Pour câbler et dépanner sans erreur',['Pour la garantie du fabricant','les repères servent à relier le schéma à l’appareil réel.'],['Seulement pour les gros contacteurs','tous les appareils d’un schéma sont repérés.']),
+      QA('Dans une armoire, tu lis -B3 à côté d’un détecteur. Que t’indique ce repère ?','C’est le 3e capteur du schéma',['C’est le 3e contact du détecteur','le chiffre qui suit la lettre est le numéro d’ordre de l’appareil.'],['Il est branché sur la borne 3','les bornes ont leurs propres repères.']),
+      QA('La bobine -K1 et le contact -K1 13-14 sont dessinés loin l’un de l’autre. Pourquoi portent-ils le même repère ?','Ils appartiennent au même appareil',['C’est une erreur de dessin','dans un schéma développé, on dessine la bobine et les contacts d’un appareil à des endroits différents.'],['Ils sont reliés par le même fil','le repère désigne l’appareil, pas le fil.']),
+      QA('Un contact inverseur porte les bornes 21, 22 et 24. Quel contact est fermé au repos ?','21-22',['21-24','24 est le côté fermeture : il se ferme quand l’appareil est actionné.'],['22-24','21 est le commun : il est relié soit à 22, soit à 24.']),
+      QA('Quand le contact 13-14 de -K1 se ferme-t-il ?','Quand la bobine de -K1 est alimentée',['Quand on appuie sur -K1','un contacteur ne s’actionne pas à la main : sa bobine le commande.'],['Quand le relais thermique déclenche','le relais thermique a ses propres contacts, 95-96 et 97-98.']),
+      QA('Un relais a deux contacts inverseurs. Quels repères portent-ils ?','11-12-14 et 21-22-24',['11-12-14 et 11-12-14','chaque contact a son propre numéro d’ordre.'],['13-14 et 23-24','ce sont deux contacts à fermeture simples.']),
+      QA('Que désigne -X1:5 ?','La borne 5 du bornier -X1',['Le 5e contact de -X1','X désigne un bornier : le chiffre après « : » est le numéro de la borne.'],['Le 5e voyant','un voyant porte la lettre H.']),
+      QA('Quel repère porte en général le contact d’auto-maintien de -K1 ?','13-14',['11-12','l’auto-maintien doit se fermer quand -K1 est alimenté : c’est un contact à fermeture.'],['95-96','95-96 est le contact du relais thermique.']),
+    ];
+    const HG='Dizaine : numéro d’ordre du contact. Unité : 1-2 à ouverture, 3-4 à fermeture, 5-6 et 7-8 temporisés. 9 : relais de protection.';
+    const genCount={gen:()=>{ let t; do{ t=[1,2,3,4].map(()=>Math.random()<0.5); }while(t.every(x=>x)||t.every(x=>!x));
+      const list=t.map((no,i)=>no?`${i+1}3-${i+1}4`:`${i+1}1-${i+1}2`).join(', '), nNO=t.filter(x=>x).length, nNF=4-nNO;
+      return {q:`Un contacteur auxiliaire porte les contacts ${list}. Combien a-t-il de contacts à ouverture et de contacts à fermeture ?`,
+        asks:[num('NF','contacts à ouverture','',nNF,[[nNO,'les contacts à ouverture se terminent par 1-2.']]),num('NO','contacts à fermeture','',nNO,[[nNF,'les contacts à fermeture se terminent par 3-4.']])],
+        hint:'Regarde le chiffre des unités : 1-2 à ouverture, 3-4 à fermeture.'}; }};
+    QS.push(genCount,genCount);
+    quiz('reperage',QS,HG);
+  }
+
+  /* ---------- Relais temporisés ---------- */
+  {
+    const T={ton:'Retard à l’enclenchement',tof:'Retard au déclenchement',cli:'Clignoteur'}, TL=Object.values(T);
+    const WHY={ton:'retard à l’enclenchement : le temps compte à partir de l’alimentation de la bobine, et tout revient dès qu’on la coupe.',
+               tof:'retard au déclenchement : le contact bascule aussitôt et le temps compte à partir de la coupure.',
+               cli:'clignoteur : le contact bascule régulièrement tant que la bobine est alimentée.'};
+    const QS=[
+      QA('Retard à l’enclenchement, t = 5 s : on relâche -S1 après 3 s, puis on réappuie. Combien de temps faut-il attendre avant que les contacts basculent ?','5 s : la temporisation repart de zéro',['2 s : le temps qui restait','un relais temporisé ne garde pas le temps écoulé : il repart de zéro.'],['Rien : ils basculent aussitôt','le temps n’était pas écoulé : la temporisation recommence.']),
+      QA('Retard au déclenchement : on réappuie sur -S1 avant la fin de t. Que se passe-t-il ?','Les contacts restent actionnés ; le temps repartira au prochain relâchement',['Les contacts reviennent au repos','la bobine est de nouveau alimentée : les contacts restent actionnés.'],['Le temps continue de s’écouler','la temporisation ne compte que lorsque la bobine n’est plus alimentée.']),
+      QA('On coupe l’alimentation d’un clignoteur pendant qu’il clignote. Que font ses contacts ?','Ils reviennent aussitôt au repos',['Ils finissent la période en cours','le clignoteur ne fonctionne que si sa bobine est alimentée.'],['Ils restent dans leur dernière position','sans alimentation, le relais revient au repos.']),
+      QA('Sur un schéma, comment reconnaît-on un contact temporisé ?','Au « parachute » dessiné sur le contact',['À la case à croix','la case à croix marque la bobine du relais temporisé.'],['Au chiffre 9 de son repère','le 9 marque les relais de protection.']),
+      QA('Étoile-triangle : quel contact temporisé alimente le contacteur triangle ?','67-68, temporisé à la fermeture',['55-56, temporisé à l’ouverture','55-56 alimente l’étoile et s’ouvre après t.'],['13-14','c’est un contact instantané, utilisé pour l’auto-maintien.']),
+      QA('Un relais temporisé au travail est réglé sur t = 0 s. Comment se comporte-t-il ?','Comme un relais ordinaire',['Il ne bascule jamais','avec t = 0, les contacts basculent dès l’alimentation.'],['Il clignote','seul un clignoteur clignote.']),
+    ];
+    const HG='Au travail : le temps compte après l’alimentation. Au repos : après la coupure. Clignoteur : t actionné, t au repos.';
+    const APPS=[['Un ventilateur doit continuer de refroidir un moteur pendant 2 minutes après son arrêt.','tof'],
+      ['La lumière d’une cage d’escalier reste allumée 3 minutes après un appui bref sur un poussoir.','tof'],
+      ['Un moteur démarre en étoile et doit passer en triangle après 5 s.','ton'],
+      ['Un tapis roulant ne doit démarrer que 4 s après le début du signal sonore d’avertissement.','ton'],
+      ['Une alarme ne doit se déclencher que si un capteur reste actionné au moins 2 s.','ton'],
+      ['Un voyant de défaut doit s’allumer et s’éteindre régulièrement pour attirer l’attention.','cli'],
+      ['Un avertisseur sonore doit retentir par intermittence pendant un défaut.','cli']];
+    const genApp={gen:()=>{ const [txt,k]=pick(APPS);
+      return {q:`${txt} Quel relais temporisé choisis-tu ?`,
+        asks:[fixed('Relais','type de relais',TL,T[k],()=>'Il faut un '+WHY[k])],
+        hint:'Le temps commence-t-il à l’alimentation, à la coupure, ou le contact doit-il basculer sans arrêt ?'}; }};
+    const genIdent={gen:()=>{ const k=pick(['ton','tof','cli']), t=k==='cli'?pick([0.5,1,1.5,2]):pick([2,3,4,5,6,8,10]);
+      const obs={ton:`-H1 s’allume ${nf(t)} s après l’appui sur -S1 et s’éteint dès qu’on relâche -S1.`,
+                 tof:`-H1 s’allume dès l’appui sur -S1 et reste allumé encore ${nf(t)} s après le relâchement.`,
+                 cli:`Tant que -S1 est actionné, -H1 s’allume ${nf(t)} s, s’éteint ${nf(t)} s, et ainsi de suite.`}[k];
+      return {q:`Le voyant -H1 est branché sur le contact 67-68 d’un relais temporisé commandé par -S1. Tu observes : ${obs} Quel relais est-ce, et sur quel temps est-il réglé ?`,
+        asks:[fixed('Relais','type de relais',TL,T[k],()=>'C’est un '+WHY[k]),num('t','temps réglé t','s',t,k==='cli'?[[2*t,'t est la durée allumée seulement : une période dure 2 · t.']]:[])],
+        hint:'Regarde quand le retard apparaît : après l’appui, après le relâchement, ou en continu.'}; }};
+    const genBlink={gen:()=>{ const n=pick([15,20,30,60,120]), t=60/(2*n);
+      return {q:`Un voyant doit clignoter ${n} fois par minute, avec des durées allumée et éteinte égales. Quel temps t règles-tu sur le clignoteur ?`,
+        asks:[num('t','temps réglé t','s',t,[[60/n,'t est la durée allumée seulement : une période dure 2 · t.']])],
+        hint:'Une période (allumé + éteint) dure 60 s / n. Elle vaut 2 · t.'}; }};
+    QS.push(genApp,genApp,genApp,genIdent,genIdent,genIdent,genBlink,genBlink);
+    quiz('tempo',QS,HG);
+  }
+
+  /* ---------- Plaque à bornes ---------- */
+  {
+    const QS=[
+      QA('Que signifient les deux tensions 230/400 V de la plaque d’un moteur ?','Un enroulement supporte 230 V ; 400 V est le réseau en étoile',['Le moteur fonctionne en 230 V monophasé ou en 400 V triphasé','les deux tensions sont triphasées : elles dépendent du couplage.'],['Tension de démarrage et tension de marche','le moteur garde la même tension pendant la marche.']),
+      QA('Comment pose-t-on les barrettes pour coupler en étoile ?','Deux barrettes horizontales relient W2, U2 et V2',['Trois barrettes verticales U1–W2, V1–U2, W1–V2','c’est le triangle.'],['Une barrette entre U1 et V1','elle court-circuiterait deux phases.']),
+      QA('Pourquoi les bornes du bas sont-elles décalées (W2, U2, V2 sous U1, V1, W1) ?','Pour faire le triangle avec trois barrettes verticales identiques',['Pour que le moteur tourne à droite','le sens dépend de l’ordre des phases du réseau.'],['Pour éviter de confondre les bornes','le décalage sert au couplage triangle.']),
+      QA('Le moteur tourne dans le mauvais sens. Que fais-tu ?','Permuter deux phases de l’alimentation',['Passer de l’étoile au triangle','le couplage ne change pas le sens de rotation.'],['Retourner toutes les barrettes','les barrettes ne changent pas l’ordre des phases.']),
+      QA('Peut-on démarrer en étoile-triangle un moteur 230/400 V sur un réseau 3 × 400 V ?','Non : en triangle, ses enroulements recevraient 400 V au lieu de 230 V',['Oui, c’est le cas normal','sur 3 × 400 V, il faut un moteur qui tourne en triangle : 400/690 V.'],['Oui, si le démarrage dure moins de 5 s','le problème est en marche, en triangle, pas au démarrage.']),
+      QA('Démarrage étoile-triangle : que fait-on des barrettes de la plaque à bornes ?','On les retire : les contacteurs réalisent le couplage',['On les pose en étoile','les barrettes court-circuiteraient le passage en triangle.'],['On les pose en triangle','le moteur ne pourrait plus démarrer en étoile.']),
+      QA('Un moteur est couplé en étoile alors qu’il devrait l’être en triangle. Que se passe-t-il ?','Il n’a qu’un tiers de son couple et chauffe s’il est chargé',['Il brûle aussitôt','ses enroulements reçoivent moins de tension, pas plus.'],['Il tourne normalement','avec √3 fois moins de tension, couple et puissance sont divisés par 3.']),
+      QA('Un moteur est couplé en triangle alors qu’il devrait l’être en étoile. Que se passe-t-il ?','Ses enroulements reçoivent √3 fois trop de tension : il chauffe et brûle',['Il n’a qu’un tiers de son couple','c’est l’erreur inverse : étoile au lieu de triangle.'],['Il tourne plus vite','la vitesse dépend de la fréquence et des pôles, pas du couplage.']),
+      QA('Où raccorde-t-on le conducteur de protection PE ?','À la borne de terre de la boîte à bornes, reliée au carter',['Au point étoile','le point étoile est relié aux enroulements, pas à la terre.'],['Sur la borne U1','U1 reçoit une phase.']),
+    ];
+    const HG='Petite tension de la plaque : tension d’un enroulement (triangle). Grande tension : étoile. U<sub>étoile</sub> = U / √3.';
+    const C=[{pl:'230/400',net:400,ok:'étoile',bad:'triangle',u:400,un:230,c:0},{pl:'400/690',net:400,ok:'triangle',bad:'étoile',u:400/Math.sqrt(3),un:400,c:1},
+             {pl:'230/400',net:230,ok:'triangle',bad:'étoile',u:230/Math.sqrt(3),un:230,c:1},{pl:'400/690',net:690,ok:'étoile',bad:'triangle',u:690,un:400,c:0}];
+    const CONS=['Les enroulements reçoivent trop de tension : le moteur chauffe et brûle','Le moteur n’a qu’un tiers de son couple et chauffe s’il est chargé','Le moteur fonctionne normalement'];
+    const genWrong={gen:()=>{ const k=pick(C), good=k.ok==='étoile'?k.net/Math.sqrt(3):k.net;
+      return {q:`Un moteur ${k.pl} V Δ/Y est branché sur 3 × ${k.net} V. Il devrait être couplé en ${k.ok}, mais on l’a couplé par erreur en ${k.bad}. Quelle tension reçoit un enroulement ? Que se passe-t-il ?`,
+        asks:[num('U<sub>enr</sub>','tension sur un enroulement','V',k.u,[[good,`c’est la tension avec le bon couplage. Ici, le moteur est en ${k.bad}.`]]),
+              fixed('Conséquence','conséquence',CONS,CONS[k.c],()=>`L’enroulement est prévu pour ${k.un} V : il reçoit ${k.c?'√3 fois moins':'√3 fois plus'}.`)],
+        hint:'En triangle, un enroulement reçoit la tension du réseau. En étoile, la tension du réseau divisée par √3.'}; }};
+    const NETS=['3 × 230 V','3 × 400 V','3 × 690 V'];
+    const genNet={gen:()=>{ const pl=pick(['230/400','400/690']), coup=pick(['étoile','triangle']), [a,b]=pl.split('/'), v=`3 × ${coup==='triangle'?a:b} V`;
+      return {q:`Un moteur porte la plaque ${pl} V Δ/Y. Il doit fonctionner couplé en ${coup}. Sur quel réseau peut-on le brancher ?`,
+        asks:[fixed('Réseau','réseau',NETS,v,()=>coup==='triangle'?`En triangle, chaque enroulement reçoit la tension du réseau : il faut ${a} V.`:`En étoile, chaque enroulement reçoit U / √3 : le réseau doit valoir ${b} V.`)],
+        hint:'Triangle : réseau = petite tension de la plaque. Étoile : réseau = grande tension.'}; }};
+    QS.push(genWrong,genWrong,genNet,genNet,genNet);
+    quiz('bornes',QS,HG);
+  }
+
+  /* ---------- Plaque signalétique ---------- */
+  {
+    const QS=[
+      QA('Que représente la puissance indiquée sur la plaque d’un moteur ?','La puissance mécanique utile sur l’arbre',['La puissance électrique absorbée','c’est P1, plus grande : P1 = P2 / η.'],['La puissance apparente','S se calcule avec U et I.']),
+      QA('Pourquoi la vitesse nominale (par exemple 1450 min⁻¹) est-elle un peu inférieure à 1500 min⁻¹ ?','Le rotor d’un moteur asynchrone glisse : il tourne moins vite que le champ',['À cause du frottement des roulements','même sans frottement, le rotor doit glisser pour produire un couple.'],['C’est une tolérance de fabrication','le glissement est voulu : sans lui, il n’y aurait pas de courant induit dans le rotor.']),
+      QA('Que devient le glissement quand la charge du moteur augmente ?','Il augmente : le moteur ralentit un peu',['Il diminue','plus de charge demande plus de couple : le rotor glisse davantage.'],['Il ne change pas','la vitesse baisse légèrement avec la charge.']),
+      QA('Sur quel courant règle-t-on le relais thermique d’un démarrage direct ?','Sur le courant nominal de la plaque, pour la tension du réseau',['Sur le courant de démarrage','il ne protégerait plus le moteur contre les surcharges.'],['Sur le calibre des fusibles','les fusibles protègent la ligne. Le relais thermique protège le moteur.']),
+      QA('Pourquoi la plaque indique-t-elle deux courants, par exemple 10,4/6 A ?','Un courant pour chaque tension : le plus grand pour la petite tension (triangle)',['Le courant de démarrage et le courant nominal','le courant de démarrage est bien plus grand : 5 à 8 fois I<sub>N</sub>.'],['Le courant à vide et le courant en charge','les deux valeurs sont des courants nominaux, à pleine charge.']),
+      QA('Que signifie un rendement η = 0,85 ?','85 % de la puissance absorbée sort sur l’arbre, 15 % devient chaleur',['Le moteur est chargé à 85 %','le taux de charge n’est pas le rendement.'],['Le cos φ vaut 0,85','cos φ et η sont deux valeurs différentes de la plaque.']),
+    ];
+    const HG='P<sub>1</sub> = P<sub>2</sub> / η. M = 9550 · P<sub>2</sub> [kW] / n. n<sub>s</sub> = 60 · f / p. s = (n<sub>s</sub> − n) / n<sub>s</sub>.';
+    const genSlip={gen:()=>{ const p=pick([1,2,3]), s=pick([3,4,5,6]), ns=3000/p, n=ns*(1-s/100);
+      return {q:`Un moteur à ${2*p} pôles est alimenté à 50 Hz. Son glissement nominal vaut ${s} %. Quelle est sa vitesse de synchronisme ? Quelle est sa vitesse nominale ?`,
+        asks:[num('n<sub>s</sub>','vitesse de synchronisme n<sub>s</sub>','min⁻¹',ns,[[3000/(2*p),'p compte les paires de pôles : '+(2*p)+' pôles = '+p+' paire'+(p>1?'s':'')+'.']]),
+              num('n','vitesse nominale n','min⁻¹',n,[[ns,'c’est la vitesse de synchronisme : le rotor tourne un peu moins vite.'],[ns*(1+s/100),'le rotor tourne moins vite que le champ : on retire le glissement.']])],
+        hint:'n<sub>s</sub> = 60 · f / p (p paires de pôles), puis n = n<sub>s</sub> · (1 − s).'}; }};
+    const genEta={gen:()=>{ const P2=pick([0.75,1.5,2.2,3,4,5.5,7.5,11])*1e3, eta=pick([0.78,0.8,0.82,0.84,0.86,0.88,0.9]), P1=Math.round(P2/eta/10)*10;
+      return {q:`Un moteur de ${fP(P2)} (plaque) absorbe ${fP(P1)} à pleine charge, mesurés au wattmètre. Quel est son rendement ? Quelles sont ses pertes ?`,
+        asks:[num('η','rendement η','%',100*P2/P1,[[100*P1/P2,'η = P<sub>2</sub> / P<sub>1</sub> : la puissance utile divisée par la puissance absorbée.']]),
+              num('P<sub>pertes</sub>','pertes','W',P1-P2,[[P1+P2,'les pertes sont la différence P<sub>1</sub> − P<sub>2</sub>.']])],
+        hint:'η = P<sub>2</sub> / P<sub>1</sub>. Pertes = P<sub>1</sub> − P<sub>2</sub>.'}; }};
+    const genP2={gen:()=>{ const n=pick([1440,1455,2880,2900,960,970]), Pk=pick([1.5,2.2,3,4,5.5,7.5]), M=Math.round(9550*Pk/n*10)/10, P2=M*n/9.55;
+      return {q:`On mesure sur l’arbre d’un moteur un couple de ${nf(M)} N·m à ${n} min⁻¹. Quelle puissance utile fournit-il ?`,
+        asks:[num('P<sub>2</sub>','puissance utile P<sub>2</sub>','W',P2,[[M*n,'il manque le facteur 9550 : P<sub>2</sub> [kW] = M · n / 9550.'],[M*n/60,'il manque 2π : P = M · ω, avec ω = 2π · n / 60.']])],
+        hint:'M = 9550 · P<sub>2</sub> / n, donc P<sub>2</sub> [kW] = M · n / 9550.'}; }};
+    const genI={gen:()=>{ const low=Math.random()<0.5, I=Math.round(rE(1.5,30)*10)/10;
+      if(low) return {q:`La plaque d’un moteur 230/400 V Δ/Y indique ${nf(I)} A pour 400 V ; la seconde valeur est effacée. Quel courant absorbe-t-il en triangle sur 3 × 230 V ?`,
+        asks:[num('I<sub>230</sub>','courant sous 230 V','A',I*Math.sqrt(3),[[I/Math.sqrt(3),'à puissance égale, la plus petite tension demande le plus grand courant.'],[3*I,'le rapport des courants est √3, comme celui des tensions.']])],
+        hint:'Même puissance, tension √3 fois plus petite : courant √3 fois plus grand.'};
+      return {q:`La plaque d’un moteur 400/690 V Δ/Y indique ${nf(I)} A pour 400 V. Quel courant absorbe-t-il en étoile sur 3 × 690 V ?`,
+        asks:[num('I<sub>690</sub>','courant sous 690 V','A',I/Math.sqrt(3),[[I*Math.sqrt(3),'la plus grande tension demande le plus petit courant.'],[I/3,'le rapport des courants est √3, comme celui des tensions.']])],
+        hint:'Même puissance, tension √3 fois plus grande : courant √3 fois plus petit.'}; }};
+    const RG=[[0.63,1],[1,1.6],[1.6,2.5],[2.5,4],[4,6.3],[6,10],[9,14],[13,18],[17,23],[20,25],[24,32]];
+    const lab=([a,b])=>`${String(a).replace('.',',')} … ${String(b).replace('.',',')} A`;
+    const genRange={gen:()=>{ let i,I; do{ i=1+Math.floor(Math.random()*(RG.length-2)); const [a,b]=RG[i]; I=Math.round((a+(b-a)*(0.15+0.7*Math.random()))*10)/10; }while(RG.filter(([a,b])=>I>=a&&I<=b).length!==1);
+      const opts=[RG[i-1],RG[i],RG[i+1]].map(lab);
+      return {q:`Un moteur absorbe I<sub>N</sub> = ${nf(I)} A sur le réseau utilisé. Quelle plage de disjoncteur-moteur choisis-tu ?`,
+        asks:[fixed('Plage','plage du disjoncteur-moteur',opts,lab(RG[i]),raw=>raw===opts[0]?'I<sub>N</sub> dépasse cette plage : le réglage ne monte pas jusqu’à I<sub>N</sub>.':'I<sub>N</sub> est sous le bas de cette plage : le réglage ne descend pas assez.')],
+        hint:'On choisit la plage qui contient I<sub>N</sub>, puis on règle le disjoncteur sur I<sub>N</sub>.'}; }};
+    QS.push(genSlip,genSlip,genEta,genEta,genP2,genP2,genI,genI,genRange,genRange);
+    quiz('plaque',QS,HG);
+  }
+
+  /* ---------- Schéma de puissance du départ moteur ---------- */
+  {
+    const QS=[
+      QA('À quoi sert l’interrupteur principal -Q1 ?','À séparer tout le départ du réseau, cadenassé, pour travailler en sécurité',['À démarrer et arrêter le moteur chaque jour','c’est le rôle du contacteur, fait pour de nombreuses manœuvres.'],['À protéger contre les surcharges','c’est le rôle du relais thermique -F2.']),
+      QA('Pourquoi commande-t-on le moteur par un contacteur plutôt que directement par -Q1 ?','Le contacteur se commande à distance, supporte de nombreuses manœuvres et retombe en cas de coupure',['Parce que -Q1 ne coupe pas les trois phases','-Q1 coupe bien les trois phases, mais il se manœuvre à la main.'],['Parce que le contacteur protège contre les courts-circuits','ce sont les fusibles ou le disjoncteur qui protègent.']),
+      QA('Que remplace un disjoncteur-moteur ?','Les fusibles et le relais thermique',['Le contacteur','il ne se commande pas à distance : le contacteur reste nécessaire pour la marche et l’arrêt.'],['L’interrupteur principal seulement','il protège aussi contre les courts-circuits et les surcharges.']),
+      QA('Pourquoi relie-t-on le conducteur PE au carter du moteur ?','En cas de défaut d’isolement, le courant de défaut part à la terre et la protection coupe',['Pour que le moteur tourne','le moteur tourne avec ses trois phases ; PE ne transporte aucun courant normal.'],['Pour réduire le courant de démarrage','PE ne joue aucun rôle au démarrage.']),
+      QA('Au démarrage direct, quel courant le moteur appelle-t-il ?','Environ 5 à 8 fois son courant nominal',['Environ 1,5 fois son courant nominal','le courant de démarrage d’un moteur asynchrone est bien plus grand.'],['Son courant nominal','à l’arrêt, le moteur appelle un fort courant jusqu’à ce qu’il ait pris sa vitesse.']),
+      QA('Étoile-triangle : pourquoi le relais thermique est-il réglé sur I<sub>N</sub> / √3 ?','Il est placé dans les enroulements : il voit le courant de phase du triangle',['Parce que le moteur démarre en étoile','le réglage vaut pour la marche en triangle : c’est la place de -F2 qui compte.'],['Pour qu’il déclenche plus vite','il est réglé sur le courant qu’il voit vraiment, ni plus ni moins.']),
+      QA('Étoile-triangle : le contacteur triangle ne s’enclenche pas et le moteur reste en étoile. Que se passe-t-il en charge ?','Avec un tiers de son couple, il ralentit, le courant monte et -F2 finit par déclencher',['Rien : il tourne normalement en étoile','en étoile, ses enroulements ne reçoivent que 230 V au lieu de 400 V.'],['Il brûle aussitôt','il reçoit moins de tension, pas plus : il chauffe lentement.']),
+      QA('Inversion du sens : en plus du verrouillage électrique, que monte-t-on souvent entre -K1 et -K2 ?','Un verrouillage mécanique',['Un deuxième relais thermique','un seul relais thermique protège le moteur dans les deux sens.'],['Une temporisation','elle ne remplace pas le verrouillage.']),
+      QA('Un fusible fond pendant que le moteur tourne. Que se passe-t-il ?','Il continue de tourner sur deux phases, chauffe, et -F2 doit le couper',['Il s’arrête aussitôt','un moteur lancé continue de tourner sur deux phases, mais il chauffe.'],['Il tourne dans l’autre sens','le sens ne change qu’en permutant deux phases.']),
+      QA('Dans quel ordre trouve-t-on les appareils, du réseau vers le moteur ?','-Q1, -F1, -K1, -F2, -M1',['-K1, -Q1, -F1, -F2, -M1','l’interrupteur principal est en tête : il sépare tout le départ.'],['-Q1, -F2, -K1, -F1, -M1','les fusibles protègent tout le départ : ils viennent juste après -Q1.']),
+    ];
+    const HG='Démarrage direct : 5 à 8 · I<sub>N</sub>. Étoile-triangle : divisé par 3. -F2 dans les enroulements : I<sub>N</sub> / √3.';
+    const genYD={gen:()=>{ const I=Math.round(rE(8,68)*10)/10;
+      return {q:`Un moteur 400/690 V démarre en étoile-triangle sur 3 × 400 V. Sa plaque indique I<sub>N</sub> = ${nf(I)} A à 400 V. Le relais thermique -F2 est placé dans les enroulements. Sur quel courant le règles-tu ?`,
+        asks:[num('I<sub>réglage</sub>','réglage du relais thermique','A',I/Math.sqrt(3),[[I,'-F2 est dans les enroulements : il ne voit que le courant de phase du triangle.'],[I/3,'en triangle, I<sub>phase</sub> = I<sub>ligne</sub> / √3, pas / 3.']])],
+        hint:'Dans les enroulements du triangle : I<sub>phase</sub> = I<sub>N</sub> / √3.'}; }};
+    const genStart={gen:()=>{ const I=Math.round(rE(5,47)*10)/10, k=pick([5,6,7,8]);
+      return {q:`Un moteur absorbe I<sub>N</sub> = ${nf(I)} A. Son courant de démarrage direct vaut ${k} fois I<sub>N</sub>. Quel courant appelle-t-il au démarrage direct ? Et en démarrage étoile-triangle ?`,
+        asks:[num('I<sub>D</sub>','courant de démarrage direct','A',k*I),num('I<sub>D Y</sub>','courant de démarrage en étoile-triangle','A',k*I/3,[[k*I/Math.sqrt(3),'en étoile, le courant de ligne est divisé par 3, pas par √3.']])],
+        hint:'I<sub>D</sub> = k · I<sub>N</sub>. En étoile-triangle, le courant de démarrage est divisé par 3.'}; }};
+    QS.push(genYD,genYD,genStart,genStart);
+    quiz('puissance-moteur',QS,HG);
   }
 })();
 
