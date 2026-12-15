@@ -1924,6 +1924,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <li>Calculer le courant, les tensions et la puissance dans un circuit avec une diode.</li>
       <li>Expliquer comment une diode Zener stabilise ou limite une tension.</li>
       <li>Prévoir ce que fait une diode en courant alternatif.</li>
+      <li>Analyser un montage à plusieurs diodes et dépanner une diode à partir d’une mesure au voltmètre.</li>
     </ul>
   </div>
   <div class="tool-grid">
@@ -1946,7 +1947,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <h3 class="ph">Données</h3>
       <div class="fields" id="di-fields"></div>
       <div class="exo">
-        <label class="check"><input type="checkbox" id="di-exo"> Mode exercice (cacher les résultats)</label>
+        <label class="check"><input type="checkbox" id="di-exo"> Mode exercice</label>
+        <div class="seg" id="di-xm" role="group" aria-label="Montage de l’exercice" hidden></div>
+        <p class="hint" id="di-xm-hint" hidden></p>
         <div class="row"><button class="btn" id="di-rand" type="button">Valeurs au hasard</button></div>
       </div>
       <p class="hint">Modèle à seuil : la diode passante garde U<sub>F</sub> à ses bornes, la Zener en inverse garde U<sub>Z</sub>.</p>
@@ -7857,6 +7860,8 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   function render(){
     const isZ=st.type==='zener', ac=st.src==='ac';
     [['di-type','type'],['di-pol','sig'],['di-src','src']].forEach(([id,k])=>$$('#'+id+' .btn').forEach(b=>b.setAttribute('aria-pressed',String((k==='sig'?+b.dataset.v:b.dataset.v)===st[k]))));
+    if(exo&&exo.on){renderX(); return;}
+    $('#di-sum').hidden=false;
     $('#di-f').closest('.field').hidden=!ac; $('#di-uz').closest('.field').hidden=!isZ; $('#di-rl').closest('.field').hidden=!isZ;
     $('#di-u').closest('.field').querySelector('.flabel').innerHTML=ac?'Tension efficace de la source U<sub>eff</sub>':'Tension de la source U';
     const U=readField('di-u'), R=readField('di-r'), UF=readField('di-uf'), f=ac?readField('di-f'):50, UZ=isZ?readField('di-uz'):Infinity, RLr=isZ?readField('di-rl',true):null;
@@ -7867,16 +7872,365 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     if(ac) renderAC(U,f,P,M,Q); else renderDC(U,P,M,Q);
   }
   function seg(id,key,after){$('#'+id).addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b) return; const val=key==='sig'?+b.dataset.v:b.dataset.v; if(st[key]===val) return; st[key]=val; if(after) after(); st.masked=$('#di-exo').checked; render();});}
-  seg('di-type','type',()=>{st.sig=st.type==='zener'?-1:1;});
+  seg('di-type','type',()=>{st.sig=st.type==='zener'?-1:1; if($('#di-exo').checked){ if(st.type==='zener'){ if(exo.on) exo.stop(); } else if(!exo.on) exo.start(); }});
   seg('di-pol','sig'); seg('di-src','src');
   $('#di-fields').addEventListener('input',render);
-  $('#di-exo').addEventListener('change',e=>{st.masked=e.target.checked;render();});
+  $('#di-exo').addEventListener('change',e=>{ if(st.type==='jonction'){ st.masked=false; e.target.checked?exo.start():exo.stop(); } else { st.masked=e.target.checked; render(); } });
   $('#di-show').addEventListener('click',()=>{st.masked=false;render();});
   $('#di-rand').addEventListener('click',()=>{
     $('#di-u').value=String(pick([5,9,12,15,24])); $('#di-r').value=rStr(pick([220,330,470,680,1000,1500,2200,3300,4700]));
     if(st.type==='zener'){ $('#di-uz').value=String(pick([3.3,4.7,5.1,6.8,9.1,12])).replace('.',','); if($('#di-rl').value.trim()!=='') $('#di-rl').value=rStr(pick([1000,2200,4700,10000])); }
     st.masked=$('#di-exo').checked; render();
   });
+  /* ---------- Mode exercice (diode à jonction) : montages sur schéma ---------- */
+  const XUF=0.7, XNAME=['','source opposée','diodes en série','deux branches','dépannage au voltmètre','tension carrée','diviseur et diode (Thévenin)'];
+  const XR=[100,150,220,330,470,680,1000,1500,2200,3300,4700], XRK=[1000,1500,2200,3300,4700,6800,10000];
+  let xsel=0, cur=null, xMasked=true, exo=null;
+  const rint=n=>1+Math.floor(Math.random()*n);
+  const tp=(x,u)=>x<0?`(${tv(x,u)})`:tv(x,u);
+  const z0=u=>`${rq('0')}\\,\\text{${u}}`;
+  const vtx=x=>{const a=Math.abs(x); return (a<10?a.toFixed(2):a<100?a.toFixed(1):a.toFixed(0)).replace('.',',')+' V';};
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a;};
+  const SIL='Diodes au silicium : U<sub>F</sub> = 0,7 V.';
+  /* symboles */
+  const G={
+    dio(x,y,dir,name,lp){ // dir = sens passant (de l’anode vers la cathode)
+      const h=dir==='r'||dir==='l', s=(dir==='r'||dir==='d')?1:-1;
+      const tri=h?`${x-10*s},${y-12} ${x-10*s},${y+12} ${x+10*s},${y}`:`${x-12},${y-10*s} ${x+12},${y-10*s} ${x},${y+10*s}`;
+      const b=h?[x+10*s,y-12,x+10*s,y+12]:[x-12,y+10*s,x+12,y+10*s];
+      let g=`<polygon points="${tri}" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/><line class="w" x1="${b[0]}" y1="${b[1]}" x2="${b[2]}" y2="${b[3]}"/>`;
+      if(name){const p=lp||(h?'t':'r'); g+=p==='t'?S.t(x,y-20,name,'tn'):p==='b'?S.t(x,y+32,name,'tn'):p==='l'?S.t(x-22,y+5,name,'tn','end'):S.t(x+22,y+5,name,'tn','start');}
+      return g;
+    },
+    ak(x,y,dir,side){ // repères A et K d’une diode verticale
+      const s=dir==='d'?1:-1, X=side==='l'?x-20:x+20, a=side==='l'?'end':'start';
+      return S.t(X,y-10*s+(s>0?-2:12),'A','tm',a)+S.t(X,y+10*s+(s>0?14:-4),'K','tm',a);
+    },
+    bat(x,cy,up=true){ return up?S.battery(x,cy):`<line class="plate thick" x1="${x-8}" y1="${cy-6}" x2="${x+8}" y2="${cy-6}"/><line class="plate" x1="${x-16}" y1="${cy+6}" x2="${x+16}" y2="${cy+6}"/><text class="tm" x="${x+20}" y="${cy+22}">+</text>`; },
+    gnd(x,y){ return `<line class="w" x1="${x}" y1="${y}" x2="${x}" y2="${y+12}"/><line class="w" x1="${x-12}" y1="${y+12}" x2="${x+12}" y2="${y+12}"/><line class="w" x1="${x-7}" y1="${y+17}" x2="${x+7}" y2="${y+17}"/><line class="w" x1="${x-3}" y1="${y+22}" x2="${x+3}" y2="${y+22}"/>`+S.dot(x,y); },
+    sq(x,cy){ return `<circle class="res" cx="${x}" cy="${cy}" r="18"/><polyline class="w" points="${x-10},${cy+5} ${x-10},${cy-5} ${x},${cy-5} ${x},${cy+5} ${x+10},${cy+5} ${x+10},${cy-5}"/><text class="tm" x="${x+14}" y="${cy-20}">+</text>`; },
+    vm(x,cy,txt){ return `<circle class="res" cx="${x}" cy="${cy}" r="16"/>`+S.t(x,cy+5,'V','tn')+`<rect x="${x+24}" y="${cy-15}" width="86" height="30" rx="4" fill="var(--surface-2)" stroke="var(--wire)" stroke-width="1.5"/><text x="${x+67}" y="${cy+6}" class="tv" text-anchor="middle" style="font-size:15px;font-weight:600">${txt}</text>`; },
+    rl(x,y,n,v,a='start'){ return S.t(x,y,n,'tn',a)+S.t(x,y+16,v,'',a); }
+  };
+  const Rlab=(i,R)=>S.lab('R',String(i),' = '+fmt(R,'Ω'));
+
+  /* ----- Montage 1 : deux sources, une résistance et une diode ----- */
+  function g1(){
+    let U1,U2,up2,d,R,net,v;
+    do{ U1=pick([5,9,12,15,24]); U2=pick([3,5,6,9,12,15]); up2=Math.random()<0.7; d=Math.random()<0.75?1:-1; R=pick([100,220,470,1000,2200,4700]);
+      net=up2?U1-U2:U1+U2; v=d*net; }while(U1===U2||Math.abs(v-XUF)<0.5);
+    const on=v>XUF, I=on?(v-XUF)/R:0, uak=on?XUF:v, other=up2?U1+U2:Math.abs(U1-U2), sens=up2?'s’opposent':'s’additionnent', dD=d>0?'d':'u';
+    const L=130,T=50,B=240,xD=420;
+    const draw=()=>S.wrap(560,285,
+      S.wire([[L,139],[L,T],[xD,T],[xD,174]])+S.wire([[xD,186],[xD,B],[L,B],[L,151]])+
+      G.bat(L,145,true)+S.t(L-26,149,S.lab('U','1',' = '+fmt(U1,'V')),'tv','end')+
+      G.bat(xD,180,up2)+S.t(xD+34,184,S.lab('U','2',' = '+fmt(U2,'V')),'tv','start')+
+      S.resH(270,T)+S.t(270,T-14,'R = '+fmt(R,'Ω'),'tn')+S.arrow(190,T,'r')+S.t(190,T-12,'I','ti')+
+      G.dio(xD,100,dD,'D')+G.ak(xD,100,dD,'l')+G.gnd(280,B),
+      'Schéma : deux sources en série avec une résistance et une diode');
+    const steps=()=>{
+      const s=[], dir=d>0?'La diode laisse passer le courant dans le sens de la flèche I.':'La diode est montée à l’envers par rapport à la flèche I.';
+      s.push(step(up2?`U=U_1-U_2=${tv(U1,'V')}-${tv(U2,'V')}=${tr(net,'V')}`:`U=U_1+U_2=${tv(U1,'V')}+${tv(U2,'V')}=${tr(net,'V')}`,
+        (up2?'Les deux sources s’opposent dans la boucle : on soustrait.':'Les deux sources poussent le courant dans le même sens : on additionne.')+(net>0?' La tension U pousse le courant dans le sens de la flèche I.':' U est négative : elle pousse le courant dans le sens contraire de la flèche I.')));
+      if(on){
+        s.push(step(`${tv(v,'V')}>U_F=${tv(XUF,'V')}`,`${dir} La tension la pousse dans son sens passant et dépasse U<sub>F</sub> : la diode conduit.${d<0?' Le courant circule donc dans le sens contraire de la flèche I.':''}`));
+        s.push(step([`U_{AK}=U_F=${tr(XUF,'V')}`,`I=\\dfrac{${tv(v,'V')}-U_F}{R}=\\dfrac{${tv(v,'V')}-${tv(XUF,'V')}}{${tv(R,'Ω')}}=${tr(I,'A')}`],'La résistance prend le reste de la tension.'));
+      } else s.push(step([`I=${z0('A')}`,`U_{AK}=${tr(uak,'V')}`],`${dir} La tension la pousse dans son sens bloqué : aucun courant ne circule. R n’a aucune tension, toute la tension U se retrouve sur la diode, en inverse (U<sub>AK</sub> négative).`));
+      return s.join('');
+    };
+    return {draw,steps,task:{
+      enonce:`${SIL} La diode D conduit-elle ? Détermine la tension U<sub>AK</sub> à ses bornes et le courant I.`,
+      hint:'additionne ou soustrais les deux sources selon leur sens. Regarde ensuite si cette tension pousse le courant dans le sens passant de la diode, avec plus de 0,7 V.',
+      asks:[
+        {type:'select',short:'État de D',label:'la diode D est',options:['Passante','Bloquée'],v:on?'Passante':'Bloquée',
+          why:()=>on?`dans le sens passant de la diode, la tension vaut ${fmt(v,'V')} : c’est plus que 0,7 V, la diode conduit.`:'la tension pousse le courant dans le sens bloqué de la diode : elle ne conduit pas.'},
+        {short:'U<sub>AK</sub>',label:'la tension U<sub>AK</sub>',unit:'V',v:uak,errs:on
+          ?[[v,'la diode conduit : sa tension reste à U<sub>F</sub> = 0,7 V.'],[-XUF,'attention au signe : la diode est passante, U<sub>AK</sub> est positive.']]
+          :[[-uak,'attention au signe : U<sub>AK</sub> = V<sub>A</sub> − V<sub>K</sub>. Une diode bloquée en inverse a une tension négative.'],[d*U1,'tiens compte des deux sources.'],[-d*U1,'tiens compte des deux sources.'],[-other,`regarde le sens des sources : elles ${sens}.`],[other,`regarde le sens des sources : elles ${sens}.`],[0,'la diode bloque, mais elle reçoit toute la tension des sources.']]},
+        {short:'I',label:'le courant I',unit:'A',v:I,errs:on
+          ?[[v/R,'n’oublie pas U<sub>F</sub> : I = (U − U<sub>F</sub>) / R.'],[(other-XUF)/R,`regarde le sens des sources : elles ${sens}.`],[(U1-XUF)/R,'tiens compte de la seconde source U<sub>2</sub>.']]
+          :[[Math.abs(net)/R,'la diode bloque : aucun courant ne circule.'],[(Math.abs(net)-XUF)/R,'la diode bloque : aucun courant ne circule.'],[(U1-XUF)/R,'la diode bloque : aucun courant ne circule.']]}
+      ]}};
+  }
+
+  /* ----- Montage 2 : diodes en série ----- */
+  function g2(){
+    const n=pick([2,3]), E=pick([9,12,15,24,30]), R=pick([100,150,220,330,470,680,1000]);
+    const rev=Math.random()<0.3?rint(n):0, k=rev||rint(n), on=!rev, I=on?(E-n*XUF)/R:0, UR=I*R, uak=on?XUF:-E;
+    const L=120,T=50,B=240,xr=520, pos=n===2?[[380,T,'r'],[320,B,'l']]:[[380,T,'r'],[420,B,'l'],[260,B,'l']], flip={r:'l',l:'r'};
+    const draw=()=>{
+      let s=S.wire([[L,139],[L,T],[xr,T],[xr,B],[L,B],[L,151]])+G.bat(L,145,true)+S.t(L-26,149,'E = '+fmt(E,'V'),'tv','end')+
+        S.resH(230,T)+S.t(230,T-14,'R = '+fmt(R,'Ω'),'tn')+S.t(230,T+30,S.lab('U','R'),'tv')+S.arrow(165,T,'r')+S.t(165,T-12,'I','ti');
+      pos.forEach(([x,y,dr],i)=>{s+=G.dio(x,y,rev===i+1?flip[dr]:dr,S.lab('D',String(i+1)),y===T?'t':'b');});
+      return S.wrap(600,290,s,'Schéma : une source, une résistance et des diodes en série');
+    };
+    const steps=()=>on
+      ?[step(`U_R=E-${n}\\cdot U_F=${tv(E,'V')}-${n}\\cdot ${tv(XUF,'V')}=${tr(UR,'V')}`,`Les ${n} diodes sont dans le sens du courant : chacune conduit et garde 0,7 V.`),
+        step(`I=\\dfrac{U_R}{R}=\\dfrac{${tv(UR,'V')}}{${tv(R,'Ω')}}=${tr(I,'A')}`,'Le courant est le même dans tout le circuit série.'),
+        step(`U_{AK}(D_${k})=U_F=${tr(XUF,'V')}`)].join('')
+      :[step([`I=${z0('A')}`,`U_R=R\\cdot I=${z0('V')}`],`D<sub>${rev}</sub> est montée à l’envers : elle bloque, aucun courant ne circule dans le circuit série.`),
+        step(`U_{AK}(D_${k})=-E=${tr(-E,'V')}`,'Sans courant, la résistance et les autres diodes n’ont pas de tension : la diode bloquée reçoit toute la tension de la source, en inverse.')].join('');
+    const blk=`D<sub>${rev}</sub> est montée à l’envers : elle bloque tout le circuit.`;
+    return {draw,steps,task:{
+      enonce:`${SIL} Calcule le courant I, la tension U<sub>R</sub> sur la résistance et la tension U<sub>AK</sub> de la diode D<sub>${k}</sub>.`,
+      hint:`regarde d’abord le sens de chaque diode : une seule diode à l’envers bloque tout le circuit série. Sinon, chaque diode garde 0,7 V : U<sub>R</sub> = E − ${n} · 0,7 V, puis I = U<sub>R</sub> / R.`,
+      asks:[
+        {short:'I',label:'le courant I',unit:'A',v:I,errs:on?[[E/R,`soustrais la tension de seuil de chaque diode : U<sub>R</sub> = E − ${n} · 0,7 V.`],[(E-XUF)/R,`il y a ${n} diodes en série : chacune garde 0,7 V.`]]:[[(E-n*XUF)/R,blk],[(E-(n-1)*XUF)/R,blk],[E/R,blk],[(E-XUF)/R,blk]]},
+        {short:'U<sub>R</sub>',label:'la tension U<sub>R</sub>',unit:'V',v:UR,errs:on?[[E,`soustrais les tensions de seuil : U<sub>R</sub> = E − ${n} · 0,7 V.`],[E-XUF,`il y a ${n} diodes : U<sub>R</sub> = E − ${n} · 0,7 V.`],[n*XUF,'c’est la tension des diodes. U<sub>R</sub> est le reste.']]:[[E-n*XUF,'aucun courant ne circule : la tension sur R est nulle.'],[E,'aucun courant ne circule : la tension sur R est nulle.'],[E-(n-1)*XUF,'aucun courant ne circule : la tension sur R est nulle.']]},
+        {short:`U<sub>AK</sub> de D<sub>${k}</sub>`,label:`la tension U<sub>AK</sub> de D<sub>${k}</sub>`,unit:'V',v:uak,errs:on?[[n*XUF,'on demande la tension d’une seule diode.'],[UR,'c’est la tension de la résistance.']]:[[E,'attention au signe : la diode est bloquée en inverse, U<sub>AK</sub> est négative.'],[XUF,`D<sub>${k}</sub> est montée à l’envers : elle ne conduit pas.`],[-XUF,`D<sub>${k}</sub> bloque : elle reçoit toute la tension de la source.`],[0,`D<sub>${k}</sub> bloque le courant : elle reçoit toute la tension de la source.`]]}
+      ]}};
+  }
+
+  /* ----- Montage 3 : deux branches en parallèle ----- */
+  function g3(){
+    const U=pick([5,9,12,15,20,24]), R1=pick(XR.slice(0,8)), R2=pick(XR.slice(0,8));
+    let s1=Math.random()<0.8?1:-1, s2=Math.random()<0.8?1:-1; if(s1<0&&s2<0) s2=1;
+    const I1=s1>0?(U-XUF)/R1:0, I2=s2>0?(U-XUF)/R2:0, I=I1+I2, kP=pick([1,2]), Ik=kP===1?I1:I2, P=XUF*Ik;
+    const L=110,T=50,B=270,x1=290,x2=460;
+    const draw=()=>S.wrap(600,300,
+      S.wire([[L,154],[L,T],[x2,T],[x2,B],[L,B],[L,166]])+S.wire([[x1,T],[x1,B]])+S.dot(x1,T)+S.dot(x1,B)+
+      G.bat(L,160,true)+S.t(L-26,164,'U = '+fmt(U,'V'),'tv','end')+
+      S.arrow(200,T,'r')+S.t(200,T-12,'I','ti')+
+      S.arrow(x1,76,'d')+S.t(x1-12,80,S.lab('I','1'),'ti','end')+S.arrow(x2,76,'d')+S.t(x2-12,80,S.lab('I','2'),'ti','end')+
+      G.dio(x1,122,s1>0?'d':'u',S.lab('D','1'))+S.resV(x1,208)+G.rl(x1+16,203,S.lab('R','1'),fmt(R1,'Ω'))+
+      S.resV(x2,122)+G.rl(x2+16,117,S.lab('R','2'),fmt(R2,'Ω'))+G.dio(x2,208,s2>0?'d':'u',S.lab('D','2')),
+      'Schéma : deux branches en parallèle, chacune avec une diode et une résistance');
+    const br=(i,sg,Ri,Ii)=>sg>0
+      ?step(`I_${i}=\\dfrac{U-U_F}{R_${i}}=\\dfrac{${tv(U,'V')}-${tv(XUF,'V')}}{${tv(Ri,'Ω')}}=${tr(Ii,'A')}`,`Branche ${i} : D<sub>${i}</sub> est dans le sens du courant, elle conduit et garde 0,7 V. Chaque branche reçoit toute la tension U.`)
+      :step(`I_${i}=${z0('A')}`,`Branche ${i} : D<sub>${i}</sub> est montée à l’envers, elle bloque.`);
+    const steps=()=>[br(1,s1,R1,I1),br(2,s2,R2,I2),
+      step(`I=I_1+I_2=${tv(I1,'A')}+${tv(I2,'A')}=${tr(I,'A')}`,'Loi des nœuds : le courant total est la somme des courants des branches.'),
+      step(`P_{D${kP}}=U_F\\cdot I_${kP}=${tv(XUF,'V')}\\cdot ${tv(Ik,'A')}=${Ik>0?tr(P,'W'):z0('W')}`,'La diode ne garde que U<sub>F</sub> : sa puissance est faible, la résistance dissipe le reste.')].join('');
+    const off=(i)=>`D<sub>${i}</sub> est montée à l’envers : elle bloque, I<sub>${i}</sub> = 0.`;
+    const bErr=(i,sg,Ri)=>sg>0?[[U/Ri,`n’oublie pas U<sub>F</sub> : I<sub>${i}</sub> = (U − U<sub>F</sub>) / R<sub>${i}</sub>.`]]:[[(U-XUF)/Ri,off(i)],[U/Ri,off(i)]];
+    return {draw,steps,task:{
+      enonce:`${SIL} Calcule les courants I<sub>1</sub>, I<sub>2</sub> et I, puis la puissance dissipée par la diode D<sub>${kP}</sub>.`,
+      hint:'chaque branche reçoit toute la tension U. Dans une branche qui conduit : I = (U − 0,7 V) / R. Une diode à l’envers bloque sa branche. Puis I = I<sub>1</sub> + I<sub>2</sub> et P = U<sub>F</sub> · I.',
+      asks:[
+        {short:'I<sub>1</sub>',label:'le courant I<sub>1</sub>',unit:'A',v:I1,errs:bErr(1,s1,R1)},
+        {short:'I<sub>2</sub>',label:'le courant I<sub>2</sub>',unit:'A',v:I2,errs:bErr(2,s2,R2)},
+        {short:'I',label:'le courant total I',unit:'A',v:I,errs:[[U/R1+U/R2,'n’oublie pas U<sub>F</sub> dans chaque branche.'],[(U-XUF)/R1+(U-XUF)/R2,'une diode est montée à l’envers : sa branche ne conduit pas.'],[(U-XUF)/(R1+R2),'les branches sont en parallèle : I = I<sub>1</sub> + I<sub>2</sub>.'],[U/(R1+R2),'les branches sont en parallèle : I = I<sub>1</sub> + I<sub>2</sub>.']]},
+        {short:`P<sub>D${kP}</sub>`,label:`la puissance de D<sub>${kP}</sub>`,unit:'W',v:P,errs:[[U*Ik,'la diode ne garde que U<sub>F</sub> : P = U<sub>F</sub> · I.'],[(U-XUF)*Ik,'c’est la puissance de la résistance. Pour la diode : P = U<sub>F</sub> · I.'],[XUF*I,`prends le courant de la branche de D<sub>${kP}</sub>, pas le courant total.`]]}
+      ]}};
+  }
+
+  /* ----- Montage 4 : dépannage au voltmètre ----- */
+  function g4(){
+    const fam=pick(['a','b','c']), state=pick(['ok','court','coupee']);
+    let E,R1,R2,R3=0,rd;
+    if(fam==='a'){E=pick([5,9,12,15,24]); R1=pick(XR.slice(0,8)); R2=pick(XR.slice(0,8)); rd={ok:XUF,court:0,coupee:E};}
+    else if(fam==='b'){E=pick([5,6,9,12]); R1=pick(XR.slice(0,8)); R2=pick(XR.slice(0,8)); const q=R2/(R1+R2); rd={ok:(E-XUF)*q,court:E*q,coupee:0};}
+    else { do{E=pick([9,12,15,24,30]); R1=pick(XRK); R2=pick(XRK); R3=pick(XRK);}while(E*R2/(R1+R2)<2); rd={ok:XUF,court:0,coupee:E*R2/(R1+R2)}; }
+    const meas=rd[state], NM={ok:'En bon état',court:'Court-circuitée',coupee:'Coupée'}, nm={ok:'en bon état',court:'court-circuitée',coupee:'coupée'};
+    const T=60,B=260, txt=vtx(meas);
+    const draw=()=>{
+      let s;
+      if(fam==='a'){ const L=110,xr=380;
+        s=S.wire([[L,154],[L,T],[xr,T],[xr,B],[L,B],[L,166]])+G.bat(L,160,true)+S.t(L-26,164,'E = '+fmt(E,'V'),'tv','end')+
+          S.resH(240,T)+S.t(240,T-14,Rlab(1,R1),'tn')+S.resH(240,B)+S.t(240,B+30,Rlab(2,R2),'tn')+G.dio(xr,160,'d','D','l')+
+          S.wire([[xr,110],[480,110],[480,144]])+S.wire([[480,176],[480,210],[xr,210]])+S.dot(xr,110)+S.dot(xr,210)+G.vm(480,160,txt);
+        return S.wrap(610,300,s,'Schéma : un voltmètre branché sur la diode d’un circuit série');
+      }
+      if(fam==='b'){ const L=110,xr=360;
+        s=S.wire([[L,154],[L,T],[xr,T],[xr,B],[L,B],[L,166]])+G.bat(L,160,true)+S.t(L-26,164,'E = '+fmt(E,'V'),'tv','end')+
+          G.dio(230,T,'r','D')+S.resV(xr,112)+G.rl(xr+16,107,S.lab('R','1'),fmt(R1,'Ω'))+S.resV(xr,208)+G.rl(xr+16,203,S.lab('R','2'),fmt(R2,'Ω'))+
+          S.wire([[xr,160],[470,160],[470,189]])+S.wire([[470,221],[470,B],[xr,B]])+S.dot(xr,160)+S.dot(xr,B)+G.vm(470,205,txt)+G.gnd(230,B);
+        return S.wrap(600,295,s,'Schéma : un voltmètre branché sur une résistance en série avec la diode');
+      }
+      const L=90,A=260,xd=420;
+      s=S.wire([[L,154],[L,T],[xd,T],[xd,B],[L,B],[L,166]])+S.wire([[A,T],[A,B]])+S.dot(A,T)+S.dot(A,B)+G.bat(L,160,true)+S.t(L-24,164,'E = '+fmt(E,'V'),'tv','end')+
+        S.resH(175,T)+S.t(175,T-14,Rlab(1,R1),'tn')+S.resV(A,160)+G.rl(A+16,155,S.lab('R','2'),fmt(R2,'Ω'))+S.resH(340,T)+S.t(340,T-14,Rlab(3,R3),'tn')+
+        G.dio(xd,160,'d','D','l')+S.wire([[xd,110],[500,110],[500,144]])+S.wire([[500,176],[500,210],[xd,210]])+S.dot(xd,110)+S.dot(xd,210)+G.vm(500,160,txt)+G.gnd(175,B);
+      return S.wrap(625,295,s,'Schéma : un voltmètre branché sur une diode reliée à un diviseur de tension');
+    };
+    const steps=()=>{
+      const s=[];
+      if(fam==='a'){
+        s.push(step(`U_{\\text{bon état}}=U_F=${tr(XUF,'V')}`,'En bon état, la diode est dans le sens du courant : elle conduit et garde 0,7 V.'));
+        s.push(step(`U_{\\text{court-circuit}}=${tv(0,'V')}`,'Diode court-circuitée : ses deux bornes sont reliées, le voltmètre indique 0 V.'));
+        s.push(step(`U_{\\text{coupée}}=E=${tv(E,'V')}`,'Diode coupée : aucun courant, R<sub>1</sub> et R<sub>2</sub> n’ont pas de tension. Le voltmètre mesure toute la tension de la source.'));
+      } else if(fam==='b'){
+        s.push(step(`U_{\\text{bon état}}=(E-U_F)\\cdot\\dfrac{R_2}{R_1+R_2}=(${tv(E,'V')}-${tv(XUF,'V')})\\cdot\\dfrac{${tv(R2,'Ω')}}{${tv(R1,'Ω')}+${tv(R2,'Ω')}}=${tr(rd.ok,'V')}`,'En bon état, la diode garde 0,7 V : R<sub>1</sub> et R<sub>2</sub> se partagent le reste (diviseur de tension).'));
+        s.push(step(`U_{\\text{court-circuit}}=E\\cdot\\dfrac{R_2}{R_1+R_2}=${tv(rd.court,'V')}`,'Diode court-circuitée : R<sub>1</sub> et R<sub>2</sub> se partagent toute la tension E.'));
+        s.push(step(`U_{\\text{coupée}}=${tv(0,'V')}`,'Diode coupée : aucun courant, R<sub>2</sub> n’a pas de tension.'));
+      } else {
+        s.push(step(`U_{\\text{bon état}}=U_F=${tr(XUF,'V')}`,'En bon état, la diode conduit et garde 0,7 V.'));
+        s.push(step(`U_{\\text{court-circuit}}=${tv(0,'V')}`,'Diode court-circuitée : ses deux bornes sont reliées.'));
+        s.push(step(`U_{\\text{coupée}}=E\\cdot\\dfrac{R_2}{R_1+R_2}=${tv(E,'V')}\\cdot\\dfrac{${tv(R2,'Ω')}}{${tv(R1,'Ω')}+${tv(R2,'Ω')}}=${tv(rd.coupee,'V')}`,'Diode coupée : aucun courant dans R<sub>3</sub>. Le point entre R<sub>1</sub> et R<sub>2</sub> est un simple diviseur de tension, et le voltmètre mesure sa tension à travers R<sub>3</sub>.'));
+      }
+      s.push(step(`U_{\\text{mesurée}}=${tv(meas,'V')}`,`Le voltmètre indique ${txt} : la diode est <b>${nm[state]}</b>.`));
+      return s.join('');
+    };
+    return {draw,steps,task:{
+      enonce:`Le voltmètre indique ${txt}. Diode au silicium : U<sub>F</sub> = 0,7 V. Détermine d’abord ce qu’il devrait indiquer si la diode est en bon état, puis l’état de la diode.`,
+      hint:'calcule ce qu’indiquerait le voltmètre dans les trois cas : diode en bon état (elle conduit, 0,7 V), court-circuitée (0 V à ses bornes) ou coupée (aucun courant dans sa branche). Puis compare avec la mesure.',
+      asks:[
+        {short:'U<sub>attendue</sub>',label:'ce que le voltmètre devrait indiquer (diode en bon état)',unit:'V',v:rd.ok,errs:[[rd.court,'c’est ce qu’on mesurerait avec une diode court-circuitée. En bon état, la diode conduit et garde 0,7 V.'],[rd.coupee,'c’est ce qu’on mesurerait avec une diode coupée. En bon état, la diode conduit.']]},
+        {type:'select',short:'État de la diode',label:'la diode est',options:['En bon état','Court-circuitée','Coupée'],v:NM[state],
+          why:raw=>{const k=Object.keys(NM).find(z=>NM[z]===raw); return `avec une diode ${nm[k]}, le voltmètre indiquerait ${vtx(rd[k])}.`;}}
+      ]}};
+  }
+
+  /* ----- Montage 5 : tension carrée ----- */
+  function osc(a,b,Uh){
+    const W=240,H=110,ml=10,mr=10,mid=H/2,k=(H/2-12)/(Uh*1.05), X=t=>ml+t*(W-ml-mr)/2, Y=y=>mid-y*k;
+    const sqp=(p,q)=>{const pts=[]; for(let i=0;i<4;i++){const v=i%2?q:p; pts.push(`${X(i/2).toFixed(1)},${Y(v).toFixed(1)}`,`${X((i+1)/2).toFixed(1)},${Y(v).toFixed(1)}`);} return pts.join(' ');};
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Oscillogramme"><line class="axis" x1="${ml}" y1="${mid}" x2="${W-mr}" y2="${mid}"/><polyline fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4" points="${sqp(Uh,-Uh)}"/><polyline fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linejoin="round" points="${sqp(a,b)}"/></svg>`;
+  }
+  function g5(){
+    const kind=pick(['redr','anti','ecr']), Uh=pick([5,10,12,15]), f=pick([100,500,1000]);
+    let R=0,R1=0,R2=0,s=1,up,dn,Ud=0;
+    if(kind==='redr'){ s=pick([1,-1]); R=pick(XR.slice(2,9)); up=s>0?Uh-XUF:0; dn=s>0?0:-(Uh-XUF); }
+    else { R1=pick([1000,1500,2200]); R2=pick([1000,2200,3300,4700]); Ud=Uh*R2/(R1+R2);
+      if(kind==='anti'){up=XUF; dn=-XUF;} else { s=pick([1,-1]); up=s>0?XUF:Ud; dn=s>0?-Ud:-XUF; } }
+    const o=kind==='redr'?'u<sub>R</sub>':'u<sub>2</sub>', oT=kind==='redr'?'u_R':'u_2';
+    const sh=[[up,dn]].concat(kind==='redr'?[[-dn,-up],[Uh-XUF,-(Uh-XUF)]]:kind==='anti'?[[XUF,-Ud],[Ud,-Ud]]:[[-dn,-up],[Ud,-Ud]]);
+    const opts=shuffle([0,1,2]).map((j,i)=>({v:'ABC'[i],html:osc(sh[j][0],sh[j][1],Uh),ok:j===0})), good=opts.find(x=>x.ok).v;
+    const T=50,B=250;
+    const src=(L)=>G.sq(L,150)+S.t(L-28,146,'± '+fmt(Uh,'V'),'tv','end')+S.t(L-28,164,'f = '+fmt(f,'Hz'),'tm','end');
+    const draw=()=>{
+      let s_;
+      if(kind==='redr'){ const L=120;
+        s_=S.wire([[L,132],[L,T],[400,T],[400,B],[L,B],[L,168]])+src(L)+G.dio(260,T,s>0?'r':'l','D')+S.resV(400,150)+G.rl(416,145,'R',fmt(R,'Ω'))+S.t(416,196,S.lab('u','R'),'tv','start');
+        return S.wrap(520,280,s_,'Schéma : source carrée, diode et résistance en série');
+      }
+      const L=110, x3=kind==='anti'?520:450;
+      s_=S.wire([[L,132],[L,T],[x3,T],[x3,B],[L,B],[L,168]])+src(L)+S.resH(220,T)+S.t(220,T-14,Rlab(1,R1),'tn')+S.resV(x3,150)+G.rl(x3+16,145,S.lab('R','2'),fmt(R2,'Ω'))+S.t(x3+16,196,S.lab('u','2'),'tv','start');
+      if(kind==='anti') s_+=S.wire([[330,T],[330,B]])+S.wire([[420,T],[420,B]])+S.dot(330,T)+S.dot(330,B)+S.dot(420,T)+S.dot(420,B)+G.dio(330,150,'u',S.lab('D','1'))+G.dio(420,150,'d',S.lab('D','2'));
+      else s_+=S.wire([[330,T],[330,B]])+S.dot(330,T)+S.dot(330,B)+G.dio(330,150,s>0?'d':'u','D');
+      return S.wrap(kind==='anti'?610:540,280,s_,kind==='anti'?'Schéma : source carrée, résistance R1, deux diodes tête-bêche et résistance R2':'Schéma : source carrée, résistance R1, diode et résistance R2 en parallèle');
+    };
+    const div=()=>step(`U_{2,\\text{sans diode}}=\\hat{U}\\cdot\\dfrac{R_2}{R_1+R_2}=${tv(Uh,'V')}\\cdot\\dfrac{${tv(R2,'Ω')}}{${tv(R1,'Ω')}+${tv(R2,'Ω')}}=${tv(Ud,'V')}`,'Sans diode, R<sub>1</sub> et R<sub>2</sub> forment un diviseur de tension. Cette tension dépasse 0,7 V : une diode qui conduit la limite à 0,7 V.');
+    const steps=()=>{
+      const s_=[];
+      if(kind==='redr'){
+        s_.push(s>0?step(`u_R=\\hat{U}-U_F=${tv(Uh,'V')}-${tv(XUF,'V')}=${tr(up,'V')}`,'Demi-alternance positive : la diode est dans son sens passant, elle conduit et garde 0,7 V.')
+                   :step(`u_R=${z0('V')}`,'Demi-alternance positive : la diode est en inverse, elle bloque. Aucun courant, R n’a pas de tension.'));
+        s_.push(s>0?step(`u_R=${z0('V')}`,'Demi-alternance négative : la diode est en inverse, elle bloque. Aucun courant, R n’a pas de tension.')
+                   :step(`u_R=-(\\hat{U}-U_F)=-(${tv(Uh,'V')}-${tv(XUF,'V')})=${tr(dn,'V')}`,'Demi-alternance négative : la diode conduit, le courant circule dans l’autre sens.'));
+        s_.push(step(`\\hat{I}=\\dfrac{\\hat{U}-U_F}{R}=\\dfrac{${tv(Uh-XUF,'V')}}{${tv(R,'Ω')}}=${tv((Uh-XUF)/R,'A')}`,'Courant dans R pendant la demi-alternance où la diode conduit. La diode ne laisse passer le courant que dans un sens : c’est un redressement simple alternance.'));
+      } else if(kind==='anti'){
+        s_.push(div());
+        s_.push(step(`u_2=U_F=${tr(XUF,'V')}`,'Demi-alternance positive : D<sub>2</sub> conduit (son anode est du côté de la sortie) et limite u<sub>2</sub> à 0,7 V. R<sub>1</sub> prend le reste de la tension.'));
+        s_.push(step(`u_2=-U_F=${tr(-XUF,'V')}`,'Demi-alternance négative : D<sub>1</sub> conduit à son tour et limite u<sub>2</sub> à −0,7 V. Les deux diodes tête-bêche écrêtent la tension des deux côtés.'));
+      } else {
+        s_.push(div());
+        const cond=`la diode conduit et limite u<sub>2</sub> à ${s>0?'':'−'}0,7 V.`, blq='la diode bloque : R<sub>1</sub> et R<sub>2</sub> forment un simple diviseur de tension.';
+        s_.push(s>0?step(`u_2=U_F=${tr(XUF,'V')}`,'Demi-alternance positive : '+cond):step(`u_2=\\hat{U}\\cdot\\dfrac{R_2}{R_1+R_2}=${tr(up,'V')}`,'Demi-alternance positive : '+blq));
+        s_.push(s>0?step(`u_2=-\\hat{U}\\cdot\\dfrac{R_2}{R_1+R_2}=${tr(dn,'V')}`,'Demi-alternance négative : '+blq):step(`u_2=-U_F=${tr(-XUF,'V')}`,'Demi-alternance négative : '+cond));
+      }
+      return s_.join('');
+    };
+    const chart=()=>{
+      const Tp=1/f, N=480, ts=[], us=[], os=[];
+      for(let i=0;i<=N;i++){const t=2*Tp*i/N, pos=((t%Tp)<Tp/2)||i===N; ts.push(t); us.push(pos?Uh:-Uh); os.push(pos?up:dn);}
+      return tchart(ts,[{label:'u (source)',data:us,color:'var(--muted)',dash:true,w:130},{label:kind==='redr'?'u_R (sur R)':'u_2 (sur R2)',data:os,color:'var(--accent)',w:150}],Tp);
+    };
+    let eu,ed;
+    if(kind==='redr'){
+      eu=s>0?[[Uh,'n’oublie pas les 0,7 V de la diode.'],[0,'pendant la demi-alternance positive, la diode est dans son sens passant : elle conduit.']]:[[Uh-XUF,'pendant la demi-alternance positive, la diode est en inverse : elle bloque.'],[Uh,'pendant la demi-alternance positive, la diode est en inverse : elle bloque.']];
+      ed=s>0?[[-(Uh-XUF),'pendant la demi-alternance négative, la diode bloque : aucun courant, u<sub>R</sub> = 0.'],[-Uh,'pendant la demi-alternance négative, la diode bloque : aucun courant, u<sub>R</sub> = 0.']]:[[-Uh,'n’oublie pas les 0,7 V de la diode.'],[Uh-XUF,'attention au signe : le courant circule dans l’autre sens.'],[0,'pendant la demi-alternance négative, la diode est dans son sens passant : elle conduit.']];
+    } else if(kind==='anti'){
+      const lim='une des diodes conduit : elle limite la tension à 0,7 V.';
+      eu=[[Ud,lim],[Uh,lim],[-XUF,'attention au signe.']]; ed=[[-Ud,lim],[-Uh,lim],[XUF,'attention au signe.']];
+    } else {
+      const lim='la diode conduit : elle limite la tension à 0,7 V.', dv='la diode bloque : R<sub>1</sub> et R<sub>2</sub> forment un diviseur, u<sub>2</sub> = Û · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>).';
+      eu=s>0?[[Ud,lim],[Uh,lim],[-XUF,'attention au signe.']]:[[XUF,dv],[Uh,dv],[-Ud,'attention au signe.']];
+      ed=s>0?[[-XUF,dv],[-Uh,dv],[Ud,'attention au signe.']]:[[-Ud,lim],[-Uh,lim],[XUF,'attention au signe.']];
+    }
+    return {draw,steps,chart,task:{
+      enonce:`La source délivre une tension carrée qui passe de +${fmt(Uh,'V')} à −${fmt(Uh,'V')} (f = ${fmt(f,'Hz')}). ${SIL} Détermine la tension ${o} pendant la demi-alternance positive, puis pendant la demi-alternance négative, et choisis le bon oscillogramme.`,
+      hint:kind==='redr'?'traite chaque demi-alternance séparément : la diode conduit-elle ? Si oui, la résistance reçoit Û − 0,7 V. Si non, aucun courant ne circule.':'traite chaque demi-alternance séparément. Une diode qui conduit garde 0,7 V : elle fixe u<sub>2</sub>. Si aucune diode ne conduit, R<sub>1</sub> et R<sub>2</sub> forment un diviseur de tension.',
+      asks:[
+        {short:`${o} (+)`,label:`${o} pendant la demi-alternance positive`,unit:'V',v:up,errs:eu},
+        {short:`${o} (−)`,label:`${o} pendant la demi-alternance négative`,unit:'V',v:dn,errs:ed},
+        {type:'pick',wide:true,short:'Oscillogramme',label:`Choisis l’oscillogramme de ${o} (en pointillé : la tension de la source)`,options:opts.map(({v,html})=>({v,html})),v:good,why:()=>'compare la courbe pendant chaque demi-alternance avec tes deux réponses.'}
+      ]}};
+  }
+
+  /* ----- Montage 6 : diviseur et diode (Thévenin) ----- */
+  function g6(){
+    const kind=pick(['c','d']); let U=0,U1=0,U2=0,up2=true,V2=0,R1,R2,R3=0,s,Uth,Rth,v,I0=0;
+    do{
+      s=Math.random()<0.8?1:-1; R1=pick(XRK); R2=pick(XRK);
+      if(kind==='c'){U=pick([12,15,20,24,30]); R3=pick(XRK); Uth=U*R2/(R1+R2);}
+      else {U1=pick([5,10,12,15,24]); U2=pick([5,10,12,15,20,24]); up2=Math.random()<0.5; V2=up2?U2:-U2; I0=(U1-V2)/(R1+R2); Uth=U1-R1*I0;}
+      Rth=R1*R2/(R1+R2); v=s*Uth;
+    }while(Math.abs(v-XUF)<0.5||Math.abs(Uth)<1);
+    const on=v>XUF, I=on?(v-XUF)/(Rth+R3):0, dD=s>0?'d':'u';
+    const T=60,B=260;
+    const draw=()=>{
+      if(kind==='c'){ const L=100,A=300,xd=500;
+        return S.wrap(580,295,S.wire([[L,154],[L,T],[xd,T],[xd,B],[L,B],[L,166]])+S.wire([[A,T],[A,B]])+S.dot(A,T)+S.dot(A,B)+S.t(A,T-12,'A','tn')+
+          G.bat(L,160,true)+S.t(L-26,164,'U = '+fmt(U,'V'),'tv','end')+S.resH(200,T)+S.t(200,T-14,Rlab(1,R1),'tn')+S.resV(A,160)+G.rl(A+16,155,S.lab('R','2'),fmt(R2,'Ω'))+
+          S.resH(400,T)+S.t(400,T-14,Rlab(3,R3),'tn')+G.dio(xd,160,dD,'D')+G.ak(xd,160,dD,'l')+G.gnd(200,B),
+          'Schéma : diviseur de tension R1-R2, puis R3 et une diode vers la masse');
+      }
+      const L=100,A=310,xr=520;
+      return S.wrap(650,295,S.wire([[L,154],[L,T],[xr,T],[xr,154]])+S.wire([[xr,166],[xr,B],[L,B],[L,166]])+S.wire([[A,T],[A,B]])+S.dot(A,T)+S.dot(A,B)+S.t(A,T-12,'A','tn')+
+        G.bat(L,160,true)+S.t(L-26,164,S.lab('U','1',' = '+fmt(U1,'V')),'tv','end')+G.bat(xr,160,up2)+S.t(xr+34,164,S.lab('U','2',' = '+fmt(U2,'V')),'tv','start')+
+        S.resH(205,T)+S.t(205,T-14,Rlab(1,R1),'tn')+S.resH(415,T)+S.t(415,T-14,Rlab(2,R2),'tn')+G.dio(A,160,dD,'D')+G.ak(A,160,dD,'l')+G.gnd(205,B),
+        'Schéma : deux sources avec leurs résistances, et une diode entre le point A et la masse');
+    };
+    const rth=()=>step(`R_{th}=\\dfrac{R_1\\cdot R_2}{R_1+R_2}=\\dfrac{${tv(R1,'Ω')}\\cdot ${tv(R2,'Ω')}}{${tv(R1,'Ω')}+${tv(R2,'Ω')}}=${tr(Rth,'Ω')}`,`On remplace ${kind==='c'?'la source':'les sources'} par un fil : vues depuis A, R<sub>1</sub> et R<sub>2</sub> sont en parallèle.`);
+    const steps=()=>{
+      const s_=[];
+      if(kind==='c') s_.push(step(`U_{th}=U\\cdot\\dfrac{R_2}{R_1+R_2}=${tv(U,'V')}\\cdot\\dfrac{${tv(R2,'Ω')}}{${tv(R1,'Ω')}+${tv(R2,'Ω')}}=${tr(Uth,'V')}`,'On enlève la diode : aucun courant dans R<sub>3</sub>, le point A est un simple diviseur de tension.'));
+      else s_.push(step([`I_0=\\dfrac{U_1${up2?'-':'+'}U_2}{R_1+R_2}=\\dfrac{${tv(U1,'V')}${up2?'-':'+'}${tv(U2,'V')}}{${tv(R1,'Ω')}+${tv(R2,'Ω')}}=${tv(I0,'A')}`,`U_{th}=U_1-R_1\\cdot I_0=${tv(U1,'V')}-${tv(R1,'Ω')}\\cdot ${tp(I0,'A')}=${tr(Uth,'V')}`],
+        `On enlève la diode : U<sub>1</sub>, R<sub>1</sub>, R<sub>2</sub> et U<sub>2</sub> forment un circuit série. ${up2?'Les deux sources s’opposent.':'Les deux sources s’additionnent.'} I<sub>0</sub> est compté de gauche à droite.`));
+      s_.push(rth());
+      const Rs=kind==='c'?'R_{th}+R_3':'R_{th}', Rv=kind==='c'?`${tv(Rth,'Ω')}+${tv(R3,'Ω')}`:tv(Rth,'Ω');
+      if(on) s_.push(step([`I_D=\\dfrac{${s>0?'U_{th}':'-U_{th}'}-U_F}{${Rs}}=\\dfrac{${tv(v,'V')}-${tv(XUF,'V')}}{${Rv}}=${tr(I,'A')}`,`U_{AK}=U_F=${tv(XUF,'V')}`],
+        `Circuit équivalent : U<sub>th</sub>, R<sub>th</sub>${kind==='c'?', R<sub>3</sub>':''} et la diode en série. ${s>0?'U<sub>th</sub> est positive et la diode pointe vers la masse':'U<sub>th</sub> est négative : le courant monte de la masse vers A, dans le sens passant de la diode'} : elle conduit.`));
+      else s_.push(step([`I_D=${z0('A')}`,`U_{AK}=${tv(v,'V')}`],`${s>0?'U<sub>th</sub> est négative : la diode, qui pointe vers la masse, est en inverse':'U<sub>th</sub> est positive : la diode, qui pointe vers A, est en inverse'} et bloque. Sans courant, elle reçoit toute la tension U<sub>th</sub>.`));
+      return s_.join('');
+    };
+    const chart=()=>{
+      const L=110,T2=60,B2=200,xd=kind==='c'?450:380, upT=Uth>0;
+      let s_=S.t(16,24,'Circuit équivalent (Thévenin) vu depuis la diode','tn','start')+S.wire([[L,124],[L,T2],[xd,T2],[xd,B2],[L,B2],[L,136]])+G.bat(L,130,upT)+S.t(L-26,134,S.lab('U','th',' = '+fmt(Math.abs(Uth),'V')),'tv','end')+
+        S.resH(220,T2)+S.t(220,T2-14,S.lab('R','th',' = '+fmt(Rth,'Ω')),'tn')+G.dio(xd,130,dD,'D')+G.ak(xd,130,dD,'l');
+      if(kind==='c') s_+=S.resH(340,T2)+S.t(340,T2-14,Rlab(3,R3),'tn');
+      return S.wrap(kind==='c'?520:450,225,s_,'Circuit équivalent de Thévenin');
+    };
+    const nI=kind==='c'?'I = (U<sub>th</sub> − U<sub>F</sub>) / (R<sub>th</sub> + R<sub>3</sub>)':'I = (U<sub>th</sub> − U<sub>F</sub>) / R<sub>th</sub>';
+    const eUth=kind==='c'?[[U*R1/(R1+R2),'la tension à vide au point A est celle de R<sub>2</sub> : U<sub>th</sub> = U · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>).'],[U,'sans la diode, R<sub>1</sub> et R<sub>2</sub> forment un diviseur de tension.'],[-Uth,'attention au signe.']]
+      :[[U1-R1*(U1+V2)/(R1+R2),'regarde le sens de U<sub>2</sub> : '+(up2?'sa borne + est en haut, les deux sources s’opposent.':'sa borne + est en bas, les deux sources s’additionnent.')],[U1-R2*I0,'U<sub>th</sub> = U<sub>1</sub> − R<sub>1</sub> · I<sub>0</sub> : prends la résistance placée entre U<sub>1</sub> et A.'],[-Uth,'attention au signe.'],[U1,'les deux sources agissent sur le point A : calcule d’abord le courant I<sub>0</sub> du circuit série.']];
+    const eI=on?[[kind==='c'?(v-XUF)/R3:NaN,'ajoute R<sub>th</sub> : '+nI+'.'],[v/(Rth+R3),'n’oublie pas U<sub>F</sub> : '+nI+'.'],[kind==='c'?(v-XUF)/Rth:NaN,'ajoute R<sub>3</sub>, en série avec R<sub>th</sub>.'],[kind==='c'?(U-XUF)/(R1+R3):(U1-XUF)/R1,'remplace d’abord le montage par U<sub>th</sub> et R<sub>th</sub>.']]
+      :[[Math.abs(Uth)/(Rth+R3),'la diode est en inverse : elle bloque, aucun courant.'],[(Math.abs(Uth)-XUF)/(Rth+R3),'la diode est en inverse : elle bloque, aucun courant.']];
+    return {draw,steps,chart,task:{
+      enonce:`Diode au silicium : U<sub>F</sub> = 0,7 V. Remplace ${kind==='c'?'le diviseur R<sub>1</sub>-R<sub>2</sub>':'les deux sources et leurs résistances'} par une source équivalente vue depuis le point A (théorème de Thévenin) : calcule U<sub>th</sub> et R<sub>th</sub>, puis le courant I<sub>D</sub> dans la diode.`,
+      hint:kind==='c'?'enlève la diode : le point A devient un diviseur de tension, c’est U<sub>th</sub>. Remplace la source par un fil : R<sub>1</sub> // R<sub>2</sub> donne R<sub>th</sub>. Il reste U<sub>th</sub>, R<sub>th</sub>, R<sub>3</sub> et la diode en série.'
+        :'enlève la diode : U<sub>1</sub>, R<sub>1</sub>, R<sub>2</sub> et U<sub>2</sub> forment un circuit série. Calcule son courant I<sub>0</sub>, puis U<sub>th</sub> = U<sub>1</sub> − R<sub>1</sub> · I<sub>0</sub>. Remplace les sources par des fils : R<sub>1</sub> // R<sub>2</sub> donne R<sub>th</sub>.',
+      asks:[
+        {short:'U<sub>th</sub>',label:'la tension U<sub>th</sub> (point A sans la diode)',unit:'V',v:Uth,errs:eUth},
+        {short:'R<sub>th</sub>',label:'la résistance R<sub>th</sub> vue depuis A',unit:'Ω',v:Rth,errs:[[R1+R2,'vue depuis A, les sources sont remplacées par un fil : R<sub>1</sub> et R<sub>2</sub> sont en parallèle.'],[kind==='c'?Rth+R3:NaN,'R<sub>th</sub> ne comprend que R<sub>1</sub> // R<sub>2</sub> ; R<sub>3</sub> s’ajoute ensuite.']]},
+        {short:'I<sub>D</sub>',label:'le courant I<sub>D</sub> dans la diode',unit:'A',v:I,errs:eI}
+      ]}};
+  }
+
+  /* ----- moteur ----- */
+  const GEN=[null,g1,g2,g3,g4,g5,g6];
+  let xlast=0;
+  $('#di-xm').innerHTML=['Au hasard',1,2,3,4,5,6].map((t,i)=>`<button class="btn" type="button" data-xm="${i}" aria-pressed="${i===0}">${i?'Montage '+t:t}</button>`).join('');
+  function xmUI(){ $$('#di-xm .btn').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.xm===xsel))); $('#di-xm-hint').textContent=cur?`Montage ${cur.m} · ${XNAME[cur.m]}`:''; }
+  function xRandomize(){
+    let m=xsel; if(!m){ do{m=rint(6);}while(m===xlast); }
+    xlast=m; cur=GEN[m](); cur.m=m; xmUI();
+  }
+  function renderX(){
+    if(!cur) return;
+    $('#di-svg').innerHTML=cur.draw();
+    $('#di-reveal').hidden=true; $('#di-box').hidden=true; $('#di-sum').hidden=true;
+    const ch=!xMasked&&cur.chart?cur.chart():'';
+    $('#di-chart').innerHTML=ch; $('#di-chart').hidden=!ch;
+    $('#di-steps').innerHTML=xMasked?'<li><span class="note">Les étapes s’affichent avec la solution.</span></li>':cur.steps();
+  }
+  exo=makeExo({key:'di',host:$('#di-svg'),randomize:xRandomize,mask:m=>{xMasked=m; render();},task:()=>cur.task,
+    onToggle:on=>{
+      $('#di-rand').closest('.row').hidden=on; $('#di-xm').hidden=!on; $('#di-xm-hint').hidden=!on;
+      ['di-pol','di-src','di-fields'].forEach(id=>{const e=$('#'+id); e.hidden=on; e.previousElementSibling.hidden=on;});
+    }});
+  $('#di-xm').addEventListener('click',e=>{const b=e.target.closest('[data-xm]'); if(!b) return; xsel=+b.dataset.xm; xmUI(); if(exo.on) exo.next();});
   render();
 })();
 
