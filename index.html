@@ -501,6 +501,10 @@ svg .hl-com{stroke:#8e5cc4}
 .ls-card ul.plus li::marker{content:"+  ";color:var(--ok);font-weight:700}
 .ls-card ul.minus li::marker{content:"−  ";color:var(--bad);font-weight:700}
 .ls-why{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:15px;line-height:1.5}
+.mg-qfig{display:block;margin-top:10px}
+#ry-svg{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 12px}
+#ry-svg>svg{flex:1 1 320px}
+.mg-qfig svg{display:block;width:100%;max-width:380px;height:auto}
 /* liste d'articles : la colonne des numéros prend la largeur du plus long, les textes commencent tous au même endroit */
 .ls-refs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:12px;row-gap:6px;font-size:14px}
 .ls-refs li{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:baseline}
@@ -552,6 +556,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 </div>
 <div class="wrap themes" data-sec-tools="electro">
   <a class="theme" href="#ohm" data-theme="cc">Courant continu</a>
+  <a class="theme" href="#champ-magnetique" data-theme="mag">Magnétisme</a>
   <a class="theme" href="#periodique" data-theme="ac">Courant alternatif</a>
   <a class="theme" href="#etoile" data-theme="tri">Triphasé</a>
   <a class="theme" href="#diode" data-theme="semi">Semi-conducteurs</a>
@@ -563,6 +568,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <a class="tab" href="#mixte"><svg viewBox="0 0 26 14"><path d="M0 7H2M9 7H13M13 2V12M13 2H15M22 2H24M24 2V12M13 12H15M22 12H24M24 7H26"/><rect x="2" y="4.5" width="7" height="5"/><rect x="15" y="0.5" width="7" height="3"/><rect x="15" y="10.5" width="7" height="3"/></svg>Mixte</a>
   <a class="tab" href="#ligne"><svg viewBox="0 0 26 14"><path d="M0 3H9M17 3H26M0 11H9M17 11H26"/><rect x="9" y="1" width="8" height="4"/><rect x="9" y="9" width="8" height="4"/></svg>Ligne</a>
   <a class="tab" href="#couleurs"><svg viewBox="0 0 26 14"><path d="M0 7H4M22 7H26"/><rect x="4" y="2" width="18" height="10" rx="4"/><path d="M9 2V12M13 2V12M18 2V12"/></svg>Code couleurs</a>
+</div>
+<div class="wrap toolrow" data-theme-tools="mag">
+  <a class="tab" href="#champ-magnetique"><svg viewBox="0 0 26 14"><rect x="6" y="5" width="14" height="4"/><path d="M13 5V9M6 5C6 0.5 20 0.5 20 5M6 9C6 13.5 20 13.5 20 9"/></svg>Champ magnétique</a>
+  <a class="tab" href="#grandeurs-magnetiques"><svg viewBox="0 0 26 14"><path d="M7 1H23V13H7ZM12 5H18V9H12Z"/><path d="M4 4H10M4 7H10M4 10H10"/></svg>Grandeurs magnétiques</a>
+  <a class="tab" href="#relais"><svg viewBox="0 0 26 14"><rect x="2" y="3" width="8" height="8"/><path d="M10 7H13" stroke-dasharray="1.5 1.5"/><path d="M19 0.5V4M19 10V13.5M19 10L15 4.5"/></svg>Électroaimant et relais</a>
 </div>
 <div class="wrap toolrow" data-theme-tools="ac">
   <a class="tab" href="#periodique"><svg viewBox="0 0 26 14"><path d="M1 7C4 -1 7 -1 9.5 7S15 15 17.5 7S23 -1 25 7"/></svg>Grandeurs périodiques</a>
@@ -818,6 +828,244 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <details class="steps" open><summary>Étapes de calcul</summary><ol id="li-steps"></ol></details>
     </div>
   </div>
+</section>
+
+<!-- ============ MAGNÉTISME : CHAMP MAGNÉTIQUE ============ -->
+<section class="tool" data-tool="champ-magnetique" hidden>
+  <div class="tool-head">
+    <h2>Champ magnétique</h2>
+    <p class="lead">Un aimant, ou un conducteur parcouru par un courant, agit à distance sur le fer et sur l’aiguille d’une boussole : il crée un champ magnétique autour de lui. Une bobine parcourue par un courant devient un électroaimant, le cœur des relais, des contacteurs et des électrovannes.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Décrire le champ d’un aimant : pôles, lignes de champ, attraction et répulsion.</li>
+      <li>Trouver le sens du champ autour d’un conducteur et les pôles d’une bobine.</li>
+      <li>Expliquer le rôle du noyau de fer dans un électroaimant.</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>Les aimants</h3>
+  <figure class="schema" id="mg-fig1"></figure>
+  <dl class="ls-voc">
+    <div><dt>Pôle Nord, pôle Sud</dt><dd>Chaque aimant a deux pôles. Coupé en deux, il donne deux aimants, chacun avec son pôle Nord et son pôle Sud.</dd></div>
+    <div><dt>Attraction, répulsion</dt><dd>Deux pôles de noms contraires s’attirent. Deux pôles de même nom se repoussent.</dd></div>
+    <div><dt>Lignes de champ</dt><dd>Hors de l’aimant, elles vont du pôle Nord au pôle Sud. Elles sont fermées et ne se croisent jamais. Plus elles sont serrées, plus le champ est fort.</dd></div>
+    <div><dt>La boussole</dt><dd>Son aiguille est un petit aimant : son pôle Nord suit le sens des lignes de champ. Loin de tout aimant, elle montre le nord terrestre.</dd></div>
+    <div><dt>Matériaux ferromagnétiques</dt><dd>Le fer, le nickel et le cobalt sont attirés par un aimant et canalisent les lignes de champ. Le cuivre, l’aluminium et le plastique ne le sont pas.</dd></div>
+  </dl>
+
+  <h3 class="ls-h"><span>2</span>Le courant crée un champ</h3>
+  <figure class="schema" id="mg-fig2"></figure>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Autour d’un conducteur</h4><ul><li>Les lignes de champ sont des cercles centrés sur le conducteur.</li><li>Le champ est plus fort près du conducteur et quand le courant augmente.</li></ul></article>
+    <article class="ls-card"><h4>⊗ et ⊙</h4><ul><li>⊗ : le courant entre dans la feuille (on voit l’arrière de la flèche).</li><li>⊙ : le courant sort de la feuille (on voit sa pointe).</li></ul></article>
+    <article class="ls-card"><h4>Règle de la main droite</h4><ul><li>Le pouce montre le sens du courant, du + vers le −.</li><li>Les doigts repliés autour du conducteur montrent le sens des lignes de champ.</li><li>⊗ donne un champ dans le sens horaire, ⊙ dans le sens antihoraire.</li></ul></article>
+  </div>
+
+  <h3 class="ls-h"><span>3</span>La bobine : un électroaimant</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Des spires qui s’additionnent</h4><ul><li>Enroulé en bobine, le conducteur forme des spires : leurs champs s’additionnent.</li><li>Dedans, les lignes de champ sont parallèles. Dehors, la bobine a un pôle Nord et un pôle Sud, comme un aimant droit.</li></ul></article>
+    <article class="ls-card"><h4>Trouver le pôle Nord</h4><ul><li>Main droite : les doigts repliés suivent le courant dans les spires.</li><li>Le pouce tendu montre le pôle Nord.</li><li>Inverser le courant, ou le sens d’enroulement, inverse les pôles.</li></ul></article>
+    <article class="ls-card"><h4>Le noyau de fer</h4><ul><li>Il canalise les lignes de champ : le champ devient beaucoup plus fort.</li><li>Fer doux : il perd son aimantation quand le courant s’arrête. C’est ce qu’il faut pour un relais ou un contacteur.</li><li>Acier dur : il garde son aimantation et devient un aimant permanent.</li></ul></article>
+    <article class="ls-card"><h4>Un champ plus fort avec…</h4><ul class="plus"><li>plus de courant I ;</li><li>plus de spires N ;</li><li>un noyau de fer.</li></ul><p class="hint">Le calcul est dans l’outil <a href="#grandeurs-magnetiques">Grandeurs magnétiques</a>.</p></article>
+  </div>
+
+  <h3 class="ls-h"><span>4</span>Trouve le pôle Nord</h3>
+  <div class="tool-grid">
+    <div class="panel">
+      <h3 class="ph">Circuit</h3>
+      <div class="fields" id="mg-ctl">
+        <button class="btn lg-sw" type="button" data-a="sw" aria-pressed="true"><span>Interrupteur -S1</span><span class="bitv">fermé</span></button>
+        <button class="btn lg-sw" type="button" data-a="core" aria-pressed="false"><span>Noyau de fer</span><span class="bitv">non</span></button>
+      </div>
+      <div class="field"><span class="flabel">Pôle + de la source -G1</span>
+        <div class="seg" id="mg-pol" role="group" aria-label="Côté du pôle + de la source"><button class="btn" type="button" data-v="L">à gauche</button><button class="btn" type="button" data-v="R">à droite</button></div></div>
+      <div class="field"><span class="flabel">Spires, sur la face avant</span>
+        <div class="seg" id="mg-wind" role="group" aria-label="Sens d’enroulement de la bobine"><button class="btn" type="button" data-v="1">montantes ( / )</button><button class="btn" type="button" data-v="-1">descendantes ( \ )</button></div></div>
+      <p class="hint">Tu peux aussi cliquer dans le schéma : sur l’interrupteur, sur la source pour l’inverser, sur la bobine pour changer le sens d’enroulement.</p>
+    </div>
+    <div class="out">
+      <figure class="schema" id="mg-svg"></figure>
+      <p class="ls-why" id="mg-why" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Hors d’un aimant, les lignes de champ vont du pôle Nord au pôle Sud. Pôles contraires : attraction. Pôles de même nom : répulsion.</li>
+      <li>Un courant crée un champ magnétique : des cercles autour d’un conducteur, le champ d’un aimant droit autour d’une bobine.</li>
+      <li>Main droite. Conducteur : le pouce suit le courant, les doigts donnent le sens des lignes de champ. Bobine : les doigts suivent le courant dans les spires, le pouce montre le pôle Nord.</li>
+      <li>Le noyau de fer doux renforce beaucoup le champ et perd son aimantation quand le courant s’arrête.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours et des bobines tirées au hasard.</p></div>
+    <button class="btn primary" type="button" id="mg-go">Commencer le quiz</button>
+  </div>
+  <div id="mg-quiz"></div>
+</section>
+
+<!-- ============ MAGNÉTISME : GRANDEURS MAGNÉTIQUES ============ -->
+<section class="tool" data-tool="grandeurs-magnetiques" hidden>
+  <div class="tool-head">
+    <h2>Grandeurs magnétiques</h2>
+    <p class="lead">Le courant dans une bobine est la cause, le flux magnétique dans le noyau est l’effet. Entre les deux, on passe par la force magnétomotrice, l’intensité du champ et l’induction.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Expliquer la chaîne qui va de la cause (le courant) à l’effet (le flux).</li>
+      <li>Calculer Θ, H, B et Φ, avec les bonnes unités.</li>
+      <li>Lire une courbe d’aimantation et expliquer la saturation.</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>De la cause à l’effet</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Force magnétomotrice Θ</h4><div class="me-fx" id="gm-f1"></div><ul><li>Unité : l’ampère (A).</li><li>La cause : le courant, multiplié par le nombre de spires.</li><li>500 spires et 0,2 A : Θ = 100 A.</li></ul></article>
+    <article class="ls-card"><h4>Intensité du champ H</h4><div class="me-fx" id="gm-f2"></div><ul><li>Unité : A/m.</li><li>l<sub>m</sub> : la longueur moyenne des lignes de champ dans le noyau.</li><li>100 A sur 0,25 m : H = 400 A/m.</li></ul></article>
+    <article class="ls-card"><h4>Induction B</h4><div class="me-fx" id="gm-f3"></div><ul><li>Unité : le tesla (T). On dit aussi densité de flux.</li><li>μ<sub>0</sub> = 1,257 · 10<sup>−6</sup> V·s/(A·m) : le vide et l’air.</li><li>μ<sub>r</sub> : la perméabilité relative du matériau, sans unité.</li></ul></article>
+    <article class="ls-card"><h4>Flux magnétique Φ</h4><div class="me-fx" id="gm-f4"></div><ul><li>Unité : le weber (Wb), soit 1 V·s.</li><li>A : la section du noyau, en m².</li><li>1,2 T sur 4 cm² : Φ = 0,48 mWb.</li></ul></article>
+  </div>
+  <p class="hint">Ordres de grandeur : champ terrestre ≈ 50 µT · aimant de réfrigérateur ≈ 5 mT · noyau de transformateur ≈ 1,2 à 1,6 T.</p>
+
+  <h3 class="ls-h"><span>2</span>Air ou fer : la courbe d’aimantation</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Matériaux non magnétiques</h4><ul><li>Air, cuivre, aluminium, plastique : μ<sub>r</sub> = 1.</li><li>B reste proportionnel à H, mais il est très petit.</li></ul></article>
+    <article class="ls-card"><h4>Matériaux ferromagnétiques</h4><ul><li>Fer, acier, tôle magnétique : μ<sub>r</sub> va de quelques centaines à plusieurs milliers.</li><li>Ils canalisent le flux : avec le même courant, B est des centaines, voire des milliers de fois plus grand que dans l’air.</li></ul></article>
+    <article class="ls-card"><h4>La saturation</h4><ul><li>Après le coude de la courbe, B n’augmente presque plus : le fer est saturé.</li><li>μ<sub>r</sub> n’est donc pas constant : il chute quand H augmente.</li><li>On dimensionne les noyaux juste sous le coude, vers 1,2 à 1,6 T pour la tôle.</li></ul></article>
+    <article class="ls-card"><h4>Fer doux, acier dur</h4><ul><li>Fer doux et tôle magnétique : presque plus d’aimantation quand le courant s’arrête. Pour les relais, les contacteurs, les transformateurs et les moteurs.</li><li>Acier dur : il garde son aimantation. Pour les aimants permanents.</li></ul></article>
+  </div>
+
+  <h3 class="ls-h"><span>3</span>Le circuit magnétique</h3>
+  <div class="tool-grid">
+    <div class="panel">
+      <h3 class="ph">Bobine et noyau</h3>
+      <div class="fields" id="gm-fields"></div>
+      <div class="field"><span class="flabel">Matériau du noyau</span>
+        <div class="seg" id="gm-mat" role="group" aria-label="Matériau du noyau"></div></div>
+      <p class="hint">Courbes simplifiées, proches de matériaux courants. Chaque tôle ou acier a sa propre courbe : voir sa fiche technique.</p>
+    </div>
+    <div class="out">
+      <figure class="schema" id="gm-svg"></figure>
+      <div class="row"><span class="pill" id="gm-state"></span></div>
+      <div class="summary" id="gm-sum"></div>
+      <figure class="schema" id="gm-chart"></figure>
+      <details class="steps" open><summary>Étapes de calcul</summary><ol id="gm-steps"></ol></details>
+    </div>
+  </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Θ = N · I (A) → H = Θ / l<sub>m</sub> (A/m) → B = μ<sub>0</sub> · μ<sub>r</sub> · H (T) → Φ = B · A (Wb).</li>
+      <li>Toujours en mètres : l<sub>m</sub> en m, A en m² (1 cm² = 10<sup>−4</sup> m²).</li>
+      <li>Air : μ<sub>r</sub> = 1. Fer : μ<sub>r</sub> grand, mais pas constant : il chute à la saturation.</li>
+      <li>Après le coude de la courbe d’aimantation, plus de courant ne donne presque plus de flux.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours et des calculs générés au hasard.</p></div>
+    <button class="btn primary" type="button" id="gm-go">Commencer le quiz</button>
+  </div>
+  <div id="gm-quiz"></div>
+</section>
+
+<!-- ============ MAGNÉTISME : ÉLECTROAIMANT ET RELAIS ============ -->
+<section class="tool" data-tool="relais" hidden>
+  <div class="tool-head">
+    <h2>Électroaimant et relais</h2>
+    <p class="lead">Un relais est un interrupteur commandé par un électroaimant. Un petit courant dans sa bobine attire une armature, qui fait basculer des contacts. Ces contacts commutent un autre circuit, séparé de celui de la bobine.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Décrire la structure d’un relais et lire ses repères.</li>
+      <li>Expliquer l’enclenchement et la retombée, calculer le courant de la bobine.</li>
+      <li>Protéger le circuit qui coupe une bobine en courant continu.</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>Comment est fait un relais</h3>
+  <figure class="schema" id="ry-fig"></figure>
+  <dl class="ls-voc">
+    <div><dt>Bobine</dt><dd>Des milliers de spires de fil de cuivre émaillé, raccordées aux bornes A1 et A2. Parcourue par un courant, elle aimante le noyau.</dd></div>
+    <div><dt>Noyau et culasse</dt><dd>En fer doux : ils canalisent le flux jusqu’à l’armature et perdent leur aimantation quand le courant s’arrête.</dd></div>
+    <div><dt>Armature</dt><dd>La pièce de fer mobile. Attirée par le noyau, elle bascule et déplace le contact mobile.</dd></div>
+    <div><dt>Ressort de rappel</dt><dd>Il ramène l’armature au repos quand la bobine ne l’attire plus assez.</dd></div>
+    <div><dt>Contacts</dt><dd>Le contact mobile (borne 11) touche le contact de repos 12 ou le contact de travail 14 : c’est un inverseur.</dd></div>
+  </dl>
+
+  <h3 class="ls-h"><span>2</span>Symbole et repères</h3>
+  <figure class="schema" id="ry-sym"></figure>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Bobine A1–A2</h4><ul><li>Un rectangle, repéré avec la lettre K : -K1.</li><li>En courant continu, A1 est en général le côté +.</li></ul></article>
+    <article class="ls-card"><h4>Contacts</h4><ul><li>1er chiffre : le numéro du contact. 2e chiffre : sa fonction.</li><li>1-2 : à ouverture · 3-4 : à fermeture · 1-2-4 : inverseur, 1 est le commun.</li><li>Les contacts portent le même repère que leur bobine : -K1.</li></ul></article>
+    <article class="ls-card"><h4>Deux circuits séparés</h4><ul><li>La bobine et les contacts sont isolés l’un de l’autre.</li><li>Une sortie d’automate en 24 V DC peut ainsi commuter un circuit en 230 V AC.</li></ul></article>
+  </div>
+  <p class="hint">Les repères des bornes sont détaillés dans l’outil <a href="#reperage">Repérage</a>.</p>
+
+  <h3 class="ls-h"><span>3</span>Enclenchement et retombée</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>Enclenchement</h4><ul><li>Au repos, l’armature est loin du noyau : il y a de l’air dans le circuit magnétique.</li><li>Il faut assez de courant pour l’attirer contre le ressort.</li><li>La fiche technique garantit l’enclenchement à partir d’environ 75 % de la tension nominale.</li></ul></article>
+    <article class="ls-card"><h4>Retombée</h4><ul><li>Collée, l’armature ferme le circuit magnétique : il n’y a presque plus d’air.</li><li>Un courant bien plus faible suffit pour la tenir.</li><li>La fiche technique garantit la retombée sous environ 10 % de la tension nominale.</li></ul></article>
+    <article class="ls-card"><h4>Entre les deux</h4><ul><li>Entre la tension de retombée et la tension d’enclenchement, le relais garde son état : c’est une hystérésis.</li><li>Une tension qui varie un peu ne fait pas claquer le relais.</li></ul></article>
+    <article class="ls-card"><h4>Courant et puissance</h4><div class="me-fx" id="ry-f1"></div><ul><li>Relais 24 V DC, bobine de 1,15 kΩ : I = 20,9 mA et P = 0,5 W.</li></ul></article>
+  </div>
+
+  <h3 class="ls-h"><span>4</span>Couper une bobine</h3>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>La surtension à la coupure</h4><div class="me-fx" id="ry-f2"></div><ul><li>La bobine s’oppose à la variation de son courant.</li><li>Coupé d’un coup, le courant fait apparaître une pointe de plusieurs centaines de volts, de polarité inverse.</li><li>Résultat : étincelles aux contacts, perturbations, sortie à transistor détruite.</li></ul></article>
+    <article class="ls-card"><h4>Diode de roue libre</h4><ul><li>En parallèle sur la bobine, cathode du côté + (A1). En service, elle bloque.</li><li>À la coupure, le courant continue dans la diode : la tension reste vers −0,7 V.</li><li>En courant continu seulement. Inconvénient : le relais retombe plus tard.</li></ul></article>
+    <article class="ls-card"><h4>Varistance ou circuit RC</h4><ul><li>La varistance limite la tension à sa valeur de seuil, par exemple 50 V. En continu et en alternatif.</li><li>La retombée n’est presque pas retardée.</li><li>Le circuit RC convient aux bobines en alternatif.</li></ul></article>
+  </div>
+  <p class="hint">Beaucoup de relais et de contacteurs acceptent un module de protection enfichable : diode, varistance ou RC. Les courbes du courant à la coupure sont aussi dans l’outil <a href="#rl">Circuit RL</a>.</p>
+
+  <h3 class="ls-h"><span>5</span>Le relais en action</h3>
+  <div class="tool-grid pp-grid">
+    <div class="panel pp-panel">
+      <div class="pp-col">
+        <h3 class="ph">Bobine -K1</h3>
+        <label class="field" for="ry-u"><span class="flabel">Tension de la bobine : <b id="ry-uv">24 V</b></span><input type="range" id="ry-u" min="0" max="30" step="0.5" value="24"></label>
+        <div class="row"><button class="btn" type="button" id="ry-0">0 V</button><button class="btn" type="button" id="ry-24">24 V</button></div>
+        <p class="hint">Relais 24 V DC de l’exemple : bobine de 6 000 spires et 1,15 kΩ. Il colle à 17 V et retombe à 7 V.</p>
+      </div>
+      <div class="pp-col">
+        <h3 class="ph">Protection de la bobine</h3>
+        <div class="seg" id="ry-prot" role="group" aria-label="Protection de la bobine"><button class="btn" type="button" data-v="none">aucune</button><button class="btn" type="button" data-v="diode">diode de roue libre</button><button class="btn" type="button" data-v="var">varistance 50 V</button></div>
+        <p class="hint">Bobine : L = 2 H. La coupure est calculée depuis 24 V.</p>
+      </div>
+    </div>
+    <div class="out">
+      <figure class="schema" id="ry-svg"></figure>
+      <div class="row"><span class="pill" id="ry-state"></span></div>
+      <p class="ls-why" id="ry-why" aria-live="polite"></p>
+      <div class="summary" id="ry-sum"></div>
+      <figure class="schema" id="ry-chart"></figure>
+      <h3 class="ph">À la coupure</h3>
+      <figure class="schema" id="ry-off"></figure>
+      <div class="summary" id="ry-offsum"></div>
+      <p class="hint">Sans protection, la pointe est limitée par une étincelle aux contacts ou par le claquage du transistor : 500 V est un ordre de grandeur. Au retard électrique s’ajoute le temps mécanique de l’armature, quelques millisecondes.</p>
+      <details class="steps" open><summary>Étapes de calcul</summary><ol id="ry-steps"></ol></details>
+    </div>
+  </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Relais : bobine A1–A2, noyau et culasse en fer doux, armature, ressort de rappel, contacts. Inverseur 11-12-14 : 11 commun, 12 repos, 14 travail.</li>
+      <li>Il colle à la tension d’enclenchement et ne retombe que sous la tension de retombée, bien plus basse : armature collée, le circuit magnétique n’a presque plus d’air.</li>
+      <li>Bobine : I = U / R et P = U · I.</li>
+      <li>Couper une bobine en continu crée une forte pointe de tension. Diode de roue libre (cathode côté +) : tension limitée, retombée retardée. Varistance : tension limitée à son seuil, retombée rapide.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours et des calculs générés au hasard.</p></div>
+    <button class="btn primary" type="button" id="ry-go">Commencer le quiz</button>
+  </div>
+  <div id="ry-quiz"></div>
 </section>
 
 <!-- ============ RÉGIME ALTERNATIF ============ -->
@@ -3920,6 +4168,7 @@ const S={
 /* ---------- navigation ---------- */
 const THEMES={
   cc:['ohm','serie','parallele','mixte','ligne','couleurs'],
+  mag:['champ-magnetique','grandeurs-magnetiques','relais'],
   ac:['periodique','condensateur','rl','oscillants','puissance','transformateur'],
   tri:['etoile','puissance-tri'],
   semi:['diode','led','transistor','thyristor','triac'],
@@ -3939,7 +4188,7 @@ const THEMES={
   afonc:['fronts','bascules','temporisations','compteurs'],
   aana:['capteur-420','mise-echelle','niveau']
 };
-const SEC_THEMES={electro:['cc','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nleg','nprot','nddr'],api:['abase','afonc','aana']};
+const SEC_THEMES={electro:['cc','mag','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nleg','nprot','nddr'],api:['abase','afonc','aana']};
 const themeTools=sec=>SEC_THEMES[sec].flatMap(k=>THEMES[k]);
 const MODS={
   periodique:['ac','A','Grandeurs périodiques','Période, fréquence, valeurs crête, moyenne, efficace et instantanée d’un signal périodique.'],
@@ -3951,7 +4200,7 @@ const MODS={
   'puissance-tri':['tri','T','Puissance triphasée','À partir des mesures de U (entre phases), I (courant de ligne) et P : puissances apparente, active et réactive, facteur de puissance et triangle des puissances, avec le facteur √3.'],
   transformateur:['ac','F','Transformateur','Rapport de transformation, tensions et courants, charge du transformateur et influence de la fréquence sur la taille du noyau.']
 };
-const ALIAS={'transistor-mesure':'transistor','transistor-ampli':'transistor',amplificateur:'transistor',amplification:'transistor','emetteur-commun':'transistor','collecteur-commun':'transistor','base-commune':'transistor',regulation:'niveau',hysteresis:'niveau',comparateurs:'niveau',comparateur:'niveau','4-20':'capteur-420','420':'capteur-420',boucle:'capteur-420',analogique:'mise-echelle',norm_x:'mise-echelle',scale_x:'mise-echelle',pnp:'capteurs',npn:'capteurs',ac:'periodique',ptri:'puissance-tri',rc:'condensateur',rlc:'oscillants',bobine:'rl',inductance:'rl',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts',sr:'bascules',rs:'bascules',ton:'temporisations',tof:'temporisations',tp:'temporisations',ctu:'compteurs',ctd:'compteurs',ctud:'compteurs'};
+const ALIAS={magnetisme:'champ-magnetique',aimant:'champ-magnetique',aimants:'champ-magnetique',electroaimant:'relais',relai:'relais',flux:'grandeurs-magnetiques','transistor-mesure':'transistor','transistor-ampli':'transistor',amplificateur:'transistor',amplification:'transistor','emetteur-commun':'transistor','collecteur-commun':'transistor','base-commune':'transistor',regulation:'niveau',hysteresis:'niveau',comparateurs:'niveau',comparateur:'niveau','4-20':'capteur-420','420':'capteur-420',boucle:'capteur-420',analogique:'mise-echelle',norm_x:'mise-echelle',scale_x:'mise-echelle',pnp:'capteurs',npn:'capteurs',ac:'periodique',ptri:'puissance-tri',rc:'condensateur',rlc:'oscillants',bobine:'rl',inductance:'rl',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts',sr:'bascules',rs:'bascules',ton:'temporisations',tof:'temporisations',tp:'temporisations',ctu:'compteurs',ctd:'compteurs',ctud:'compteurs'};
 const SECTIONS={
   electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:themeTools('electro')},
   commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:themeTools('commande')},
@@ -12545,6 +12794,500 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
     return {enonce:Q.q,hint:HG,asks:[{type:'select',short:'Réponse',label:'Ta réponse',options:Q.sel.slice().sort(()=>Math.random()-0.5),v:Q.sel[0],why:raw=>Q.why[raw]||'ce n’est pas la bonne réponse.'}]}; }
   const exo=makeExo({key:'rn',host:$('#rn-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
   $('#rn-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById('rn-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
+})();
+
+/* =====================================================================
+   ÉLECTROTECHNIQUE · MAGNÉTISME
+   champ magnétique, grandeurs magnétiques, électroaimant et relais
+   ===================================================================== */
+(function(){
+  const CN='#d9473f', CS='#3b78d8', FE='#a3abb2', FED='#6f7880', CU='#c27a36', CUD='#8f5422', FL='var(--accent)', CUR='var(--amp)', LIVE='var(--volt)', DEAD='var(--wire)';
+  const MU0=4*Math.PI*1e-7;
+  const f1=x=>Math.round(x*10)/10, PT=a=>a.map(p=>f1(p[0])+','+f1(p[1])).join(' ');
+  const nf=(x,d=3)=>String(Number(Number(x).toPrecision(d))).replace('.',',');
+  const tx=x=>String(Number(Number(x).toPrecision(3))).replace('.','{,}');
+  const keep=t=>`<span style="text-transform:none">${t}</span>`;
+  const grp=(x,sep='\u202f')=>String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g,sep);
+  const sci=x=>{const e=Math.floor(Math.log10(Math.abs(x))+1e-9), m=Number((x/10**e).toPrecision(3)); return e===0?tn(m):`${tn(m)}\\cdot10^{${e}}`;};
+  const stat=(k,v,c='')=>`<div class="stat"><div class="k">${k}</div><div class="v${c?' '+c:''}">${v}</div></div>`;
+  const svg=(w,h,inner,label,max)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}" style="min-width:${Math.round(w*0.82)}px;max-width:${max||Math.round(w*1.3)}px;margin:0 auto">${inner}</svg>`;
+  const qsvg=(w,h,inner,label)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${inner}</svg>`;
+  const ah=(x,y,a,c,s=5)=>{const ca=Math.cos(a),sa=Math.sin(a);return `<polygon points="${PT([[s,0],[-s,-s*0.8],[-s,s*0.8]].map(([u,v])=>[x+u*ca-v*sa,y+u*sa+v*ca]))}" fill="${c}"/>`;};
+  const ln=(x1,y1,x2,y2,c,w=2,ex='')=>`<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="${c}" stroke-width="${w}"${ex}/>`;
+  const fml=F=>Object.keys(F).forEach(id=>{const el=document.getElementById(id), v=F[id]; if(el) el.innerHTML=Array.isArray(v)?v.map(l=>'<div class="fx-l">'+T(l)+'</div>').join(''):T(v);});
+  const segSet=(id,v)=>$$('#'+id+' .btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(v))));
+  const QA=(q,right,...wrong)=>({q,sel:[right,...wrong.map(w=>w[0])],why:Object.fromEntries(wrong)});
+  const num=(short,label,unit,v,errs)=>({short,label,unit,v,tol:0.02,errs:(errs||[]).filter(([x])=>isFinite(x)&&x>0&&Math.abs(x-v)>0.02*Math.abs(v))});
+  const sel=(opts,v,why)=>({type:'select',short:'Réponse',label:'Ta réponse',options:opts.slice().sort(()=>Math.random()-0.5),v,why});
+  function quiz(key,QS,HG){
+    let bag=[], task0=null;
+    function randomize(){ if(!bag.length) bag=QS.map((_,i)=>i).sort(()=>Math.random()-0.5); task0=QS[bag.pop()]; if(task0.gen) task0=task0.gen(); }
+    function task(){ const Q=task0, fig=Q.fig?`<span class="mg-qfig">${Q.fig}</span>`:'';
+      if(Q.asks) return {enonce:Q.q+fig,hint:Q.hint||HG,asks:Q.asks};
+      return {enonce:Q.q+fig,hint:Q.hint||HG,asks:[sel(Q.sel,Q.sel[0],raw=>Q.why[raw]||'ce n’est pas la bonne réponse.')]}; }
+    const exo=makeExo({key,host:$('#'+key+'-quiz'),randomize,mask(){},task,onToggle:on=>{ if(!on) task0=null; }});
+    $('#'+key+'-go').addEventListener('click',()=>{ if(!exo.on) exo.start(); const card=document.getElementById(key+'-xc'), nav=document.querySelector('.tabs'); if(card) window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-(nav?nav.getBoundingClientRect().bottom:0)-12,behavior:'smooth'}); });
+  }
+
+  /* ---------- dessins communs : boussole, aimant, lignes de champ, bobine ---------- */
+  // boussole : a = direction du pôle Nord de l'aiguille (0 = droite, π/2 = bas)
+  function compass(x,y,a,r=13){
+    const ca=Math.cos(a), sa=Math.sin(a), L=r-3, w=r*0.28, px=-sa*w, py=ca*w;
+    return `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--surface)" stroke="var(--wire)" stroke-width="1.5"/>`+
+      `<polygon points="${PT([[x+ca*L,y+sa*L],[x+px,y+py],[x-px,y-py]])}" fill="${CN}"/>`+
+      `<polygon points="${PT([[x-ca*L,y-sa*L],[x+px,y+py],[x-px,y-py]])}" fill="var(--muted)"/>`+
+      `<circle cx="${x}" cy="${y}" r="1.6" fill="var(--surface)"/>`;
+  }
+  function magnet(cx,cy,w,h,nLeft){
+    const L=nLeft?[CN,'N']:[CS,'S'], R=nLeft?[CS,'S']:[CN,'N'];
+    return `<rect x="${cx-w/2}" y="${cy-h/2}" width="${w/2}" height="${h}" fill="${L[0]}"/><rect x="${cx}" y="${cy-h/2}" width="${w/2}" height="${h}" fill="${R[0]}"/>`+
+      `<rect x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" fill="none" stroke="var(--wire)" stroke-width="1.4"/>`+
+      `<text x="${cx-w/4}" y="${cy+4.5}" text-anchor="middle" class="tn" style="fill:#fff">${L[1]}</text><text x="${cx+w/4}" y="${cy+4.5}" text-anchor="middle" class="tn" style="fill:#fff">${R[1]}</text>`;
+  }
+  const badge=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="11" fill="${n?CN:CS}"/><text x="${x}" y="${y+4.5}" text-anchor="middle" class="tn" style="fill:#fff">${n?'N':'S'}</text>`;
+  // direction du champ : deux faces polaires, chacune faite de 5 charges
+  function bDir(x,y,xN,xS,cy,hh){
+    let bx=0, by=0;
+    for(let j=-2;j<=2;j++){ const yy=cy+j*hh*0.4; for(const [px,q] of [[xN,1],[xS,-1]]){ const dx=x-px, dy=y-yy, r3=Math.pow(dx*dx+dy*dy,1.5)||1; bx+=q*dx/r3; by+=q*dy/r3; } }
+    return Math.atan2(by,bx);
+  }
+  // lignes de champ fermées : du Nord au Sud à l'extérieur, du Sud au Nord à l'intérieur
+  function loops(o){
+    const xN=o.nLeft?o.x0:o.x1, xS=o.nLeft?o.x1:o.x0, s=o.nLeft?1:-1, c=o.col||FL, w=o.w||1.5; let g='';
+    o.lines.forEach(([a,h,dx])=>{ [-1,1].forEach(sg=>{ if(o.only&&o.only!==sg) return; const y=o.cy+sg*a, yc=y+sg*h;
+      g+=`<path d="M${xN} ${f1(y)} C${xN-s*dx} ${f1(yc)} ${xS+s*dx} ${f1(yc)} ${xS} ${f1(y)}" fill="none" stroke="${c}" stroke-width="${w}"/>`+ah((xN+xS)/2,y+sg*0.75*h,o.nLeft?0:Math.PI,c);
+      if(o.inside) g+=ln(xS,y,xN,y,c,w)+ah((xN+xS)/2,y,o.nLeft?Math.PI:0,c,4);
+    });});
+    return g;
+  }
+  // bobine vue de face : brins de devant en trait plein, brins de derrière en pointillé
+  function coil(o){
+    const p=(o.x1-o.x0)/o.n, yt=o.cy-o.R, yb=o.cy+o.R, w=o.w||3; let back='', front='', arr='';
+    for(let k=0;k<o.n;k++){ const xa=o.x0+k*p, xm=xa+p/2, xb=xa+p;
+      const F=o.wA?[[xa,yb],[xm,yt]]:[[xa,yt],[xm,yb]], B=o.wA?[[xm,yt],[xb,yb]]:[[xm,yb],[xb,yt]];
+      back+=ln(B[0][0],B[0][1],B[1][0],B[1][1],CUD,w*0.7,' stroke-dasharray="4 3" opacity=".75"');
+      front+=ln(F[0][0],F[0][1],F[1][0],F[1][1],CU,w,' stroke-linecap="round"');
+      if(o.on){ const d=o.ltr?1:-1; arr+=ah((F[0][0]+F[1][0])/2,(F[0][1]+F[1][1])/2,Math.atan2(d*(F[1][1]-F[0][1]),d*(F[1][0]-F[0][0])),CUR,o.as||4.5); }
+    }
+    return {back,front,arr,L:[o.x0,o.wA?yb:yt],R:[o.x1,o.wA?yb:yt]};
+  }
+  const nLeftOf=(wA,ltr)=>(wA?1:-1)*(ltr?1:-1)>0;
+
+  /* ===================== 1 · CHAMP MAGNÉTIQUE ===================== */
+  function fig1(){
+    const W=560,H=272,cx=200,cy=136,mw=150,x0=cx-mw/2,x1=cx+mw/2; let s='';
+    s+=loops({x0,x1,cy,nLeft:true,lines:[[6,150,150],[11,96,105],[15,52,70]],w:1.4});
+    s+=ln(x0-4,cy,12,cy,FL,1.4)+ah(64,cy,Math.PI,FL)+ln(x1+4,cy,388,cy,FL,1.4)+ah(356,cy,Math.PI,FL);
+    s+=magnet(cx,cy,mw,34,true);
+    [[34,cy],[372,cy],[cx,36],[cx,236],[62,58],[338,58],[62,214],[338,214]].forEach(([x,y])=>{s+=compass(x,y,bDir(x,y,x0+4,x1-4,cy,17));});
+    const pair=(y,b2,txt,att)=>{ let g=magnet(445,y,58,20,false)+magnet(b2?519:515,y,58,20,b2);
+      const mv=(x,d)=>ln(x-11,y-24,x+11,y-24,'var(--ink)',1.6)+ah(x+d*11,y-24,d>0?0:Math.PI,'var(--ink)',5);
+      g+=att?mv(445,1)+mv(b2?519:515,-1):mv(445,-1)+mv(b2?519:515,1);
+      return g+S.t(482,y+32,txt[0],'tn')+S.t(482,y+49,txt[1],'tm'); };
+    s+=pair(96,false,['N face à S','ils s’attirent'],true)+pair(200,true,['N face à N','ils se repoussent'],false);
+    return svg(W,H,s,'Aimant droit, lignes de champ et boussoles ; attraction et répulsion de deux aimants');
+  }
+  function wireSym(x,y,into,r=10){ return `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/>`+(into?ln(x-r*0.62,y-r*0.62,x+r*0.62,y+r*0.62,'var(--wire)',2)+ln(x+r*0.62,y-r*0.62,x-r*0.62,y+r*0.62,'var(--wire)',2):`<circle cx="${x}" cy="${y}" r="${r*0.28}" fill="var(--wire)"/>`); }
+  function wirePanel(x,y,into,rs){
+    let g=''; const cw=into?1:-1;
+    rs.forEach((r,k)=>{ g+=`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${FL}" stroke-width="1.5"/>`; const t=-Math.PI/2+k*0.5;
+      g+=ah(x+r*Math.cos(t),y+r*Math.sin(t),t+cw*Math.PI/2,FL)+ah(x-r*Math.cos(t),y-r*Math.sin(t),t+Math.PI+cw*Math.PI/2,FL); });
+    return g+wireSym(x,y,into);
+  }
+  function fig2(){
+    const W=560,H=250; let s='';
+    s+=wirePanel(140,112,true,[30,54,80])+compass(140+104,112,Math.PI/2);
+    s+=wirePanel(420,112,false,[30,54,80])+compass(420+104,112,-Math.PI/2);
+    s+=S.t(140,222,'⊗ courant entrant','tn')+S.t(140,240,'champ dans le sens horaire','tm');
+    s+=S.t(420,222,'⊙ courant sortant','tn')+S.t(420,240,'champ dans le sens antihoraire','tm');
+    return svg(W,H,s,'Lignes de champ autour d’un conducteur : courant entrant et courant sortant');
+  }
+  $('#mg-fig1').innerHTML=fig1();
+  $('#mg-fig2').innerHTML=fig2();
+
+  const ST1={sw:true,core:false,pol:'L',wA:true};
+  function draw1(){
+    const W=620,H=330,x0=230,x1=390,cy=120,R=40,ltr=ST1.pol==='L',on=ST1.sw,nL=nLeftOf(ST1.wA,ltr),core=ST1.core;
+    const cl=coil({x0,x1,cy,R,n:7,wA:ST1.wA,ltr,on}), xN=nL?x0:x1, xS=nL?x1:x0; let s='';
+    s+=compass(22,20,0,9)+S.t(36,24,'pôle Nord de l’aiguille','tm','start');
+    if(!on) s+=S.t(W-10,24,'↑ nord terrestre','tm','end');
+    s+=cl.back;
+    if(core) s+=`<rect x="${x0-14}" y="${cy-17}" width="${x1-x0+28}" height="34" rx="3" fill="${FE}" stroke="${FED}" stroke-width="1.4"/>`;
+    if(on){
+      s+=loops({x0,x1,cy,nLeft:nL,inside:true,w:core?1.7:1.4,lines:core?[[7,122,95],[15,86,72],[23,54,52],[31,26,34]]:[[12,104,70],[27,42,44]]});
+      const a=nL?Math.PI:0, eL=x0-(core?40:28), eR=x1+(core?40:28);
+      s+=ln(eL,cy,12,cy,FL,1.5)+ah(168,cy,a,FL)+ah(50,cy,a,FL)+ln(eR,cy,W-12,cy,FL,1.5)+ah(452,cy,a,FL)+ah(574,cy,a,FL);
+    }
+    s+=cl.front+cl.arr;
+    if(on) s+=badge(x0-(core?26:16),cy,nL)+badge(x1+(core?26:16),cy,!nL);
+    [[108,cy],[512,cy],[310,44]].forEach(([x,y])=>{s+=compass(x,y,on?bDir(x,y,xN,xS,cy,R):-Math.PI/2);});
+    // circuit
+    const yB=292, xl=150, xr=470, L=cl.L, Rr=cl.R;
+    s+=S.wire([L,[xl,L[1]],[xl,yB],[200,yB]])+S.wire([Rr,[xr,Rr[1]],[xr,yB],[318,yB]])+S.wire([[240,yB],[302,yB]]);
+    if(on){ const up=ltr; s+=ah(xl,236,up?-Math.PI/2:Math.PI/2,CUR,5)+S.t(xl-10,240,'I','ti','end')+ah(xr,236,up?Math.PI/2:-Math.PI/2,CUR,5); }
+    // interrupteur -S1
+    s+=`<g class="pp-act" data-a="sw"><rect x="186" y="${yB-34}" width="68" height="48" rx="6" fill="transparent"/>`+`<circle cx="200" cy="${yB}" r="2.6" fill="var(--wire)"/><circle cx="240" cy="${yB}" r="2.6" fill="var(--wire)"/>`+
+      (on?ln(200,yB,240,yB-1,'var(--wire)',2.6,' stroke-linecap="round"'):ln(200,yB,236,yB-20,'var(--wire)',2.6,' stroke-linecap="round"'))+S.t(220,yB+26,'-S1','tn')+`<title>Interrupteur -S1 : clique pour ${on?'ouvrir':'fermer'}</title></g>`;
+    // source -G1
+    const lp=ltr?302:318, sp=ltr?318:302;
+    s+=`<g class="pp-act" data-a="pol"><rect x="288" y="${yB-30}" width="44" height="50" rx="6" fill="transparent"/>`+ln(lp,yB-14,lp,yB+14,'var(--wire)',2)+ln(sp,yB-7,sp,yB+7,'var(--wire)',4.5)+
+      S.t(lp+(ltr?-7:7),yB-16,'+','tm',ltr?'end':'start')+S.t(310,yB+30,'-G1','tn')+`<title>Source -G1 : clique pour l’inverser</title></g>`;
+    s+=`<g class="pp-act" data-a="wind"><rect x="${x0-6}" y="${cy-R-6}" width="${x1-x0+12}" height="${2*R+12}" rx="8" fill="transparent"/><title>Bobine : clique pour changer le sens d’enroulement</title></g>`;
+    $('#mg-svg').innerHTML=svg(W,H,s,'Bobine alimentée par la source -G1 à travers -S1, lignes de champ et boussoles',760);
+    $$('#mg-ctl .lg-sw').forEach(b=>{const k=b.dataset.a, v=k==='sw'?on:core; b.setAttribute('aria-pressed',String(v)); b.querySelector('.bitv').textContent=k==='sw'?(v?'fermé':'ouvert'):(v?'oui':'non');});
+    segSet('mg-pol',ST1.pol); segSet('mg-wind',ST1.wA?'1':'-1');
+    const up=ST1.wA===ltr;
+    $('#mg-why').innerHTML=!on?'Interrupteur ouvert : pas de courant, donc pas de champ magnétique. Les boussoles montrent le nord terrestre.':
+      `Le courant ${up?'monte':'descend'} dans les spires de devant (flèches orange). Main droite : les doigts suivent ce courant, le pouce montre vers la ${nL?'gauche':'droite'}. Le pôle Nord est donc à ${nL?'gauche':'droite'}. Hors de la bobine, les lignes de champ vont du Nord au Sud, et les boussoles s’alignent sur elles.`+
+      (core?' Avec le noyau de fer, le champ est beaucoup plus fort : il y a plus de lignes de champ.':' Ajoute le noyau de fer pour renforcer le champ.');
+  }
+  function act1(a){ if(a==='sw') ST1.sw=!ST1.sw; else if(a==='core') ST1.core=!ST1.core; else if(a==='pol') ST1.pol=ST1.pol==='L'?'R':'L'; else if(a==='wind') ST1.wA=!ST1.wA; draw1(); }
+  $('#mg-ctl').addEventListener('click',e=>{const b=e.target.closest('.lg-sw'); if(b) act1(b.dataset.a);});
+  $('#mg-pol').addEventListener('click',e=>{const b=e.target.closest('.btn'); if(b){ST1.pol=b.dataset.v; draw1();}});
+  $('#mg-wind').addEventListener('click',e=>{const b=e.target.closest('.btn'); if(b){ST1.wA=b.dataset.v==='1'; draw1();}});
+  $('#mg-svg').addEventListener('click',e=>{const g=e.target.closest('.pp-act'); if(g) act1(g.dataset.a);});
+  draw1();
+
+  /* ---------- quiz 1 ---------- */
+  const QS1=[
+    QA('Deux pôles Nord sont face à face. Que se passe-t-il ?','Ils se repoussent',['Ils s’attirent','seuls des pôles de noms contraires s’attirent.'],['Rien ne se passe','deux pôles de même nom se repoussent.']),
+    QA('Hors d’un aimant, dans quel sens vont les lignes de champ ?','Du pôle Nord au pôle Sud',['Du pôle Sud au pôle Nord','c’est le sens à l’intérieur de l’aimant. Dehors, elles vont du Nord au Sud.'],['Elles partent des deux pôles et ne reviennent pas','les lignes de champ sont toujours fermées.']),
+    QA('Que veulent dire des lignes de champ très serrées ?','Le champ est fort',['Le champ est faible','plus les lignes sont serrées, plus le champ est fort.'],['Le champ change de sens','le sens est donné par les flèches, pas par l’écart entre les lignes.']),
+    QA('On coupe un aimant droit en deux. On obtient :','Deux aimants, chacun avec un pôle Nord et un pôle Sud',['Un pôle Nord seul et un pôle Sud seul','un pôle seul n’existe pas : chaque morceau a ses deux pôles.'],['Deux morceaux qui ne sont plus aimantés','chaque morceau reste un aimant, avec ses deux pôles.']),
+    QA('Quel matériau est attiré par un aimant ?','Le fer',['Le cuivre','le cuivre n’est pas ferromagnétique.'],['L’aluminium','l’aluminium n’est pas ferromagnétique.']),
+    QA('Autour d’un conducteur droit parcouru par un courant, les lignes de champ sont :','Des cercles centrés sur le conducteur',['Des droites parallèles au conducteur','elles tournent autour du conducteur.'],['Il n’y a pas de champ','tout courant crée un champ magnétique.']),
+    QA('Que veut dire le symbole ⊗ sur un conducteur ?','Le courant entre dans la feuille',['Le courant sort de la feuille','sortant, c’est ⊙ : on voit la pointe de la flèche.'],['Il n’y a pas de courant','⊗ donne le sens du courant : on voit l’arrière de la flèche.']),
+    QA('On inverse le courant dans une bobine. Que deviennent ses pôles ?','Ils s’inversent',['Ils ne changent pas','le sens du champ suit le sens du courant.'],['Ils disparaissent','le champ reste aussi fort, mais il change de sens.']),
+    QA('Pourquoi le noyau d’un relais est-il en fer doux ?','Il renforce le champ et perd son aimantation quand le courant s’arrête',['Il garde son aimantation pour que le relais reste collé','le relais doit retomber quand on coupe la bobine : il faut un fer qui ne garde pas son aimantation.'],['Il isole la bobine','le noyau n’isole rien : il canalise les lignes de champ.']),
+    QA('Comment rendre un électroaimant plus fort ?','Plus de spires ou plus de courant',['Un noyau en cuivre','le cuivre ne canalise pas les lignes de champ.'],['Moins de spires','le champ augmente avec le nombre de spires.']),
+    QA('Loin de tout aimant et de tout courant, que montre le pôle Nord d’une boussole ?','Le nord terrestre',['Le sud terrestre','le pôle Nord de l’aiguille montre le nord terrestre.'],['N’importe quelle direction','l’aiguille s’aligne sur le champ magnétique de la Terre.']),
+    QA('Règle de la main droite pour une bobine : les doigts suivent le courant dans les spires. Que montre le pouce ?','Le pôle Nord',['Le pôle Sud','le pouce montre le pôle Nord.'],['Le sens du courant dans les fils','pour une bobine, ce sont les doigts qui suivent le courant.'])
+  ];
+  const HG1='Main droite. Conducteur : le pouce suit le courant, les doigts donnent le sens des lignes de champ (⊗ : horaire, ⊙ : antihoraire). Bobine : les doigts suivent le courant dans les spires, le pouce montre le pôle Nord. Hors d’un aimant, les lignes vont du Nord au Sud, et le pôle Nord d’une boussole suit leur sens.';
+  const LR=['À gauche','À droite'], DIRS=['Vers le haut','Vers le bas','Vers la gauche','Vers la droite'], dirTxt=a=>{const c=Math.cos(a), s=Math.sin(a); return Math.abs(c)>Math.abs(s)?(c>0?'Vers la droite':'Vers la gauche'):(s>0?'Vers le bas':'Vers le haut');};
+  const genCoil={gen:()=>{ const wA=Math.random()<0.5, ltr=Math.random()<0.5, nL=nLeftOf(wA,ltr), cl=coil({x0:90,x1:230,cy:62,R:32,n:5,wA,ltr,on:false,w:2.6});
+    const inL=cl.L, inR=cl.R; let g=cl.back+cl.front;
+    g+=S.wire([inL,[40,inL[1]]])+S.wire([inR,[280,inR[1]]]);
+    g+=ltr?ah(62,inL[1],0,CUR,6)+S.t(62,inL[1]-10,'I','ti'):ah(258,inR[1],Math.PI,CUR,6)+S.t(258,inR[1]-10,'I','ti');
+    return {q:`Le courant entre dans la bobine par le fil de ${ltr?'gauche':'droite'} (flèche orange). Les brins de devant sont en trait plein. Où est le pôle Nord de la bobine ?`,
+      fig:qsvg(320,124,g,'Bobine et sens du courant'),hint:'Suis le courant dans un brin de devant : monte-t-il ou descend-il ? Main droite : les doigts suivent le courant dans les spires, le pouce montre le pôle Nord.',
+      asks:[sel(LR,nL?'À gauche':'À droite',()=>'refais le chemin du courant dans un brin de devant, puis place ta main droite : le pouce montre le pôle Nord.')]}; }};
+  const genWire={gen:()=>{ const into=Math.random()<0.5;
+    return {q:`Le courant ${into?'entre dans':'sort de'} la feuille (${into?'⊗':'⊙'}). Dans quel sens tournent les lignes de champ sur la figure ?`,
+      fig:qsvg(200,130,`<circle cx="100" cy="65" r="44" fill="none" stroke="${FL}" stroke-width="1.5" stroke-dasharray="5 4"/>`+wireSym(100,65,into)+S.t(156,30,'?','tn'),'Conducteur vu en coupe'),
+      hint:'Main droite : le pouce suit le courant (vers la feuille pour ⊗, vers toi pour ⊙), les doigts repliés montrent le sens des lignes de champ.',
+      asks:[sel(['Sens horaire','Sens antihoraire'],into?'Sens horaire':'Sens antihoraire',()=>'pointe le pouce de ta main droite dans le sens du courant : tes doigts tournent dans l’autre sens.')]}; }};
+  const genWireC={gen:()=>{ const into=Math.random()<0.5, pos=pick([['droite',[170,65],0],['gauche',[30,65],Math.PI],['haut',[100,20],-Math.PI/2],['bas',[100,110],Math.PI/2]]);
+    const t=pos[2], a=t+(into?1:-1)*Math.PI/2;
+    return {q:`Le courant ${into?'entre dans':'sort de'} la feuille (${into?'⊗':'⊙'}). On pose une boussole ${pos[0]==='haut'?'au-dessus':pos[0]==='bas'?'en dessous':'à '+pos[0]} du conducteur. Vers où pointe le pôle Nord de son aiguille ?`,
+      fig:qsvg(200,130,wireSym(100,65,into)+`<circle cx="${pos[1][0]}" cy="${pos[1][1]}" r="13" fill="var(--surface)" stroke="var(--wire)" stroke-width="1.5" stroke-dasharray="3 2"/>`+S.t(pos[1][0],pos[1][1]+5,'?','tn'),'Conducteur et position de la boussole'),
+      hint:'Trouve d’abord le sens de rotation des lignes de champ (⊗ : horaire, ⊙ : antihoraire). L’aiguille est tangente au cercle et son pôle Nord suit le sens des lignes.',
+      asks:[sel(DIRS,dirTxt(a),()=>'dessine le cercle qui passe par la boussole et mets la flèche dans le bon sens de rotation : l’aiguille suit cette flèche.')]}; }};
+  const genMag={gen:()=>{ const nL=Math.random()<0.5, pos=pick([['à gauche de l’aimant, dans son axe',[34,70]],['à droite de l’aimant, dans son axe',[286,70]],['au-dessus du milieu de l’aimant',[160,20]],['en dessous du milieu de l’aimant',[160,120]]]);
+    const a=bDir(pos[1][0],pos[1][1],nL?102:218,nL?218:102,70,12);
+    return {q:`On pose une boussole ${pos[0]}. Vers où pointe le pôle Nord de son aiguille ?`,
+      fig:qsvg(320,140,magnet(160,70,120,28,nL)+`<circle cx="${pos[1][0]}" cy="${pos[1][1]}" r="13" fill="var(--surface)" stroke="var(--wire)" stroke-width="1.5" stroke-dasharray="3 2"/>`+S.t(pos[1][0],pos[1][1]+5,'?','tn'),'Aimant droit et position de la boussole'),
+      hint:'Dessine les lignes de champ : dehors, elles vont du Nord au Sud. Le pôle Nord de l’aiguille suit leur sens. Dans l’axe, la ligne sort du pôle Nord ou rentre dans le pôle Sud.',
+      asks:[sel(DIRS,dirTxt(a),()=>'dessine la ligne de champ qui passe par la boussole, du Nord vers le Sud : l’aiguille suit sa flèche.')]}; }};
+  const genAtt={gen:()=>{ const a=Math.random()<0.5, b=Math.random()<0.5, att=a!==b;
+    return {q:'Les deux aimants sont face à face. Que se passe-t-il ?',fig:qsvg(320,60,magnet(90,30,110,26,a)+magnet(230,30,110,26,b),'Deux aimants face à face'),
+      hint:'Regarde les deux pôles qui se font face : de noms contraires, ils s’attirent ; de même nom, ils se repoussent.',
+      asks:[sel(['Ils s’attirent','Ils se repoussent'],att?'Ils s’attirent':'Ils se repoussent',()=>'compare les deux pôles du milieu, ceux qui se font face.')]}; }};
+  QS1.push(genCoil,genCoil,genCoil,genWire,genWire,genWireC,genWireC,genMag,genMag,genAtt);
+  quiz('mg',QS1,HG1);
+
+  /* ===================== 2 · GRANDEURS MAGNÉTIQUES ===================== */
+  fml({'gm-f1':'\\Theta=N\\cdot I','gm-f2':'H=\\dfrac{\\Theta}{l_m}','gm-f3':'B=\\mu_0\\cdot\\mu_r\\cdot H','gm-f4':'\\Phi=B\\cdot A'});
+  const MATS=[{k:'fesi',n:'Tôle Fe-Si',Js:1.8,Hk:150,c:'var(--accent)'},{k:'acier',n:'Acier coulé',Js:1.7,Hk:500,c:'var(--amp)'},{k:'fonte',n:'Fonte',Js:1.0,Hk:2000,c:'#9b6bd6'},{k:'air',n:'Air',Js:0,Hk:1,c:'var(--muted)'}];
+  const MAT=Object.fromEntries(MATS.map(m=>[m.k,m]));
+  const Bof=(m,H)=>MU0*H+(m.Js?m.Js*H/(m.Hk+H):0);
+  const ST2={mat:'fesi'};
+  $('#gm-fields').innerHTML=fieldHTML('gm-n','Nombre de spires N','','200')+fieldHTML('gm-i','Courant I','A','0,5')+
+    `<input type="range" id="gm-is" min="0.05" max="5" step="0.05" value="0.5" aria-label="Courant I">`+
+    fieldHTML('gm-l','Longueur moyenne '+sub('l','m'),'cm','30')+fieldHTML('gm-a','Section A du noyau','cm²','4');
+  $('#gm-mat').innerHTML=MATS.map(m=>`<button class="btn" type="button" data-v="${m.k}">${m.n}</button>`).join('');
+  function chartM(o){
+    const W=o.W||660, ml=64, mr=18, plain=t=>String(t).replace(/<[^>]*>/g,'');
+    const leg=o.legend?(o.series||[]).filter(x=>x.label).map(se=>({label:se.label,color:se.color,dash:se.dash,w:se.w||2.4})).concat((o.hlines||[]).filter(h=>h.legend).map(h=>({label:h.label,color:h.color,dash:h.dash||'6 4',w:1.8}))):[];
+    let lx=ml, row=0; const place=leg.map(e=>{const w=36+plain(e.label).length*6.9; if(lx+w>W-mr&&lx>ml){row++; lx=ml;} const at={x:lx,y:14+row*18}; lx+=w+12; return at;});
+    const H=(o.H||260)+(row*18), mt=o.legend?34+row*18:16, mb=34, [x0,x1]=o.x, [y0,y1]=o.y;
+    const X=v=>ml+(v-x0)/(x1-x0)*(W-ml-mr), Y=v=>H-mb-(v-y0)/(y1-y0)*(H-mt-mb), cid='clip-'+o.id;
+    let s=`<defs><clipPath id="${cid}"><rect x="${ml}" y="${mt-3}" width="${W-ml-mr}" height="${H-mt-mb+6}"/></clipPath></defs>`;
+    (o.xTicks||[]).forEach(v=>{s+=`<line class="grid" x1="${f1(X(v))}" y1="${mt}" x2="${f1(X(v))}" y2="${H-mb}"/>`+S.t(X(v),H-mb+16,o.xFmt(v),'tm');});
+    (o.yTicks||[]).forEach(v=>{s+=`<line class="grid" x1="${ml}" y1="${f1(Y(v))}" x2="${W-mr}" y2="${f1(Y(v))}"/>`+S.t(ml-6,Y(v)+4,o.yFmt(v),'tm','end');});
+    s+=`<line class="axis" x1="${ml}" y1="${H-mb}" x2="${W-mr}" y2="${H-mb}"/><line class="axis" x1="${ml}" y1="${mt}" x2="${ml}" y2="${H-mb}"/>`;
+    (o.vlines||[]).forEach(v=>{if(v.x<x0||v.x>x1) return; s+=`<line x1="${f1(X(v.x))}" y1="${mt}" x2="${f1(X(v.x))}" y2="${H-mb}" stroke="${v.color||'var(--muted)'}" stroke-dasharray="3 3" stroke-width="1.3"/>`+(v.label?`<text class="halo" x="${X(v.x)+(v.left?-5:5)}" y="${mt+12+(v.dy||0)}" text-anchor="${v.left?'end':'start'}" style="fill:${v.color||'var(--muted)'}">${v.label}</text>`:'');});
+    (o.hlines||[]).forEach(h=>{if(h.y<y0||h.y>y1) return; s+=`<line x1="${ml}" y1="${f1(Y(h.y))}" x2="${W-mr}" y2="${f1(Y(h.y))}" stroke="${h.color}" stroke-dasharray="${h.dash||'6 4'}" stroke-width="1.6"/>`;});
+    (o.series||[]).forEach(se=>{s+=`<polyline clip-path="url(#${cid})" fill="none" stroke="${se.color}" stroke-width="${se.w||2.4}" ${se.dash?`stroke-dasharray="${se.dash}"`:''} stroke-linejoin="round" points="${se.pts.map(p=>f1(X(p[0]))+','+f1(Y(p[1]))).join(' ')}"/>`;});
+    (o.marks||[]).forEach(m=>{s+=`<line class="guide" x1="${f1(X(m.x))}" y1="${f1(Y(m.y))}" x2="${f1(X(m.x))}" y2="${H-mb}"/><line class="guide" x1="${ml}" y1="${f1(Y(m.y))}" x2="${f1(X(m.x))}" y2="${f1(Y(m.y))}"/><circle cx="${f1(X(m.x))}" cy="${f1(Y(m.y))}" r="5.5" fill="var(--surface)" stroke="${m.color||'var(--accent)'}" stroke-width="2.6"/>`;});
+    leg.forEach((e,i)=>{const {x,y}=place[i]; s+=`<line x1="${x}" y1="${y}" x2="${x+26}" y2="${y}" stroke="${e.color}" stroke-width="${e.w}" ${e.dash?`stroke-dasharray="${e.dash}"`:''}/>`+S.t(x+32,y+4,e.label,'tm','start');});
+    if(o.xTitle) s+=S.t(W-mr,H-2,o.xTitle,'tm','end');
+    if(o.yTitle) s+=S.t(ml+6,mt+12,o.yTitle,'tm','start');
+    if(o.extra) s+=o.extra(X,Y);
+    return svg(W,H,s,o.label||'Graphique',o.max);
+  }
+  function drawCore(N,I,lc,Ac,m){
+    const W=540,H=248,ox=200,oy=28,ow=250,oh=186,lw=58, air=m.k==='air'; let s='';
+    s+=`<path d="M${ox} ${oy}h${ow}v${oh}h${-ow}Z M${ox+lw} ${oy+lw}v${oh-2*lw}h${ow-2*lw}v${-(oh-2*lw)}Z" fill="${air?'none':FE}" fill-rule="evenodd" stroke="${air?'var(--muted)':FED}" stroke-width="1.5"${air?' stroke-dasharray="5 4"':''}/>`;
+    const mx=ox+lw/2, my=oy+lw/2, mw=ow-lw, mh=oh-lw;
+    s+=`<rect x="${mx}" y="${my}" width="${mw}" height="${mh}" fill="none" stroke="${FL}" stroke-width="1.7" stroke-dasharray="7 5"/>`;
+    s+=ah(ox+ow/2,my,0,FL,6)+ah(mx+mw,oy+oh/2+34,Math.PI/2,FL,6)+ah(ox+ow/2,my+mh,Math.PI,FL,6);
+    s+=`<text class="tn" x="${ox+ow/2}" y="${oy-9}" text-anchor="middle" style="fill:var(--accent)">${S.lab('l','m',' = '+nf(lc)+' cm')}</text>`;
+    s+=`<rect x="${ox+ow-lw}" y="${oy+oh/2-8}" width="${lw}" height="16" fill="var(--accent)" fill-opacity=".3" stroke="${FL}" stroke-width="1.4"/>`+S.t(ox+ow+10,oy+oh/2+4,'A = '+nf(Ac)+' cm²','tn','start');
+    s+=`<text class="tn" x="${ox+ow+10}" y="${oy+oh/2+40}" style="fill:var(--accent)">Φ</text>`;
+    s+=S.t(ox+ow/2,oy+oh+18,air?'air (sans noyau)':m.n,'tn');
+    const n=8, y0=oy+48; for(let k=0;k<n;k++){ const y=y0+k*12; s+=`<rect x="${ox-10}" y="${y}" width="${lw+20}" height="8" rx="3" fill="${CU}" stroke="${CUD}" stroke-width="1"/>`; }
+    s+=S.wire([[ox-10,y0+4],[ox-70,y0+4]])+S.wire([[ox-10,y0+(n-1)*12+4],[ox-70,y0+(n-1)*12+4]]);
+    s+=ah(ox-40,y0+4,0,CUR,6)+S.t(ox-40,y0-6,'I = '+fmt(I,'A'),'ti')+ah(ox+lw/2,y0+3*12+4,0,CUR,4);
+    s+=S.t(ox-18,oy+oh/2+4,'N = '+grp(N),'tn','end');
+    return svg(W,H,s,'Circuit magnétique : bobine, noyau, longueur moyenne et section',700);
+  }
+  function renderGM(src){
+    const ids=['gm-n','gm-i','gm-l','gm-a'], v=ids.map(id=>readField(id)), m=MAT[ST2.mat];
+    segSet('gm-mat',ST2.mat);
+    if(src!=='slider'&&isFinite(v[1])) $('#gm-is').value=String(Math.min(5,Math.max(0.05,v[1])));
+    if(!v.every(isFinite)){ $('#gm-sum').innerHTML=''; $('#gm-steps').innerHTML='<li>Complète les champs avec des valeurs positives.</li>'; return; }
+    const [N,I,lc,Ac]=v, l=lc/100, A=Ac*1e-4, Th=N*I, H=Th/l, B=Bof(m,H), mur=B/(MU0*H), Phi=B*A, air=m.k==='air';
+    $('#gm-svg').innerHTML=drawCore(N,I,lc,Ac,m);
+    const r=air?0:H/(m.Hk+H), pill=$('#gm-state');
+    pill.className='pill '+(air?'off':r<0.6?'sat':r<0.85?'lin':'bad');
+    pill.innerHTML=air?'Air : μ<sub>r</sub> = 1, pas de saturation':r<0.6?'Zone linéaire : B suit H':r<0.85?'Coude : le fer commence à saturer':'Saturé : B n’augmente presque plus';
+    $('#gm-sum').innerHTML=stat('Θ · force magnétomotrice',fmt(Th,'A'),'i')+stat('H · intensité du champ',fmt(H,'A/m'))+stat('B · induction',fmt(B,'T'))+stat('Φ · flux',fmt(Phi,'Wb'))+stat(keep('μ<sub>r</sub>')+' · perméabilité relative',grp(Number(mur.toPrecision(3))));
+    const Hmax=[1000,2000,5000,10000,20000,50000,100000].find(x=>x>=H*1.15)||Math.ceil(H*1.15/10000)*10000;
+    const pts=k=>Array.from({length:121},(_,i)=>{const h=Hmax*i/120; return [h,Bof(MAT[k],h)];});
+    $('#gm-chart').innerHTML=chartM({id:'gmbh',W:620,H:270,x:[0,Hmax],y:[0,2],legend:true,
+      series:MATS.map(q=>({label:q.n,color:q.c,pts:pts(q.k),w:q.k===m.k?3.2:1.6,dash:q.k===m.k?'':'5 4'})),
+      xTicks:[0,1,2,3,4,5].map(i=>Hmax*i/5),xFmt:x=>grp(x),yTicks:[0,0.5,1,1.5,2],yFmt:y=>nf(y)+' T',xTitle:'H en A/m',
+      marks:[{x:H,y:B,color:m.c}],label:'Courbes d’aimantation B(H) et point de fonctionnement'});
+    const mu1='1{,}257\\cdot10^{-6}';
+    $('#gm-steps').innerHTML=[
+      step(`\\Theta=N\\cdot I=${grp(N,'\\,')}\\cdot${tv(I,'A')}=${tr(Th,'A')}`,'La cause : le courant, multiplié par le nombre de spires.'),
+      step([`l_m=${tx(lc)}\\,\\text{cm}=${tx(l)}\\,\\text{m}`,`H=\\dfrac{\\Theta}{l_m}=\\dfrac{${tv(Th,'A')}}{${tx(l)}\\,\\text{m}}=${tr(H,'A/m')}`],'Toujours la longueur en mètres.'),
+      air?step([`B=\\mu_0\\cdot\\mu_r\\cdot H`,`B=${mu1}\\cdot1\\cdot${tx(H)}=${tr(B,'T')}`],'Dans l’air, μ<sub>r</sub> = 1 : B est très petit. μ<sub>0</sub> = 1,257 · 10<sup>−6</sup> V·s/(A·m), H en A/m.')
+        :step([`B=${tr(B,'T')}`,`\\mu_r=\\dfrac{B}{\\mu_0\\cdot H}`,`\\mu_r=\\dfrac{${tx(B)}}{${mu1}\\cdot${tx(H)}}={\\color{${MRES}}${grp(Number(mur.toPrecision(3)),'\\,')}}`],'Dans le fer, μ<sub>r</sub> dépend de H : on lit B sur la courbe d’aimantation du matériau, puis on en tire μ<sub>r</sub>. B en T et H en A/m : μ<sub>r</sub> n’a pas d’unité.'),
+      step([`A=${tx(Ac)}\\,\\text{cm}^2=${sci(A)}\\,\\text{m}^2`,`\\Phi=B\\cdot A`,`\\Phi=${tv(B,'T')}\\cdot${sci(A)}\\,\\text{m}^2=${tr(Phi,'Wb')}`],'1 cm² = 10<sup>−4</sup> m².')
+    ].join('');
+  }
+  $('#gm-fields').addEventListener('input',e=>{ if(e.target.id==='gm-is'){ $('#gm-i').value=nf(parseFloat(e.target.value)); renderGM('slider'); } else renderGM(); });
+  $('#gm-mat').addEventListener('click',e=>{const b=e.target.closest('.btn'); if(b){ST2.mat=b.dataset.v; renderGM();}});
+  renderGM();
+
+  /* ---------- quiz 2 ---------- */
+  const QS2=[
+    QA('Quelle est l’unité de la force magnétomotrice Θ ?','L’ampère (A)',['Le tesla (T)','le tesla est l’unité de l’induction B.'],['Le weber (Wb)','le weber est l’unité du flux Φ.']),
+    QA('Quelle est l’unité de l’induction B ?','Le tesla (T)',['L’ampère par mètre (A/m)','A/m est l’unité de l’intensité du champ H.'],['Le weber (Wb)','le weber est l’unité du flux Φ.']),
+    QA('Quelle est l’unité du flux magnétique Φ ?','Le weber (Wb)',['Le tesla (T)','le tesla est l’unité de l’induction B.'],['L’ampère (A)','l’ampère est l’unité de la force magnétomotrice Θ.']),
+    QA('Quelle est l’unité de l’intensité du champ H ?','L’ampère par mètre (A/m)',['L’ampère (A)','H = Θ / l : des ampères divisés par des mètres.'],['Le tesla (T)','le tesla est l’unité de B.']),
+    QA('Dans un circuit magnétique, quelle grandeur est la cause ?','Le courant dans la bobine',['Le flux Φ','le flux est l’effet.'],['L’induction B','B est un effet du courant.']),
+    QA('Que vaut la perméabilité relative μ<sub>r</sub> de l’air ?','1',['0','avec μ<sub>r</sub> = 0, il n’y aurait aucun champ dans l’air.'],['1 000','c’est l’ordre de grandeur du fer, pas de l’air.']),
+    QA('Pourquoi μ<sub>r</sub> du fer n’est-il pas constant ?','Le fer sature : B augmente de moins en moins quand H augmente',['Parce que le fer chauffe','la saturation suffit à l’expliquer, même à froid.'],['Il est constant, comme pour l’air','la courbe d’aimantation du fer n’est pas une droite.']),
+    QA('On double la longueur moyenne l<sub>m</sub>. N et I ne changent pas. Que devient H ?','Il est divisé par deux',['Il double','H = Θ / l<sub>m</sub> : une longueur plus grande donne un H plus petit.'],['Il ne change pas','H dépend de la longueur : H = Θ / l<sub>m</sub>.']),
+    QA('On double le nombre de spires. I ne change pas. Que devient Θ ?','Il double',['Il est divisé par deux','Θ = N · I.'],['Il ne change pas','Θ = N · I : il suit le nombre de spires.']),
+    QA('Le noyau est saturé. On augmente encore le courant. Que fait le flux ?','Il n’augmente presque plus',['Il double si le courant double','ce serait vrai sans saturation.'],['Il diminue','le flux ne diminue pas, il plafonne.']),
+    QA('1 cm² vaut :','10⁻⁴ m²',['10⁻² m²','1 cm = 10⁻² m, donc 1 cm² = 10⁻² · 10⁻² m² = 10⁻⁴ m².'],['10⁻⁶ m²','10⁻⁶ m², c’est 1 mm².']),
+    QA('Quel est l’ordre de grandeur du champ magnétique terrestre ?','50 µT',['1 T','1 T, c’est l’induction dans un noyau de transformateur.'],['50 mT','c’est mille fois trop : le champ terrestre vaut environ 50 µT.']),
+    QA('Dans un noyau de transformateur en tôle magnétique, l’induction vaut environ :','1,2 à 1,6 T',['50 µT','c’est le champ terrestre.'],['10 à 20 T','la tôle sature bien avant, vers 1,8 à 2 T.'])
+  ];
+  const HG2='Θ = N · I (A) → H = Θ / l<sub>m</sub> (A/m, l<sub>m</sub> en m) → B = μ<sub>0</sub> · μ<sub>r</sub> · H (T), μ<sub>0</sub> = 1,257 · 10⁻⁶ V·s/(A·m) → Φ = B · A (Wb, A en m² ; 1 cm² = 10⁻⁴ m²).';
+  const NS=[100,200,250,400,500,600,800,1000,1200,1500], IS=[0.1,0.2,0.25,0.4,0.5,0.8,1,1.2,1.5,2], LS=[10,12,15,20,24,25,30,40];
+  const genTh={gen:()=>{ const N=pick(NS), I=pick(IS);
+    return {q:`Une bobine a ${grp(N)} spires et elle est parcourue par ${nf(I)} A. Calcule sa force magnétomotrice Θ.`,asks:[num('Θ','force magnétomotrice Θ','A',N*I,[[N/I,'Θ = N · I : multiplie, ne divise pas.']])]}; }};
+  const genH={gen:()=>{ const N=pick(NS), I=pick(IS), lc=pick(LS), Th=N*I, H=Th/(lc/100);
+    return {q:`Bobine de ${grp(N)} spires, courant ${nf(I)} A, longueur moyenne du circuit magnétique ${lc} cm. Calcule Θ, puis H.`,
+      asks:[num('Θ','force magnétomotrice Θ','A',Th,[]),num('H','intensité du champ H','A/m',H,[[Th/lc,'convertis l<sub>m</sub> en mètres : '+lc+' cm = '+nf(lc/100)+' m.'],[Th*lc/100,'H = Θ / l<sub>m</sub> : divise par la longueur.']])]}; }};
+  const genBa={gen:()=>{ const N=pick(NS), I=pick(IS), lc=pick(LS), H=N*I/(lc/100), B=MU0*H;
+    return {q:`Bobine sans noyau (air) : ${grp(N)} spires, ${nf(I)} A, longueur moyenne ${lc} cm. Calcule H, puis l’induction B.`,
+      asks:[num('H','intensité du champ H','A/m',H,[[N*I/lc,'convertis l<sub>m</sub> en mètres : '+lc+' cm = '+nf(lc/100)+' m.']]),num('B','induction B','T',B,[[MU0*N*I/lc,'convertis l<sub>m</sub> en mètres avant de calculer H.']])],
+      hint:'H = N · I / l<sub>m</sub> (l<sub>m</sub> en m). Dans l’air, μ<sub>r</sub> = 1 : B = μ<sub>0</sub> · H, avec μ<sub>0</sub> = 1,257 · 10⁻⁶ V·s/(A·m). Écris B avec un préfixe, par exemple 2,5m (mT).'}; }};
+  const genBi={gen:()=>{ let N,I,lc,mur,H,B; do{ N=pick(NS); I=pick(IS); lc=pick(LS); mur=pick([600,800,1000,1200,1500,2000,2500]); H=N*I/(lc/100); B=MU0*mur*H; }while(B<0.3||B>1.6);
+    const Ac=pick([2,4,6,8,10,12,16]), Phi=B*Ac*1e-4;
+    return {q:`Noyau de fer : à ce point de fonctionnement, μ<sub>r</sub> = ${grp(mur)}. Bobine de ${grp(N)} spires, ${nf(I)} A, longueur moyenne ${lc} cm, section ${Ac} cm². Calcule B, puis Φ.`,
+      asks:[num('B','induction B','T',B,[[MU0*mur*N*I/lc,'convertis l<sub>m</sub> en mètres avant de calculer H.'],[MU0*N*I/(lc/100),'tu as oublié μ<sub>r</sub> : dans le fer, B = μ<sub>0</sub> · μ<sub>r</sub> · H.']]),num('Φ','flux Φ','Wb',Phi,[[B*Ac,'convertis la section en m² : 1 cm² = 10⁻⁴ m².'],[B*Ac*1e-2,'1 cm² = 10⁻⁴ m², pas 10⁻² m².']])],
+      hint:'H = N · I / l<sub>m</sub> (l<sub>m</sub> en m), puis B = μ<sub>0</sub> · μ<sub>r</sub> · H et Φ = B · A (A en m², 1 cm² = 10⁻⁴ m²). Écris Φ avec un préfixe, par exemple 480µ ou 480u.'}; }};
+  const genMu={gen:()=>{ let N,I,lc,H,B; do{ N=pick(NS); I=pick(IS); lc=pick(LS); H=N*I/(lc/100); B=pick([0.6,0.8,1,1.2,1.4]); }while(B/(MU0*H)<200||B/(MU0*H)>8000);
+    const mur=B/(MU0*H);
+    return {q:`Bobine de ${grp(N)} spires, ${nf(I)} A, longueur moyenne ${lc} cm. On mesure B = ${nf(B)} T dans le noyau. Calcule H, puis la perméabilité relative μ<sub>r</sub> du noyau.`,
+      asks:[num('H','intensité du champ H','A/m',H,[[N*I/lc,'convertis l<sub>m</sub> en mètres.']]),num('μ<sub>r</sub>','perméabilité relative μ<sub>r</sub>','',mur,[[B/(MU0*N*I/lc),'convertis l<sub>m</sub> en mètres avant de calculer H.'],[B/H,'tu as oublié μ<sub>0</sub> : μ<sub>r</sub> = B / (μ<sub>0</sub> · H).']])],
+      hint:'H = N · I / l<sub>m</sub> (l<sub>m</sub> en m), puis μ<sub>r</sub> = B / (μ<sub>0</sub> · H), avec μ<sub>0</sub> = 1,257 · 10⁻⁶ V·s/(A·m).'}; }};
+  const genN={gen:()=>{ const Th=pick([200,300,400,500,600,800,1000,1200]), I=pick([0.1,0.2,0.25,0.4,0.5,1]);
+    return {q:`Il faut une force magnétomotrice Θ = ${grp(Th)} A avec un courant de ${nf(I)} A. Combien de spires faut-il ?`,asks:[num('N','nombre de spires','',Th/I,[[Th*I,'N = Θ / I : divise par le courant.']])],hint:'Θ = N · I, donc N = Θ / I.'}; }};
+  QS2.push(genTh,genH,genH,genBa,genBa,genBi,genBi,genMu,genN);
+  quiz('gm',QS2,HG2);
+
+  /* ===================== 3 · ÉLECTROAIMANT ET RELAIS ===================== */
+  fml({'ry-f1':['I=\\dfrac{U}{R}','P=U\\cdot I'],'ry-f2':'u_L=L\\cdot\\dfrac{\\Delta i}{\\Delta t}'});
+  const RY={Un:24,R:1150,N:6000,Uon:17,Uoff:7,L:2};
+  // relais en coupe, coordonnées locales (0…300 × 0…224)
+  function relay(on,U,lab){
+    const ang=on?0:7, a=ang*Math.PI/180, pv=[250,86], rot=(x,y)=>{const dx=x-pv[0],dy=y-pv[1]; return [pv[0]+dx*Math.cos(a)-dy*Math.sin(a), pv[1]+dx*Math.sin(a)+dy*Math.cos(a)];};
+    const cur=U>0, Lc=(x,y,l)=>lab?S.t(x,y,l,'tm','end'):''; let s='';
+    s+=`<rect x="20" y="200" width="270" height="10" rx="2" fill="var(--surface-2)" stroke="var(--line)"/>`;
+    // contacts fixes 12 (haut) et 14 (bas), bornes à gauche
+    s+=`<rect x="0" y="38" width="42" height="4" fill="${FED}"/><rect x="34" y="42" width="8" height="4" fill="#c9ced3" stroke="${FED}" stroke-width=".8"/>`;
+    s+=`<rect x="0" y="96" width="39" height="4" fill="${FED}"/><rect x="31" y="92" width="8" height="4" fill="#c9ced3" stroke="${FED}" stroke-width=".8"/>`;
+    s+=S.t(-4,44,'12','tn','end')+S.t(-4,102,'14','tn','end')+S.t(-4,73,'11','tn','end');
+    // culasse, noyau, bobine
+    s+=`<path d="M70 176H236V86H250V190H70Z" fill="${FE}" stroke="${FED}" stroke-width="1.2"/>`;
+    s+=`<rect x="80" y="86" width="20" height="90" fill="${FE}" stroke="${FED}" stroke-width="1.2"/>`;
+    s+=`<rect x="56" y="90" width="68" height="4" fill="var(--surface-2)" stroke="var(--line)"/><rect x="56" y="170" width="68" height="4" fill="var(--surface-2)" stroke="var(--line)"/>`;
+    for(let r=0;r<8;r++) for(const x of [63,73,107,117]){ const y=99+r*9.4; s+=`<circle cx="${x}" cy="${f1(y)}" r="3.4" fill="${CU}" stroke="${CUD}" stroke-width=".8"/>`;
+      if(cur) s+=x<90?`<circle cx="${x}" cy="${f1(y)}" r="1" fill="#fff"/>`:ln(x-1.6,y-1.6,x+1.6,y+1.6,'#fff',1)+ln(x+1.6,y-1.6,x-1.6,y+1.6,'#fff',1); }
+    // bornes A1, A2
+    s+=`<path d="M58 160C46 166 42 180 42 200M58 168C54 176 56 188 56 200" fill="none" stroke="${CUD}" stroke-width="1.6"/>`;
+    s+=`<rect x="39" y="200" width="6" height="14" fill="${FED}"/><rect x="53" y="200" width="6" height="14" fill="${FED}"/>`+S.t(42,224,'A1','tm')+S.t(58,224,'A2','tm','start');
+    // flux
+    if(cur){ const A1=rot(90,82), A2=rot(243,82), op=f1(0.35+0.65*Math.min(1,U/RY.Un));
+      s+=`<g opacity="${op}"><path d="M90 183V86L${f1(A1[0])} ${f1(A1[1])}L${f1(A2[0])} ${f1(A2[1])}L243 183Z" fill="none" stroke="${FL}" stroke-width="1.8" stroke-dasharray="6 4"/>`+ah(90,132,-Math.PI/2,FL)+ah(243,138,Math.PI/2,FL)+ah(166,183,Math.PI,FL)+ah((A1[0]+A2[0])/2,(A1[1]+A2[1])/2,Math.atan2(A2[1]-A1[1],A2[0]-A1[0]),FL)+'</g>'; }
+    // ressort
+    const sp=rot(175,78), n=9, y0=18, L=sp[1]-y0; let zz=`M175 ${y0}`; for(let k=1;k<n;k++) zz+=` L${175+(k%2?6:-6)} ${f1(y0+L*k/n)}`; zz+=` L${f1(sp[0])} ${f1(sp[1])}`;
+    s+=`<rect x="160" y="12" width="30" height="6" fill="var(--muted)"/><path d="${zz}" fill="none" stroke="var(--wire)" stroke-width="1.6"/>`;
+    // armature et contact mobile 11
+    s+=`<g transform="rotate(${ang} ${pv[0]} ${pv[1]})"><rect x="46" y="78" width="216" height="8" fill="${FE}" stroke="${FED}" stroke-width="1.2"/><rect x="24" y="76" width="22" height="12" rx="2" fill="#3a3f44"/>`+
+      `<rect x="31" y="72" width="8" height="4" fill="#c9ced3" stroke="${FED}" stroke-width=".8"/><rect x="31" y="88" width="8" height="4" fill="#c9ced3" stroke="${FED}" stroke-width=".8"/>`+
+      `<circle cx="${pv[0]}" cy="${pv[1]}" r="2.4" fill="var(--wire)"/></g>`;
+    const t=rot(30,82); s+=`<path d="M${f1(t[0])} ${f1(t[1])}C${f1(t[0]-14)} ${f1(t[1])} 14 70 0 70" fill="none" stroke="${CUD}" stroke-width="1.6"/>`;
+    if(lab){
+      const lead=(x1,y1,x2,y2,txt,anc='start')=>ln(x1,y1,x2,y2,'var(--muted)',1)+S.t(x1+(anc==='start'?4:-4),y1+4,txt,'tn',anc);
+      s+=lead(196,40,180,44,'Ressort de rappel')+lead(272,62,232,79,'Armature')+lead(272,140,251,140,'Culasse')+lead(150,122,123,122,'Bobine')+lead(150,154,101,154,'Noyau');
+    }
+    return s;
+  }
+  $('#ry-fig').innerHTML=svg(440,236,`<g transform="translate(70 4)">${relay(false,0,true)}</g>`,'Relais en coupe : bobine, noyau, culasse, armature, ressort et contacts 11-12-14',600);
+  function symFig(){
+    const W=476,H=176; let s='';
+    s+=S.wire([[60,30],[60,77]])+S.wire([[60,99],[60,146]])+`<rect x="46" y="77" width="28" height="22" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/>`;
+    s+=S.t(80,72,'A1','tm','start')+S.t(80,112,'A2','tm','start')+S.t(40,92,'-K1','tn','end')+S.t(60,166,'bobine','tm');
+    s+=`<line x1="74" y1="88" x2="398" y2="88" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+    const co=(x,typ)=>{ let g='';
+      if(typ==='inv'){ g+=S.wire([[x,30],[x,62]])+`<circle cx="${x}" cy="62" r="2.4" fill="var(--wire)"/>`+ln(x,62,x-9,90,'var(--wire)',2.4,' stroke-linecap="round"');
+        g+=S.wire([[x-20,88],[x-10,88]])+S.wire([[x-20,88],[x-20,146]])+S.wire([[x+18,92],[x+18,146]]);
+        g+=S.t(x-6,58,'11','tm','end')+S.t(x-26,132,'12','tm','end')+S.t(x+24,132,'14','tm','start')+S.t(x,166,'inverseur','tm'); }
+      if(typ==='no'){ g+=S.wire([[x,30],[x,72]])+S.wire([[x,104],[x,146]])+`<circle cx="${x}" cy="72" r="2.4" fill="var(--wire)"/>`+ln(x,104,x-11,74,'var(--wire)',2.4,' stroke-linecap="round"');
+        g+=S.t(x+8,52,'23','tm','start')+S.t(x+8,132,'24','tm','start')+S.t(x,166,'à fermeture','tm'); }
+      if(typ==='nc'){ g+=S.wire([[x,30],[x,72]])+S.wire([[x,104],[x,146]])+S.wire([[x,72],[x+9,72]])+ln(x,104,x+9,71,'var(--wire)',2.4,' stroke-linecap="round"');
+        g+=S.t(x-8,52,'31','tm','end')+S.t(x-8,132,'32','tm','end')+S.t(x,166,'à ouverture','tm'); }
+      return g; };
+    s+=co(170,'inv')+co(285,'no')+co(390,'nc')+S.t(456,92,'-K1','tn','end');
+    return svg(W,H,s,'Symboles : bobine -K1 A1-A2, inverseur 11-12-14, contact à fermeture 23-24, contact à ouverture 31-32',600);
+  }
+  $('#ry-sym').innerHTML=symFig();
+
+  const ST3={U:24,on:true,prot:'diode'};
+  function lampG(x,y,on){ return (on?`<circle cx="${x}" cy="${y}" r="22" fill="#ffc21a" opacity=".35"/>`:'')+`<circle cx="${x}" cy="${y}" r="11" fill="${on?'#ffc21a':'var(--surface)'}" stroke="var(--wire)" stroke-width="2"/>`+ln(x-7.8,y-7.8,x+7.8,y+7.8,'var(--wire)',1.6)+ln(x+7.8,y-7.8,x-7.8,y+7.8,'var(--wire)',1.6); }
+  function drawRY(){
+    const {U,on}=ST3, cur=U>0, wc=cur?LIVE:DEAD, ww=cur?2.6:2; let s='';
+    const rel=`<g transform="translate(64 14)">${relay(on,U,false)}</g>`;
+    // circuit de la bobine
+    const xs=410, xk=480, yt=62, yb=222, cy=142;
+    s+=`<polyline points="${xs},${cy-6} ${xs},${yt} ${xk},${yt} ${xk},${cy-11}" fill="none" stroke="${wc}" stroke-width="${ww}"/><polyline points="${xs},${cy+6} ${xs},${yb} ${xk},${yb} ${xk},${cy+11}" fill="none" stroke="${wc}" stroke-width="${ww}"/>`;
+    s+=ln(xs-15,cy-6,xs+15,cy-6,'var(--wire)',2)+ln(xs-8,cy+6,xs+8,cy+6,'var(--wire)',4.5)+`<line x1="${xs-16}" y1="${cy+18}" x2="${xs+16}" y2="${cy-18}" stroke="var(--muted)" stroke-width="1.4"/>`+ah(xs+16,cy-18,-Math.PI/4,'var(--muted)',4);
+    s+=S.t(xs+20,cy-10,'+','tm','start')+S.t(xs-20,cy-2,'-G1','tn','end')+S.t(xs-20,cy+14,nf(U)+' V','tv','end');
+    s+=`<rect x="${xk-14}" y="${cy-11}" width="28" height="22" fill="${on?'var(--accent)':cur?'var(--accent-soft)':'var(--surface)'}" stroke="var(--wire)" stroke-width="2"/>`;
+    s+=S.t(xk+18,cy-16,'A1','tm','start')+S.t(xk+18,cy+24,'A2','tm','start')+S.t(xk+18,cy+4,'-K1','tn','start');
+    if(cur) s+=ah((xs+xk)/2,yt,0,CUR,5)+S.t((xs+xk)/2,yt-9,'I','ti');
+    // circuit des contacts
+    const xc=600, x12=582, x14=618, xH2=562, xH1=640, yr=40, y0=240, yp=84;
+    const l12=!on, l14=on;
+    s+=ln(540,yr,700,yr,LIVE,2.6)+S.t(700,yr-8,'+24 V','tv','end')+ln(540,y0,700,y0,DEAD,2)+S.t(700,y0+16,'0 V','tm','end');
+    s+=ln(xc,yr,xc,yp,LIVE,2.6)+`<circle cx="${xc}" cy="${yp}" r="2.6" fill="${LIVE}"/>`+(on?ln(xc,yp,x14+1,yp+28,LIVE,2.6,' stroke-linecap="round"'):ln(xc,yp,x12+9,yp+26,LIVE,2.6,' stroke-linecap="round"'));
+    s+=`<polyline points="${x12+10},${yp+24} ${x12},${yp+24} ${x12},${yp+64} ${xH2},${yp+64} ${xH2},179" fill="none" stroke="${l12?LIVE:DEAD}" stroke-width="${l12?2.6:2}"/>`+ln(xH2,201,xH2,y0,DEAD,2);
+    s+=`<polyline points="${x14},${yp+28} ${x14},${yp+64} ${xH1},${yp+64} ${xH1},179" fill="none" stroke="${l14?LIVE:DEAD}" stroke-width="${l14?2.6:2}"/>`+ln(xH1,201,xH1,y0,DEAD,2);
+    s+=lampG(xH2,190,l12)+lampG(xH1,190,l14);
+    s+=S.t(xc-7,yp-4,'11','tm','end')+S.t(x12-6,yp+46,'12','tm','end')+S.t(x14+6,yp+46,'14','tm','start')+S.t(xc+8,yp-8,'-K1','tn','start');
+    s+=S.t(xH2-16,194,'-H2','tn','end')+S.t(xH1+16,194,'-H1','tn','start');
+    $('#ry-svg').innerHTML=svg(362,262,rel,'Relais en coupe',470)+svg(375,262,`<g transform="translate(-338 0)">${s}</g>`,'Circuit de la bobine et circuit des contacts avec les lampes -H1 et -H2',490);
+  }
+  function hystChart(){
+    const W=620,H=196,ml=84,mr=20,mt=34,mb=34, X=u=>ml+u/30*(W-ml-mr), y1=70, y0=140, {U,on}=ST3; let s='';
+    for(let u=0;u<=30;u+=5) s+=`<line class="grid" x1="${f1(X(u))}" y1="${mt}" x2="${f1(X(u))}" y2="${H-mb}"/>`+S.t(X(u),H-mb+16,u+' V','tm');
+    s+=`<line class="axis" x1="${ml}" y1="${H-mb}" x2="${W-mr}" y2="${H-mb}"/>`+S.t(ml-8,y1+4,'collé','tm','end')+S.t(ml-8,y0+4,'retombé','tm','end');
+    s+=`<line x1="${X(7)}" y1="${mt-6}" x2="${X(7)}" y2="${H-mb}" stroke="var(--muted)" stroke-dasharray="3 3"/><line x1="${X(17)}" y1="${mt-6}" x2="${X(17)}" y2="${H-mb}" stroke="var(--muted)" stroke-dasharray="3 3"/><line x1="${X(24)}" y1="${mt-6}" x2="${X(24)}" y2="${H-mb}" stroke="var(--muted)" stroke-dasharray="3 3"/>`;
+    s+=`<text class="halo tm" x="${X(7)-5}" y="${mt+2}" text-anchor="end">retombée 7 V</text><text class="halo tm" x="${X(17)+5}" y="${mt+2}">enclenchement 17 V</text><text class="halo tm" x="${X(24)+5}" y="${(y0+y1)/2+4}">nominale 24 V</text>`;
+    const c='var(--accent)';
+    s+=`<polyline points="${X(0)},${y0} ${X(17)},${y0} ${X(17)},${y1} ${X(30)},${y1}" fill="none" stroke="${c}" stroke-width="2.6"/><polyline points="${X(17)},${y1} ${X(7)},${y1} ${X(7)},${y0} ${X(0)},${y0}" fill="none" stroke="${c}" stroke-width="2.6"/>`;
+    s+=ah(X(11),y0,0,c,6)+ah(X(17),(y0+y1)/2,-Math.PI/2,c,6)+ah(X(11),y1,Math.PI,c,6)+ah(X(7),(y0+y1)/2,Math.PI/2,c,6)+ah(X(26),y1,0,c,6)+ah(X(3),y0,Math.PI,c,6);
+    s+=`<circle cx="${f1(X(U))}" cy="${on?y1:y0}" r="6.5" fill="var(--surface)" stroke="var(--volt)" stroke-width="3"/>`;
+    s+=S.t(W-mr,H-2,'tension de la bobine','tm','end');
+    return svg(W,H,s,'Hystérésis du relais : état en fonction de la tension de la bobine',820);
+  }
+  function offChart(){
+    const R=RY.R, tau=RY.L/R*1000, I0=RY.Un/R*1000, Ir=RY.Uoff/R*1000, Iv=50/R*1000, p=ST3.prot;
+    const tr_={none:0,diode:tau*Math.log(I0/Ir),var:tau*Math.log((I0+Iv)/(Ir+Iv))};
+    const curve={none:[[0,I0],[0.03,0],[5,0]],diode:Array.from({length:101},(_,i)=>{const t=5*i/100; return [t,I0*Math.exp(-t/tau)];}),var:Array.from({length:101},(_,i)=>{const t=5*i/100; return [t,Math.max(0,(I0+Iv)*Math.exp(-t/tau)-Iv)];})};
+    const lab={none:'aucune',diode:'diode de roue libre',var:'varistance 50 V'}, col={none:'var(--volt)',diode:'var(--accent)',var:'var(--amp)'};
+    const html=chartM({id:'ryoff',W:620,H:250,max:820,x:[0,5],y:[0,25],legend:true,
+      series:['none','diode','var'].map(k=>({label:lab[k],color:col[k],pts:curve[k],w:k===p?3.2:1.5,dash:k===p?'':'5 4'})),
+      hlines:[{y:Ir,color:'var(--muted)',label:'courant de retombée',legend:true,dash:'2 3'}],
+      vlines:[{x:Math.max(tr_[p],0.02),color:col[p],label:'retombe',dy:p==='var'?16:0}],
+      xTicks:[0,1,2,3,4,5],xFmt:x=>x+' ms',yTicks:[0,5,10,15,20,25],yFmt:y=>y+' mA',xTitle:'temps après la coupure',
+      label:'Courant de la bobine après la coupure, selon la protection'});
+    const peak={none:'≈ −500 V',diode:'−0,7 V',var:'−50 V'}, sw={none:'≈ 520 V',diode:'24,7 V',var:'74 V'}, del={none:'≈ 0 ms',diode:nf(tr_.diode)+' ms',var:nf(tr_.var)+' ms'};
+    return {html,sum:stat('Pointe de tension sur la bobine',peak[p],'u')+stat('Tension sur le contact qui coupe',sw[p],'u')+stat('Retombée retardée de',del[p])+stat(keep('τ')+' = L / R',nf(tau)+' ms'),tau,tr_};
+  }
+  function renderRY(){
+    const {U,on}=ST3, I=U/RY.R, P=U*I, Th=RY.N*I;
+    $('#ry-u').value=String(U); $('#ry-uv').textContent=nf(U)+' V';
+    drawRY();
+    const pill=$('#ry-state'); pill.className='pill '+(on?'sat':'off'); pill.textContent=on?'Collé : contact 11-14 fermé':'Retombé : contact 11-12 fermé';
+    $('#ry-why').innerHTML=U===0?'Pas de tension : pas de courant dans la bobine, pas de champ. Le ressort tient l’armature au repos : le contact 11-12 est fermé, -H2 est allumée.':
+      on?(U>=RY.Uon?'La force de l’électroaimant dépasse celle du ressort : l’armature est collée contre le noyau. Le contact 11-14 est fermé et -H1 est allumée ; 11-12 est ouvert.':'Le relais reste collé : l’armature touche le noyau, le circuit magnétique n’a presque plus d’air. Un courant plus faible suffit pour la tenir. Il retombera sous 7 V.'):
+      (U<RY.Uoff?'Le courant aimante un peu le noyau, mais le ressort l’emporte : l’armature reste au repos. Le contact 11-12 est fermé, -H2 est allumée.':'Le noyau est aimanté, mais l’armature est encore loin : il y a beaucoup d’air dans le circuit magnétique, la force ne suffit pas contre le ressort. Il faut au moins 17 V pour que le relais colle.');
+    $('#ry-sum').innerHTML=stat('U · bobine',fmt(U,'V'),'u')+stat('I · bobine',fmt(I,'A'),'i')+stat('P · bobine',fmt(P,'W'))+stat('Θ = N · I',fmt(Th,'A'));
+    $('#ry-chart').innerHTML=hystChart();
+    const o=offChart(); $('#ry-off').innerHTML=o.html; $('#ry-offsum').innerHTML=o.sum; segSet('ry-prot',ST3.prot);
+    const Ion=RY.Uon/RY.R, Ioff=RY.Uoff/RY.R;
+    $('#ry-steps').innerHTML=[
+      step(`I=\\dfrac{U}{R}=\\dfrac{${tv(U,'V')}}{${tv(RY.R,'Ω')}}=${tr(I,'A')}`,'Courant de la bobine.'),
+      step([`P=U\\cdot I`,`P=${tv(U,'V')}\\cdot${tv(I,'A')}=${tr(P,'W')}`],'Puissance de la bobine : elle chauffe tant qu’elle est alimentée.'),
+      step(`\\Theta=N\\cdot I=${grp(RY.N,'\\,')}\\cdot${tv(I,'A')}=${tr(Th,'A')}`,'La force magnétomotrice qui aimante le noyau.'),
+      step([`I_\\text{encl}=\\dfrac{${tv(RY.Uon,'V')}}{${tv(RY.R,'Ω')}}=${tv(Ion,'A')}`,`\\Theta_\\text{encl}=N\\cdot I_\\text{encl}=${tv(RY.N*Ion,'A')}`,`I_\\text{ret}=\\dfrac{${tv(RY.Uoff,'V')}}{${tv(RY.R,'Ω')}}=${tv(Ioff,'A')}`,`\\Theta_\\text{ret}=N\\cdot I_\\text{ret}=${tv(RY.N*Ioff,'A')}`],`Pour tenir l’armature collée, il faut ${nf(Ion/Ioff,2)} fois moins de courant que pour l’attirer.`),
+      step(`\\tau=\\dfrac{L}{R}=\\dfrac{${tv(RY.L,'H')}}{${tv(RY.R,'Ω')}}=${tr(RY.L/RY.R,'s')}`,'Constante de temps de la bobine. Avec la diode de roue libre, le courant met environ 1,2 τ pour descendre au courant de retombée.')
+    ].join('');
+  }
+  function setU(u){ ST3.U=u; if(!ST3.on&&u>=RY.Uon) ST3.on=true; else if(ST3.on&&u<RY.Uoff) ST3.on=false; renderRY(); }
+  $('#ry-u').addEventListener('input',e=>setU(parseFloat(e.target.value)));
+  $('#ry-0').addEventListener('click',()=>setU(0));
+  $('#ry-24').addEventListener('click',()=>setU(24));
+  $('#ry-prot').addEventListener('click',e=>{const b=e.target.closest('.btn'); if(b){ST3.prot=b.dataset.v; renderRY();}});
+  renderRY();
+
+  /* ---------- quiz 3 ---------- */
+  const QS3=[
+    QA('Comment sont repérées les bornes de la bobine d’un relais ?','A1 et A2',['11 et 14','ce sont les bornes d’un contact.'],['L et N','L et N repèrent le réseau, pas la bobine.']),
+    QA('Le contact 13-14 d’un relais est un contact :','À fermeture',['À ouverture','le 2e chiffre 3-4 indique un contact à fermeture ; 1-2, à ouverture.'],['Inverseur','un inverseur a trois bornes, par exemple 11-12-14.']),
+    QA('Le contact 21-22 d’un relais est un contact :','À ouverture',['À fermeture','le 2e chiffre 1-2 indique un contact à ouverture.'],['Inverseur','un inverseur a trois bornes, par exemple 21-22-24.']),
+    QA('Dans un inverseur 11-12-14, quelle borne est le commun ?','11',['12','12 est le côté ouverture.'],['14','14 est le côté fermeture.']),
+    QA('Pourquoi un relais retombe-t-il à une tension bien plus basse que sa tension d’enclenchement ?','Armature collée, il n’y a presque plus d’air dans le circuit magnétique : il faut moins de courant pour la tenir',['Le ressort est plus faible quand le relais est collé','le ressort est même plus tendu quand le relais est collé.'],['La bobine chauffe et sa résistance baisse','une bobine qui chauffe a une résistance plus grande, pas plus petite.']),
+    QA('Quel est le rôle du ressort de rappel ?','Ramener l’armature au repos quand la bobine ne l’attire plus assez',['Augmenter le flux magnétique','le ressort n’a aucun effet magnétique.'],['Protéger la bobine contre les surtensions','c’est le rôle de la diode, de la varistance ou du circuit RC.']),
+    QA('Comment branche-t-on une diode de roue libre sur une bobine en courant continu ?','En parallèle, cathode du côté + (A1)',['En série avec la bobine','en série, elle ne laisse pas le courant tourner dans la bobine à la coupure.'],['En parallèle, anode du côté +','dans ce sens, la diode conduit en service : c’est un court-circuit de la source.']),
+    QA('Quel est l’inconvénient d’une diode de roue libre ?','Le relais retombe plus tard',['La bobine consomme plus de courant','en service, la diode bloque : elle ne consomme rien.'],['Elle ne fonctionne qu’en alternatif','c’est l’inverse : la diode de roue libre est pour le courant continu.']),
+    QA('Que fait une varistance branchée sur la bobine ?','Elle limite la pointe de tension à sa tension de seuil',['Elle supprime complètement la pointe de tension','la tension monte jusqu’au seuil de la varistance, par exemple 50 V.'],['Elle retarde fortement la retombée','c’est la diode qui retarde la retombée ; la varistance la retarde très peu.']),
+    QA('Pourquoi une forte tension apparaît-elle quand on coupe une bobine ?','La bobine s’oppose à la variation de son courant',['La source envoie une pointe de tension','la pointe vient de la bobine elle-même, pas de la source.'],['Le contact rebondit','le rebond ne crée pas de pointe de plusieurs centaines de volts.']),
+    QA('Quelle lettre de repère donne-t-on à un relais dans le schéma ?','K',['R','R est pour les résistances.'],['S','S est pour les boutons et les interrupteurs actionnés à la main.']),
+    QA('Une sortie d’automate en 24 V DC peut-elle commander un circuit en 230 V AC à travers un relais ?','Oui : la bobine et les contacts sont isolés l’un de l’autre',['Non, il faut la même tension des deux côtés','les deux circuits sont séparés : la bobine en 24 V DC, les contacts en 230 V AC.'],['Oui, mais seulement avec une diode de roue libre','la diode protège la sortie, mais ce n’est pas elle qui sépare les circuits.']),
+    QA('En quel matériau sont le noyau et la culasse d’un relais ?','En fer doux',['En acier dur','l’acier dur garde son aimantation : le relais ne retomberait plus.'],['En cuivre','le cuivre ne canalise pas le flux magnétique.'])
+  ];
+  const HG3='Bobine : I = U / R, P = U · I, Θ = N · I. Constante de temps : τ = L / R. Le relais colle à la tension d’enclenchement et ne retombe que sous la tension de retombée.';
+  const genRI={gen:()=>{ const U=pick([12,24,24]), R=U===12?pick([120,160,270,400]):pick([470,680,1150,1500,2200]), I=U/R, P=U*I;
+    return {q:`Un relais ${U} V DC a une bobine de ${fmt(R,'Ω')}. Calcule le courant et la puissance de la bobine sous ${U} V.`,
+      asks:[num('I','courant de la bobine','A',I,[[R/U,'I = U / R : la tension divisée par la résistance.']]),num('P','puissance de la bobine','W',P,[[U*U*R,'P = U · I, ou U² / R.'],[U/R/R,'P = U · I.']])],hint:'I = U / R, puis P = U · I. Écris le courant avec un préfixe, par exemple 20,9m (mA).'}; }};
+  const genRR={gen:()=>{ const P=pick([0.4,0.5,0.6,0.8,1.2]), U=24, I=P/U, R=U/I;
+    return {q:`La fiche technique d’un relais 24 V DC indique une puissance de bobine de ${nf(P)} W. Calcule le courant, puis la résistance de la bobine.`,
+      asks:[num('I','courant de la bobine','A',I,[[U/P,'I = P / U : la puissance divisée par la tension.']]),num('R','résistance de la bobine','Ω',R,[[P/U/U,'R = U / I, ou U² / P.']])],hint:'P = U · I, donc I = P / U. Puis R = U / I.'}; }};
+  const genRT={gen:()=>{ const N=pick([2000,3000,4000,5000,6000,8000]), R=pick([470,680,1150,1500]), U=24, I=U/R;
+    return {q:`Bobine de relais : ${grp(N)} spires, ${fmt(R,'Ω')}, sous ${U} V. Calcule le courant, puis la force magnétomotrice Θ.`,
+      asks:[num('I','courant de la bobine','A',I,[]),num('Θ','force magnétomotrice Θ','A',N*I,[[N*U,'Θ = N · I : avec le courant, pas la tension.']])],hint:'I = U / R, puis Θ = N · I.'}; }};
+  const genTau={gen:()=>{ const L=pick([0.5,1,1.5,2,3]), R=pick([390,680,1150,1500]), tau=L/R;
+    return {q:`Une bobine de relais a une inductance L = ${nf(L)} H et une résistance R = ${fmt(R,'Ω')}. Calcule sa constante de temps τ.`,
+      asks:[num('τ','constante de temps τ','s',tau,[[R/L,'τ = L / R : l’inductance divisée par la résistance.']])],hint:'τ = L / R. Écris le résultat avec un préfixe, par exemple 1,74m (ms).'}; }};
+  const ST_OPT=['Collé : contact 11-14 fermé','Retombé : contact 11-12 fermé'];
+  const genSt={gen:()=>{ const was=Math.random()<0.5, u=pick(was?[3,5,10,12,15,18,20]:[5,10,12,15,16,18,20,22]);
+    const now=was?u>=RY.Uoff:u>=RY.Uon;
+    return {q:`Un relais 24 V DC colle à 17 V et retombe à 7 V. Il est ${was?'collé':'retombé'}. On ${was?'descend':'monte'} la tension de la bobine à ${u} V. Dans quel état est-il ?`,
+      hint:'Le relais colle seulement à partir de 17 V. Une fois collé, il ne retombe que sous 7 V. Entre les deux, il garde son état.',
+      asks:[sel(ST_OPT,now?ST_OPT[0]:ST_OPT[1],()=>'entre 7 V et 17 V, le relais garde l’état qu’il avait avant.')]}; }};
+  QS3.push(genRI,genRI,genRR,genRT,genTau,genSt,genSt);
+  quiz('ry',QS3,HG3);
 })();
 
 route();
