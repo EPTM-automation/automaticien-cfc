@@ -1750,6 +1750,21 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <figure class="schema" id="tr-chart"></figure>
       <div class="summary" id="tr-sum"></div>
       <details class="steps" open><summary>Étapes de dimensionnement</summary><ol id="tr-steps"></ol></details>
+      <div class="ls-box ls-key">
+        <h3 class="ph">À retenir</h3>
+        <ul class="ls-list">
+          <li>En commutation, le transistor est un interrupteur : bloqué, il ne laisse rien passer ; saturé, il ne garde que U<sub>CE sat</sub> ≈ 0,2 V et la charge reçoit presque toute la tension.</li>
+          <li>I<sub>C</sub> = (U<sub>CC</sub> − U<sub>CE sat</sub>) / R<sub>C</sub>, puis I<sub>B min</sub> = I<sub>C</sub> / B.</li>
+          <li>On prend une marge : I<sub>B</sub> = ü · I<sub>B min</sub>, avec ü = 2 à 5. Puis R<sub>B</sub> = (U<sub>e</sub> − U<sub>BE</sub>) / I<sub>B</sub>, arrondie à la valeur E12 inférieure.</li>
+          <li>NPN : émetteur au 0 V, il commute la charge côté 0 V. PNP : émetteur au +, il commute la charge côté +.</li>
+          <li>Mal saturé, le transistor garde une grande tension U<sub>CE</sub> et chauffe : P = U<sub>CE</sub> · I<sub>C</sub>. Avec un relais, une diode de roue libre est obligatoire.</li>
+        </ul>
+      </div>
+      <div class="ls-box ls-quiz">
+        <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours, de saturation et de dimensionnement. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
+        <button class="btn primary" type="button" id="tt-transistor-go">Commencer le quiz</button>
+      </div>
+      <div id="tt-transistor-quiz"></div>
       </div>
       <div class="out" id="tr-mes-out" hidden>
         <h3 class="ph">L’essentiel</h3>
@@ -1775,6 +1790,15 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <p>En zone active, I<sub>C</sub> / I<sub>B</sub> donne le gain B. En saturation, le rapport devient plus petit : c’est la lampe qui limite I<sub>C</sub>.</p>
         </div>
         <details class="steps" open><summary>Étapes de calcul</summary><ol id="trm-steps"></ol></details>
+        <div class="ls-box ls-key">
+          <h3 class="ph">À retenir</h3>
+          <ul class="ls-list">
+            <li>En zone active : I<sub>C</sub> = B · I<sub>B</sub>. Dans l’émetteur : I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub> ≈ I<sub>C</sub>.</li>
+            <li>Bloqué : U<sub>BE</sub> reste sous 0,7 V et aucun courant ne passe. Saturé : la charge limite I<sub>C</sub> et U<sub>CE</sub> ≈ 0,2 V.</li>
+            <li>En saturation, le rapport I<sub>C</sub> / I<sub>B</sub> devient plus petit que B.</li>
+            <li>Le potentiomètre règle la tension de la base. R<sub>v</sub> protège la base quand le curseur est en butée.</li>
+          </ul>
+        </div>
         <div class="ls-box ls-quiz">
           <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours et des calculs générés au hasard.</p></div>
           <button class="btn primary" type="button" id="trm-go">Commencer le quiz</button>
@@ -1810,6 +1834,15 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <div class="summary" id="tra-sum"></div>
         <figure class="schema" id="tra-chart"></figure>
         <details class="steps" open><summary>Étapes de calcul</summary><ol id="tra-steps"></ol></details>
+        <div class="ls-box ls-key">
+          <h3 class="ph">À retenir</h3>
+          <ul class="ls-list">
+            <li>Émetteur commun : grand gain en tension, sortie inversée (180°). Il sert à amplifier une tension.</li>
+            <li>Collecteur commun : gain en tension ≈ 1, grande résistance d’entrée et petite résistance de sortie. Il sert à adapter les impédances.</li>
+            <li>Base commune : grand gain en tension, gain en courant ≈ 1, très petite résistance d’entrée. Il sert aux hautes fréquences.</li>
+            <li>Le transistor n’amplifie qu’en zone active. Bloqué ou saturé, la sortie ne suit plus l’entrée.</li>
+          </ul>
+        </div>
         <div class="ls-box ls-quiz">
           <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : comparaison des trois montages et calculs générés au hasard.</p></div>
           <button class="btn primary" type="button" id="tra-go">Commencer le quiz</button>
@@ -1860,6 +1893,22 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <details class="steps" open><summary>Étapes de calcul</summary><ol id="led-steps"></ol></details>
     </div>
   </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Une LED se commande en courant : une résistance série absorbe la tension en trop et limite le courant. R = (U − U<sub>F</sub>) / I<sub>F</sub>.</li>
+      <li>On choisit la valeur E12 supérieure : le courant reste un peu sous I<sub>F</sub> et la LED est protégée.</li>
+      <li>U<sub>F</sub> dépend de la couleur : environ 2 V pour le rouge, le jaune et le vert, 3 V pour le bleu et le blanc.</li>
+      <li>Plusieurs LED en série : même courant, les tensions de seuil s’additionnent. On évite les LED en parallèle sur une seule résistance.</li>
+      <li>Une LED ne supporte qu’environ 5 V en inverse : en alternatif, on la protège par une diode.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours, de raisonnement et de dimensionnement. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
+    <button class="btn primary" type="button" id="tt-led-go">Commencer le quiz</button>
+  </div>
+  <div id="tt-led-quiz"></div>
 </section>
 
 <!-- ============ DIODES ============ -->
@@ -1914,6 +1963,22 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <details class="steps" open><summary>Étapes de calcul</summary><ol id="di-steps"></ol></details>
     </div>
   </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>La diode conduit de l’anode vers la cathode (anneau sur le boîtier). Passante, elle garde environ U<sub>F</sub> = 0,7 V à ses bornes (silicium).</li>
+      <li>En sens inverse, elle bloque : toute la tension de la source se retrouve sur la diode. Elle doit supporter la tension inverse maximale, Û en alternatif.</li>
+      <li>Une diode se branche toujours avec une résistance série qui limite le courant : I = (U − U<sub>F</sub>) / R.</li>
+      <li>La Zener s’utilise en inverse : elle maintient U<sub>Z</sub> à ses bornes, la résistance série absorbe le reste. Sa puissance P<sub>Z</sub> = U<sub>Z</sub> · I<sub>Z</sub> ne doit pas dépasser la valeur de la fiche technique.</li>
+      <li>Avec une charge, la Zener ne régule que si elle garde un courant : la charge ne doit pas prendre plus que le courant de la résistance série.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours, de raisonnement et de dimensionnement de la Zener. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
+    <button class="btn primary" type="button" id="tt-diode-go">Commencer le quiz</button>
+  </div>
+  <div id="tt-diode-quiz"></div>
 </section>
 
 <!-- ============ THYRISTOR ============ -->
@@ -1964,6 +2029,22 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <details class="steps" open><summary>Étapes de calcul</summary><ol id="th-steps"></ol></details>
     </div>
   </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Le thyristor est une diode commandée : en sens direct, il ne conduit qu’après une impulsion de gâchette d’au moins I<sub>GT</sub>.</li>
+      <li>Une fois amorcé, il reste passant tant que le courant dépasse le courant de maintien I<sub>H</sub> : c’est l’effet mémoire. La gâchette ne peut plus l’éteindre.</li>
+      <li>Pour le bloquer, on annule le courant ou on le fait descendre sous I<sub>H</sub>. En alternatif, il s’éteint seul à chaque passage par zéro.</li>
+      <li>Résistance de gâchette : R<sub>G</sub> = (U<sub>G</sub> − U<sub>GT</sub>) / I<sub>GT</sub>, valeur E12 inférieure.</li>
+      <li>Redressement commandé : l’impulsion arrive t<sub>α</sub> = α / 360° · T après le passage par zéro. Plus α est grand, plus la charge reçoit peu de puissance.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours, de raisonnement et de dimensionnement. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
+    <button class="btn primary" type="button" id="tt-thyristor-go">Commencer le quiz</button>
+  </div>
+  <div id="tt-thyristor-quiz"></div>
 </section>
 
 <!-- ============ TRIAC ET DIAC ============ -->
@@ -2009,6 +2090,22 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <details class="steps" open><summary>Étapes de calcul</summary><ol id="tc-steps"></ol></details>
     </div>
   </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Le TRIAC est un thyristor qui conduit dans les deux sens. Il s’éteint à chaque passage par zéro : il faut une impulsion à chaque alternance.</li>
+      <li>Gradateur : on retarde l’amorçage d’un angle α. α = 0° : pleine puissance. Plus α est grand, moins la lampe reçoit de puissance. Avec une lampe, α = 90° donne la moitié de P<sub>max</sub>.</li>
+      <li>t<sub>α</sub> = α / 360° · T. À 50 Hz, T = 20 ms : α = 90° correspond à 5 ms.</li>
+      <li>Le DIAC bascule quand sa tension atteint U<sub>BO</sub>, environ 30 V : il envoie l’impulsion de gâchette. Il fonctionne dans les deux sens.</li>
+      <li>Circuit R–C–DIAC : plus R · C est grand, plus le condensateur met de temps à atteindre U<sub>BO</sub>, plus α est grand et plus la lampe est faible.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours, de raisonnement et de réglage du gradateur. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
+    <button class="btn primary" type="button" id="tt-triac-go">Commencer le quiz</button>
+  </div>
+  <div id="tt-triac-quiz"></div>
 </section>
 
 <!-- ============ CODE COULEURS ============ -->
@@ -14401,6 +14498,171 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
         hint:'P = √3 · U · I · cos φ ne change pas : le produit I · cos φ reste le même.'}; }};
     QS.push(genIm,genIm,genPc,genPc,genCmp,genCmp,genPmax,genPmax,genComp,genComp);
     quiz('puissance-tri',QS,HG);
+  }
+  /* ================= SEMI-CONDUCTEURS ================= */
+
+  /* ---------- Diode et Zener ---------- */
+  {
+    const QS=[
+      QA('Dans quel sens une diode conduit-elle ?','De l’anode vers la cathode',['De la cathode vers l’anode','la flèche du symbole montre le sens du courant : de l’anode vers la cathode.'],['Dans les deux sens','c’est justement ce qu’elle empêche.']),
+      QA('Quelle tension garde à ses bornes une diode au silicium passante ?','Environ 0,7 V',['Toute la tension de la source','c’est le cas d’une diode bloquée.'],['0 V','la jonction garde sa tension de seuil.']),
+      QA('Une diode est polarisée en inverse, en série avec une résistance. Quelle tension mesure-t-on sur la résistance ?','0 V',['La tension de la source','aucun courant ne passe : U = R · I = 0. Toute la tension est sur la diode.'],['0,7 V','0,7 V, c’est la tension d’une diode passante.']),
+      QA('Comment repère-t-on la cathode sur le boîtier d’une diode ?','Par l’anneau',['Par la patte la plus longue','c’est le repère de l’anode d’une LED.'],['On ne peut pas la repérer','l’anneau marque la cathode.']),
+      QA('On branche une diode directement sur 12 V, en sens direct, sans résistance. Que se passe-t-il ?','Le courant n’est pas limité et la diode est détruite',['Elle garde 0,7 V et tout va bien','les 11,3 V restants n’ont aucune résistance pour les absorber : le courant devient énorme.'],['Elle bloque','en sens direct, elle conduit.']),
+      QA('Dans quel sens monte-t-on une diode Zener pour stabiliser une tension ?','En inverse',['En sens direct','en sens direct, elle se comporte comme une diode normale : 0,7 V.'],['Le sens n’a pas d’importance','la Zener ne garde U<sub>Z</sub> qu’en inverse.']),
+      QA('La tension de la source augmente un peu. Que devient la tension aux bornes de la Zener ?','Elle reste presque la même',['Elle augmente autant que la source','c’est la résistance série qui prend le surplus.'],['Elle tombe à 0 V','la Zener continue de conduire et garde U<sub>Z</sub>.']),
+      QA('Une diode redresse une tension alternative de crête Û. Quelle tension inverse doit-elle supporter ?','Û',['0,7 V','en inverse, la diode bloque et reçoit toute la crête.'],['Û / √2','c’est la valeur efficace. La crête est plus grande.']),
+      QA('Comment monte-t-on une diode de roue libre sur une bobine alimentée en continu ?','En parallèle, cathode côté +',['En série avec la bobine','elle couperait le courant de la bobine.'],['En parallèle, cathode côté 0 V','dans ce sens, elle ferait un court-circuit de l’alimentation.']),
+      QA('Une Zener de 5,1 V est montée en sens direct. Quelle tension garde-t-elle ?','Environ 0,7 V',['5,1 V','U<sub>Z</sub> n’apparaît qu’en inverse.'],['0 V','en sens direct, elle se comporte comme une diode normale.']),
+    ];
+    const HG='Diode passante : U<sub>F</sub> ≈ 0,7 V. Zener en inverse : U<sub>Z</sub>. La résistance série reçoit le reste de la tension.';
+    const UZs=[3.3,4.7,5.1,6.8,9.1,12];
+    const pickZ=(Us)=>{ let U,UZ; do{ U=pick(Us); UZ=pick(UZs); }while(U-UZ<3); return [U,UZ]; };
+    const genRz={gen:()=>{ const [U,UZ]=pickZ([12,15,24]), IZ=pick([5,10,15,20])*1e-3, R=(U-UZ)/IZ;
+      return {q:`On veut stabiliser ${fU(UZ)} avec une Zener, à partir d’une source de ${fU(U)}, avec un courant de ${fI(IZ)} dans la Zener (sans charge). Quelle résistance série faut-il ?`,
+        asks:[num('R','résistance série R','Ω',R,[[U/IZ,'la résistance n’absorbe que U − U<sub>Z</sub>.'],[UZ/IZ,'U<sub>Z</sub> est sur la Zener. La résistance reçoit U − U<sub>Z</sub>.']])],
+        hint:'La résistance série reçoit U − U<sub>Z</sub>. R = (U − U<sub>Z</sub>) / I<sub>Z</sub>.'}; }};
+    const genPz={gen:()=>{ const [U,UZ]=pickZ([12,15,24,30]), Pm=pick([0.5,1.3]), Imax=Pm/UZ, Rmin=(U-UZ)/Imax;
+      return {q:`Une Zener de ${fU(UZ)} supporte ${fP(Pm)} au plus. Elle est alimentée sous ${fU(U)} par une résistance série, sans charge. Quel courant maximal supporte-t-elle, et quelle résistance série minimale faut-il ?`,
+        asks:[num('I<sub>Z max</sub>','courant maximal I<sub>Z max</sub>','A',Imax,[[Pm/U,'la puissance de la Zener se calcule avec sa propre tension : I = P / U<sub>Z</sub>.']]),
+              num('R<sub>min</sub>','résistance série minimale R<sub>min</sub>','Ω',Rmin,[[U/Imax,'la résistance n’absorbe que U − U<sub>Z</sub>.'],[UZ/Imax,'la résistance reçoit U − U<sub>Z</sub>, pas U<sub>Z</sub>.']])],
+        hint:'I<sub>Z max</sub> = P<sub>max</sub> / U<sub>Z</sub>. R<sub>min</sub> = (U − U<sub>Z</sub>) / I<sub>Z max</sub>.'}; }};
+    const genRL={gen:()=>{ const [U,UZ]=pickZ([12,15,24]), R=rE(220,1000), IR=(U-UZ)/R, RL=UZ/IR;
+      return {q:`Une Zener de ${fU(UZ)} est alimentée sous ${fU(U)} par une résistance série de ${fR(R)}. On branche une charge R<sub>L</sub> en parallèle sur la Zener. Quel courant traverse la résistance série ? Quelle est la plus petite charge R<sub>L</sub> que l’on peut brancher sans que la Zener cesse de stabiliser ?`,
+        asks:[num('I<sub>R</sub>','courant dans la résistance série','A',IR,[[U/R,'la résistance série ne reçoit que U − U<sub>Z</sub>.']]),
+              num('R<sub>L min</sub>','charge minimale R<sub>L min</sub>','Ω',RL,[[U/IR,'la charge est en parallèle sur la Zener : elle reçoit U<sub>Z</sub>, pas U.'],[(U-UZ)/IR,'c’est la résistance série. La charge reçoit U<sub>Z</sub>.']])],
+        hint:'I<sub>R</sub> = (U − U<sub>Z</sub>) / R. À la limite, tout ce courant passe dans la charge : R<sub>L min</sub> = U<sub>Z</sub> / I<sub>R</sub>.'}; }};
+    QS.push(genRz,genRz,genPz,genPz,genRL,genRL);
+    quiz('diode',QS,HG);
+  }
+
+  /* ---------- LED ---------- */
+  {
+    const QS=[
+      QA('Comment commande-t-on une LED ?','En courant, avec une résistance série',['En tension, directement sur l’alimentation','sans résistance, le courant n’est pas limité et la LED est détruite.'],['Avec un condensateur en parallèle','c’est la résistance série qui limite le courant.']),
+      QA('Sur une LED neuve, quelle patte est l’anode ?','La plus longue',['La plus courte','la patte courte est la cathode, du côté du méplat.'],['Celle du côté du méplat','le méplat marque la cathode.']),
+      QA('Quelle LED a la plus grande tension de seuil ?','La bleue',['La rouge','une LED rouge a environ 2 V, une bleue environ 3 V.'],['Elles ont toutes la même','U<sub>F</sub> dépend de la couleur.']),
+      QA('Pourquoi choisit-on la valeur E12 supérieure pour la résistance série ?','Le courant reste un peu sous le courant prévu',['Pour que la LED éclaire plus','une résistance plus grande donne un peu moins de courant.'],['Parce que la valeur inférieure n’existe pas','les deux existent : on prend la supérieure pour protéger la LED.']),
+      QA('Trois LED identiques sont en série. Comment est leur courant ?','Le même dans les trois',['Divisé par trois','en série, il n’y a qu’un chemin pour le courant.'],['Trois fois plus grand','le courant est le même partout dans un circuit série.']),
+      QA('Pourquoi éviter deux LED en parallèle sur une seule résistance ?','Leurs seuils diffèrent un peu : une LED prend presque tout le courant',['Elles s’éteindraient toutes les deux','elles s’allument, mais le courant se partage mal.'],['La résistance chaufferait moins','le problème est le partage du courant entre les LED.']),
+      QA('Quelle tension inverse une LED supporte-t-elle en général ?','Environ 5 V',['Autant qu’une diode de redressement','une LED supporte beaucoup moins : environ 5 V.'],['Aucune limite','au-delà d’environ 5 V en inverse, elle peut être détruite.']),
+      QA('On double la résistance série d’une LED. Que devient sa luminosité ?','Elle diminue',['Elle augmente','une résistance plus grande laisse passer moins de courant.'],['Elle ne change pas','la luminosité dépend du courant, qui diminue.']),
+      QA('Une LED est alimentée en alternatif 50 Hz. Que fait-elle ?','Elle ne s’allume que pendant les alternances positives',['Elle éclaire comme en continu','elle bloque pendant les alternances négatives : elle clignote à 50 Hz.'],['Elle ne s’allume jamais','elle conduit pendant les alternances positives.']),
+    ];
+    const HG='R = (U − U<sub>F</sub>) / I<sub>F</sub>. LED en série : les U<sub>F</sub> s’additionnent. P<sub>R</sub> = R · I².';
+    const genSeries={gen:()=>{ let n,UF,U; do{ n=pick([2,3,4]); UF=pick([2,2,3.1]); U=pick([12,24]); }while(U-n*UF<3);
+      const IF=pick([10,15,20])*1e-3, R=(U-n*UF)/IF;
+      return {q:`On branche ${n} LED identiques en série (U<sub>F</sub> = ${nf(UF)} V, I<sub>F</sub> = ${fI(IF)}) sous ${fU(U)}, avec une seule résistance série. Quelle valeur calculée faut-il pour cette résistance ?`,
+        asks:[num('R','résistance série R','Ω',R,[[(U-UF)/IF,'chaque LED a sa tension de seuil : en série, elles s’additionnent.'],[U/IF,'la résistance n’absorbe que la tension en trop : U − n · U<sub>F</sub>.']])],
+        hint:'En série : même courant, les tensions de seuil s’additionnent. R = (U − n · U<sub>F</sub>) / I<sub>F</sub>.'}; }};
+    const PN=[0.125,0.25,0.5,1], PNL=['1/8 W','1/4 W','1/2 W','1 W'];
+    const genPR={gen:()=>{ let U,UF,R,I,P,v; do{ U=pick([12,24,48]); UF=pick([2,3.1]); R=rE(330,4700); I=(U-UF)/R; P=R*I*I; v=PN.find(x=>x>=2*P); }while(I>0.03||I<0.004||!v||2*P/v>0.9);
+      return {q:`Une LED (U<sub>F</sub> = ${nf(UF)} V) est alimentée sous ${fU(U)} à travers ${fR(R)}. Quelle puissance dissipe la résistance ? Quelle puissance nominale choisis-tu, avec une marge × 2 ?`,
+        asks:[num('P<sub>R</sub>','puissance dans la résistance','W',P,[[U*U/R,'la résistance ne reçoit que U − U<sub>F</sub>.'],[UF*I,'c’est la puissance de la LED.']]),
+              fixed('Puissance nominale','puissance nominale à choisir',PNL,PNL[PN.indexOf(v)],raw=>PN[PNL.indexOf(raw)]<2*P?'trop juste : prends au moins le double de la puissance dissipée.':'c’est plus que nécessaire : prends la plus petite qui couvre le double.')],
+        hint:'I = (U − U<sub>F</sub>) / R, puis P<sub>R</sub> = R · I². On choisit au moins deux fois cette puissance.'}; }};
+    const genUmax={gen:()=>{ const R=rE(220,2200), IF=pick([10,15,20])*1e-3, UF=pick([2,3.1]), U=UF+R*IF;
+      return {q:`Une LED (U<sub>F</sub> = ${nf(UF)} V, courant maximal ${fI(IF)}) est montée avec une résistance de ${fR(R)}. Quelle tension d’alimentation maximale peut-on appliquer ?`,
+        asks:[num('U<sub>max</sub>','tension maximale U<sub>max</sub>','V',U,[[R*IF,'la LED garde aussi U<sub>F</sub> : U = U<sub>F</sub> + R · I<sub>F</sub>.'],[R*IF-UF,'on ajoute U<sub>F</sub>, on ne la soustrait pas.']])],
+        hint:'Loi des mailles : U = U<sub>F</sub> + R · I<sub>F</sub>.'}; }};
+    const genMeas={gen:()=>{ let U,UF,R,UR,I; do{ U=pick([5,9,12,24]); UF=pick([1.9,2.1,2.9,3.2]); R=rE(150,2200); UR=U-UF; I=UR/R; }while(I>0.03||I<0.002);
+      return {q:`Une LED est alimentée sous ${fU(U)} avec une résistance de ${fR(R)}. On mesure ${fU(UR)} aux bornes de la résistance. Quel courant traverse la LED, et quelle est sa tension de seuil ?`,
+        asks:[num('I','courant I','A',I,[[U/R,'utilise la tension mesurée sur la résistance : I = U<sub>R</sub> / R.']]),num('U<sub>F</sub>','tension de seuil U<sub>F</sub>','V',UF,[[UR,'c’est la tension de la résistance. U<sub>F</sub> = U − U<sub>R</sub>.']])],
+        hint:'Même courant dans R et dans la LED : I = U<sub>R</sub> / R. Loi des mailles : U<sub>F</sub> = U − U<sub>R</sub>.'}; }};
+    QS.push(genSeries,genSeries,genPR,genPR,genUmax,genUmax,genMeas,genMeas);
+    quiz('led',QS,HG);
+  }
+
+  /* ---------- Transistor en commutation ---------- */
+  {
+    const QS=[
+      QA('Un transistor en commutation est saturé. Que reste-t-il entre collecteur et émetteur ?','Quelques dixièmes de volt',['Toute la tension d’alimentation','c’est le cas du transistor bloqué.'],['La moitié de la tension','à mi-chemin, il est en zone active et chauffe : en commutation, on l’évite.']),
+      QA('Pourquoi prend-on un facteur de sursaturation ü ?','Le gain B varie d’un transistor à l’autre et avec la température',['Pour réduire le courant de base','ü augmente le courant de base.'],['Pour protéger la charge','ü garantit la saturation du transistor, la charge n’est pas concernée.']),
+      QA('Pourquoi arrondit-on la résistance de base à la valeur E12 inférieure ?','Le courant de base est un peu plus grand : la saturation reste garantie',['Pour réduire la consommation','une résistance plus petite donne plus de courant de base.'],['Parce que la valeur supérieure coûte plus cher','c’est une question de saturation, pas de prix.']),
+      QA('De quel côté un transistor NPN commute-t-il la charge ?','Côté 0 V',['Côté +','c’est le PNP, dont l’émetteur est au +.'],['Des deux côtés à la fois','un seul transistor ne commute qu’un côté.']),
+      QA('Un transistor commande la bobine d’un relais. Que faut-il ajouter ?','Une diode de roue libre sur la bobine',['Un condensateur sur la base','la surtension vient de la bobine, à la coupure.'],['Rien de plus','la surtension de coupure de la bobine détruirait le transistor.']),
+      QA('Un transistor est mal saturé et reste en zone active. Que se passe-t-il ?','Il chauffe beaucoup',['Il consomme moins','il garde une grande tension U<sub>CE</sub> avec un grand courant : P = U<sub>CE</sub> · I<sub>C</sub>.'],['La charge reçoit plus de tension','la charge reçoit moins : une partie reste sur le transistor.']),
+      QA('À quoi sert la résistance de base ?','À limiter le courant de base',['À augmenter le gain','le gain B dépend du transistor.'],['À protéger la charge','elle protège la jonction base-émetteur, qui se comporte comme une diode.']),
+      QA('Une sortie d’automate à transistor PNP est active. Où la charge est-elle branchée ?','Entre la sortie et le 0 V',['Entre la sortie et le +24 V','une sortie PNP fournit le + : la charge retourne au 0 V.'],['Entre deux sorties','chaque charge va de sa sortie au 0 V.']),
+      QA('La commande d’un transistor NPN est à 0 V. Dans quel état est-il ?','Bloqué : la charge est éteinte',['Saturé : la charge est allumée','il faut environ 0,7 V entre base et émetteur pour qu’il conduise.'],['En zone active','sans courant de base, il est bloqué.']),
+    ];
+    const HG='I<sub>C</sub> = (U<sub>CC</sub> − U<sub>CE sat</sub>) / R<sub>C</sub>, I<sub>B min</sub> = I<sub>C</sub> / B, I<sub>B</sub> = (U<sub>e</sub> − U<sub>BE</sub>) / R<sub>B</sub>.';
+    const genSat={gen:()=>{ let IC,B,RB,Ue,IB,Ibm,k; do{ IC=pick([20,50,80,100,150,200])*1e-3; B=pick([100,150,200,250]); Ue=pick([5,12,24]); RB=rE(470,100e3); IB=(Ue-0.7)/RB; Ibm=IC/B; k=IB/Ibm; }while(k<0.3||k>5||Math.abs(k-1)<0.15);
+      const ok=k>=1;
+      return {q:`Un transistor NPN (B = ${B}) doit saturer une charge de ${fI(IC)}. La commande vaut U<sub>e</sub> = ${fU(Ue)}, avec R<sub>B</sub> = ${fR(RB)} et U<sub>BE</sub> = 0,7 V. Quel courant de base circule ? Le transistor est-il saturé ?`,
+        asks:[num('I<sub>B</sub>','courant de base I<sub>B</sub>','A',IB,[[Ue/RB,'la résistance de base reçoit U<sub>e</sub> − U<sub>BE</sub>.'],[Ibm,'c’est le courant de base minimal I<sub>C</sub> / B. Calcule le courant que donne R<sub>B</sub>.']]),
+              fixed('Saturé ?','le transistor est-il saturé ?',['Oui','Non'],ok?'Oui':'Non',()=>ok?`I<sub>B</sub> dépasse I<sub>B min</sub> = I<sub>C</sub> / B = ${fI(Ibm)} : il est saturé.`:`I<sub>B</sub> reste sous I<sub>B min</sub> = I<sub>C</sub> / B = ${fI(Ibm)} : il n’est pas saturé.`)],
+        hint:'I<sub>B</sub> = (U<sub>e</sub> − U<sub>BE</sub>) / R<sub>B</sub>. Saturé si I<sub>B</sub> ≥ I<sub>B min</sub> = I<sub>C</sub> / B.'}; }};
+    const genICmax={gen:()=>{ const B=pick([100,150,200]), Ue=pick([5,12,24]), RB=rE(1e3,47e3), IB=(Ue-0.7)/RB, ICmax=B*IB, UCC=pick([12,24]), RCmin=(UCC-0.2)/ICmax;
+      return {q:`Un transistor NPN (B = ${B}) est commandé par U<sub>e</sub> = ${fU(Ue)} à travers R<sub>B</sub> = ${fR(RB)}, avec U<sub>BE</sub> = 0,7 V. Sans marge, quel courant de collecteur peut-il saturer au plus ? Quelle résistance de charge minimale peut-il alors commuter sous ${fU(UCC)}, avec U<sub>CE sat</sub> = 0,2 V ?`,
+        asks:[num('I<sub>C max</sub>','courant de collecteur maximal','A',ICmax,[[B*Ue/RB,'la résistance de base reçoit U<sub>e</sub> − U<sub>BE</sub>.'],[IB/B,'I<sub>C</sub> = B · I<sub>B</sub> : on multiplie.']]),
+              num('R<sub>C min</sub>','résistance de charge minimale','Ω',RCmin,[[UCC/ICmax,'la charge reçoit U<sub>CC</sub> − U<sub>CE sat</sub>.']])],
+        hint:'I<sub>B</sub> = (U<sub>e</sub> − U<sub>BE</sub>) / R<sub>B</sub>, I<sub>C max</sub> = B · I<sub>B</sub>, R<sub>C min</sub> = (U<sub>CC</sub> − U<sub>CE sat</sub>) / I<sub>C max</sub>.'}; }};
+    const genPheat={gen:()=>{ const IC=pick([50,100,200,300,500])*1e-3, Uce=pick([3,4,6,8]);
+      return {q:`Un transistor commute ${fI(IC)}. Bien saturé, il garde U<sub>CE</sub> = 0,2 V. Mal commandé, il garde U<sub>CE</sub> = ${fU(Uce)} pour le même courant. Quelle puissance dissipe-t-il dans chaque cas ?`,
+        asks:[num('P<sub>sat</sub>','puissance, bien saturé','W',0.2*IC),num('P<sub>mal</sub>','puissance, mal saturé','W',Uce*IC,[[0.2*IC,'avec la plus grande tension U<sub>CE</sub>, la puissance est bien plus grande.']])],
+        hint:'P = U<sub>CE</sub> · I<sub>C</sub>. Un transistor mal saturé chauffe beaucoup plus.'}; }};
+    QS.push(genSat,genSat,genSat,genICmax,genICmax,genPheat,genPheat);
+    quiz('transistor',QS,HG);
+  }
+
+  /* ---------- Thyristor ---------- */
+  {
+    const QS=[
+      QA('Comment amorce-t-on un thyristor ?','Par une impulsion de courant sur la gâchette, en sens direct',['En inversant la tension','en inverse, il bloque toujours.'],['En coupant le courant de charge','couper le courant l’éteint, ne l’amorce pas.']),
+      QA('En continu, que fait le thyristor quand l’impulsion de gâchette se termine ?','Il reste passant si le courant dépasse le courant de maintien',['Il se bloque aussitôt','c’est l’effet mémoire : une fois amorcé, il reste passant.'],['Il conduit en sens inverse','il ne conduit que de l’anode vers la cathode.']),
+      QA('Comment éteint-on un thyristor alimenté en continu ?','En annulant son courant, par exemple en ouvrant le circuit',['En supprimant l’impulsion de gâchette','la gâchette ne peut plus l’éteindre une fois amorcé.'],['En envoyant une nouvelle impulsion','une impulsion l’amorce, elle ne l’éteint pas.']),
+      QA('Le courant de charge est plus petit que le courant de maintien. Que se passe-t-il après l’impulsion ?','Le thyristor se bloque dès la fin de l’impulsion',['Il reste passant','il faut au moins I<sub>H</sub> pour qu’il reste amorcé.'],['Il est détruit','un courant faible ne l’abîme pas : il ne reste simplement pas amorcé.']),
+      QA('En alternatif, pourquoi faut-il une impulsion à chaque période ?','Il s’éteint tout seul au passage par zéro',['L’impulsion s’use','il s’éteint quand le courant s’annule, à chaque passage par zéro.'],['Pour changer de sens de conduction','le thyristor ne conduit que dans un sens.']),
+      QA('Un thyristor est polarisé en inverse et reçoit une impulsion de gâchette. Que fait-il ?','Il reste bloqué',['Il conduit en inverse','un thyristor ne conduit jamais en inverse.'],['Il se prépare pour l’alternance suivante','chaque alternance positive demande sa propre impulsion.']),
+      QA('Dans un redressement commandé, l’angle d’amorçage α passe de 30° à 120°. Que devient la puissance dans la charge ?','Elle diminue',['Elle augmente','plus l’impulsion arrive tard, moins le thyristor conduit longtemps.'],['Elle ne change pas','α règle justement la puissance.']),
+      QA('Quelles sont les trois électrodes d’un thyristor ?','Anode, cathode et gâchette',['Base, collecteur et émetteur','ce sont les électrodes d’un transistor bipolaire.'],['A1, A2 et gâchette','ce sont les électrodes d’un TRIAC.']),
+      QA('Avec α = 0°, que laisse passer le thyristor ?','Toute l’alternance positive',['Rien','α = 0° : il est amorcé dès le passage par zéro.'],['Les deux alternances','le thyristor bloque toujours l’alternance négative.']),
+    ];
+    const HG='Le thyristor reste passant si I ≥ I<sub>H</sub>. I<sub>G</sub> = (U<sub>G</sub> − U<sub>GT</sub>) / R<sub>G</sub>. t<sub>α</sub> = α / 360° · T.';
+    const genRG={gen:()=>{ const UG=pick([5,10,12]), IGT=pick([5,10,15,20])*1e-3; let RG,IG,k; do{ RG=rE(100,2200); IG=(UG-0.8)/RG; k=IG/IGT; }while(k<0.4||k>3||Math.abs(k-1)<0.1);
+      const ok=IG>=IGT;
+      return {q:`La gâchette d’un thyristor (U<sub>GT</sub> = 0,8 V, I<sub>GT</sub> = ${fI(IGT)}) est commandée sous ${fU(UG)} à travers R<sub>G</sub> = ${fR(RG)}. Quel courant de gâchette circule ? Suffit-il pour amorcer le thyristor ?`,
+        asks:[num('I<sub>G</sub>','courant de gâchette I<sub>G</sub>','A',IG,[[UG/RG,'la résistance reçoit U<sub>G</sub> − U<sub>GT</sub>.']]),
+              fixed('Amorçage','le thyristor s’amorce-t-il ?',['Oui','Non'],ok?'Oui':'Non',()=>ok?'I<sub>G</sub> dépasse I<sub>GT</sub> : il s’amorce.':'I<sub>G</sub> reste sous I<sub>GT</sub> : l’amorçage n’est pas garanti.')],
+        hint:'I<sub>G</sub> = (U<sub>G</sub> − U<sub>GT</sub>) / R<sub>G</sub>. Il faut I<sub>G</sub> ≥ I<sub>GT</sub>.'}; }};
+    const genRmax={gen:()=>{ const U=pick([12,24,48]), IH=pick([5,10,20,30])*1e-3, R=(U-1)/IH;
+      return {q:`Un thyristor (U<sub>T</sub> = 1 V passant, I<sub>H</sub> = ${fI(IH)}) commande une charge sous ${fU(U)} en continu. Quelle résistance de charge maximale garde l’effet mémoire ?`,
+        asks:[num('R<sub>max</sub>','résistance de charge maximale','Ω',R,[[U/IH,'le thyristor garde U<sub>T</sub> : la charge reçoit U − U<sub>T</sub>.']])],
+        hint:'Il faut I ≥ I<sub>H</sub>, donc R ≤ (U − U<sub>T</sub>) / I<sub>H</sub>.'}; }};
+    const genTa={gen:()=>{ const f=pick([50,60]), T=1/f, a=pick([30,45,60,90,120,135,150]), t=a/360*T;
+      return {q:`Sur un réseau de ${fHz(f)}, l’impulsion de gâchette arrive ${fT(t)} après le passage par zéro de la tension. Quel est l’angle d’amorçage α ?`,
+        asks:[num('α','angle d’amorçage α','°',a,[[t/T*180,'une période complète vaut 360°, pas 180°.']])],
+        hint:'α = t<sub>α</sub> / T · 360°, avec T = 1 / f.'}; }};
+    QS.push(genRG,genRG,genRmax,genRmax,genTa,genTa);
+    quiz('thyristor',QS,HG);
+  }
+
+  /* ---------- TRIAC et DIAC ---------- */
+  {
+    const QS=[
+      QA('Quelle est la différence entre un TRIAC et un thyristor ?','Le TRIAC conduit dans les deux sens',['Le TRIAC n’a pas de gâchette','il en a une : ses électrodes sont A1, A2 et la gâchette.'],['Le TRIAC reste passant au passage par zéro','il s’éteint aussi à chaque passage par zéro.']),
+      QA('Quel est le rôle du DIAC dans un gradateur ?','Envoyer l’impulsion de gâchette quand le condensateur atteint sa tension de basculement',['Redresser la tension','le DIAC conduit dans les deux sens : il ne redresse pas.'],['Limiter le courant de la lampe','c’est le TRIAC qui commute la lampe.']),
+      QA('On augmente l’angle d’amorçage α. Que fait la lampe ?','Elle éclaire moins',['Elle éclaire plus','plus l’impulsion arrive tard, moins le TRIAC conduit longtemps.'],['Elle clignote','elle reçoit simplement moins de puissance.']),
+      QA('Dans un gradateur R–C–DIAC, on augmente la résistance du potentiomètre. Que se passe-t-il ?','α augmente et la lampe faiblit',['α diminue et la lampe éclaire plus','une plus grande résistance ralentit la charge du condensateur.'],['Rien ne change','R · C règle le retard de l’impulsion.']),
+      QA('Avec une lampe à incandescence, quelle puissance donne α = 90° ?','La moitié de la puissance maximale',['Le quart de la puissance maximale','à 90°, le TRIAC conduit la moitié de chaque alternance : avec une lampe, P = P<sub>max</sub> / 2.'],['Toute la puissance','la puissance maximale correspond à α = 0°.']),
+      QA('Quelle est la tension de basculement typique d’un DIAC ?','Environ 30 V',['Environ 0,7 V','0,7 V, c’est le seuil d’une diode au silicium.'],['Environ 230 V','le DIAC bascule bien avant, vers 30 V.']),
+      QA('Quand un TRIAC s’éteint-il ?','À chaque passage par zéro du courant',['Quand l’impulsion de gâchette se termine','comme le thyristor, il reste passant jusqu’à ce que le courant s’annule.'],['Jamais, une fois amorcé','le courant alternatif s’annule à chaque alternance.']),
+      QA('Quelles sont les électrodes d’un TRIAC ?','A1, A2 et la gâchette',['Anode, cathode et gâchette','ce sont les électrodes d’un thyristor.'],['Base, collecteur et émetteur','ce sont les électrodes d’un transistor bipolaire.']),
+      QA('Où trouve-t-on des TRIAC ?','Dans les variateurs de lumière et les relais statiques',['Dans les chargeurs de batterie, pour redresser','le TRIAC conduit dans les deux sens : il ne redresse pas.'],['Dans les amplificateurs audio','un TRIAC commute, il n’amplifie pas.']),
+      QA('Avec un gradateur à TRIAC, quelle forme a la tension sur la lampe ?','Des morceaux de sinus, coupés au début de chaque alternance',['Une tension continue','le TRIAC laisse passer les deux alternances.'],['Un sinus complet, plus petit','la forme est coupée, pas réduite.']),
+    ];
+    const HG='t<sub>α</sub> = α / 360° · T. Une impulsion par alternance. Avec une lampe : α = 90° donne P<sub>max</sub> / 2.';
+    const genTal={gen:()=>{ const f=50, T=1/f, a=pick([30,45,60,72,90,108,120,135]), t=a/360*T;
+      return {q:`Un gradateur à TRIAC sur le réseau à ${fHz(f)} envoie son impulsion ${fT(t)} après chaque passage par zéro. Quel est l’angle d’amorçage α ? Combien d’impulsions la gâchette reçoit-elle par seconde ?`,
+        asks:[num('α','angle d’amorçage α','°',a,[[t/T*180,'une période complète vaut 360° : α = t<sub>α</sub> / T · 360°.']]),num('n','impulsions par seconde','',2*f,[[f,'le TRIAC conduit dans les deux alternances : il faut une impulsion par alternance.']])],
+        hint:'α = t<sub>α</sub> / T · 360°. Une impulsion par alternance : 2 · f par seconde.'}; }};
+    const genLamp={gen:()=>{ const P=pick([40,60,75,100]), U=230, R=U*U/P;
+      return {q:`Une lampe à incandescence de ${fP(P)} / ${fU(U)} est commandée par un gradateur réglé à α = 90°. Quelle est sa résistance ? Quelle puissance reçoit-elle ?`,
+        asks:[num('R','résistance de la lampe R','Ω',R,[[U/P,'R = U² / P : la tension est au carré.']]),num('P','puissance reçue P','W',P/2,[[P/4,'à α = 90°, la lampe reçoit la moitié de P<sub>max</sub>, pas le quart.'],[P,'à α = 90°, le TRIAC ne conduit que la moitié de chaque alternance.']])],
+        hint:'R = U² / P<sub>max</sub>. Avec une lampe, α = 90° donne P<sub>max</sub> / 2.'}; }};
+    QS.push(genTal,genTal,genLamp,genLamp);
+    quiz('triac',QS,HG);
   }
 })();
 
