@@ -2563,6 +2563,22 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <details class="steps" open><summary>Comment ça marche</summary><ol id="pn-steps"></ol></details>
     </div>
   </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Désignation n/m : n orifices et m positions (cases). Un 5/2 a 5 orifices et 2 positions.</li>
+      <li>Orifices : 1 alimentation, 2 et 4 utilisations, 3 et 5 échappements. Pilotages : 14 relie 1 à 4, 12 relie 1 à 2.</li>
+      <li>Vérin simple effet : un 3/2 suffit, un ressort le fait rentrer. Vérin double effet : un 5/2 ou un 5/3.</li>
+      <li>Monostable : un ressort ramène le distributeur dès qu’on relâche. Bistable : il garde sa position (mémoire) jusqu’à l’autre commande.</li>
+      <li>3/2 NF : au repos, l’air est coupé. 3/2 NO : au repos, l’air passe. 5/3 centre fermé : au milieu, toutes les voies sont fermées et le vérin s’arrête.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours, de choix du distributeur et de raisonnement. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
+    <button class="btn primary" type="button" id="tt-distributeurs-go">Commencer le quiz</button>
+  </div>
+  <div id="tt-distributeurs-quiz"></div>
 </section>
 
 <section class="tool" data-tool="electrodistributeur" hidden>
@@ -2604,6 +2620,22 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <details class="steps" open><summary>Comment ça marche</summary><ol id="ep-steps"></ol></details>
     </div>
   </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Électropneumatique : la commande est électrique, en général en 24 V DC ; la puissance est pneumatique.</li>
+      <li>La bobine -Y1 fait le lien entre les deux : elle porte le même repère dans le schéma électrique et dans le schéma pneumatique.</li>
+      <li>Repérage pneumatique : 1A1 est le vérin, 1V1 le distributeur qui le commande.</li>
+      <li>Commande directe : le vérin ne reste sorti que tant qu’on appuie. Avec un auto-maintien par relais ou un distributeur bistable, une impulsion suffit.</li>
+      <li>Coupure de courant : un monostable revient au repos grâce à son ressort, un bistable garde sa position.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours, de dépannage et de dimensionnement. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
+    <button class="btn primary" type="button" id="tt-electrodistributeur-go">Commencer le quiz</button>
+  </div>
+  <div id="tt-electrodistributeur-quiz"></div>
 </section>
 
 <!-- ============ AUTOMATE ============ -->
@@ -14995,6 +15027,66 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
         hint:'I<sub>D</sub> = k · I<sub>N</sub>. En étoile-triangle, le courant de démarrage est divisé par 3.'}; }};
     QS.push(genYD,genYD,genStart,genStart);
     quiz('puissance-moteur',QS,HG);
+  }
+  /* ================= PNEUMATIQUE ================= */
+
+  /* ---------- Distributeurs pneumatiques ---------- */
+  {
+    const QS=[
+      QA('Quel distributeur faut-il pour commander un vérin double effet ?','Un 5/2 ou un 5/3',['Un 3/2','un 3/2 n’a qu’une sortie : il ne peut alimenter qu’une chambre.'],['Un 2/2','il ne fait qu’ouvrir ou fermer un passage.']),
+      QA('Pourquoi un vérin simple effet se contente-t-il d’un 3/2 ?','Une seule chambre est alimentée : un ressort le fait rentrer',['Parce qu’il est plus petit','c’est le nombre de chambres alimentées qui compte, pas la taille.'],['Parce qu’il ne consomme pas d’air','il consomme de l’air à chaque sortie.']),
+      QA('Dans le symbole d’un distributeur monostable, quelle case montre l’état de repos ?','La case raccordée aux conduites, du côté du ressort',['La case du côté de la commande','elle montre l’état quand on actionne la commande.'],['La case du milieu','seul un distributeur à 3 positions a une case du milieu.']),
+      QA('Un vérin de serrage doit rester serré si la commande est coupée. Quel 3/2 monostable choisis-tu ?','Un 3/2 NO : au repos, il alimente le vérin',['Un 3/2 NF','au repos, il couperait l’air : le serrage s’ouvrirait à la coupure.'],['Peu importe','au repos, l’un coupe l’air, l’autre le laisse passer : le choix décide de l’état sûr.']),
+      QA('Pourquoi dit-on qu’un distributeur bistable a une mémoire ?','Il garde sa dernière position sans commande',['Il enregistre le nombre de cycles','la mémoire est mécanique : le tiroir reste où il est.'],['Il revient toujours à la même position','c’est le monostable, rappelé par son ressort.']),
+      QA('Pourquoi monte-t-on des silencieux sur les orifices 3 et 5 ?','Pour réduire le bruit de l’air qui s’échappe',['Pour filtrer l’air d’alimentation','l’alimentation arrive par 1 ; 3 et 5 sont des échappements.'],['Pour augmenter la vitesse du vérin','un silencieux freine plutôt un peu l’échappement.']),
+      QA('Commande par galet : qui actionne le distributeur ?','Une pièce de la machine, par exemple une came ou la tige du vérin',['L’opérateur, avec le pied','c’est une commande par pédale.'],['Une bobine','c’est la commande électrique.']),
+      QA('Commande pneumatique : comment le distributeur est-il actionné ?','Par de l’air comprimé envoyé sur l’orifice de pilotage 12 ou 14',['Par une bobine','c’est la commande électrique.'],['Par le ressort','le ressort sert au rappel, pas à la commande.']),
+      QA('Pourquoi un vérin double effet peut-il pousser dans les deux sens ?','L’air agit sur l’une ou l’autre face du piston',['Il a deux ressorts','un vérin double effet n’a pas de ressort de rappel.'],['Il change le sens de l’air dans le distributeur','le distributeur alimente une chambre et vide l’autre.']),
+      QA('Un vérin double effet pousse-t-il aussi fort en sortant qu’en rentrant ?','Non : en sortant, l’air agit sur toute la surface du piston',['Oui, la force est la même','côté tige, la tige occupe une partie de la surface : la force est plus petite.'],['Non : il pousse plus fort en rentrant','en rentrant, la surface utile est réduite par la tige.']),
+    ];
+    const HG='5/2 : 5 orifices, 2 positions. 1 alimentation, 2 et 4 utilisations, 3 et 5 échappements. Monostable : ressort. Bistable : mémoire.';
+    const D={'3/2 NF monostable':'un 3/2 NF monostable : le vérin simple effet sort quand on actionne et rentre au relâchement.',
+             '3/2 NO monostable':'un 3/2 NO monostable : au repos, il alimente le vérin simple effet ; actionné, il le vide.',
+             '5/2 monostable':'un 5/2 monostable : il commande les deux chambres et revient au repos dès qu’on relâche.',
+             '5/2 bistable':'un 5/2 bistable : il garde sa position entre deux impulsions.',
+             '5/3 centre fermé':'un 5/3 centre fermé : en position centrale, toutes les voies sont fermées et le vérin s’arrête.'}, DL=Object.keys(D);
+    const NEEDS=[['Un vérin simple effet doit sortir tant qu’on appuie sur un bouton, et rentrer dès qu’on relâche.','3/2 NF monostable'],
+      ['Un vérin simple effet doit être sorti au repos et rentrer tant qu’on actionne la commande.','3/2 NO monostable'],
+      ['Un vérin double effet doit sortir tant qu’on appuie, et rentrer dès qu’on relâche.','5/2 monostable'],
+      ['Un vérin double effet doit sortir sur une impulsion et rester sorti jusqu’à une impulsion de retour.','5/2 bistable'],
+      ['Un vérin double effet doit pouvoir s’arrêter et rester en position intermédiaire.','5/3 centre fermé']];
+    const genChoice={gen:()=>{ const [txt,v]=pick(NEEDS);
+      return {q:`${txt} Quel distributeur choisis-tu ?`,
+        asks:[fixed('Distributeur','distributeur',DL,v,()=>'Il faut '+D[v])],
+        hint:'Simple ou double effet ? Doit-il revenir seul (monostable), garder sa position (bistable) ou pouvoir s’arrêter (5/3) ?'}; }};
+    QS.push(genChoice,genChoice,genChoice,genChoice);
+    quiz('distributeurs',QS,HG);
+  }
+
+  /* ---------- Électrodistributeur et vérin ---------- */
+  {
+    const QS=[
+      QA('En électropneumatique, quelle partie est électrique et quelle partie est pneumatique ?','La commande est électrique, la puissance est pneumatique',['La commande est pneumatique, la puissance est électrique','boutons, relais et bobines forment la commande ; le vérin fournit la force.'],['Tout est électrique','le vérin est mû par l’air comprimé.']),
+      QA('Pourquoi la bobine porte-t-elle le même repère -Y1 dans le schéma électrique et dans le schéma pneumatique ?','C’est le même appareil, qui relie les deux schémas',['C’est une coïncidence','le même repère indique le même appareil.'],['Il y a deux bobines identiques','une seule bobine est dessinée dans deux schémas.']),
+      QA('Que désigne 1V1 dans le schéma pneumatique ?','Le distributeur qui commande le vérin 1A1',['Le premier vérin','les vérins sont repérés A : 1A1.'],['Une soupape de sécurité','V désigne ici le distributeur de la chaîne 1.']),
+      QA('Pourquoi ajoute-t-on un relais -K1 avec auto-maintien entre les boutons et la bobine -Y1 ?','Pour qu’une impulsion suffise, avec un bouton d’arrêt pour faire rentrer le vérin',['Pour augmenter la force du vérin','la force dépend de la pression et du piston, pas de la commande.'],['Parce qu’un bouton ne peut pas alimenter une bobine','en commande directe, le bouton alimente bien la bobine.']),
+      QA('Pourquoi choisit-on souvent un distributeur monostable pour un mouvement dangereux ?','En cas de coupure de courant, le ressort ramène le vérin en position sûre',['Parce qu’il est plus rapide','la vitesse ne dépend pas de ce choix.'],['Parce qu’il consomme moins d’air','la consommation d’air est la même.']),
+      QA('Que se passe-t-il quand on coupe le courant dans la bobine d’un électrodistributeur ?','Une surtension apparaît : on protège par une diode de roue libre ou un circuit de protection',['Rien de particulier','une bobine coupée produit une surtension de coupure.'],['Le vérin s’arrête au milieu de sa course','avec un 5/2 monostable, le ressort ramène le distributeur et le vérin rentre.']),
+      QA('La bobine -Y1 est alimentée (son voyant est allumé), mais le vérin ne bouge pas. Que vérifies-tu d’abord ?','L’alimentation en air comprimé et la pression',['Le bouton -S1','la bobine est alimentée : la commande électrique fonctionne.'],['Le relais -K1','la bobine est alimentée : le relais a fait son travail.']),
+      QA('Que faut-il, en plus du courant dans la bobine, pour que le vérin sorte ?','De l’air comprimé sur l’orifice 1 du distributeur',['Rien de plus','sans air comprimé, le distributeur bascule mais le vérin ne bouge pas.'],['Une deuxième bobine','un monostable n’a qu’une bobine.']),
+      QA('Pourquoi alimente-t-on les bobines en 24 V DC plutôt qu’en 230 V ?','La très basse tension est moins dangereuse et convient aux sorties d’automate',['Parce que les bobines 230 V n’existent pas','elles existent, mais le 24 V DC est le standard de l’automatisme.'],['Pour que le vérin aille plus vite','la vitesse dépend de l’air, pas de la tension de la bobine.']),
+      QA('Une sortie d’automate commande -Y1. Que remplace l’automate ?','Les boutons et les relais de la partie commande',['Le distributeur','la bobine et le distributeur restent nécessaires.'],['Le vérin','le vérin fournit toujours la force.']),
+    ];
+    const HG='Commande électrique en 24 V DC, puissance pneumatique. -Y1 relie les deux schémas. I = P / U.';
+    const PS=[[1,'1 A'],[2.5,'2,5 A'],[5,'5 A'],[10,'10 A']];
+    const genCoil={gen:()=>{ let P,n,I; do{ P=pick([1.5,2,2.5,3,4.5,5]); n=pick([4,6,8,10,12,16,20]); I=n*P/24; }while(I>9||PS.some(([a])=>Math.abs(I-a)/a<0.06));
+      const v=PS.find(([a])=>a>=I)[1];
+      return {q:`Une machine a ${n} électrodistributeurs dont les bobines 24 V DC consomment chacune ${nf(P)} W. Elles peuvent être alimentées toutes en même temps. Quel courant prennent-elles au total ? Quelle alimentation 24 V choisis-tu ?`,
+        asks:[num('I<sub>tot</sub>','courant total','A',I,[[P/24,'c’est le courant d’une seule bobine : multiplie par le nombre de bobines.'],[n*24/P,'I = P / U, pas U / P.']]),
+              fixed('Alimentation','alimentation 24 V',PS.map(x=>x[1]),v,raw=>PS.find(x=>x[1]===raw)[0]<I?'elle est trop petite pour le courant total.':'elle suffit, mais une plus petite suffit aussi.')],
+        hint:'Une bobine : I = P / U. Toutes ensemble : I<sub>tot</sub> = n · P / U. On prend la plus petite alimentation qui couvre ce courant.'}; }};
+    QS.push(genCoil,genCoil);
+    quiz('electrodistributeur',QS,HG);
   }
 })();
 
