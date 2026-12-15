@@ -484,6 +484,7 @@ svg .hl-com{stroke:#8e5cc4}
 #rc-rec,#rc-up,#rc-down select{width:100%;min-width:0;text-overflow:ellipsis}
 .ls-box{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 16px;display:grid;gap:8px}
 .ls-key{background:var(--accent-soft)}
+.tt-end{display:grid;gap:16px}
 .ls-list{margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px}
 .ls-h{font-size:19px;font-weight:700;margin:10px 0 -4px;display:flex;align-items:baseline;gap:10px}
 .ls-h span{font-family:var(--f-mono);font-size:14px;color:var(--accent-ink);background:var(--accent);border-radius:6px;padding:1px 8px}
@@ -1434,6 +1435,114 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="summary" id="tf-sum"></div>
       <details class="steps" open><summary>Étapes de calcul</summary><ol id="tf-steps"></ol></details>
     </div>
+  </div>
+
+  <div class="tt-end" data-m="A">
+    <div class="ls-box ls-key">
+      <h3 class="ph">À retenir</h3>
+      <ul class="ls-list">
+        <li>Période T : durée d’un cycle, en s. Fréquence f = 1 / T, en Hz. Réseau suisse : 50 Hz, soit T = 20 ms. Pulsation : ω = 2π · f.</li>
+        <li>Sinus : U<sub>eff</sub> = Û / √2 ≈ 0,707 · Û et U<sub>cc</sub> = 2 · Û. Sa valeur moyenne sur une période est nulle.</li>
+        <li>La valeur efficace chauffe une résistance autant qu’une tension continue de même valeur. Le 230 V du réseau et l’affichage du multimètre sont des valeurs efficaces : Û ≈ 325 V.</li>
+        <li>Redressement : simple alternance U<sub>moy</sub> = Û / π, double alternance U<sub>moy</sub> = 2 · Û / π.</li>
+        <li>Carré : U<sub>eff</sub> = Û. Triangle : U<sub>eff</sub> = Û / √3.</li>
+      </ul>
+    </div>
+    <div class="ls-box ls-quiz">
+      <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours, de lecture à l’oscilloscope et de redressement. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
+      <button class="btn primary" type="button" id="tt-periodique-go">Commencer le quiz</button>
+    </div>
+    <div id="tt-periodique-quiz"></div>
+  </div>
+
+  <div class="tt-end" data-m="B" hidden>
+    <div class="ls-box ls-key">
+      <h3 class="ph">À retenir</h3>
+      <ul class="ls-list">
+        <li>τ = R · C. Après τ, le condensateur est chargé à 63 %. Après 5τ, il est considéré comme chargé.</li>
+        <li>Charge : u<sub>C</sub> = U · (1 − e<sup>−t/τ</sup>). Décharge : u<sub>C</sub> = U<sub>0</sub> · e<sup>−t/τ</sup>.</li>
+        <li>Le courant est maximal à l’enclenchement (U / R), puis il diminue jusqu’à zéro. Chargé, le condensateur bloque le courant continu.</li>
+        <li>Q = C · U, en coulombs, et W = ½ · C · U², en joules. Débranché, un condensateur peut rester chargé : décharge-le avant d’y toucher.</li>
+        <li>En alternatif : X<sub>C</sub> = 1 / (2π · f · C). La réactance diminue quand la fréquence augmente.</li>
+      </ul>
+    </div>
+    <div class="ls-box ls-quiz">
+      <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours et des calculs de charge, de décharge et de réactance.</p></div>
+      <button class="btn primary" type="button" id="tt-condensateur-go">Commencer le quiz</button>
+    </div>
+    <div id="tt-condensateur-quiz"></div>
+  </div>
+
+  <div class="tt-end" data-m="G" hidden>
+    <div class="ls-box ls-key">
+      <h3 class="ph">À retenir</h3>
+      <ul class="ls-list">
+        <li>τ = L / R. Après 5τ, le courant est établi : I = U / R. Seule la résistance limite alors le courant.</li>
+        <li>À l’enclenchement, la bobine s’oppose à la montée du courant : i = I · (1 − e<sup>−t/τ</sup>).</li>
+        <li>À la coupure, la bobine s’oppose à la disparition du courant : une forte surtension apparaît. Une diode de roue libre la supprime.</li>
+        <li>Énergie stockée dans le champ magnétique : W = ½ · L · I².</li>
+        <li>En alternatif : X<sub>L</sub> = 2π · f · L et Z = √(R² + X<sub>L</sub>²). Le courant est plus faible qu’en continu et en retard sur la tension.</li>
+      </ul>
+    </div>
+    <div class="ls-box ls-quiz">
+      <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours et des calculs d’établissement, d’énergie et d’impédance.</p></div>
+      <button class="btn primary" type="button" id="tt-rl-go">Commencer le quiz</button>
+    </div>
+    <div id="tt-rl-quiz"></div>
+  </div>
+
+  <div class="tt-end" data-m="C" hidden>
+    <div class="ls-box ls-key">
+      <h3 class="ph">À retenir</h3>
+      <ul class="ls-list">
+        <li>X<sub>L</sub> = 2π · f · L augmente avec la fréquence. X<sub>C</sub> = 1 / (2π · f · C) diminue.</li>
+        <li>Série : le même courant traverse R, L et C, et Z = √(R² + (X<sub>L</sub> − X<sub>C</sub>)²). Les tensions s’additionnent géométriquement, pas simplement.</li>
+        <li>X<sub>L</sub> > X<sub>C</sub> : circuit inductif. X<sub>C</sub> > X<sub>L</sub> : circuit capacitif. cos φ = R / Z.</li>
+        <li>Résonance : X<sub>L</sub> = X<sub>C</sub>, à f<sub>0</sub> = 1 / (2π · √(L · C)). En série, Z = R et le courant est maximal : U<sub>L</sub> et U<sub>C</sub> peuvent dépasser U (surtension).</li>
+        <li>En parallèle, à la résonance, le courant de la source est minimal, mais les courants dans L et C peuvent être bien plus grands.</li>
+      </ul>
+    </div>
+    <div class="ls-box ls-quiz">
+      <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours et des calculs de réactance, d’impédance et de résonance.</p></div>
+      <button class="btn primary" type="button" id="tt-oscillants-go">Commencer le quiz</button>
+    </div>
+    <div id="tt-oscillants-quiz"></div>
+  </div>
+
+  <div class="tt-end" data-m="D" hidden>
+    <div class="ls-box ls-key">
+      <h3 class="ph">À retenir</h3>
+      <ul class="ls-list">
+        <li>S = U · I, en VA : puissance apparente. P = S · cos φ, en W : puissance active. Q = S · sin φ, en var : puissance réactive.</li>
+        <li>Triangle des puissances : S² = P² + Q² et cos φ = P / S.</li>
+        <li>Le wattmètre mesure P. L’énergie facturée est l’énergie active, en kWh : W = P · t.</li>
+        <li>Charge inductive (moteur) : le courant est en retard. Charge capacitive : il est en avance. Résistance seule : cos φ = 1.</li>
+        <li>Un mauvais cos φ augmente le courant pour la même puissance active : I = P / (U · cos φ). On le corrige avec des condensateurs.</li>
+      </ul>
+    </div>
+    <div class="ls-box ls-quiz">
+      <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours, de triangle des puissances et de facture d’énergie. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
+      <button class="btn primary" type="button" id="tt-puissance-go">Commencer le quiz</button>
+    </div>
+    <div id="tt-puissance-quiz"></div>
+  </div>
+
+  <div class="tt-end" data-m="F" hidden>
+    <div class="ls-box ls-key">
+      <h3 class="ph">À retenir</h3>
+      <ul class="ls-list">
+        <li>ü = N<sub>1</sub> / N<sub>2</sub> = U<sub>1</sub> / U<sub>2</sub> = I<sub>2</sub> / I<sub>1</sub>. ü > 1 : abaisseur. ü < 1 : élévateur.</li>
+        <li>Les tensions suivent le rapport des spires, les courants le rapport inverse : côté basse tension, le courant est plus grand et les conducteurs plus gros.</li>
+        <li>Transformateur idéal : U<sub>1</sub> · I<sub>1</sub> = U<sub>2</sub> · I<sub>2</sub>. Quand la charge augmente, le courant primaire augmente aussi.</li>
+        <li>La puissance nominale S<sub>N</sub> est en VA. Courant nominal : I<sub>N</sub> = S<sub>N</sub> / U, du côté considéré.</li>
+        <li>Il ne fonctionne qu’en alternatif. À fréquence plus élevée, le noyau peut être plus petit : A<sub>Fe</sub> = U<sub>1</sub> / (4,44 · f · N<sub>1</sub> · B̂).</li>
+      </ul>
+    </div>
+    <div class="ls-box ls-quiz">
+      <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours, de dimensionnement et de courants nominaux. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
+      <button class="btn primary" type="button" id="tt-transformateur-go">Commencer le quiz</button>
+    </div>
+    <div id="tt-transformateur-quiz"></div>
   </div>
 </section>
 
@@ -4395,7 +4504,7 @@ const mathInline=t=>T(t,false);
 
 /* ---------- moteur d'exercice commun : énoncé, réponses, vérification, indices, score ---------- */
 function makeExo(o){
-  const FX=(x,u)=>(u&&u!=='°'&&u!=='%'&&u!=='mm²')?fmt(x,u):String(Number(Number(x).toPrecision(3))).replace('.',',')+(u?' '+u:'');
+  const FX=(x,u)=>(u&&!['°','%','mm²','cm²','kWh','CHF'].includes(u))?fmt(x,u):String(Number(Number(x).toPrecision(3))).replace('.',',')+(u?' '+u:'');
   const id=o.key, SERIE=10, near=(a,b,t)=>isFinite(a)&&isFinite(b)&&(b===0?Math.abs(a)<1e-9:Math.abs(a-b)/Math.abs(b)<=t);
   o.host.insertAdjacentHTML('beforebegin',`<div class="simbox" id="${id}-xc" hidden>
     <div class="top"><strong>Exercice <span data-x="n"></span></strong><span class="pill sat" data-x="score"></span></div>
@@ -4433,7 +4542,7 @@ function makeExo(o){
       if(a.type==='select'||a.type==='pick'||a.type==='bits'){const ok=raw===a.v; fld.classList.add(ok?'ans-ok':'ans-ko'); if(!ok) all=false;
         if(a.type==='bits') fld.querySelectorAll('.bit').forEach((b,j)=>b.classList.toggle('wrong',b.textContent!==a.v[j]));
         out.push(`<li class="${ok?'ok':'ko'}">${ok?'✓':'✗'} ${a.short}${a.type==='bits'?'':' : '+raw}${ok?'':' : '+(a.why?a.why(raw):'ce n’est pas la bonne couleur.')}</li>`); return;}
-      const x=parseVal(raw);
+      const ru=raw.replace(/\s+/g,''), neg=/^[-−]/.test(ru), r2=neg?ru.slice(1):ru, uu=(a.unit||'').replace(/\s+/g,''), x=(neg?-1:1)*parseVal(uu&&r2.toLowerCase().endsWith(uu.toLowerCase())?r2.slice(0,-uu.length):r2);
       if(!isFinite(x)){all=false; empty=true; fld.classList.add('ans-ko'); out.push(`<li class="ko">${a.short} : valeur illisible (exemples : 0,25 · 250m · 4k7).</li>`); return;}
       const ok=near(x,a.v,a.tol??0.02); fld.classList.add(ok?'ans-ok':'ans-ko'); if(!ok) all=false;
       let msg='';
@@ -4540,7 +4649,7 @@ function route(){
   const mod=MODS[h], target=mod?mod[0]:h;
   $$('.tool').forEach(s=>{s.hidden=s.dataset.tool!==target;});
   if(mod){
-    $$(`section[data-tool="${mod[0]}"] :is(.tool-grid,.ls-box)[data-m]`).forEach(g=>{g.hidden=g.dataset.m!==mod[1];});
+    $$(`section[data-tool="${mod[0]}"] :is(.tool-grid,.ls-box,.tt-end)[data-m]`).forEach(g=>{g.hidden=g.dataset.m!==mod[1];});
     $('#'+mod[0]+'-title').textContent=mod[2]; $('#'+mod[0]+'-lead').textContent=mod[3];
   }
   if(theme) lastTool[theme]=h; lastTool['§'+sec]=h;
@@ -5309,7 +5418,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   /* ---------- outils communs ---------- */
   function showMod(m){
     $$('#ac-mod .btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
-    $$('section[data-tool="ac"] :is(.tool-grid,.ls-box)[data-m]').forEach(g=>{g.hidden=g.dataset.m!==m;});
+    $$('section[data-tool="ac"] :is(.tool-grid,.ls-box,.tt-end)[data-m]').forEach(g=>{g.hidden=g.dataset.m!==m;});
   }
   const nice=x=>{const e=Math.pow(10,Math.floor(Math.log10(x)));const m=x/e;return (m<=1?1:m<=2?2:m<=5?5:10)*e;};
   const ticks=(a,b,n)=>{const s=nice((b-a)/n),o=[]; for(let v=Math.ceil(a/s-1e-9)*s;v<=b+1e-9*Math.abs(b||1);v+=s) o.push(Math.abs(v)<s*1e-6?0:v); return o;};
@@ -5882,7 +5991,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   /* ---------- onglet Triphasé : sélecteur ---------- */
   function showTri(m){
     $$('#tri-mod .btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
-    $$('section[data-tool="tri"] :is(.tool-grid,.ls-box)[data-m]').forEach(g=>{g.hidden=g.dataset.m!==m;});
+    $$('section[data-tool="tri"] :is(.tool-grid,.ls-box,.tt-end)[data-m]').forEach(g=>{g.hidden=g.dataset.m!==m;});
   }
   const k3=Math.sqrt(3);
 
@@ -13887,6 +13996,296 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
       QA('Pourquoi les résistances existent-elles en valeurs normalisées ?','Pour limiter le nombre de valeurs fabriquées, avec des plages qui se suivent',['Parce qu’on ne sait pas fabriquer d’autres valeurs','on saurait, mais il faudrait stocker beaucoup trop de valeurs.'],['Pour que toutes aient la même tolérance','chaque série a sa tolérance : E12 pour ± 10 %, E24 pour ± 5 %…']),
       genRange,genRange,genE12,genE12,genCheck,genCheck,genTolBand);
     quiz('couleurs',QS,HG);
+  }
+  /* ================= COURANT ALTERNATIF ================= */
+  const fF=x=>fmt(x,'F'), fH=x=>fmt(x,'H'), fHz=x=>fmt(x,'Hz'), fT=x=>fmt(x,'s'), fVA=x=>fmt(x,'VA'), fvar=x=>fmt(x,'var');
+  const RAD=180/Math.PI;
+  const Cs=[1e-6,2.2e-6,4.7e-6,10e-6,22e-6,47e-6,100e-6,220e-6,470e-6];
+  const Ls=[10e-3,22e-3,47e-3,100e-3,220e-3,0.47,1,2.2];
+
+  /* ---------- Grandeurs périodiques ---------- */
+  {
+    // écran d'oscilloscope : 10 × 8 divisions, sinus qui part de zéro en montant
+    function scopeFig(nT,a){
+      const d=26, x0=10, y0=6, W=10*d, H=8*d, ym=y0+H/2;
+      let g=`<rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="var(--surface-2)" stroke="var(--muted)" stroke-width="1"/>`;
+      for(let i=1;i<10;i++) g+=`<line x1="${x0+i*d}" y1="${y0}" x2="${x0+i*d}" y2="${y0+H}" stroke="var(--muted)" stroke-opacity="${i===5?0.9:0.45}" stroke-width="1"/>`;
+      for(let j=1;j<8;j++) g+=`<line x1="${x0}" y1="${y0+j*d}" x2="${x0+W}" y2="${y0+j*d}" stroke="var(--muted)" stroke-opacity="${j===4?0.9:0.45}" stroke-width="1"/>`;
+      const pts=[]; for(let k=0;k<=240;k++){ const x=k/240*10; pts.push(`${(x0+x*d).toFixed(1)},${(ym-a*d*Math.sin(2*Math.PI*x/nT)).toFixed(1)}`); }
+      g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round"/>`;
+      return `<svg viewBox="0 0 280 220" role="img" aria-label="Écran d’oscilloscope : une tension sinusoïdale sur une grille de 10 × 8 divisions">${g}</svg>`;
+    }
+    const QS=[
+      QA('Le « 230 V » du réseau est une valeur…','Efficace',['De crête','la valeur de crête du réseau est d’environ 325 V.'],['Moyenne','la valeur moyenne d’un sinus sur une période est nulle.']),
+      QA('Quelle est la fréquence du réseau électrique en Suisse ?','50 Hz',['60 Hz','60 Hz, c’est le réseau d’Amérique du Nord.'],['230 Hz','230 V est la tension, pas la fréquence.']),
+      QA('Que vaut la valeur moyenne d’une tension sinusoïdale sur une période complète ?','0 V',['Û / √2','c’est la valeur efficace.'],['Û / π','c’est la moyenne d’une tension redressée en simple alternance.']),
+      QA('En position AC, que t’indique un multimètre ?','La valeur efficace',['La valeur de crête','pour la voir, il faut un oscilloscope.'],['La valeur crête à crête','elle se lit à l’oscilloscope, du sommet positif au sommet négatif.']),
+      QA('La fréquence d’une tension double. Que devient sa période ?','Elle est divisée par deux',['Elle double','T = 1 / f : quand f augmente, T diminue.'],['Elle ne change pas','T et f sont liées : T = 1 / f.']),
+      QA('Sur un oscilloscope, que règle la base de temps ?','Le temps représenté par une division horizontale',['La fréquence du signal','l’oscilloscope ne change pas le signal, seulement son affichage.'],['La hauteur de la courbe','c’est la sensibilité verticale, en volts par division.']),
+      QA('Un redresseur double alternance est branché sur le réseau à 50 Hz. Quelle est la fréquence des bosses de la tension redressée ?','100 Hz',['50 Hz','c’est le cas en simple alternance. En double alternance, chaque alternance donne une bosse.'],['25 Hz','le redressement ne ralentit pas le signal.']),
+      QA('Un carré, un sinus et un triangle ont la même valeur de crête. Lequel chauffe le plus une résistance ?','Le carré',['Le sinus','sinus : U<sub>eff</sub> = Û / √2. Carré : U<sub>eff</sub> = Û.'],['Le triangle','le triangle a la plus petite valeur efficace : Û / √3.']),
+      QA('Que veut dire « valeur efficace » ?','La tension continue qui chaufferait autant une résistance',['La valeur la plus haute atteinte par la tension','c’est la valeur de crête.'],['La moyenne de la tension sur une période','pour un sinus, elle est nulle.']),
+      QA('Quelle est l’unité de la pulsation ω ?','Le radian par seconde (rad/s)',['Le hertz (Hz)','le hertz est l’unité de la fréquence. ω = 2π · f.'],['La seconde (s)','la seconde est l’unité de la période.']),
+    ];
+    const HG='T = 1 / f. Sinus : U<sub>eff</sub> = Û / √2, Û = √2 · U<sub>eff</sub>, U<sub>cc</sub> = 2 · Û. Redressement : simple Û / π, double 2 · Û / π.';
+    const TD=[50e-6,100e-6,200e-6,0.5e-3,1e-3,2e-3,5e-3], VD=[0.5,1,2,5,10];
+    const genScope={gen:()=>{ const nT=pick([2,3,4,5,8]), a=pick([1.5,2,2.5,3,3.5]), td=pick(TD), vd=pick(VD), T=nT*td, f=1/T, U=a*vd;
+      return {q:`Réglages de l’oscilloscope : ${fT(td)} par division horizontale, ${fU(vd)} par division verticale. Lis la période T et la valeur de crête Û sur l’écran, puis calcule la fréquence f et la valeur efficace U<sub>eff</sub>.`,fig:scopeFig(nT,a),
+        asks:[num('f','fréquence f','Hz',f,[[T,'c’est la période T. La fréquence vaut f = 1 / T.'],[2*f,'une période va d’un sommet au sommet suivant de même sens, pas jusqu’au passage par zéro suivant.'],[1/nT,'multiplie le nombre de divisions par la base de temps avant de calculer f.']]),
+              num('U<sub>eff</sub>','valeur efficace U<sub>eff</sub>','V',U/Math.SQRT2,[[U,'c’est la valeur de crête. U<sub>eff</sub> = Û / √2.'],[2*U/Math.SQRT2,'Û se compte de l’axe au sommet, pas d’un sommet à l’autre.'],[a/Math.SQRT2,'multiplie le nombre de divisions par la sensibilité verticale.']])],
+        hint:'Compte les divisions : la période d’un sommet au sommet suivant, la valeur de crête de l’axe au sommet. Multiplie par le réglage, puis f = 1 / T et U<sub>eff</sub> = Û / √2.'}; }};
+    const genUpeak={gen:()=>{ const U=pick([230,24,12,400,48,115]), Up=U*Math.SQRT2;
+      return {q:`Un multimètre en position AC indique ${fU(U)} sur une tension sinusoïdale. Quelle est sa valeur de crête Û, et sa valeur crête à crête U<sub>cc</sub> ?`,
+        asks:[num('Û','valeur de crête Û','V',Up,[[U/Math.SQRT2,'la valeur de crête est plus grande que la valeur efficace : Û = √2 · U<sub>eff</sub>.'],[2*U,'Û = √2 · U<sub>eff</sub>, pas 2 · U<sub>eff</sub>.']]),
+              num('U<sub>cc</sub>','valeur crête à crête U<sub>cc</sub>','V',2*Up,[[2*U,'pars de la valeur de crête : U<sub>cc</sub> = 2 · Û = 2 · √2 · U<sub>eff</sub>.'],[Up,'c’est la valeur de crête. U<sub>cc</sub> va du sommet positif au sommet négatif.']])],
+        hint:'Le multimètre affiche la valeur efficace. Û = √2 · U<sub>eff</sub>, U<sub>cc</sub> = 2 · Û.'}; }};
+    const genRect={gen:()=>{ const U=pick([6,9,12,15,18,24]), dbl=Math.random()<0.5, Up=U*Math.SQRT2, Um=(dbl?2:1)*Up/Math.PI;
+      return {q:`Un transformateur donne ${fU(U)} efficaces. On redresse cette tension en ${dbl?'double':'simple'} alternance, sans tenir compte des diodes. Quelle est la valeur moyenne de la tension redressée ?`,
+        asks:[num('U<sub>moy</sub>','valeur moyenne U<sub>moy</sub>','V',Um,[[(dbl?2:1)*U/Math.PI,'pars de la valeur de crête : Û = √2 · U<sub>eff</sub>.'],[(dbl?1:2)*Up/Math.PI,dbl?'en double alternance, les deux alternances comptent : U<sub>moy</sub> = 2 · Û / π.':'en simple alternance, une alternance sur deux passe : U<sub>moy</sub> = Û / π.'],[U,'la tension redressée n’est pas lisse : sa moyenne n’est pas la valeur efficace.']])],
+        hint:'Û = √2 · U<sub>eff</sub>. Simple alternance : U<sub>moy</sub> = Û / π. Double alternance : U<sub>moy</sub> = 2 · Û / π.'}; }};
+    const genZero={gen:()=>{ const f=pick([50,60,100,400,1000]), T=1/f;
+      return {q:`Une tension sinusoïdale a une fréquence de ${fHz(f)}. Combien de fois par seconde passe-t-elle par zéro ? Combien de temps après un passage par zéro en montant atteint-elle sa valeur de crête ?`,
+        asks:[num('n','passages par zéro par seconde','',2*f,[[f,'chaque période compte deux passages par zéro : un en montant, un en descendant.']]),
+              num('t','durée jusqu’à la crête t','s',T/4,[[T/2,'T / 2 mène au passage par zéro suivant. La crête arrive au quart de la période.'],[T,'c’est la période complète. La crête arrive au quart : T / 4.']])],
+        hint:'T = 1 / f. Deux passages par zéro par période. La crête arrive un quart de période après le passage par zéro en montant.'}; }};
+    QS.push(genUpeak,genUpeak,genScope,genScope,genScope,genRect,genRect,genZero,genZero);
+    quiz('periodique',QS,HG);
+  }
+
+  /* ---------- Circuit RC ---------- */
+  {
+    const QS=[
+      QA('Quelle est l’unité de la capacité ?','Le farad (F)',['Le henry (H)','le henry est l’unité de l’inductance des bobines.'],['Le coulomb (C)','le coulomb est l’unité de la charge électrique : Q = C · U.']),
+      QA('Pendant la charge, après une constante de temps τ, le condensateur est chargé à…','63 %',['37 %','37 %, c’est ce qui reste après τ pendant la décharge.'],['100 %','il faut environ 5τ pour qu’il soit chargé.']),
+      QA('Après combien de constantes de temps considère-t-on le condensateur comme chargé ?','5τ',['1τ','après τ, il n’est chargé qu’à 63 %.'],['10τ','après 5τ, il est déjà chargé à 99,3 %.']),
+      QA('On double la résistance de charge. Que devient la durée de la charge ?','Elle double',['Elle est divisée par deux','τ = R · C : une résistance plus grande ralentit la charge.'],['Elle ne change pas','τ = R · C dépend de R.']),
+      QA('En courant continu, un condensateur chargé…','Ne laisse plus passer de courant',['Laisse passer le courant U / R','U / R est le courant au tout début de la charge.'],['Se comporte comme un court-circuit','c’est le cas à l’enclenchement seulement, quand il est vide.']),
+      QA('À quel moment le courant de charge est-il le plus grand ?','À l’enclenchement',['À la fin de la charge','quand le condensateur est chargé, le courant s’arrête.'],['Après une constante de temps','après τ, le courant est déjà descendu à 37 % de U / R.']),
+      QA('La fréquence augmente. Que devient la réactance d’un condensateur ?','Elle diminue',['Elle augmente','X<sub>C</sub> = 1 / (2π · f · C) : f est au dénominateur.'],['Elle ne change pas','X<sub>C</sub> dépend de la fréquence.']),
+      QA('On double la tension de charge. Que devient l’énergie stockée ?','Elle est multipliée par quatre',['Elle double','W = ½ · C · U² : la tension est au carré.'],['Elle ne change pas','W dépend de la tension.']),
+      QA('Un appareil débranché contient de gros condensateurs. Que fais-tu avant d’y toucher ?','Je les décharge et je vérifie l’absence de tension',['Rien : débranché, il n’y a plus de danger','un condensateur peut rester chargé longtemps après la coupure.'],['J’attends une seconde','la décharge peut durer bien plus longtemps : vérifie avec un appareil de mesure.']),
+      QA('Que faut-il respecter en montant un condensateur électrolytique ?','Sa polarité et sa tension maximale',['Seulement sa capacité','branché à l’envers ou sous une tension trop forte, il peut chauffer et éclater.'],['Rien de particulier','il est polarisé : le + et le − ne peuvent pas être inversés.']),
+    ];
+    const HG='τ = R · C, chargé après 5τ. Charge : u<sub>C</sub> = U · (1 − e<sup>−t/τ</sup>). Décharge : u<sub>C</sub> = U<sub>0</sub> · e<sup>−t/τ</sup>. Q = C · U, W = ½ · C · U², X<sub>C</sub> = 1 / (2π · f · C).';
+    const genTau={gen:()=>{ const R=rE(1e3,100e3), C=pick(Cs), t=R*C;
+      return {q:`Un condensateur de ${fF(C)} se charge à travers une résistance de ${fR(R)}. Calcule la constante de temps τ et la durée de la charge.`,
+        asks:[num('τ','constante de temps τ','s',t,[[R/C,'τ = R · C : on multiplie.']]),num('t<sub>charge</sub>','durée de la charge','s',5*t,[[t,'c’est τ. Le condensateur est considéré comme chargé après 5τ.']])],
+        hint:'τ = R · C, avec R en ohms et C en farads. Chargé après 5τ.'}; }};
+    const genUc={gen:()=>{ const U=pick([5,10,12,24]), t=pick([0.1,0.47,1,2.2,4.7]), k=pick([1,2,3]), u=U*(1-Math.exp(-k));
+      return {q:`Un condensateur vide se charge sous ${fU(U)}. La constante de temps vaut τ = ${fT(t)}. Quelle tension a-t-il après ${fT(k*t)} ?`,
+        asks:[num('u<sub>C</sub>','tension u<sub>C</sub>','V',u,[[U*Math.exp(-k),'c’est la formule de la décharge. En charge : u<sub>C</sub> = U · (1 − e<sup>−t/τ</sup>).'],[U,'il n’est presque plein qu’après 5τ.'],[U*k/5,'la charge n’est pas linéaire : u<sub>C</sub> = U · (1 − e<sup>−t/τ</sup>).']])],
+        hint:'Calcule t / τ, puis u<sub>C</sub> = U · (1 − e<sup>−t/τ</sup>). Après τ : 63 %, après 2τ : 86 %, après 3τ : 95 %.'}; }};
+    const genDech={gen:()=>{ const U=pick([10,12,24,48]), R=rE(1e3,47e3), C=pick(Cs.slice(3)), t=R*C, k=pick([1,2,3]), u=U*Math.exp(-k);
+      return {q:`Un condensateur de ${fF(C)}, chargé à ${fU(U)}, se décharge dans une résistance de ${fR(R)}. Quelle tension lui reste-t-il après ${fT(k*t)} ?`,
+        asks:[num('u<sub>C</sub>','tension u<sub>C</sub>','V',u,[[U*(1-Math.exp(-k)),'c’est la formule de la charge. En décharge : u<sub>C</sub> = U<sub>0</sub> · e<sup>−t/τ</sup>.']])],
+        hint:'τ = R · C. Décharge : u<sub>C</sub> = U<sub>0</sub> · e<sup>−t/τ</sup>. Après τ, il reste 37 %.'}; }};
+    const genCfind={gen:()=>{ const t=pick([1,2,3,5,10]), R=pick([10e3,22e3,47e3,100e3]), C=t/(5*R);
+      return {q:`On veut que le condensateur soit chargé au bout de ${fT(t)}, avec une résistance de charge de ${fR(R)}. Quelle capacité faut-il ?`,
+        asks:[num('C','capacité C','F',C,[[t/R,'la charge dure 5τ : τ = t / 5, puis C = τ / R.'],[t*R/5,'τ = R · C, donc C = τ / R.']])],
+        hint:'La charge dure 5τ. Donc τ = t / 5, puis C = τ / R.'}; }};
+    const genQW={gen:()=>{ const C=pick(Cs), U=pick([12,24,48,100,400]), Q=C*U, W=C*U*U/2;
+      return {q:`Un condensateur de ${fF(C)} est chargé sous ${fU(U)}. Quelle charge Q et quelle énergie W contient-il ?`,
+        asks:[num('Q','charge Q','C',Q),num('W','énergie W','J',W,[[C*U*U,'tu as oublié le ½ : W = ½ · C · U².'],[C*U/2,'la tension est au carré : W = ½ · C · U².']])],
+        hint:'Q = C · U, en coulombs. W = ½ · C · U², en joules. C en farads.'}; }};
+    const genXc={gen:()=>{ const C=pick(Cs.slice(0,6)), f=pick([50,100,1000]), X=1/(2*Math.PI*f*C);
+      return {q:`Quelle est la réactance d’un condensateur de ${fF(C)} à ${fHz(f)} ?`,
+        asks:[num('X<sub>C</sub>','réactance X<sub>C</sub>','Ω',X,[[2*Math.PI*f*C,'X<sub>C</sub> = 1 / (2π · f · C) : c’est l’inverse.'],[1/(f*C),'tu as oublié 2π.']])],
+        hint:'X<sub>C</sub> = 1 / (2π · f · C), avec C en farads.'}; }};
+    const genXcScale={gen:()=>{ const X1=pick([16,32,64,100,160,320]), k=pick([2,4,10,0.5]), f2=50*k;
+      return {q:`À 50 Hz, un condensateur a une réactance de ${fR(X1)}. Quelle est sa réactance à ${fHz(f2)} ?`,
+        asks:[num('X<sub>C</sub>','réactance X<sub>C</sub>','Ω',X1/k,[[X1*k,'X<sub>C</sub> diminue quand la fréquence augmente : elle est divisée dans le même rapport.']])],
+        hint:'X<sub>C</sub> = 1 / (2π · f · C) : si la fréquence est multipliée par k, X<sub>C</sub> est divisée par k.'}; }};
+    const genI={gen:()=>{ const U=pick([10,12,24]), R=rE(1e3,47e3), k=pick([1,2]), I0=U/R, i=I0*Math.exp(-k);
+      return {q:`Un condensateur vide se charge sous ${fU(U)} à travers ${fR(R)}. Quel courant circule à l’enclenchement, puis après ${k===1?'τ':'2τ'} ?`,
+        asks:[num('I<sub>0</sub>','courant à l’enclenchement I<sub>0</sub>','A',I0),num('i','courant i','A',i,[[I0*(1-Math.exp(-k)),'le courant de charge diminue : i = U / R · e<sup>−t/τ</sup>.']])],
+        hint:'À l’enclenchement, le condensateur vide agit comme un court-circuit : I<sub>0</sub> = U / R. Ensuite, i = I<sub>0</sub> · e<sup>−t/τ</sup>.'}; }};
+    QS.push(genTau,genTau,genUc,genUc,genDech,genCfind,genCfind,genQW,genXc,genXcScale,genI);
+    quiz('condensateur',QS,HG);
+  }
+
+  /* ---------- Circuit RL ---------- */
+  {
+    const QS=[
+      QA('Quelle est l’unité de l’inductance ?','Le henry (H)',['Le farad (F)','le farad est l’unité de la capacité.'],['Le weber (Wb)','le weber est l’unité du flux magnétique.']),
+      QA('On enclenche une bobine sous tension continue. Comment monte le courant ?','Progressivement, jusqu’à U / R',['Instantanément à U / R','la bobine s’oppose à la variation du courant.'],['Il est maximal, puis il diminue','c’est le comportement d’un condensateur en charge.']),
+      QA('Pourquoi une surtension apparaît-elle quand on coupe le courant d’une bobine ?','La bobine s’oppose à la disparition du courant',['La source envoie une pointe de tension','la surtension vient de la bobine elle-même, de l’énergie qu’elle a stockée.'],['Le contact se soude','la surtension peut abîmer le contact, mais elle vient de la bobine.']),
+      QA('À quoi sert une diode de roue libre sur une bobine alimentée en continu ?','À laisser le courant décroître sans surtension',['À redresser la tension','la bobine est déjà alimentée en continu.'],['À accélérer l’enclenchement','elle n’agit qu’à la coupure.']),
+      QA('En régime établi, en courant continu, une bobine se comporte comme…','Sa seule résistance de fil',['Un circuit ouvert','c’est le cas d’un condensateur chargé.'],['Une résistance infinie','le courant s’établit à U / R : seule la résistance du fil le limite.']),
+      QA('La fréquence augmente. Que devient la réactance d’une bobine ?','Elle augmente',['Elle diminue','X<sub>L</sub> = 2π · f · L : elle suit la fréquence.'],['Elle ne change pas','X<sub>L</sub> dépend de la fréquence.']),
+      QA('Dans un circuit R-L en alternatif, comment est le courant par rapport à la tension ?','En retard',['En avance','c’est le cas d’un circuit capacitif.'],['En phase','il faudrait une résistance seule.']),
+      QA('On branche une bobine prévue pour 230 V alternatif sur 230 V continu. Que se passe-t-il ?','Le courant est bien plus fort et la bobine peut brûler',['Rien, la tension est la même','en continu, X<sub>L</sub> = 0 : seule la résistance du fil limite le courant.'],['Le courant est plus faible','en continu, il n’y a plus de réactance : le courant augmente.']),
+      QA('On double l’inductance, la résistance ne change pas. Que devient τ ?','Elle double',['Elle est divisée par deux','τ = L / R : L est au numérateur.'],['Elle ne change pas','τ dépend de L.']),
+      QA('Où une bobine parcourue par un courant stocke-t-elle son énergie ?','Dans son champ magnétique',['Dans son champ électrique','c’est le condensateur qui stocke l’énergie dans un champ électrique.'],['Dans sa résistance','la résistance transforme l’énergie en chaleur, elle ne la stocke pas.']),
+    ];
+    const HG='τ = L / R, courant établi après 5τ : I = U / R. i = I · (1 − e<sup>−t/τ</sup>). W = ½ · L · I². X<sub>L</sub> = 2π · f · L, Z = √(R² + X<sub>L</sub>²), tan φ = X<sub>L</sub> / R.';
+    const genTauL={gen:()=>{ let L,R,t; do{ L=pick(Ls); R=rE(10,1000); t=L/R; }while(t<1e-4||t>1);
+      return {q:`Une bobine de ${fH(L)} est en série avec une résistance totale de ${fR(R)}. Calcule la constante de temps τ et la durée d’établissement du courant.`,
+        asks:[num('τ','constante de temps τ','s',t,[[R/L,'τ = L / R : l’inductance est au numérateur.'],[L*R,'τ = L / R, pas L · R.']]),num('t','durée d’établissement','s',5*t,[[t,'c’est τ. Le courant est établi après 5τ.']])],
+        hint:'τ = L / R, avec L en henrys et R en ohms. Courant établi après 5τ.'}; }};
+    const genIt={gen:()=>{ const U=pick([12,24,48]), R=rE(22,470), k=pick([1,2,3]), I=U/R, i=I*(1-Math.exp(-k));
+      return {q:`Une bobine est enclenchée sous ${fU(U)}. La résistance totale du circuit vaut ${fR(R)}. Quel courant circule une fois le régime établi ? Et après ${k===1?'τ':k+'τ'} ?`,
+        asks:[num('I','courant établi I','A',I),num('i','courant i','A',i,[[I*Math.exp(-k),'pendant l’établissement, le courant monte : i = I · (1 − e<sup>−t/τ</sup>).'],[I,'il faut 5τ pour que le courant soit établi.']])],
+        hint:'Régime établi : I = U / R. Établissement : i = I · (1 − e<sup>−t/τ</sup>).'}; }};
+    const genWL={gen:()=>{ const L=pick(Ls), I=pick([0.1,0.2,0.5,1,2]), W=L*I*I/2;
+      return {q:`Une bobine de ${fH(L)} est parcourue par un courant établi de ${fI(I)}. Quelle énergie stocke-t-elle ?`,
+        asks:[num('W','énergie W','J',W,[[L*I*I,'tu as oublié le ½ : W = ½ · L · I².'],[L*I/2,'le courant est au carré : W = ½ · L · I².']])],
+        hint:'W = ½ · L · I², avec L en henrys et I en ampères.'}; }};
+    const genLfind={gen:()=>{ const L=pick(Ls), R=rE(10,470), t=L/R;
+      return {q:`Une bobine a une résistance de fil de ${fR(R)}. À l’oscilloscope, on mesure une constante de temps τ = ${fT(t)}. Quelle est son inductance ?`,
+        asks:[num('L','inductance L','H',L,[[t/R,'τ = L / R, donc L = τ · R.'],[R/t,'τ = L / R, donc L = τ · R.']])],
+        hint:'τ = L / R, donc L = τ · R.'}; }};
+    const genXLac={gen:()=>{ let L,R,XL; do{ L=pick(Ls); R=rE(10,1000); XL=2*Math.PI*50*L; }while(XL/R<0.4||XL/R>3);
+      const U=pick([24,48,230]), Z=Math.hypot(R,XL);
+      return {q:`Une bobine de ${fH(L)} est en série avec ${fR(R)}, sous ${fU(U)} à 50 Hz. Calcule la réactance X<sub>L</sub>, l’impédance Z et le courant I.`,
+        asks:[num('X<sub>L</sub>','réactance X<sub>L</sub>','Ω',XL,[[1/(2*Math.PI*50*L),'c’est la formule du condensateur. Bobine : X<sub>L</sub> = 2π · f · L.']]),
+              num('Z','impédance Z','Ω',Z,[[R+XL,'R et X<sub>L</sub> ne s’additionnent pas simplement : Z = √(R² + X<sub>L</sub>²).']]),
+              num('I','courant I','A',U/Z,[[U/R,'U / R est le courant en continu. En alternatif : I = U / Z.'],[U/(R+XL),'pars de Z = √(R² + X<sub>L</sub>²).']])],
+        hint:'X<sub>L</sub> = 2π · f · L. Z = √(R² + X<sub>L</sub>²). I = U / Z.'}; }};
+    const genXLscale={gen:()=>{ const X1=pick([30,50,100,150,300]), f2=pick([60,100,200,25]), X2=X1*f2/50;
+      return {q:`À 50 Hz, une bobine a une réactance de ${fR(X1)}. Quelle est sa réactance à ${fHz(f2)} ?`,
+        asks:[num('X<sub>L</sub>','réactance X<sub>L</sub>','Ω',X2,[[X1*50/f2,'X<sub>L</sub> = 2π · f · L augmente avec la fréquence, dans le même rapport.']])],
+        hint:'X<sub>L</sub> = 2π · f · L : elle est proportionnelle à la fréquence.'}; }};
+    const genPhiL={gen:()=>{ const R=pick([10,22,47,100,220]), XL=pick([10,22,47,100,220].filter(x=>x!==R)), ph=Math.atan(XL/R)*RAD;
+      return {q:`Un circuit R-L série a R = ${fR(R)} et X<sub>L</sub> = ${fR(XL)}. Quel est le déphasage φ entre la tension et le courant ?`,
+        asks:[num('φ','déphasage φ','°',ph,[[Math.atan(R/XL)*RAD,'tan φ = X<sub>L</sub> / R, pas R / X<sub>L</sub>.'],[Math.atan(XL/R),'règle la calculatrice en degrés.']])],
+        hint:'tan φ = X<sub>L</sub> / R, donc φ = arctan(X<sub>L</sub> / R). Le courant est en retard.'}; }};
+    QS.push(genTauL,genTauL,genIt,genIt,genWL,genLfind,genXLac,genXLac,genXLscale,genPhiL);
+    quiz('rl',QS,HG);
+  }
+
+  /* ---------- Circuit RLC ---------- */
+  {
+    const QS=[
+      QA('À la résonance d’un circuit R-L-C série, que vaut l’impédance ?','Z = R, sa plus petite valeur',['Z est très grande','c’est le cas du circuit parallèle. En série, X<sub>L</sub> et X<sub>C</sub> se compensent : Z = R.'],['La somme de R et des deux réactances','à la résonance, X<sub>L</sub> et X<sub>C</sub> se compensent.']),
+      QA('Un circuit R-L-C série fonctionne au-dessous de sa fréquence de résonance. Il est…','Capacitif',['Inductif','à basse fréquence, X<sub>C</sub> est grande et X<sub>L</sub> petite : X<sub>C</sub> l’emporte.'],['Résistif','il n’est résistif qu’à la résonance.']),
+      QA('On augmente la capacité. Que devient la fréquence de résonance ?','Elle diminue',['Elle augmente','f<sub>0</sub> = 1 / (2π · √(L · C)) : C est au dénominateur.'],['Elle ne change pas','f<sub>0</sub> dépend de L et de C.']),
+      QA('On multiplie l’inductance par 4. Que devient la fréquence de résonance ?','Elle est divisée par deux',['Elle est divisée par quatre','L est sous une racine : √4 = 2.'],['Elle est multipliée par quatre','L est au dénominateur : f<sub>0</sub> diminue.']),
+      QA('Pourquoi U<sub>L</sub> peut-elle dépasser la tension de la source dans un circuit série ?','Les tensions de la bobine et du condensateur sont opposées et se compensent',['La bobine produit de l’énergie','elle ne fait que l’échanger avec le condensateur.'],['L’appareil de mesure se trompe','c’est réel : on parle de surtension à la résonance.']),
+      QA('À la résonance d’un circuit R-L-C parallèle, le courant fourni par la source est…','Le plus petit',['Le plus grand','c’est le cas du circuit série. En parallèle, I<sub>L</sub> et I<sub>C</sub> se compensent.'],['Nul','il reste le courant de la résistance : I = U / R.']),
+      QA('Que signifie cos φ = 1 ?','Le courant et la tension sont en phase',['Le circuit est inductif','un circuit inductif a cos φ < 1, avec un courant en retard.'],['Il n’y a pas de courant','cos φ décrit le déphasage, pas la valeur du courant.']),
+      QA('Pourquoi ne peut-on pas additionner simplement U<sub>R</sub>, U<sub>L</sub> et U<sub>C</sub> ?','Elles sont déphasées',['Elles ne sont pas mesurées au même endroit','c’est le déphasage qui oblige à les additionner comme des vecteurs.'],['On peut les additionner simplement','additionnées simplement, elles dépassent souvent la tension de la source.']),
+      QA('Où utilise-t-on un circuit résonant ?','Dans les filtres et les circuits d’accord',['Pour stocker de l’énergie longtemps','l’énergie oscille entre L et C, elle ne se garde pas.'],['Pour redresser une tension','on redresse avec des diodes.']),
+    ];
+    const HG='X<sub>L</sub> = 2π · f · L, X<sub>C</sub> = 1 / (2π · f · C). Série : Z = √(R² + (X<sub>L</sub> − X<sub>C</sub>)²). Résonance : f<sub>0</sub> = 1 / (2π · √(L · C)).';
+    const Cr=[100e-9,220e-9,470e-9,1e-6,2.2e-6,4.7e-6,10e-6,22e-6,47e-6], Lr=[10e-3,22e-3,47e-3,100e-3,220e-3];
+    const genF0={gen:()=>{ const L=pick(Lr), C=pick(Cr), f0=1/(2*Math.PI*Math.sqrt(L*C));
+      return {q:`Un circuit oscillant comprend une bobine de ${fH(L)} et un condensateur de ${fF(C)}. Quelle est sa fréquence de résonance ?`,
+        asks:[num('f<sub>0</sub>','fréquence de résonance f<sub>0</sub>','Hz',f0,[[1/(2*Math.PI*L*C),'tu as oublié la racine carrée : f<sub>0</sub> = 1 / (2π · √(L · C)).'],[1/Math.sqrt(L*C),'tu as oublié 2π.']])],
+        hint:'f<sub>0</sub> = 1 / (2π · √(L · C)), avec L en henrys et C en farads.'}; }};
+    const genCfor={gen:()=>{ const f0=pick([50,100,500,1000]), L=pick(Lr), C=1/((2*Math.PI*f0)**2*L);
+      return {q:`On veut un circuit résonant à ${fHz(f0)} avec une bobine de ${fH(L)}. Quelle capacité faut-il ?`,
+        asks:[num('C','capacité C','F',C,[[1/(2*Math.PI*f0*L),'f<sub>0</sub> contient une racine : C = 1 / ((2π · f<sub>0</sub>)² · L).'],[1/(f0*f0*L),'tu as oublié 2π : C = 1 / ((2π · f<sub>0</sub>)² · L).']])],
+        hint:'À la résonance, X<sub>L</sub> = X<sub>C</sub>. Donc C = 1 / ((2π · f<sub>0</sub>)² · L).'}; }};
+    const XS=[30,47,60,80,100,150,200,300];
+    const genZser={gen:()=>{ const R=pick([10,22,33,47,68,100]); let XL,XC; do{ XL=pick(XS); XC=pick(XS); }while(Math.abs(XL-XC)<20);
+      const Z=Math.hypot(R,XL-XC), nat=XL>XC?'Inductif':'Capacitif';
+      return {q:`Dans un circuit R-L-C série, à une certaine fréquence : R = ${fR(R)}, X<sub>L</sub> = ${fR(XL)} et X<sub>C</sub> = ${fR(XC)}. Calcule l’impédance Z et dis si le circuit est inductif ou capacitif.`,
+        asks:[num('Z','impédance Z','Ω',Z,[[R+XL+XC,'X<sub>L</sub> et X<sub>C</sub> s’opposent : on prend leur différence.'],[Math.sqrt(R*R+XL*XL+XC*XC),'X<sub>L</sub> et X<sub>C</sub> s’opposent : Z = √(R² + (X<sub>L</sub> − X<sub>C</sub>)²).'],[R+Math.abs(XL-XC),'R et (X<sub>L</sub> − X<sub>C</sub>) sont à 90° : Z = √(R² + (X<sub>L</sub> − X<sub>C</sub>)²).']]),
+              fixed('Nature','nature du circuit',['Inductif','Capacitif'],nat,()=>'compare X<sub>L</sub> et X<sub>C</sub> : la plus grande l’emporte.')],
+        hint:'Z = √(R² + (X<sub>L</sub> − X<sub>C</sub>)²). X<sub>L</sub> > X<sub>C</sub> : inductif. X<sub>C</sub> > X<sub>L</sub> : capacitif.'}; }};
+    const genUsrc={gen:()=>{ const UR=pick([3,4,5,6,8,10,12]); let UL,UC; do{ UL=pick([5,8,10,15,20,25,30]); UC=pick([5,8,10,15,20,25,30]); }while(Math.abs(UL-UC)<3);
+      const U=Math.hypot(UR,UL-UC);
+      return {q:`Dans un circuit R-L-C série, on mesure U<sub>R</sub> = ${fU(UR)}, U<sub>L</sub> = ${fU(UL)} et U<sub>C</sub> = ${fU(UC)}. Quelle est la tension de la source ?`,
+        asks:[num('U','tension de la source U','V',U,[[UR+UL+UC,'les tensions sont déphasées : on ne les additionne pas simplement.'],[UR+Math.abs(UL-UC),'U<sub>R</sub> et (U<sub>L</sub> − U<sub>C</sub>) sont à 90° : U = √(U<sub>R</sub>² + (U<sub>L</sub> − U<sub>C</sub>)²).'],[Math.sqrt(UR*UR+UL*UL+UC*UC),'U<sub>L</sub> et U<sub>C</sub> sont opposées : on prend leur différence.']])],
+        hint:'U<sub>L</sub> et U<sub>C</sub> sont opposées, U<sub>R</sub> est à 90° : U = √(U<sub>R</sub>² + (U<sub>L</sub> − U<sub>C</sub>)²).'}; }};
+    const genRes={gen:()=>{ let L,C,R,X; do{ L=pick(Lr); C=pick(Cr); R=pick([5,10,22,47]); X=Math.sqrt(L/C); }while(X/R<2||X/R>20);
+      const U=pick([5,10,12]), I=U/R, UL=X*I;
+      return {q:`Un circuit R-L-C série (R = ${fR(R)}, L = ${fH(L)}, C = ${fF(C)}) est alimenté sous ${fU(U)} à sa fréquence de résonance. Quel courant circule ? Quelle tension mesure-t-on aux bornes de la bobine ?`,
+        asks:[num('I','courant I','A',I,[[U/Math.hypot(R,X),'à la résonance, X<sub>L</sub> et X<sub>C</sub> se compensent : Z = R.']]),
+              num('U<sub>L</sub>','tension U<sub>L</sub>','V',UL,[[U,'à la résonance, U<sub>L</sub> peut dépasser U : U<sub>L</sub> = X<sub>L</sub> · I.']])],
+        hint:'À la résonance, Z = R, donc I = U / R. Calcule f<sub>0</sub>, puis X<sub>L</sub> = 2π · f<sub>0</sub> · L et U<sub>L</sub> = X<sub>L</sub> · I.'}; }};
+    const genIpar={gen:()=>{ const IR=pick([0.2,0.5,1,1.5,2]); let IL,IC; do{ IL=pick([0.5,1,1.5,2,3,4]); IC=pick([0.5,1,1.5,2,3,4]); }while(Math.abs(IL-IC)<0.4);
+      const I=Math.hypot(IR,IL-IC);
+      return {q:`Dans un circuit R-L-C parallèle, on mesure I<sub>R</sub> = ${fI(IR)}, I<sub>L</sub> = ${fI(IL)} et I<sub>C</sub> = ${fI(IC)}. Quel courant fournit la source ?`,
+        asks:[num('I','courant de la source I','A',I,[[IR+IL+IC,'les courants sont déphasés : on ne les additionne pas simplement.'],[IR+Math.abs(IL-IC),'I<sub>R</sub> et (I<sub>L</sub> − I<sub>C</sub>) sont à 90° : I = √(I<sub>R</sub>² + (I<sub>L</sub> − I<sub>C</sub>)²).']])],
+        hint:'I<sub>L</sub> et I<sub>C</sub> sont opposés, I<sub>R</sub> est à 90° : I = √(I<sub>R</sub>² + (I<sub>L</sub> − I<sub>C</sub>)²).'}; }};
+    const genXscale={gen:()=>{ const X=pick([50,100,200]), k=pick([2,3,4]);
+      return {q:`À une certaine fréquence, une bobine et un condensateur ont la même réactance : ${fR(X)}. On multiplie la fréquence par ${k}. Que valent X<sub>L</sub> et X<sub>C</sub> ?`,
+        asks:[num('X<sub>L</sub>','réactance X<sub>L</sub>','Ω',X*k,[[X/k,'X<sub>L</sub> = 2π · f · L augmente avec la fréquence.']]),num('X<sub>C</sub>','réactance X<sub>C</sub>','Ω',X/k,[[X*k,'X<sub>C</sub> = 1 / (2π · f · C) diminue quand la fréquence augmente.']])],
+        hint:'X<sub>L</sub> est proportionnelle à f. X<sub>C</sub> est inversement proportionnelle à f.'}; }};
+    QS.push(genF0,genF0,genCfor,genZser,genZser,genUsrc,genUsrc,genRes,genIpar,genXscale);
+    quiz('oscillants',QS,HG);
+  }
+
+  /* ---------- Puissance et cos φ ---------- */
+  {
+    const QS=[
+      QA('Quelle est l’unité de la puissance réactive ?','Le var',['Le watt (W)','le watt est l’unité de la puissance active.'],['Le voltampère (VA)','le voltampère est l’unité de la puissance apparente.']),
+      QA('Que mesure un wattmètre ?','La puissance active P',['La puissance apparente S','S se calcule avec U · I, mesurés au voltmètre et à l’ampèremètre.'],['La puissance réactive Q','Q se mesure avec un varmètre ou se calcule.']),
+      QA('Quelle énergie le fournisseur d’électricité facture-t-il à un ménage ?','L’énergie active, en kWh',['L’énergie apparente, en kVAh','le compteur d’un ménage compte l’énergie active.'],['La puissance maximale, en kW','on paie l’énergie consommée, en kWh.']),
+      QA('Quel est le cos φ d’un radiateur électrique ?','1',['0','cos φ = 0 voudrait dire aucune puissance active.'],['0,8','c’est une valeur typique de moteur. Une résistance seule ne crée pas de déphasage.']),
+      QA('Dans un moteur, comment est le courant par rapport à la tension ?','En retard',['En avance','c’est le cas d’une charge capacitive.'],['En phase','les bobinages du moteur créent un déphasage.']),
+      QA('Pourquoi un mauvais cos φ pose-t-il problème ?','Il faut plus de courant pour la même puissance active',['L’appareil consomme moins','la puissance active ne change pas : c’est le courant qui augmente.'],['Le compteur tourne à l’envers','le compteur d’énergie active n’est pas concerné.']),
+      QA('Comment améliore-t-on le cos φ d’une installation avec beaucoup de moteurs ?','Avec des condensateurs en parallèle',['Avec des bobines en série','des bobines rendraient l’installation encore plus inductive.'],['Avec des résistances','elles augmenteraient les pertes sans compenser la puissance réactive.']),
+      QA('La puissance réactive produit-elle un travail utile ?','Non, elle fait un va-et-vient entre le réseau et la charge',['Oui, c’est elle qui fait tourner le moteur','c’est la puissance active qui fournit le travail.'],['Oui, elle chauffe la charge','la chaleur vient de la puissance active.']),
+      QA('Avec quelle puissance dimensionne-t-on un câble ou un transformateur ?','La puissance apparente S',['La puissance active P','le câble porte tout le courant, réactif compris : S = U · I.'],['La puissance réactive Q','Q n’est qu’une partie de ce que le câble doit porter.']),
+    ];
+    const HG='S = U · I (VA), P = S · cos φ (W), Q = S · sin φ (var), S² = P² + Q². I = P / (U · cos φ). Énergie : W = P · t, en kWh.';
+    const COS=[0.7,0.75,0.8,0.85,0.9];
+    const genI={gen:()=>{ const P=pick([370,550,750,1100,1500,2200]), c=pick(COS), U=230, I=P/(U*c);
+      return {q:`Un moteur monophasé absorbe une puissance active de ${fP(P)} sous ${fU(U)}, avec cos φ = ${nf(c,2)}. Quel courant prend-il ?`,
+        asks:[num('I','courant I','A',I,[[P/U,'tu as oublié cos φ : I = P / (U · cos φ).'],[P*c/U,'divise par cos φ : I = P / (U · cos φ).']])],
+        hint:'P = U · I · cos φ, donc I = P / (U · cos φ).'}; }};
+    const genPQ={gen:()=>{ const P=pick([600,800,1200,1600,2400,3000]), k=pick([0.5,0.75,1,1.2]), Q=P*k, S=Math.hypot(P,Q);
+      return {q:`Une installation absorbe une puissance active P = ${fP(P)} et une puissance réactive Q = ${fvar(Q)}. Quelle est sa puissance apparente S, et son cos φ ?`,
+        asks:[num('S','puissance apparente S','VA',S,[[P+Q,'P et Q sont à 90° dans le triangle des puissances : S = √(P² + Q²).']]),num('cos φ','facteur de puissance cos φ','',P/S,[[Q/S,'cos φ = P / S. Q / S, c’est sin φ.'],[P/(P+Q),'pars de S = √(P² + Q²).']])],
+        hint:'Triangle des puissances : S = √(P² + Q²) et cos φ = P / S.'}; }};
+    const genEnergy={gen:()=>{ let P,h,d,W; do{ P=pick([60,100,500,1500,2000,2500]); h=pick([2,4,8,10,24]); d=pick([5,20,30,365]); W=P/1000*h*d; }while(W<1||W>3000);
+      const pr=pick([0.25,0.3,0.32]);
+      return {q:`Un appareil de ${fP(P)} fonctionne ${h} h par jour pendant ${d} jours. Le kWh coûte ${pr.toFixed(2).replace('.',',')} CHF. Quelle énergie consomme-t-il, et combien coûte-t-elle ?`,
+        asks:[num('W','énergie W','kWh',W,[[P*h*d,'convertis en kilowatts : 1 kWh = 1 000 Wh.'],[P/1000*h,'multiplie aussi par le nombre de jours.']]),num('Coût','coût','CHF',W*pr,[[W/pr,'coût = énergie · prix du kWh.']])],
+        hint:'W = P · t : P en kW et t en heures donnent des kWh. Coût = W · prix du kWh.'}; }};
+    const genCorr={gen:()=>{ const P=pick([1500,2200,3000,4000]), c1=pick([0.6,0.65,0.7]), U=230, I1=P/(U*c1), I2=P/(U*0.95);
+      return {q:`Une installation monophasée absorbe ${fP(P)} sous ${fU(U)} avec cos φ = ${nf(c1,2)}. On la compense jusqu’à cos φ = 0,95. Quel courant prend-elle avant et après la compensation ?`,
+        asks:[num('I<sub>1</sub>','courant avant I<sub>1</sub>','A',I1,[[P/U,'tu as oublié cos φ : I = P / (U · cos φ).']]),num('I<sub>2</sub>','courant après I<sub>2</sub>','A',I2,[[P/U,'tu as oublié cos φ : I = P / (U · cos φ).'],[I1,'la puissance active ne change pas, mais le courant diminue quand cos φ s’améliore.']])],
+        hint:'La puissance active P ne change pas. I = P / (U · cos φ), avant et après.'}; }};
+    const genPmeter={gen:()=>{ const U=230, I=pick([2,3.5,4,5,6.5,8]), c=pick(COS), P=U*I*c;
+      return {q:`Un appareil sous ${fU(U)} prend ${fI(I)} avec cos φ = ${nf(c,2)}. Quelle puissance le wattmètre doit-il indiquer ?`,
+        asks:[num('P','puissance active P','W',P,[[U*I,'c’est la puissance apparente S. Le wattmètre mesure P = U · I · cos φ.'],[U*I/c,'multiplie par cos φ : P = U · I · cos φ.']])],
+        hint:'Le wattmètre mesure la puissance active : P = U · I · cos φ.'}; }};
+    QS.push(genI,genI,genPQ,genPQ,genEnergy,genEnergy,genCorr,genCorr,genPmeter);
+    quiz('puissance',QS,HG);
+  }
+
+  /* ---------- Transformateur ---------- */
+  {
+    const QS=[
+      QA('Un transformateur peut-il fonctionner en courant continu ?','Non : il lui faut un flux magnétique qui varie',['Oui, comme en alternatif','en continu, le flux ne varie pas : aucune tension n’est induite au secondaire.'],['Oui, mais avec une tension plus faible','au secondaire, il n’y aurait aucune tension, et le primaire chaufferait fortement.']),
+      QA('Un transformateur a ü = 10. C’est un transformateur…','Abaisseur',['Élévateur','ü = U<sub>1</sub> / U<sub>2</sub> > 1 : la tension secondaire est plus petite.'],['De séparation','un transformateur de séparation a ü = 1.']),
+      QA('De quel côté d’un transformateur abaisseur les conducteurs sont-ils les plus gros ?','Côté basse tension',['Côté haute tension','le courant est plus grand côté basse tension : I<sub>2</sub> = ü · I<sub>1</sub>.'],['Ils sont identiques','les courants ne sont pas les mêmes des deux côtés.']),
+      QA('On augmente la charge au secondaire. Que devient le courant primaire ?','Il augmente',['Il diminue','la puissance prise au secondaire vient du primaire.'],['Il ne change pas','U<sub>1</sub> · I<sub>1</sub> = U<sub>2</sub> · I<sub>2</sub> : si I<sub>2</sub> augmente, I<sub>1</sub> aussi.']),
+      QA('Pourquoi la puissance nominale d’un transformateur est-elle donnée en VA ?','Il chauffe selon le courant, quel que soit le cos φ de la charge',['C’est une erreur, elle devrait être en W','le transformateur doit supporter tout le courant, réactif compris.'],['Parce qu’il ne consomme pas de puissance','le VA est l’unité de la puissance apparente S = U · I.']),
+      QA('Pourquoi le noyau d’un transformateur est-il fait de tôles minces isolées ?','Pour limiter les courants de Foucault et l’échauffement',['Pour le rendre plus léger','le but est de réduire les pertes dans le fer.'],['Pour isoler le primaire du secondaire','ce sont les enroulements qui sont isolés entre eux.']),
+      QA('À quoi sert le transformateur de commande 230 V / 24 V d’une armoire ?','À alimenter les circuits de commande en très basse tension',['À augmenter la puissance des moteurs','les moteurs restent sur le réseau principal.'],['À redresser la tension','un transformateur ne redresse pas : il faut des diodes.']),
+      QA('Sans charge au secondaire, quel courant prend le primaire ?','Un faible courant à vide',['Aucun courant','il faut un petit courant pour magnétiser le noyau.'],['Son courant nominal','le courant nominal n’apparaît qu’à pleine charge.']),
+      QA('Pourquoi les alimentations à découpage ont-elles de très petits transformateurs ?','Elles travaillent à fréquence élevée',['Elles fournissent moins de puissance','à puissance égale, c’est la fréquence élevée qui réduit la taille du noyau.'],['Leur transformateur n’a pas de noyau','il a un noyau en ferrite, petit grâce à la fréquence élevée.']),
+    ];
+    const HG='ü = N<sub>1</sub> / N<sub>2</sub> = U<sub>1</sub> / U<sub>2</sub> = I<sub>2</sub> / I<sub>1</sub>. Courant nominal : I<sub>N</sub> = S<sub>N</sub> / U, du côté considéré.';
+    const genN2={gen:()=>{ const U1=pick([230,400]), U2=pick([6,12,24,48,115]), k=pick([2,3,4,5]), N1=k*U1, N2=k*U2;
+      return {q:`Un transformateur ${U1} V / ${U2} V a ${N1} spires au primaire. Combien de spires faut-il au secondaire ?`,
+        asks:[num('N<sub>2</sub>','spires au secondaire N<sub>2</sub>','',N2,[[N1*U1/U2,'tu as inversé le rapport : N<sub>2</sub> = N<sub>1</sub> · U<sub>2</sub> / U<sub>1</sub>.']])],
+        hint:'Les spires suivent les tensions : N<sub>1</sub> / N<sub>2</sub> = U<sub>1</sub> / U<sub>2</sub>.'}; }};
+    const genIN={gen:()=>{ const SN=pick([63,100,160,250,400,630,1000]), U1=230, U2=pick([12,24,48]);
+      return {q:`Un transformateur ${U1} V / ${U2} V a une puissance nominale de ${fVA(SN)}. Quels sont ses courants nominaux au primaire et au secondaire ?`,
+        asks:[num('I<sub>1N</sub>','courant nominal primaire I<sub>1N</sub>','A',SN/U1,[[SN/U2,'c’est le courant secondaire. Au primaire, I<sub>1N</sub> = S<sub>N</sub> / U<sub>1</sub>.']]),
+              num('I<sub>2N</sub>','courant nominal secondaire I<sub>2N</sub>','A',SN/U2,[[SN/U1,'c’est le courant primaire. Au secondaire, I<sub>2N</sub> = S<sub>N</sub> / U<sub>2</sub>.']])],
+        hint:'I<sub>N</sub> = S<sub>N</sub> / U, avec la tension du côté considéré.'}; }};
+    const genLamps={gen:()=>{ const SN=pick([100,160,250,400]), P=pick([20,25,40,60]), U2=24, n=Math.floor(SN/P+1e-9);
+      return {q:`Un transformateur 230 V / ${U2} V de ${fVA(SN)} alimente des lampes halogènes de ${fP(P)} sous ${U2} V. Combien de lampes peut-il alimenter au plus ?`,
+        asks:[num('n','nombre de lampes','',n,[[Math.ceil(SN/P),'on arrondit vers le bas : une lampe de plus surchargerait le transformateur.'],[Math.floor(SN/P*230/U2),'la puissance nominale est la même des deux côtés : n = S<sub>N</sub> / P.']])],
+        hint:'Lampes halogènes : cos φ = 1, donc S = P. n = S<sub>N</sub> / P, arrondi vers le bas.'}; }};
+    const genLoad={gen:()=>{ const SN=pick([160,250,400]), U2=24; let L; do{ L=[pick([20,40,60]),pick([25,50,100]),pick([30,60,75])]; }while(Math.abs(L[0]+L[1]+L[2]-SN)<5);
+      const P=L[0]+L[1]+L[2], over=P>SN;
+      return {q:`Un transformateur 230 V / ${U2} V de ${fVA(SN)} alimente trois charges résistives de ${fP(L[0])}, ${fP(L[1])} et ${fP(L[2])}. Quel est son taux de charge, et quel courant fournit-il au secondaire ? Est-il surchargé ?`,
+        asks:[num('Taux','taux de charge','%',P/SN*100,[[SN/P*100,'taux de charge = puissance demandée / puissance nominale · 100.']]),num('I<sub>2</sub>','courant secondaire I<sub>2</sub>','A',P/U2,[[P/230,'au secondaire, on divise par U<sub>2</sub>.']]),
+              fixed('Surchargé','le transformateur est-il surchargé ?',['Oui','Non'],over?'Oui':'Non',()=>over?'le taux de charge dépasse 100 %.':'le taux de charge reste sous 100 %.')],
+        hint:'Charges résistives : S = P. Taux = P / S<sub>N</sub> · 100. I<sub>2</sub> = P / U<sub>2</sub>.'}; }};
+    const genFreq={gen:()=>{ const A1=pick([8,12,16,20,25]), f2=pick([100,400,1000]), A2=A1*50/f2;
+      return {q:`À 50 Hz, le noyau d’un transformateur doit avoir une section de ${A1} cm². Quelle section suffit à ${fHz(f2)}, avec la même tension, les mêmes spires et la même induction ?`,
+        asks:[num('A<sub>Fe</sub>','section du noyau A<sub>Fe</sub>','cm²',A2,[[A1*f2/50,'la section diminue quand la fréquence augmente : A<sub>Fe</sub> = U<sub>1</sub> / (4,44 · f · N<sub>1</sub> · B̂).']])],
+        hint:'A<sub>Fe</sub> = U<sub>1</sub> / (4,44 · f · N<sub>1</sub> · B̂) : si la fréquence est multipliée par k, la section est divisée par k.'}; }};
+    QS.push(genN2,genN2,genIN,genIN,genLamps,genLoad,genLoad,genFreq);
+    quiz('transformateur',QS,HG);
   }
 })();
 
