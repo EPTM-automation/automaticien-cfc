@@ -1634,6 +1634,42 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <details class="steps" open><summary>Étapes de calcul</summary><ol id="dt-steps"></ol></details>
     </div>
   </div>
+
+  <div class="tt-end" data-m="E">
+    <div class="ls-box ls-key">
+      <h3 class="ph">À retenir</h3>
+      <ul class="ls-list">
+        <li>Le réseau triphasé a trois tensions décalées de 120°. En Suisse : U = 400 V entre phases et U<sub>ph</sub> = 230 V entre phase et neutre.</li>
+        <li>Étoile (Y) : chaque phase de la charge est branchée entre une phase et le point étoile. U = √3 · U<sub>ph</sub> et I = I<sub>ph</sub>.</li>
+        <li>Triangle (Δ) : chaque phase de la charge est branchée entre deux phases. U<sub>ph</sub> = U et I = √3 · I<sub>ph</sub>.</li>
+        <li>P = √3 · U · I · cos φ = 3 · U<sub>ph</sub> · I<sub>ph</sub> · cos φ, dans les deux couplages. Charge équilibrée en étoile : le neutre ne porte pas de courant.</li>
+        <li>La même charge consomme 3 fois plus en triangle qu’en étoile. C’est le principe du démarrage étoile-triangle : courant de démarrage divisé par 3.</li>
+      </ul>
+    </div>
+    <div class="ls-box ls-quiz">
+      <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours, de couplage et des valeurs inconnues à retrouver. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
+      <button class="btn primary" type="button" id="tt-etoile-go">Commencer le quiz</button>
+    </div>
+    <div id="tt-etoile-quiz"></div>
+  </div>
+
+  <div class="tt-end" data-m="T" hidden>
+    <div class="ls-box ls-key">
+      <h3 class="ph">À retenir</h3>
+      <ul class="ls-list">
+        <li>S = √3 · U · I (VA), P = √3 · U · I · cos φ (W), Q = √3 · U · I · sin φ (var). U est la tension entre phases, I le courant de ligne.</li>
+        <li>Triangle des puissances : S² = P² + Q² et cos φ = P / S, comme en monophasé.</li>
+        <li>Courant de ligne : I = P / (√3 · U · cos φ).</li>
+        <li>À puissance égale, le triphasé 400 V demande environ trois fois moins de courant que le monophasé 230 V : les conducteurs peuvent être plus fins.</li>
+        <li>Le wattmètre triphasé mesure la puissance active totale des trois phases.</li>
+      </ul>
+    </div>
+    <div class="ls-box ls-quiz">
+      <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours, de courant de ligne et de dimensionnement. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
+      <button class="btn primary" type="button" id="tt-puissance-tri-go">Commencer le quiz</button>
+    </div>
+    <div id="tt-puissance-tri-quiz"></div>
+  </div>
 </section>
 
 <!-- ============ TRANSISTOR ============ -->
@@ -14286,6 +14322,85 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
         hint:'A<sub>Fe</sub> = U<sub>1</sub> / (4,44 · f · N<sub>1</sub> · B̂) : si la fréquence est multipliée par k, la section est divisée par k.'}; }};
     QS.push(genN2,genN2,genIN,genIN,genLamps,genLoad,genLoad,genFreq);
     quiz('transformateur',QS,HG);
+  }
+  /* ================= TRIPHASÉ ================= */
+  const S3=Math.sqrt(3);
+
+  /* ---------- Étoile et triangle ---------- */
+  {
+    const QS=[
+      QA('Quelles sont les tensions du réseau basse tension suisse ?','400 V entre phases, 230 V entre phase et neutre',['230 V entre phases, 400 V entre phase et neutre','la tension entre phases est la plus grande : U = √3 · U<sub>ph</sub>.'],['400 V partout','entre phase et neutre, on mesure U / √3 = 230 V.']),
+      QA('De quel angle les trois tensions du réseau sont-elles décalées ?','120°',['90°','les trois tensions se partagent le tour complet : 360° / 3 = 120°.'],['180°','360° / 3 = 120°.']),
+      QA('En étoile, entre quels points chaque phase de la charge est-elle branchée ?','Entre un conducteur de phase et le point étoile',['Entre deux conducteurs de phase','c’est le couplage triangle.'],['Entre le neutre et la terre','la terre ne sert qu’à la protection.']),
+      QA('En triangle, comment le courant de ligne est-il lié au courant de phase ?','Le courant de ligne vaut √3 fois le courant de phase',['Ils sont égaux','c’est le cas en étoile.'],['Le courant de ligne vaut 3 fois le courant de phase','chaque conducteur de ligne alimente deux phases décalées de 120° : le facteur est √3.']),
+      QA('Une charge équilibrée est couplée en étoile avec le neutre. Quel courant passe dans le neutre ?','Aucun',['La somme des trois courants de ligne','les trois courants sont décalés de 120° : leur somme est nulle.'],['Le courant d’une phase','avec une charge équilibrée, les trois courants s’annulent dans le neutre.']),
+      QA('On recouple une charge de l’étoile en triangle, sur le même réseau. Que devient sa puissance ?','Elle est multipliée par 3',['Elle est multipliée par √3','la tension de chaque phase est multipliée par √3, et la puissance suit le carré : √3² = 3.'],['Elle ne change pas','chaque phase reçoit plus de tension en triangle.']),
+      QA('Pourquoi démarre-t-on certains moteurs en étoile, puis en triangle ?','Pour diviser le courant de démarrage par trois',['Pour inverser le sens de rotation','on inverse le sens en croisant deux phases.'],['Pour augmenter le couple de démarrage','le couple est aussi divisé par trois en étoile : on démarre à vide ou sous faible charge.']),
+      QA('La plaque d’un moteur indique 230 / 400 V. Comment le coupler sur le réseau 400 V ?','En étoile',['En triangle','en triangle, chaque enroulement recevrait 400 V au lieu de 230 V.'],['Il ne peut pas fonctionner sur ce réseau','en étoile, chaque enroulement reçoit 230 V : c’est le bon couplage.']),
+      QA('La plaque d’un moteur indique 400 / 690 V. Comment le coupler sur le réseau 400 V ?','En triangle',['En étoile','en étoile, chaque enroulement ne recevrait que 231 V au lieu de 400 V.'],['Il faut un transformateur','en triangle, chaque enroulement reçoit 400 V : c’est le bon couplage.']),
+      QA('Comment inverse-t-on le sens de rotation d’un moteur triphasé ?','En croisant deux phases',['En inversant le neutre et la terre','le moteur triphasé n’utilise pas le neutre.'],['En passant de l’étoile au triangle','le couplage change la tension des enroulements, pas le sens de rotation.']),
+    ];
+    const HG='Étoile : U = √3 · U<sub>ph</sub> et I = I<sub>ph</sub>. Triangle : U<sub>ph</sub> = U et I = √3 · I<sub>ph</sub>. P = √3 · U · I · cos φ.';
+    const genZ={gen:()=>{ const U=400, d=Math.random()<0.5, R=rE(22,470), Iph=(d?U:U/S3)/R, I=d?S3*Iph:Iph;
+      return {q:`Trois résistances identiques sont couplées en ${d?'triangle':'étoile'} sur un réseau de ${fU(U)} entre phases. La pince ampèremétrique indique ${fI(I)} sur un conducteur de ligne. Quelle est la valeur d’une résistance ?`,
+        asks:[num('R','résistance d’une phase R','Ω',R,d?[[U/I,'en triangle, le courant de ligne vaut √3 · I<sub>ph</sub> : calcule d’abord I<sub>ph</sub> = I / √3.'],[U/S3/I,'en triangle, chaque résistance reçoit toute la tension entre phases.']]:[[U/I,'en étoile, chaque résistance reçoit U<sub>ph</sub> = U / √3.'],[U*S3/I,'en étoile, U<sub>ph</sub> = U / √3, pas U · √3.']])],
+        hint:d?'Triangle : U<sub>ph</sub> = U et I<sub>ph</sub> = I / √3. Puis R = U<sub>ph</sub> / I<sub>ph</sub>.':'Étoile : U<sub>ph</sub> = U / √3 et I<sub>ph</sub> = I. Puis R = U<sub>ph</sub> / I<sub>ph</sub>.'}; }};
+    const genPswap={gen:()=>{ const P=pick([1.5,2,3,4.5,6,9])*1e3, toD=Math.random()<0.5;
+      return {q:`Un chauffage triphasé consomme ${fP(P)} couplé en ${toD?'étoile':'triangle'}. On le recouple en ${toD?'triangle':'étoile'} sur le même réseau. Quelle puissance consomme-t-il ?`,
+        asks:[num('P','puissance P','W',toD?3*P:P/3,[[toD?S3*P:P/S3,'la tension de chaque résistance change d’un facteur √3, et la puissance suit le carré de la tension : facteur 3.'],[toD?P/3:3*P,toD?'en triangle, chaque résistance reçoit plus de tension : la puissance augmente.':'en étoile, chaque résistance reçoit moins de tension : la puissance diminue.']])],
+        hint:'P = U<sub>ph</sub>² / R par résistance. U<sub>ph</sub> change d’un facteur √3 entre étoile et triangle, donc la puissance change d’un facteur 3.'}; }};
+    const genRheat={gen:()=>{ const P=pick([3,4.5,6,9,12])*1e3, U=400, d=Math.random()<0.5, R=d?3*U*U/P:U*U/P;
+      return {q:`On veut un chauffage triphasé de ${fP(P)} avec trois résistances identiques couplées en ${d?'triangle':'étoile'}, sur ${fU(U)} entre phases. Quelle doit être la valeur de chaque résistance ?`,
+        asks:[num('R','résistance d’une phase R','Ω',R,d?[[U*U/P,'chaque résistance ne fournit qu’un tiers de la puissance, sous toute la tension entre phases : R = U² / (P / 3).']]:[[3*U*U/P,'en étoile, chaque résistance reçoit U / √3 = 231 V : R = U<sub>ph</sub>² / (P / 3).'],[U*U/(3*P),'chaque résistance ne fournit qu’un tiers de la puissance : R = U<sub>ph</sub>² / (P / 3).']])],
+        hint:'Chaque résistance fournit P / 3. Elle reçoit U<sub>ph</sub> : U / √3 en étoile, U en triangle. R = U<sub>ph</sub>² / (P / 3).'}; }};
+    const genUline={gen:()=>{ const Uph=pick([127,230,400]), U=S3*Uph;
+      return {q:`Entre une phase et le neutre, le voltmètre indique ${fU(Uph)}. Quelle tension indique-t-il entre deux phases ?`,
+        asks:[num('U','tension entre phases U','V',U,[[2*Uph,'les tensions sont décalées de 120° : U = √3 · U<sub>ph</sub>, pas 2 · U<sub>ph</sub>.'],[3*Uph,'U = √3 · U<sub>ph</sub>.'],[Uph/S3,'la tension entre phases est la plus grande : U = √3 · U<sub>ph</sub>.']])],
+        hint:'U = √3 · U<sub>ph</sub> ≈ 1,73 · U<sub>ph</sub>.'}; }};
+    const genStart={gen:()=>{ const Id=pick([30,45,60,90,120,150]);
+      return {q:`Démarré directement en triangle, un moteur prend ${fI(Id)} par conducteur de ligne. Quel courant prend-il s’il démarre en étoile ?`,
+        asks:[num('I','courant de démarrage en étoile','A',Id/3,[[Id/S3,'les enroulements reçoivent √3 fois moins de tension, et le courant de ligne perd le facteur √3 du triangle : il est divisé par 3.'],[Id,'le démarrage en étoile sert justement à réduire ce courant.']])],
+        hint:'En étoile, les enroulements reçoivent U / √3 et le courant de ligne n’a plus le facteur √3 : il est divisé par 3.'}; }};
+    QS.push(genZ,genZ,genZ,genPswap,genPswap,genRheat,genRheat,genUline,genStart,genStart);
+    quiz('etoile',QS,HG);
+  }
+
+  /* ---------- Puissance triphasée ---------- */
+  {
+    const QS=[
+      QA('Dans S = √3 · U · I, que représentent U et I ?','La tension entre phases et le courant de ligne',['La tension de phase et le courant de phase','avec U<sub>ph</sub> et I<sub>ph</sub>, la formule est S = 3 · U<sub>ph</sub> · I<sub>ph</sub>.'],['La tension phase-neutre et le courant du neutre','avec une charge équilibrée, le neutre ne porte pas de courant.']),
+      QA('Pourquoi trouve-t-on √3 et non 3 dans P = √3 · U · I · cos φ ?','U est la tension entre phases, √3 fois plus grande que la tension de phase',['Une des trois phases ne travaille pas','les trois phases travaillent : 3 · U<sub>ph</sub> · I<sub>ph</sub> = √3 · U · I.'],['C’est une approximation','c’est exact : 3 · (U / √3) = √3 · U.']),
+      QA('Que mesure un wattmètre triphasé ?','La puissance active totale des trois phases',['La puissance d’une seule phase','il additionne les trois phases.'],['La puissance apparente','un wattmètre mesure toujours la puissance active.']),
+      QA('À puissance égale, quel courant prend un appareil en triphasé 400 V, comparé au monophasé 230 V ?','Environ trois fois moins',['Le même courant','en triphasé, la puissance se répartit sur trois conducteurs, sous une tension plus élevée.'],['Environ trois fois plus','c’est l’inverse : I = P / (√3 · 400 V) au lieu de P / 230 V.']),
+      QA('Un moteur triphasé tourne à vide. Comment est son cos φ ?','Faible',['Égal à 1','à vide, le moteur prend surtout du courant magnétisant, réactif.'],['Plus élevé qu’en charge','le cos φ s’améliore quand la charge augmente.']),
+      QA('Pourquoi le fournisseur facture-t-il l’énergie réactive aux entreprises ?','Elle charge le réseau en courant sans produire de travail',['Elle produit de la chaleur dans l’entreprise','la chaleur vient de l’énergie active.'],['Elle remplace l’énergie active','elle s’y ajoute : il faut plus de courant pour la même puissance active.']),
+      QA('Une charge triphasée a cos φ = 0,8. Quelle part de la puissance apparente est active ?','80 %',['20 %','P = S · cos φ = 0,8 · S.'],['60 %','60 %, c’est sin φ : la part réactive, Q = 0,6 · S.']),
+      QA('Comment s’appellent 1 000 var ?','Un kilovar (kvar)',['Un kilowatt (kW)','le kilowatt mesure la puissance active.'],['Un kilovoltampère (kVA)','le kVA mesure la puissance apparente.']),
+      QA('Avec une charge triphasée capacitive, comment est le courant par rapport à la tension ?','En avance',['En retard','c’est le cas d’une charge inductive, comme un moteur.'],['En phase','il faudrait une charge résistive.']),
+    ];
+    const HG='S = √3 · U · I, P = √3 · U · I · cos φ, Q = √3 · U · I · sin φ. U entre phases, I courant de ligne.';
+    const genIm={gen:()=>{ const P=pick([2.2,3,4,5.5,7.5,11,15])*1e3, c=pick([0.78,0.8,0.82,0.85,0.87]), U=400, I=P/(S3*U*c);
+      return {q:`Un moteur triphasé absorbe une puissance active de ${fP(P)} sous ${fU(U)}, avec cos φ = ${nf(c,2)}. Quel courant de ligne prend-il ?`,
+        asks:[num('I','courant de ligne I','A',I,[[P/(U*c),'tu as oublié √3 : I = P / (√3 · U · cos φ).'],[P/(3*U*c),'avec U entre phases, le facteur est √3, pas 3.'],[P/(S3*U),'tu as oublié cos φ.']])],
+        hint:'P = √3 · U · I · cos φ, donc I = P / (√3 · U · cos φ).'}; }};
+    const genPc={gen:()=>{ const U=400, I=pick([4,6.5,8,10,12.5,16,20]), c=pick([0.75,0.8,0.85,0.9]), P=S3*U*I*c;
+      return {q:`Un moteur triphasé sous ${fU(U)} prend ${fI(I)} par conducteur de ligne, avec cos φ = ${nf(c,2)}. Quelle puissance active absorbe-t-il ?`,
+        asks:[num('P','puissance active P','W',P,[[U*I*c,'tu as oublié √3 : P = √3 · U · I · cos φ.'],[3*U*I*c,'avec U entre phases, le facteur est √3, pas 3.'],[S3*U*I,'c’est la puissance apparente S. Multiplie par cos φ.']])],
+        hint:'P = √3 · U · I · cos φ, avec U entre phases et I courant de ligne.'}; }};
+    const genCmp={gen:()=>{ const P=pick([3,4.5,6,7.5,9])*1e3, I1=P/230, I3=P/(S3*400);
+      return {q:`Un chauffage de ${fP(P)} (cos φ = 1) peut être alimenté en monophasé 230 V ou en triphasé 400 V. Quel courant prend-il dans chaque cas ?`,
+        asks:[num('I<sub>mono</sub>','courant en monophasé','A',I1,[[P/400,'en monophasé, la tension est de 230 V.']]),num('I<sub>tri</sub>','courant de ligne en triphasé','A',I3,[[P/400,'tu as oublié √3 : I = P / (√3 · U).'],[P/(3*400),'avec U entre phases, le facteur est √3, pas 3.']])],
+        hint:'Monophasé : I = P / U. Triphasé : I = P / (√3 · U).'}; }};
+    const genPmax={gen:()=>{ const In=pick([10,13,16,20,25]), c=pick([0.8,0.85,0.9,1]), U=400, P=S3*U*In*c;
+      return {q:`Une ligne triphasée ${fU(U)} est protégée par un disjoncteur de ${fI(In)}. Quelle puissance active peut-elle alimenter au plus, avec cos φ = ${nf(c,2)} ?`,
+        asks:[num('P<sub>max</sub>','puissance active maximale','W',P,[[U*In*c,'tu as oublié √3.'],[S3*U*In,'c’est la puissance apparente. Multiplie par cos φ.']])],
+        hint:'P = √3 · U · I · cos φ, avec I = courant nominal du disjoncteur.'}; }};
+    const genComp={gen:()=>{ const I1=pick([10,16,20,25,32,40]), c1=pick([0.65,0.7,0.75]), c2=pick([0.9,0.95]), I2=I1*c1/c2;
+      return {q:`Une installation triphasée prend ${fI(I1)} par conducteur avec cos φ = ${nf(c1,2)}. Après compensation, cos φ = ${nf(c2,2)}, pour la même puissance active. Quel courant prend-elle ?`,
+        asks:[num('I<sub>2</sub>','courant après compensation','A',I2,[[I1*c2/c1,'le courant diminue quand cos φ s’améliore : I<sub>2</sub> = I<sub>1</sub> · cos φ<sub>1</sub> / cos φ<sub>2</sub>.'],[I1,'à puissance active égale, un meilleur cos φ demande moins de courant.']])],
+        hint:'P = √3 · U · I · cos φ ne change pas : le produit I · cos φ reste le même.'}; }};
+    QS.push(genIm,genIm,genPc,genPc,genCmp,genCmp,genPmax,genPmax,genComp,genComp);
+    quiz('puissance-tri',QS,HG);
   }
 })();
 
