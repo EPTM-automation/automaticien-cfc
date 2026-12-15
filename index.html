@@ -724,7 +724,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     </ul>
   </div>
   <div class="ls-box ls-quiz">
-    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours et des calculs tirés au hasard.</p></div>
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours et de raisonnement, avec des valeurs tirées au hasard. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
     <button class="btn primary" type="button" id="tt-ohm-go">Commencer le quiz</button>
   </div>
   <div id="tt-ohm-quiz"></div>
@@ -776,7 +776,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     </ul>
   </div>
   <div class="ls-box ls-quiz">
-    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours et des circuits tirés au hasard.</p></div>
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours, de raisonnement et des valeurs inconnues à retrouver. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
     <button class="btn primary" type="button" id="tt-serie-go">Commencer le quiz</button>
   </div>
   <div id="tt-serie-quiz"></div>
@@ -828,7 +828,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     </ul>
   </div>
   <div class="ls-box ls-quiz">
-    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours et des circuits tirés au hasard.</p></div>
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours, de raisonnement et des valeurs inconnues à retrouver. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
     <button class="btn primary" type="button" id="tt-parallele-go">Commencer le quiz</button>
   </div>
   <div id="tt-parallele-quiz"></div>
@@ -882,7 +882,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     </ul>
   </div>
   <div class="ls-box ls-quiz">
-    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours et des circuits tirés au hasard.</p></div>
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours, de raisonnement et des valeurs inconnues à retrouver. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
     <button class="btn primary" type="button" id="tt-mixte-go">Commencer le quiz</button>
   </div>
   <div id="tt-mixte-quiz"></div>
@@ -943,7 +943,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     </ul>
   </div>
   <div class="ls-box ls-quiz">
-    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours et des lignes tirées au hasard.</p></div>
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours, de raisonnement et de dimensionnement. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
     <button class="btn primary" type="button" id="tt-ligne-go">Commencer le quiz</button>
   </div>
   <div id="tt-ligne-quiz"></div>
@@ -1918,7 +1918,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     </ul>
   </div>
   <div class="ls-box ls-quiz">
-    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours et des résistances tirées au hasard, à lire ou à coder.</p></div>
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : des questions de cours, de tolérance et de valeurs normalisées. Les calculs sur le circuit de l’outil se font dans le Mode exercice.</p></div>
     <button class="btn primary" type="button" id="tt-couleurs-go">Commencer le quiz</button>
   </div>
   <div id="tt-couleurs-quiz"></div>
@@ -13656,20 +13656,25 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
       QA('Que veut dire « 0,25 W » sur une résistance ?','La puissance maximale qu’elle peut dissiper sans s’abîmer',['La puissance qu’elle consomme toujours','la puissance dépend de la tension qu’on lui applique.'],['Sa valeur en ohms','sa valeur en ohms est sa résistance, pas sa puissance.'])
     ];
     const HG='U = R · I, I = U / R, R = U / I. P = U · I = R · I² = U² / R. Convertis les préfixes : 1 kΩ = 1 000 Ω, 1 mA = 0,001 A.';
-    const genI={gen:()=>{ const U=pick([5,9,12,24,48]), R=rE(100,10e3), I=U/R;
-      return {q:`Une résistance de ${fR(R)} est branchée sur ${fU(U)}. Quel courant la traverse ?`,asks:[num('I','courant I','A',I,[[U*R,'I = U / R : divise la tension par la résistance.'],[R/U,'I = U / R, et non R / U.']])],hint:'I = U / R. Astuce : des volts divisés par des kΩ donnent des mA.'}; }};
-    const genU={gen:()=>{ const I=pick([2,5,10,15,20,25,40,50])*1e-3, R=rE(100,4700), U=R*I;
-      return {q:`Un courant de ${fI(I)} traverse une résistance de ${fR(R)}. Quelle est la tension à ses bornes ?`,asks:[num('U','tension U','V',U,[[R/I,'U = R · I : multiplie la résistance par le courant.'],[I/R,'U = R · I : multiplie la résistance par le courant.']])],hint:'U = R · I. Astuce : des kΩ multipliés par des mA donnent des volts.'}; }};
-    const genR={gen:()=>{ const U=pick([5,9,12,24]), I=pick([2,4,5,8,10,12,20,25])*1e-3, R=U/I;
-      return {q:`On mesure ${fU(U)} aux bornes d’une résistance et un courant de ${fI(I)}. Quelle est la valeur de la résistance ?`,asks:[num('R','résistance R','Ω',R,[[U*I,'R = U / I : divise la tension par le courant.'],[I/U,'R = U / I, et non I / U.']])],hint:'R = U / I. Astuce : des volts divisés par des mA donnent des kΩ.'}; }};
-    const genP={gen:()=>{ let U,R; do{ U=pick([5,9,12,24]); R=rE(47,2200); }while(U*U/R>10);
-      const I=U/R, P=U*I;
-      return {q:`Une résistance de ${fR(R)} est branchée sur ${fU(U)}. Calcule le courant, puis la puissance dissipée.`,asks:[num('I','courant I','A',I,[[U*R,'I = U / R.']]),num('P','puissance P','W',P,[[U*U,'P = U² / R : n’oublie pas de diviser par R.'],[U*U*R,'P = U² / R : divise par R, ne multiplie pas.']])]}; }};
     const genPI={gen:()=>{ const R=rE(10,1000), P=pick([0.25,0.5,1,2,5]), I=Math.sqrt(P/R);
       return {q:`Une résistance de ${fR(R)} dissipe ${fP(P)}. Quel courant la traverse ?`,asks:[num('I','courant I','A',I,[[P/R,'tu as oublié la racine carrée : I = √(P / R).'],[Math.sqrt(P*R),'√(P · R) donne la tension, pas le courant.'],[P*R,'I = √(P / R).']])],hint:'P = R · I², donc I² = P / R et I = √(P / R).'}; }};
     const genUmax={gen:()=>{ const R=rE(100,10e3), P=pick([0.25,0.5,0.6]), U=Math.sqrt(P*R);
       return {q:`Une résistance de ${fR(R)} peut dissiper ${fP(P)} au plus. Quelle tension maximale peut-on lui appliquer ?`,asks:[num('U<sub>max</sub>','tension maximale U<sub>max</sub>','V',U,[[P*R,'tu as oublié la racine carrée : U = √(P · R).'],[Math.sqrt(P/R),'√(P / R) donne le courant, pas la tension.']])],hint:'P = U² / R, donc U² = P · R et U = √(P · R).'}; }};
-    QS.push(genI,genI,genU,genU,genR,genR,genP,genP,genPI,genUmax);
+    const genScaleP={gen:()=>{ const U1=pick([6,12,24]), P1=pick([0.5,1,2,3,5]), k=pick([2,2,3,0.5]), U2=U1*k;
+      return {q:`Une résistance dissipe ${fP(P1)} sous ${fU(U1)}. Quelle puissance dissipe-t-elle sous ${fU(U2)} ?`,asks:[num('P','puissance P','W',P1*k*k,[[P1*k,'la puissance ne suit pas simplement la tension : P = U² / R, avec la même résistance.'],[P1/k,'P = U² / R : plus de tension donne plus de puissance.']])],hint:'La résistance ne change pas. P = U² / R : la puissance suit le carré de la tension.'}; }};
+    const genScaleI={gen:()=>{ const U1=pick([5,6,9,12]), I1=pick([10,15,20,25,40,50])*1e-3, k=pick([2,3,0.5,1.5]), U2=U1*k;
+      return {q:`Sous ${fU(U1)}, une résistance laisse passer ${fI(I1)}. Quel courant laisse-t-elle passer sous ${fU(U2)} ?`,asks:[num('I','courant I','A',I1*k,[[I1/k,'I = U / R : avec la même résistance, le courant suit la tension.'],[I1*k*k,'le courant est proportionnel à la tension, pas à son carré.']])],hint:'La résistance ne change pas : I = U / R. Si la tension est multipliée par un nombre, le courant est multiplié par le même nombre.'}; }};
+    const PN=[0.25,0.5,1,2], PNL=['0,25 W','0,5 W','1 W','2 W'];
+    const genChoose={gen:()=>{ let R,I,P,v; do{ R=rE(47,1000); I=pick([10,20,30,40,50,60,80,100])*1e-3; P=R*I*I; v=PN.find(x=>x>=P); }while(P<0.06||!v||P/v>0.95);
+      return {q:`Une résistance de ${fR(R)} est traversée par ${fI(I)}. Calcule la puissance qu’elle dissipe, puis choisis sa puissance nominale parmi 0,25 W, 0,5 W, 1 W et 2 W.`,
+        asks:[num('P','puissance dissipée P','W',P,[[R*I,'P = R · I² : le courant est au carré.']]),fixed('Puissance nominale','puissance nominale à choisir',PNL,PNL[PN.indexOf(v)],raw=>PN[PNL.indexOf(raw)]<P?'elle chaufferait trop : sa puissance nominale est plus petite que la puissance dissipée.':'elle convient, mais une résistance de puissance plus petite suffit déjà.')],
+        hint:'P = R · I². On choisit la puissance nominale juste au-dessus de la puissance dissipée.'}; }};
+    QS.push(
+      QA('Une résistance reste sur la même tension. On la remplace par une résistance deux fois plus petite. Que devient la puissance ?','Elle double',['Elle est divisée par deux','P = U² / R : une résistance plus petite dissipe plus.'],['Elle est multipliée par quatre','P = U² / R : U ne change pas, seule R est divisée par deux, donc P double.']),
+      QA('Comment branche-t-on un voltmètre ?','En parallèle sur l’élément à mesurer',['En série dans le circuit','c’est l’ampèremètre qui se branche en série.'],['À la place de l’élément','le voltmètre mesure entre deux points, sans ouvrir le circuit.']),
+      QA('Quelle formule donne la résistance à partir de U et de P ?','R = U² / P',['R = P / U²','P = U² / R, donc R = U² / P.'],['R = U · P','vérifie les unités : des volts fois des watts ne donnent pas des ohms.']),
+      QA('Pourquoi une résistance traversée par un courant chauffe-t-elle ?','Elle transforme l’énergie électrique en chaleur',['Le courant s’use en la traversant','le courant est le même à l’entrée et à la sortie.'],['La tension est trop basse','toute résistance traversée par un courant chauffe : P = R · I².']),
+      genPI,genPI,genUmax,genScaleP,genScaleP,genScaleI,genScaleI,genChoose,genChoose);
     quiz('ohm',QS,HG);
   }
 
@@ -13686,12 +13691,6 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
     ];
     const HG='En série : R<sub>tot</sub> = R<sub>1</sub> + R<sub>2</sub> + R<sub>3</sub>. Le même courant I = U / R<sub>tot</sub> passe partout. U<sub>k</sub> = R<sub>k</sub> · I et U = U<sub>1</sub> + U<sub>2</sub> + U<sub>3</sub>.';
     const setR=()=>Array.from({length:pick([2,3,3])},()=>rE(100,4700));
-    const genSt={gen:()=>{ const R=setR(), U=pick([9,12,24,48]), Rt=R.reduce((a,b)=>a+b), I=U/Rt;
-      return {q:`${listR(R)} sont branchées en série sur ${fU(U)}. Calcule la résistance totale, puis le courant.`,
-        asks:[num('R<sub>tot</sub>','résistance totale R<sub>tot</sub>','Ω',Rt,[[par(...R),'c’est la formule du parallèle. En série, on additionne les résistances.']]),num('I','courant I','A',I,[[U*Rt,'I = U / R<sub>tot</sub>.']])]}; }};
-    const genSU={gen:()=>{ const R=setR(), U=pick([9,12,24,48]), Rt=R.reduce((a,b)=>a+b), I=U/Rt, k=Math.floor(Math.random()*R.length), Uk=R[k]*I;
-      return {q:`${listR(R)} sont branchées en série sur ${fU(U)}. Calcule le courant, puis la tension aux bornes de ${sb('R',k+1)}.`,
-        asks:[num('I','courant I','A',I,[[U/R[k],'le courant dépend de la résistance totale : I = U / R<sub>tot</sub>.']]),num(sb('U',k+1),'tension '+sb('U',k+1),'V',Uk,[[U/R.length,'la tension ne se partage pas en parts égales : '+sb('U',k+1)+' = '+sb('R',k+1)+' · I.'],[U,'en série, chaque résistance ne reçoit qu’une partie de la tension.']])]}; }};
     const genSRx={gen:()=>{ let R1,R2; do{ R1=rE(100,2200); R2=rE(100,4700); }while(R2<0.3*(R1+R2)); const U=pick([12,24]), I=r3(U/(R1+R2)), Rt=U/I;
       return {q:`${sb('R',1)} = ${fR(R1)} est en série avec une résistance ${sb('R',2)} inconnue. Sous ${fU(U)}, on mesure un courant de ${fI(I)}. Calcule la résistance totale, puis ${sb('R',2)}.`,
         asks:[num('R<sub>tot</sub>','résistance totale R<sub>tot</sub>','Ω',Rt,[[U*I,'R<sub>tot</sub> = U / I.']]),num(sb('R',2),'résistance '+sb('R',2),'Ω',Rt-R1,[[Rt,'c’est R<sub>tot</sub> : enlève encore R<sub>1</sub>.'],[Rt+R1,'R<sub>2</sub> = R<sub>tot</sub> − R<sub>1</sub>.']])],
@@ -13705,7 +13704,20 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
       return {q:`Diviseur de tension : on veut ${nf(U2)} V aux bornes de ${sb('R',2)} = ${fR(R2)}, à partir d’une source de ${fU(U)}. Calcule le courant, puis la résistance ${sb('R',1)}.`,
         asks:[num('I','courant I','A',I,[[U/R2,''+sb('R',2)+' ne reçoit pas toute la tension : I = '+sb('U',2)+' / '+sb('R',2)+'.']]),num(sb('R',1),'résistance '+sb('R',1),'Ω',R1c,[[U/I,'c’est R<sub>tot</sub> : enlève encore R<sub>2</sub>.'],[U2/I,'c’est R<sub>2</sub>. R<sub>1</sub> reçoit le reste de la tension : U − U<sub>2</sub>.']])],
         hint:'I = U<sub>2</sub> / R<sub>2</sub>. R<sub>1</sub> reçoit U<sub>1</sub> = U − U<sub>2</sub>, donc R<sub>1</sub> = U<sub>1</sub> / I.'}; }};
-    QS.push(genSt,genSt,genSU,genSU,genSRx,genSP,genDiv);
+    const genSprop={gen:()=>{ let R1,R2; do{ R1=rE(100,4700); R2=rE(100,4700); }while(R1===R2); const U1=pick([2,3,4,5,6,8,10]);
+      return {q:`${listR([R1,R2])} sont en série. On mesure ${sb('U',1)} = ${fU(U1)} aux bornes de ${sb('R',1)}. Quelle est la tension aux bornes de ${sb('R',2)} ? La tension de la source n’est pas nécessaire.`,
+        asks:[num(sb('U',2),'tension '+sb('U',2),'V',U1*R2/R1,[[U1*R1/R2,'c’est inversé : la plus grande résistance reçoit la plus grande tension.'],[U1,'le courant est le même dans les deux résistances, mais pas la tension : U = R · I.']])],
+        hint:'Le courant est le même dans R<sub>1</sub> et R<sub>2</sub> : I = U<sub>1</sub> / R<sub>1</sub>, puis U<sub>2</sub> = R<sub>2</sub> · I.'}; }};
+    const genSInv={gen:()=>{ let R1,R2,U1; do{ R1=rE(100,4700); R2=rE(100,4700); U1=pick([1.5,2,2.5,3,4,5,6,8,10,12]); }while(U1*R2/R1>40||U1*R2/R1<1);
+      const I=U1/R1, U=I*(R1+R2);
+      return {q:`${listR([R1,R2])} sont en série. On mesure ${sb('U',1)} = ${fU(U1)} aux bornes de ${sb('R',1)}. Calcule le courant, puis la tension de la source.`,
+        asks:[num('I','courant I','A',I,[[U1*R1,'I = U<sub>1</sub> / R<sub>1</sub>.']]),num('U','tension de la source U','V',U,[[U1,'c’est seulement la tension sur R<sub>1</sub>.'],[I*R2,'c’est seulement la tension sur R<sub>2</sub>. La source fournit U<sub>1</sub> + U<sub>2</sub>.']])],
+        hint:'I = U<sub>1</sub> / R<sub>1</sub>. Le même courant traverse R<sub>2</sub> : U<sub>2</sub> = R<sub>2</sub> · I. Puis U = U<sub>1</sub> + U<sub>2</sub>.'}; }};
+    QS.push(
+      QA('Deux résistances en série : R<sub>1</sub> = 1 kΩ et R<sub>2</sub> = 2 kΩ. Quelle relation est juste ?','U2 = 2 · U1',['U1 = 2 · U2','la plus grande résistance reçoit la plus grande tension.'],['U1 = U2','le courant est le même, mais pas la tension : U = R · I.']),
+      QA('Dans un circuit série, quelle résistance dissipe la plus grande puissance ?','La plus grande',['La plus petite','P = R · I² avec le même courant : la plus grande résistance dissipe le plus.'],['Elles dissipent toutes la même puissance','le courant est le même, mais pas la résistance : P = R · I².']),
+      QA('À quoi sert un diviseur de tension ?','À obtenir une tension plus petite que celle de la source',['À augmenter la tension','un diviseur ne peut que réduire la tension.'],['À protéger le circuit d’un court-circuit','ce n’est pas son rôle : il fournit une tension réduite.']),
+      genSRx,genSRx,genSP,genSP,genDiv,genDiv,genSprop,genSprop,genSInv,genSInv);
     quiz('serie',QS,HG);
   }
 
@@ -13721,18 +13733,29 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
       QA('Que dit la loi des nœuds ?','Le courant qui entre dans un nœud égale le courant qui en sort',['La somme des tensions partielles égale la tension de la source','c’est la loi des mailles.'],['Le courant est le même dans toutes les branches','seulement si les branches ont la même résistance.'])
     ];
     const HG='En parallèle : la même tension U sur chaque branche, I<sub>k</sub> = U / R<sub>k</sub>, I = I<sub>1</sub> + I<sub>2</sub> + I<sub>3</sub>. 1 / R<sub>éq</sub> = 1 / R<sub>1</sub> + 1 / R<sub>2</sub> + 1 / R<sub>3</sub> ; pour deux résistances, R<sub>éq</sub> = R<sub>1</sub> · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>).';
-    const genP2={gen:()=>{ const R1=rE(100,10e3), R2=rE(100,10e3), Rq=par(R1,R2);
-      return {q:`${listR([R1,R2])} sont branchées en parallèle. Calcule la résistance équivalente.`,asks:[num('R<sub>éq</sub>','résistance équivalente R<sub>éq</sub>','Ω',Rq,[[R1+R2,'c’est la formule du montage série.'],[1/Rq,'tu as calculé 1 / R<sub>éq</sub> : inverse encore le résultat.']])],hint:'R<sub>éq</sub> = R<sub>1</sub> · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>). Contrôle : R<sub>éq</sub> est plus petite que la plus petite résistance.'}; }};
-    const genP3={gen:()=>{ const R=[rE(100,4700),rE(100,4700),rE(100,4700)], U=pick([12,24,48]), Rq=par(...R), I=U/Rq;
-      return {q:`${listR(R)} sont branchées en parallèle sur ${fU(U)}. Calcule la résistance équivalente, puis le courant total.`,asks:[num('R<sub>éq</sub>','résistance équivalente R<sub>éq</sub>','Ω',Rq,[[R[0]+R[1]+R[2],'c’est la formule du montage série.'],[1/Rq,'tu as calculé 1 / R<sub>éq</sub> : inverse encore le résultat.']]),num('I','courant total I','A',I,[[U/(R[0]+R[1]+R[2]),'utilise R<sub>éq</sub> du montage parallèle, pas la somme des résistances.']])]}; }};
-    const genPIk={gen:()=>{ const R=Array.from({length:pick([2,3])},()=>rE(100,4700)), U=pick([12,24,48]), k=Math.floor(Math.random()*R.length), I=R.reduce((a,r)=>a+U/r,0);
-      return {q:`${listR(R)} sont branchées en parallèle sur ${fU(U)}. Calcule le courant dans ${sb('R',k+1)}, puis le courant total.`,asks:[num(sb('I',k+1),'courant '+sb('I',k+1),'A',U/R[k],[[U/R.length/R[k],'en parallèle, chaque branche reçoit toute la tension U.']]),num('I','courant total I','A',I,[[U/R.reduce((a,b)=>a+b),'c’est le calcul du montage série. Ici, additionne les courants des branches.']])]}; }};
     const genPRx={gen:()=>{ let R1,R2; do{ R1=rE(100,2200); R2=rE(100,4700); }while(1/R2<0.25*(1/R1+1/R2)); const U=pick([12,24]), I=r3(U/R1+U/R2), I1=U/R1, I2=I-I1;
       return {q:`${sb('R',1)} = ${fR(R1)} est en parallèle avec une résistance ${sb('R',2)} inconnue. Sous ${fU(U)}, on mesure un courant total de ${fI(I)}. Calcule ${sb('I',1)}, puis ${sb('R',2)}.`,asks:[num(sb('I',1),'courant '+sb('I',1),'A',I1,[]),num(sb('R',2),'résistance '+sb('R',2),'Ω',U/I2,[[U/I,'c’est R<sub>éq</sub>, la résistance de tout le montage.'],[U/I-R1,'en parallèle, on ne soustrait pas les résistances : on soustrait les courants.']])],
         hint:'I<sub>1</sub> = U / R<sub>1</sub>. Loi des nœuds : I<sub>2</sub> = I − I<sub>1</sub>. Puis R<sub>2</sub> = U / I<sub>2</sub>.'}; }};
     const genPn={gen:()=>{ const n=pick([2,3,4,5,6]), R=rE(220,2200), U=230, Rq=R/n;
       return {q:`${n} lampes identiques de ${fR(R)} chacune sont branchées en parallèle sur ${fU(U)}. Calcule la résistance équivalente, puis le courant total.`,asks:[num('R<sub>éq</sub>','résistance équivalente R<sub>éq</sub>','Ω',Rq,[[R*n,'c’est le résultat en série. En parallèle, R<sub>éq</sub> = R / n.']]),num('I','courant total I','A',U/Rq,[[U/R,'c’est le courant d’une seule lampe : multiplie par '+n+'.']])],hint:'n résistances égales R en parallèle : R<sub>éq</sub> = R / n. Puis I = U / R<sub>éq</sub>.'}; }};
-    QS.push(genP2,genP2,genP3,genP3,genPIk,genPIk,genPRx,genPn);
+    const genPratio={gen:()=>{ let R1,R2; do{ R1=rE(100,4700); R2=rE(100,4700); }while(R1===R2); const I1=pick([5,8,10,12,15,20,25,30,40])*1e-3;
+      return {q:`${listR([R1,R2])} sont en parallèle. Le courant dans ${sb('R',1)} vaut ${fI(I1)}. Quel est le courant dans ${sb('R',2)} ?`,
+        asks:[num(sb('I',2),'courant '+sb('I',2),'A',I1*R1/R2,[[I1*R2/R1,'c’est inversé : la plus petite résistance prend le plus grand courant.'],[I1,'les deux branches ont la même tension, pas le même courant.']])],
+        hint:'La tension est la même sur les deux branches : U = R<sub>1</sub> · I<sub>1</sub>, puis I<sub>2</sub> = U / R<sub>2</sub>.'}; }};
+    const PAIRS=[[100,150],[120,180],[1000,1500],[1200,1800],[2200,2200],[4700,4700],[10000,15000],[330,330],[680,680],[3300,3300],[220,330],[2200,3300]];
+    const genPadd={gen:()=>{ let [a,b]=pick(PAIRS); if(Math.random()<0.5) [a,b]=[b,a]; const Rq=a*b/(a+b);
+      return {q:`On veut obtenir une résistance équivalente de ${fR(Rq)} en branchant une résistance ${sb('R',2)} en parallèle avec ${sb('R',1)} = ${fR(a)}. Quelle valeur doit avoir ${sb('R',2)} ?`,
+        asks:[num(sb('R',2),'résistance '+sb('R',2),'Ω',b,[[a-Rq,'en parallèle, on ne soustrait pas les résistances : 1 / R<sub>2</sub> = 1 / R<sub>éq</sub> − 1 / R<sub>1</sub>.'],[1/b,'tu as calculé 1 / R<sub>2</sub> : inverse encore le résultat.']])],
+        hint:'1 / R<sub>éq</sub> = 1 / R<sub>1</sub> + 1 / R<sub>2</sub>, donc 1 / R<sub>2</sub> = 1 / R<sub>éq</sub> − 1 / R<sub>1</sub>. N’oublie pas d’inverser à la fin.'}; }};
+    const genPmax={gen:()=>{ const P=pick([40,60,75,100,150]), Im=pick([6,10,13]), Il=P/230, x=Im/Il, N=Math.floor(x);
+      return {q:`Des lampes de ${P} W / 230 V sont branchées en parallèle sur une ligne protégée à ${Im} A. Calcule le courant d’une lampe, puis le nombre maximal de lampes.`,
+        asks:[num('I<sub>lampe</sub>','courant d’une lampe','A',Il,[[230/P,'I = P / U, et non U / P.']]),num('N','nombre de lampes','',N,[[Math.ceil(x),'arrondis vers le bas : avec une lampe de plus, le courant dépasserait '+Im+' A.'],[Math.round(Im*Il),'N = I<sub>max</sub> / I<sub>lampe</sub>.']])],
+        hint:'I = P / U pour une lampe. Les courants des branches s’additionnent : N = I<sub>max</sub> / I<sub>lampe</sub>, arrondi vers le bas.'}; }};
+    QS.push(
+      QA('Deux résistances égales sont en parallèle. Que vaut la résistance équivalente ?','La moitié d’une résistance',['Le double d’une résistance','c’est le résultat en série.'],['La même valeur qu’une résistance','deux chemins laissent passer deux fois plus de courant : R<sub>éq</sub> = R / 2.']),
+      QA('Pourquoi branche-t-on les appareils d’une maison en parallèle ?','Chacun reçoit 230 V et fonctionne seul',['Pour diminuer le courant total','le courant total augmente avec chaque appareil.'],['Pour partager la tension entre les appareils','en parallèle, la tension ne se partage pas.']),
+      QA('On branche de plus en plus d’appareils sur la même ligne. Que devient le courant dans la ligne ?','Il augmente, et le disjoncteur peut déclencher',['Il diminue','chaque appareil ajoute son courant : c’est la loi des nœuds.'],['Il reste le même','chaque appareil ajoute son courant.']),
+      genPRx,genPRx,genPn,genPn,genPratio,genPratio,genPadd,genPadd,genPmax,genPmax);
     quiz('parallele',QS,HG);
   }
 
@@ -13747,31 +13770,26 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
       QA('Que veut dire R<sub>2</sub> // R<sub>3</sub> dans un calcul ?','R2 et R3 sont en parallèle',['R2 et R3 sont en série','la série s’écrit R<sub>2</sub> + R<sub>3</sub>.'],['R2 est divisée par R3','// n’est pas une division : c’est le signe « en parallèle ».'])
     ];
     const HG='Réduis le circuit : groupe parallèle → R<sub>23</sub> = R<sub>2</sub> · R<sub>3</sub> / (R<sub>2</sub> + R<sub>3</sub>), groupe série → somme. Puis I = U / R<sub>tot</sub>, et remonte vers chaque résistance.';
-    const genM1={gen:()=>{ const R1=rE(100,2200), R2=rE(220,4700), R3=rE(220,4700), U=pick([12,24]), R23=par(R2,R3), Rt=R1+R23;
-      return {q:`${sb('R',2)} = ${fR(R2)} et ${sb('R',3)} = ${fR(R3)} sont en parallèle. Ce groupe est en série avec ${sb('R',1)} = ${fR(R1)}, sous ${fU(U)}. Calcule la résistance totale, puis le courant total.`,
-        asks:[num('R<sub>tot</sub>','résistance totale R<sub>tot</sub>','Ω',Rt,[[R1+R2+R3,'R<sub>2</sub> et R<sub>3</sub> sont en parallèle : calcule d’abord R<sub>23</sub>.'],[par(R1,R2,R3),'seuls R<sub>2</sub> et R<sub>3</sub> sont en parallèle. R<sub>1</sub> est en série avec leur groupe.']]),num('I','courant total I','A',U/Rt,[[U/(R1+R2+R3),'R<sub>2</sub> et R<sub>3</sub> sont en parallèle : calcule d’abord R<sub>23</sub>.']])]}; }};
-    const genM1b={gen:()=>{ const R1=rE(100,2200), R2=rE(220,4700), R3=rE(220,4700), U=pick([12,24]), R23=par(R2,R3), I=U/(R1+R23), U23=U-R1*I, k=pick([2,3]), Rk=k===2?R2:R3;
-      return {q:`${sb('R',1)} = ${fR(R1)} est en série avec le groupe ${sb('R',2)} = ${fR(R2)} // ${sb('R',3)} = ${fR(R3)}, sous ${fU(U)}. Calcule la tension ${sb('U',23)} aux bornes du groupe parallèle, puis le courant dans ${sb('R',k)}.`,
-        asks:[num(sb('U',23),'tension '+sb('U',23),'V',U23,[[R1*I,'c’est U<sub>1</sub>. U<sub>23</sub> = U − U<sub>1</sub>.'],[U,'R<sub>1</sub> prend une partie de la tension.']]),num(sb('I',k),'courant '+sb('I',k),'A',U23/Rk,[[I,'c’est le courant total : il se partage entre R<sub>2</sub> et R<sub>3</sub>.'],[U/Rk,''+sb('R',k)+' ne reçoit pas toute la tension U : utilise U<sub>23</sub>.']])],
-        hint:'R<sub>23</sub> = R<sub>2</sub> · R<sub>3</sub> / (R<sub>2</sub> + R<sub>3</sub>), I = U / (R<sub>1</sub> + R<sub>23</sub>), U<sub>1</sub> = R<sub>1</sub> · I, U<sub>23</sub> = U − U<sub>1</sub>, puis I<sub>k</sub> = U<sub>23</sub> / R<sub>k</sub>.'}; }};
-    const genM2={gen:()=>{ const R1=rE(100,2200), R2=rE(100,2200), R3=rE(220,4700), U=pick([12,24]), Rt=par(R1+R2,R3);
-      return {q:`${sb('R',1)} = ${fR(R1)} et ${sb('R',2)} = ${fR(R2)} sont en série. Ce groupe est en parallèle avec ${sb('R',3)} = ${fR(R3)}, sous ${fU(U)}. Calcule la résistance totale, puis le courant total.`,
-        asks:[num('R<sub>tot</sub>','résistance totale R<sub>tot</sub>','Ω',Rt,[[R1+R2+R3,'R<sub>3</sub> est en parallèle avec le groupe R<sub>1</sub> + R<sub>2</sub>.'],[R1+par(R2,R3),'R<sub>1</sub> et R<sub>2</sub> sont en série : additionne-les d’abord, puis mets le résultat en parallèle avec R<sub>3</sub>.']]),num('I','courant total I','A',U/Rt,[[U/(R1+R2+R3),'R<sub>3</sub> est en parallèle : calcule R<sub>tot</sub> avec la formule du parallèle.']])],
-        hint:'R<sub>12</sub> = R<sub>1</sub> + R<sub>2</sub>, puis R<sub>tot</sub> = R<sub>12</sub> · R<sub>3</sub> / (R<sub>12</sub> + R<sub>3</sub>) et I = U / R<sub>tot</sub>.'}; }};
     const PONT='Pont de mesure : ' + sb('R',1)+' et '+sb('R',2)+' forment la branche de gauche ('+sb('R',1)+' en haut), '+sb('R','x')+' et '+sb('R',3)+' celle de droite ('+sb('R','x')+' en haut). Le millivoltmètre relie les deux points milieux.';
-    const genEq={gen:()=>{ const R1=rE(470,4700), R2=rE(470,4700), R3=rE(470,4700), Rx=R1*R3/R2;
-      return {q:`${PONT} ${listR([R1,R2,R3],[sb('R',1),sb('R',2),sb('R',3)])}. Quelle valeur de ${sb('R','x')} équilibre le pont ?`,
-        asks:[num(sb('R','x'),'résistance '+sb('R','x'),'Ω',Rx,[[R2*R3/R1,'à l’équilibre, R<sub>1</sub> / R<sub>2</sub> = R<sub>x</sub> / R<sub>3</sub>, donc R<sub>x</sub> = R<sub>1</sub> · R<sub>3</sub> / R<sub>2</sub>.'],[R1*R2/R3,'à l’équilibre, R<sub>1</sub> / R<sub>2</sub> = R<sub>x</sub> / R<sub>3</sub>, donc R<sub>x</sub> = R<sub>1</sub> · R<sub>3</sub> / R<sub>2</sub>.']])],
-        hint:'Le pont est équilibré quand les deux branches divisent la tension de la même façon : R<sub>1</sub> / R<sub>2</sub> = R<sub>x</sub> / R<sub>3</sub>.'}; }};
-    const genPont={gen:()=>{ let R1,R2,R3,Rx,U,U2,U3; do{ R1=rE(470,4700); R2=rE(470,4700); R3=rE(470,4700); Rx=rE(470,4700); U=pick([10,12,24]); U2=U*R2/(R1+R2); U3=U*R3/(Rx+R3); }while(Math.abs(U2-U3)<0.8);
-      return {q:`${PONT} ${listR([R1,R2,Rx,R3],[sb('R',1),sb('R',2),sb('R','x'),sb('R',3)])}, sous ${fU(U)}. Calcule la tension ${sb('U',2)} aux bornes de ${sb('R',2)}, la tension ${sb('U',3)} aux bornes de ${sb('R',3)}, puis la tension indiquée par le millivoltmètre (sans le signe).`,
-        asks:[num(sb('U',2),'tension '+sb('U',2),'V',U2,[[U*R1/(R1+R2),'c’est la tension sur R<sub>1</sub>. U<sub>2</sub> = U · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>).']]),num(sb('U',3),'tension '+sb('U',3),'V',U3,[[U*Rx/(Rx+R3),'c’est la tension sur R<sub>x</sub>. U<sub>3</sub> = U · R<sub>3</sub> / (R<sub>x</sub> + R<sub>3</sub>).']]),num('U<sub>mV</sub>','tension du millivoltmètre','V',Math.abs(U2-U3),[[U2+U3,'le millivoltmètre mesure la différence entre les deux points milieux : U<sub>2</sub> − U<sub>3</sub>.']])],
-        hint:'Chaque branche est un diviseur de tension : U<sub>2</sub> = U · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>) et U<sub>3</sub> = U · R<sub>3</sub> / (R<sub>x</sub> + R<sub>3</sub>). Le millivoltmètre indique U<sub>2</sub> − U<sub>3</sub>.'}; }};
     const genLoad={gen:()=>{ const R1=rE(470,4700), R2=rE(470,4700), RL=rE(470,10e3), U=pick([12,24]), U20=U*R2/(R1+R2), R2L=par(R2,RL), U2=U*R2L/(R1+R2L);
       return {q:`Diviseur de tension : ${sb('R',1)} = ${fR(R1)} en haut, ${sb('R',2)} = ${fR(R2)} en bas, sous ${fU(U)}. On branche une charge ${sb('R','L')} = ${fR(RL)} en parallèle sur ${sb('R',2)}. Calcule la tension de sortie à vide, puis en charge.`,
         asks:[num('U<sub>2,vide</sub>','tension de sortie à vide','V',U20,[[U*R1/(R1+R2),'c’est la tension sur R<sub>1</sub>.']]),num('U<sub>2</sub>','tension de sortie en charge','V',U2,[[U20,'c’est la tension à vide : la charge est en parallèle sur R<sub>2</sub>, calcule d’abord R<sub>2</sub> // R<sub>L</sub>.'],[U*RL/(R1+RL),'R<sub>L</sub> est en parallèle avec R<sub>2</sub> : calcule R<sub>2</sub> // R<sub>L</sub>.']])],
         hint:'À vide : U<sub>2</sub> = U · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>). En charge, remplace R<sub>2</sub> par R<sub>2L</sub> = R<sub>2</sub> · R<sub>L</sub> / (R<sub>2</sub> + R<sub>L</sub>).'}; }};
-    QS.push(genM1,genM1,genM1b,genM1b,genM2,genEq,genPont,genLoad);
+    const genMinv={gen:()=>{ const R1=rE(100,4700), U=pick([12,24]), U1=r3(U*pick([0.25,0.3,0.4,0.5,0.6,0.7])), I=U1/R1, Rg=(U-U1)/I;
+      return {q:`${sb('R',1)} = ${fR(R1)} est en série avec un groupe de résistances en parallèle, de valeur inconnue. Sous ${fU(U)}, on mesure ${sb('U',1)} = ${fU(U1)} aux bornes de ${sb('R',1)}. Calcule le courant, puis la résistance du groupe parallèle.`,
+        asks:[num('I','courant I','A',I,[[U/R1,''+sb('R',1)+' ne reçoit pas toute la tension : I = '+sb('U',1)+' / '+sb('R',1)+'.']]),num('R<sub>groupe</sub>','résistance du groupe parallèle','Ω',Rg,[[U/I,'c’est R<sub>tot</sub> : enlève encore R<sub>1</sub>.'],[U1/I,'c’est R<sub>1</sub>. Le groupe reçoit U − U<sub>1</sub>.']])],
+        hint:'I = U<sub>1</sub> / R<sub>1</sub>. Le groupe reçoit le reste de la tension : U − U<sub>1</sub>. Sa résistance vaut (U − U<sub>1</sub>) / I.'}; }};
+    const genMnode={gen:()=>{ const R2=rE(220,4700), I2=pick([4,5,6,8,10,12,15,20])*1e-3, I=I2+pick([3,5,8,10,12,15,20])*1e-3;
+      return {q:`${sb('R',1)} est en série avec le groupe ${sb('R',2)} // ${sb('R',3)}, avec ${sb('R',2)} = ${fR(R2)}. On mesure le courant total I = ${fI(I)} et le courant ${sb('I',2)} = ${fI(I2)} dans ${sb('R',2)}. Calcule le courant dans ${sb('R',3)}, puis la tension aux bornes du groupe parallèle.`,
+        asks:[num(sb('I',3),'courant '+sb('I',3),'A',I-I2,[[I+I2,'loi des nœuds : le courant total se partage. '+sb('I',3)+' = I − '+sb('I',2)+'.']]),num(sb('U',23),'tension '+sb('U',23),'V',R2*I2,[[R2*I,'utilise le courant de R<sub>2</sub>, pas le courant total.'],[R2*(I-I2),'utilise le courant de R<sub>2</sub> : U<sub>23</sub> = R<sub>2</sub> · I<sub>2</sub>.']])],
+        hint:'Loi des nœuds : I = I<sub>2</sub> + I<sub>3</sub>. R<sub>2</sub> et R<sub>3</sub> ont la même tension : U<sub>23</sub> = R<sub>2</sub> · I<sub>2</sub>.'}; }};
+    QS.push(
+      QA('Dans le montage R<sub>1</sub> + (R<sub>2</sub> // R<sub>3</sub>), on débranche R<sub>3</sub>. Que devient le courant total ?','Il diminue',['Il augmente','sans R<sub>3</sub>, il reste R<sub>2</sub> seule : la résistance du groupe augmente, R<sub>tot</sub> aussi.'],['Il ne change pas','R<sub>tot</sub> change, donc le courant change.']),
+      QA('Dans le montage R<sub>1</sub> + (R<sub>2</sub> // R<sub>3</sub>), R<sub>3</sub> est court-circuitée. Quelle tension reste aux bornes de R<sub>2</sub> ?','0 V',['La tension de la source','R<sub>2</sub> est court-circuitée elle aussi : c’est R<sub>1</sub> qui reçoit toute la tension.'],['La moitié de la tension de la source','le court-circuit sur R<sub>3</sub> met aussi R<sub>2</sub> en court-circuit.']),
+      QA('Dans un pont de mesure équilibré, R<sub>x</sub> augmente un peu. Que se passe-t-il ?','Le millivoltmètre n’indique plus 0 V',['Le pont reste équilibré','l’équilibre n’existe que pour une seule valeur de R<sub>x</sub>.'],['La source ne débite plus de courant','la source débite toujours dans les deux branches.']),
+      QA('À quoi sert un pont de mesure ?','À détecter une petite variation de résistance, par exemple d’un capteur',['À augmenter la tension','le pont compare deux diviseurs de tension.'],['À protéger le circuit','il sert à mesurer, pas à protéger.']),
+      QA('Pour qu’un diviseur chargé garde presque sa tension à vide, la charge doit être :','Beaucoup plus grande que la résistance du bas',['Beaucoup plus petite que la résistance du bas','une petite charge fait fortement baisser la tension.'],['Égale à la résistance du bas','la tension baisserait déjà nettement.']),
+      genLoad,genLoad,genMinv,genMinv,genMnode,genMnode);
     quiz('mixte',QS,HG);
   }
 
@@ -13790,19 +13808,6 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
     const MAT=[['cuivre',0.0175],['aluminium',0.0286]], k3=Math.sqrt(3);
     const mat=()=>Math.random()<0.75?MAT[0]:MAT[1];
     const fA=A=>nf(A)+' mm²', fl=l=>l+' m', fc=c=>nf(c,2);
-    const genRc={gen:()=>{ const [m,rho]=mat(), l=pick([10,15,20,25,30,40,50,60,80]), A=pick([1.5,2.5,4,6,10]), Rc=rho*l/A;
-      return {q:`Un conducteur en ${m} (ρ = ${nf(rho)} Ω·mm²/m) a une longueur de ${fl(l)} et une section de ${fA(A)}. Calcule sa résistance.`,
-        asks:[num('R<sub>c</sub>','résistance du conducteur R<sub>c</sub>','Ω',Rc,[[2*Rc,'c’est la résistance aller et retour. On demande un seul conducteur.'],[rho*A/l,'R = ρ · l / A : la longueur est au numérateur.'],[rho*l*A,'R = ρ · l / A : divise par la section.']])],hint:'R<sub>c</sub> = ρ · l / A, avec l en m et A en mm².'}; }};
-    const genDC={gen:()=>{ const U=24, I=pick([2,3,4,5,6,8]), l=pick([10,15,20,25,30]), A=pick([1.5,2.5,4]), Rc=0.0175*l/A, dU=2*Rc*I;
-      return {q:`Ligne en courant continu sous ${U} V, en cuivre : longueur ${fl(l)}, section ${fA(A)}, courant ${I} A. Calcule la chute de tension, puis la chute en %.`,
-        asks:[num('ΔU','chute de tension ΔU','V',dU,[[Rc*I,'n’oublie pas l’aller et le retour : R<sub>L</sub> = 2 · R<sub>c</sub>.']]),num('ΔU %','chute de tension en %','%',dU/U*100,[[dU/U,'multiplie par 100 pour obtenir des %.'],[Rc*I/U*100,'n’oublie pas l’aller et le retour.']])]}; }};
-    const genMono={gen:()=>{ const U=230, I=pick([6,10,13,16]), l=pick([20,30,40,50,60]), A=pick([1.5,2.5]), c=pick([1,0.9,0.8]), Rc=0.0175*l/A, dU=2*Rc*I*c;
-      return {q:`Ligne monophasée 230 V en cuivre : longueur ${fl(l)}, section ${fA(A)}, courant ${I} A, cos φ = ${fc(c)}. Calcule la chute de tension, puis la tension au récepteur.`,
-        asks:[num('ΔU','chute de tension ΔU','V',dU,[[2*Rc*I,'n’oublie pas le cos φ : ΔU = 2 · R<sub>c</sub> · I · cos φ.'],[Rc*I*c,'n’oublie pas l’aller et le retour : facteur 2.']]),num('U<sub>R</sub>','tension au récepteur U<sub>R</sub>','V',U-dU,[[U+dU,'le récepteur reçoit moins que la tension du réseau : U<sub>R</sub> = U − ΔU.']])]}; }};
-    const genTri={gen:()=>{ const U=400, I=pick([10,16,20,25,32]), l=pick([20,30,40,50,60,80]), A=pick([2.5,4,6,10]), c=pick([0.8,0.85,0.9]), Rc=0.0175*l/A, dU=k3*Rc*I*c;
-      return {q:`Ligne triphasée 3 × 400 V en cuivre : longueur ${fl(l)}, section ${fA(A)}, courant ${I} A, cos φ = ${fc(c)}. Calcule la chute de tension, puis la chute en %.`,
-        asks:[num('ΔU','chute de tension ΔU','V',dU,[[2*Rc*I*c,'en triphasé, le facteur est √3, pas 2.'],[Rc*I*c,'n’oublie pas le facteur √3.'],[k3*Rc*I,'n’oublie pas le cos φ.']]),num('ΔU %','chute de tension en %','%',dU/U*100,[[dU/U,'multiplie par 100 pour obtenir des %.'],[dU/230*100,'la tension du réseau triphasé est 400 V entre phases.']])],
-        hint:'R<sub>c</sub> = ρ · l / A, puis ΔU = √3 · R<sub>c</sub> · I · cos φ et ΔU % = ΔU / 400 V · 100.'}; }};
     const genPV={gen:()=>{ const I=pick([6,10,13,16,20]), l=pick([20,30,40,50]), A=pick([1.5,2.5,4]), Rc=0.0175*l/A, PV=2*Rc*I*I;
       return {q:`Ligne monophasée en cuivre : longueur ${fl(l)}, section ${fA(A)}, courant ${I} A. Calcule la résistance d’un conducteur, puis la puissance perdue dans la ligne.`,
         asks:[num('R<sub>c</sub>','résistance d’un conducteur R<sub>c</sub>','Ω',Rc,[[2*Rc,'on demande un seul conducteur.']]),num('P<sub>V</sub>','pertes dans la ligne P<sub>V</sub>','W',PV,[[Rc*I*I,'deux conducteurs chauffent : P<sub>V</sub> = 2 · R<sub>c</sub> · I².'],[2*Rc*I,'le courant est au carré : P<sub>V</sub> = 2 · R<sub>c</sub> · I².']])],hint:'R<sub>c</sub> = ρ · l / A, puis P<sub>V</sub> = 2 · R<sub>c</sub> · I².'}; }};
@@ -13813,7 +13818,25 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
         asks:[num('A<sub>min</sub>','section minimale A<sub>min</sub>','mm²',Amin,[[Amin/2,'n’oublie pas l’aller et le retour : facteur 2.'],[Amin/c,'n’oublie pas le cos φ.']]),
           fixed('Section','section normalisée',opts,nf(As)+' mm²',raw=>parseFloat(raw.replace(',','.'))<Amin?'cette section est plus petite que A<sub>min</sub> : la chute de tension serait trop grande.':'cette section convient, mais une section plus petite suffit déjà.')],
         hint:'ΔU<sub>adm</sub> = 4 / 100 · 230 V = 9,2 V. A<sub>min</sub> = 2 · ρ · l · I · cos φ / ΔU<sub>adm</sub>, puis on prend la section normalisée juste au-dessus.'}; }};
-    QS.push(genRc,genRc,genDC,genMono,genMono,genTri,genTri,genPV,genAmin,genAmin);
+    const genLmax={gen:()=>{ const A=pick([1.5,2.5,4]), I=pick([6,10,13,16]), c=pick([1,0.9]), dUa=0.04*230, L=dUa*A/(2*0.0175*I*c);
+      return {q:`Ligne monophasée 230 V en cuivre : section ${fA(A)}, courant ${I} A, cos φ = ${fc(c)}. La chute de tension ne doit pas dépasser 4 %. Calcule la chute admise en volts, puis la longueur maximale de la ligne.`,
+        asks:[num('ΔU<sub>adm</sub>','chute de tension admise','V',dUa,[[4,'4 % de 230 V : 4 / 100 · 230 V.']]),num('l<sub>max</sub>','longueur maximale','m',L,[[2*L,'n’oublie pas l’aller et le retour : facteur 2.'],[L*c,'n’oublie pas le cos φ.']])],
+        hint:'ΔU<sub>adm</sub> = 4 / 100 · 230 V. ΔU = 2 · ρ · l · I · cos φ / A, donc l = ΔU<sub>adm</sub> · A / (2 · ρ · I · cos φ).'}; }};
+    const genScaleL={gen:()=>{ const dU0=pick([2.4,3.2,4,4.6,5.5,6.8,8]);
+      const ch=pick([()=>{const a=pick([20,25,30,40]), k=pick([2,1.5]); return [`On rallonge la ligne de ${a} m à ${a*k} m`,k];},()=>{const [a,b]=pick([[1.5,2.5],[2.5,4],[4,6],[6,10],[2.5,1.5]]); return [`On remplace les conducteurs de ${fA(a)} par des conducteurs de ${fA(b)}`,a/b];},()=>{const a=pick([6,8,10]), k=pick([2,1.5]); return [`Le courant passe de ${a} A à ${a*k} A`,k];}])();
+      return {q:`Une ligne a une chute de tension de ${nf(dU0)} V. ${ch[0]}, tout le reste est inchangé. Quelle est la nouvelle chute de tension ?`,
+        asks:[num('ΔU','nouvelle chute de tension ΔU','V',dU0*ch[1],[[dU0/ch[1],'c’est inversé. La chute suit la longueur et le courant, et elle diminue quand la section augmente.'],[dU0,'ce changement modifie la résistance ou le courant : la chute change aussi.']])],
+        hint:'ΔU = 2 · ρ · l · I · cos φ / A : la chute est proportionnelle à la longueur et au courant, et inversement proportionnelle à la section.'}; }};
+    const ALS=[16,25,35,50,70,95];
+    const genAlu={gen:()=>{ const Ac=pick([10,16,25,35]), Aa=Ac*0.0286/0.0175, As=ALS.find(a=>a>=Aa), opts=ALS.map(a=>a+' mm²');
+      return {q:`On veut remplacer une ligne en cuivre de ${fA(Ac)} par une ligne en aluminium de même résistance et de même longueur. Calcule la section d’aluminium nécessaire, puis choisis la section normalisée.`,
+        asks:[num('A<sub>Al</sub>','section d’aluminium nécessaire','mm²',Aa,[[Ac*0.0175/0.0286,'c’est inversé : l’aluminium résiste plus que le cuivre, il faut une section plus grande.']]),fixed('Section','section normalisée',opts,As+' mm²',raw=>parseFloat(raw)<Aa?'cette section est trop petite : la ligne résisterait plus qu’en cuivre.':'elle convient, mais une section plus petite suffit déjà.')],
+        hint:'Même résistance et même longueur : ρ<sub>Cu</sub> / A<sub>Cu</sub> = ρ<sub>Al</sub> / A<sub>Al</sub>, donc A<sub>Al</sub> = A<sub>Cu</sub> · ρ<sub>Al</sub> / ρ<sub>Cu</sub>.'}; }};
+    QS.push(
+      QA('Pourquoi transporte-t-on l’énergie à haute tension sur de longues distances ?','Pour une même puissance, le courant est plus petit, les pertes aussi',['Parce que la haute tension est moins dangereuse','elle est plus dangereuse : on l’utilise pour réduire le courant.'],['Pour augmenter la chute de tension','on cherche au contraire à la réduire.']),
+      QA('Un moteur est alimenté par une ligne trop longue et trop fine. Que risque-t-il ?','Un démarrage difficile et un échauffement',['Il tourne plus vite','avec moins de tension, le moteur a moins de couple.'],['Rien','le moteur reçoit moins que sa tension nominale.']),
+      QA('En triphasé équilibré, combien de conducteurs chauffent dans la formule des pertes ?','Trois',['Deux','les trois conducteurs de phase transportent le courant : P<sub>V</sub> = 3 · R<sub>c</sub> · I².'],['Quatre','en charge équilibrée, le neutre ne transporte pas de courant.']),
+      genPV,genPV,genAmin,genAmin,genLmax,genLmax,genScaleL,genScaleL,genAlu,genAlu);
     quiz('ligne',QS,HG);
   }
 
@@ -13840,28 +13863,29 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
     ];
     const HG='Chiffres : noir 0, brun 1, rouge 2, orange 3, jaune 4, vert 5, bleu 6, violet 7, gris 8, blanc 9. Le multiplicateur donne le nombre de zéros à ajouter. Tolérance : brun ± 1 %, rouge ± 2 %, or ± 5 %, argent ± 10 %.';
     const zeros=e=>e===0?'aucun zéro':e===1?'1 zéro':e+' zéros';
-    const genRead4={gen:()=>{ const m=pick(E12), d=Math.round(m*10), e=pick([0,1,1,2,2,3,3,4,5]), v=d*10**e, t=tolPick(4), b=[COL[Math.floor(d/10)],COL[d%10],COL[e],t[0]];
-      return {q:'Lis la valeur et la tolérance de cette résistance à 4 anneaux.',fig:resFig(b),
-        asks:[num('R','valeur R','Ω',v,[[v/10,'le multiplicateur '+COL[e][0]+' ajoute '+zeros(e)+'.'],[v*10,'le multiplicateur '+COL[e][0]+' ajoute '+zeros(e)+'.']]),
-          fixed('Tolérance','tolérance',TOLS,'± '+t[1]+' %',()=>'le dernier anneau est '+t[0][0]+' : ± '+t[1]+' %.')],
-        hint:'Deux chiffres, puis le multiplicateur (le nombre de zéros), puis la tolérance. Exemple : jaune, violet, rouge = 4, 7 et 2 zéros = 4 700 Ω = 4,7 kΩ.'}; }};
     const E96=[102,105,110,113,118,121,124,127,133,137,143,147,154,158,162,165,169,174,178,187,191,196,205,210,215,221,226,232,237,243,249,255,261,267,274,287,294,301,309,316,324,340,348,357,365,374,383,402,412,422,432,442,453,464,475,487,499,511,523,536,549,576,590,604,619,634,649,665,698,715,732,750,768,787,806,825,845,866,887,909,931,953,976];
-    const genRead5={gen:()=>{ const d=Math.random()<0.5?Math.round(pick(E12)*100):pick(E96), e=pick([0,0,1,1,2,3]), v=d*10**e, t=tolPick(5), b=[COL[Math.floor(d/100)],COL[Math.floor(d/10)%10],COL[d%10],COL[e],t[0]];
-      return {q:'Lis la valeur et la tolérance de cette résistance à 5 anneaux.',fig:resFig(b),
-        asks:[num('R','valeur R','Ω',v,[[v/10,'le multiplicateur '+COL[e][0]+' ajoute '+zeros(e)+'.'],[v*10,'le multiplicateur '+COL[e][0]+' ajoute '+zeros(e)+'.'],[Math.floor(d/100)*10+Math.floor(d/10)%10,'avec 5 anneaux, il y a trois chiffres avant le multiplicateur.'],[(Math.floor(d/100)*10+Math.floor(d/10)%10)*10**(d%10),'avec 5 anneaux, il y a trois chiffres : le multiplicateur est le quatrième anneau.']]),
-          fixed('Tolérance','tolérance',TOLS,'± '+t[1]+' %',()=>'le dernier anneau est '+t[0][0]+' : ± '+t[1]+' %.')],
-        hint:'Trois chiffres, puis le multiplicateur (le nombre de zéros), puis la tolérance. Exemple : brun, noir, noir, brun = 1, 0, 0 et 1 zéro = 1 000 Ω = 1 kΩ.'}; }};
-    const genWrite={gen:()=>{ const m=pick(E12), d=Math.round(m*10), e=pick([0,1,2,3,4,5]), v=d*10**e, a=COL[Math.floor(d/10)][0], b=COL[d%10][0], c=COL[e][0];
-      return {q:`Quels sont les trois premiers anneaux d’une résistance de ${fR(v)} à 4 anneaux ?`,
-        asks:[fixed('1<sup>er</sup> anneau','1er anneau (1er chiffre)',NOMS,a,()=>'le premier chiffre est '+Math.floor(d/10)+' : '+a+'.'),
-          fixed('2<sup>e</sup> anneau','2e anneau (2e chiffre)',NOMS,b,()=>'le deuxième chiffre est '+(d%10)+' : '+b+'.'),
-          fixed('3<sup>e</sup> anneau','3e anneau (multiplicateur)',NOMS,c,()=>'écris la valeur en ohms : '+d+' suivi de '+zeros(e)+', donc '+c+'.')],
-        hint:'Écris la valeur en ohms : les deux premiers chiffres donnent les deux premiers anneaux, le nombre de zéros qui suivent donne le multiplicateur.'}; }};
     const genRange={gen:()=>{ const v=rE(10,1e6), t=pick([TOL[0],TOL[2],TOL[2],TOL[3]]), k=t[1]/100;
       return {q:`Une résistance porte la valeur ${fR(v)} et un anneau de tolérance ${t[0][0]}. Entre quelles valeurs se trouve sa résistance réelle ?`,
         asks:[num('R<sub>min</sub>','valeur minimale R<sub>min</sub>','Ω',v*(1-k),[[v,'c’est la valeur nominale : enlève la tolérance.']]),num('R<sub>max</sub>','valeur maximale R<sub>max</sub>','Ω',v*(1+k),[[v,'c’est la valeur nominale : ajoute la tolérance.']])],
         hint:'Tolérance : brun ± 1 %, rouge ± 2 %, or ± 5 %, argent ± 10 %. R<sub>min</sub> = R − R · tol, R<sub>max</sub> = R + R · tol.'}; }};
-    QS.push(genRead4,genRead4,genRead4,genRead5,genRead5,genWrite,genWrite,genRange);
+    const genE12={gen:()=>{ const L=E12ALL.filter(v=>v>=10&&v<=1e5), i=1+Math.floor(Math.random()*(L.length-3)), lo=L[i], hi=L[i+1], x=r3(lo+(hi-lo)*pick([0.2,0.35,0.5,0.65,0.8])), opts=[L[i-1],lo,hi,L[i+2]].map(fR);
+      return {q:`Pour limiter un courant, on prend la valeur normalisée juste au-dessus du résultat du calcul. Un calcul donne R = ${fR(x)}. Quelle valeur de la série E12 choisis-tu ?`,
+        asks:[fixed('Valeur E12','valeur E12',opts,fR(hi),raw=>opts.indexOf(raw)<2?'cette valeur est plus petite que le résultat du calcul : le courant serait trop grand.':'elle convient, mais une valeur plus proche existe dans la série E12.')],
+        hint:'Série E12 : 10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82, puis × 10, × 100… Prends la première valeur plus grande que le résultat.'}; }};
+    const genCheck={gen:()=>{ const m=pick(E12), d=Math.round(m*10), e=pick([1,2,3]), v=d*10**e, t=pick([TOL[0],TOL[2],TOL[2],TOL[3]]), k=t[1]/100, inside=Math.random()<0.5;
+      const dl=inside?k*pick([0.1,0.3,0.5,0.7]):k*1.3+pick([0.005,0.01,0.02,0.03]), meas=v*(1+(Math.random()<0.5?-1:1)*dl);
+      const OK='Oui, elle est dans la tolérance', KO='Non, elle est hors tolérance', b=[COL[Math.floor(d/10)],COL[d%10],COL[e],t[0]];
+      return {q:`Cette résistance mesure ${fmt(meas,'Ω',4)} à l’ohmmètre. Est-elle dans sa tolérance ?`,fig:resFig(b),
+        asks:[fixed('Réponse','ta réponse',[OK,KO],inside?OK:KO,()=>`la valeur nominale est ${fR(v)} ± ${t[1]} % : de ${fmt(v*(1-k),'Ω',4)} à ${fmt(v*(1+k),'Ω',4)}.`)],
+        hint:'Lis d’abord la valeur et la tolérance. Calcule ensuite la plage : R − R · tol et R + R · tol. La mesure doit être dans cette plage.'}; }};
+    const genTolBand={gen:()=>{ const t=pick(TOL);
+      return {q:`Quelle couleur d’anneau indique une tolérance de ± ${t[1]} % ?`,asks:[fixed('Couleur','couleur de l’anneau',['brun','rouge','or','argent'],t[0][0],()=>'brun ± 1 %, rouge ± 2 %, or ± 5 %, argent ± 10 %.')]}; }};
+    QS.push(
+      QA('Une résistance à 5 anneaux est en général :','Plus précise, par exemple ± 1 %',['Plus puissante','le nombre d’anneaux ne dit rien de la puissance.'],['De plus grande valeur','le troisième chiffre donne seulement plus de précision.']),
+      QA('Quelle couleur ne peut pas être le premier anneau ?','Noir',['Brun','le brun (1) peut commencer une valeur, comme 1 kΩ : brun, noir, rouge.'],['Rouge','le rouge (2) peut commencer une valeur, comme 2,2 kΩ : rouge, rouge, rouge.']),
+      QA('Que donne un multiplicateur or ?','× 0,1',['× 10','× 10, c’est le brun.'],['× 0,01','× 0,01, c’est l’argent.']),
+      QA('Pourquoi les résistances existent-elles en valeurs normalisées ?','Pour limiter le nombre de valeurs fabriquées, avec des plages qui se suivent',['Parce qu’on ne sait pas fabriquer d’autres valeurs','on saurait, mais il faudrait stocker beaucoup trop de valeurs.'],['Pour que toutes aient la même tolérance','chaque série a sa tolérance : E12 pour ± 10 %, E24 pour ± 5 %…']),
+      genRange,genRange,genE12,genE12,genCheck,genCheck,genTolBand);
     quiz('couleurs',QS,HG);
   }
 })();
