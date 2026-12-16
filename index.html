@@ -84,6 +84,33 @@ h1{font-weight:800;font-size:clamp(26px,4.2vw,38px);letter-spacing:-.015em}
 .inst-steps li{display:grid;grid-template-columns:14px 46px 1fr;gap:12px;align-items:center}
 .inst-steps li::before{counter-increment:st;content:counter(st);font-family:var(--f-mono);font-weight:600;color:var(--accent)}
 .inst-steps b{display:block}
+.srch-btn{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:13px;padding:5px 12px;border-radius:999px}
+.srch-btn svg,.srch-bar>svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.srch-btn kbd{font-family:var(--f-mono);font-size:11px;line-height:1.4;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--muted)}
+.srch-btn~.inst{margin-left:0}
+.srch-dlg{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:0;width:min(640px,calc(100vw - 32px));max-width:none;margin:8vh auto auto;box-shadow:0 10px 40px rgb(0 0 0 / .3)}
+.srch-dlg::backdrop{background:rgb(0 0 0 / .45)}
+.srch-in{display:flex;flex-direction:column;max-height:84vh}
+.srch-bar{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line)}
+.srch-bar>svg{width:18px;height:18px;color:var(--muted);flex:none}
+#srch-q{flex:1;min-width:0;font:inherit;font-size:17px;border:0;background:transparent;color:var(--ink);outline:none;padding:6px 0}
+#srch-q::-webkit-search-cancel-button{display:none}
+.srch-bar form{margin:0}.srch-bar .btn{padding:3px 10px}
+.srch-list{list-style:none;margin:0;padding:6px;overflow:auto;flex:1;min-height:0}
+.srch-list:empty{display:none}
+.srch-list a{display:grid;gap:2px;padding:9px 12px;border-radius:9px;color:inherit;text-decoration:none}
+.srch-list [aria-selected="true"] a{background:var(--accent-soft)}
+.srch-t{font-weight:600}
+.srch-p{font-size:12px;color:var(--muted)}
+.srch-s{font-size:13.5px;line-height:1.45;color:var(--ink);opacity:.85}
+.srch-list mark{background:none;color:var(--accent);font-weight:700}
+.srch-empty{padding:14px 18px;color:var(--muted);font-size:14px}
+.srch-ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.srch-ex .btn{font-size:13px;padding:4px 10px}
+.srch-foot{padding:8px 16px;border-top:1px solid var(--line)}
+.srch-flash{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+@media (hover:none){.srch-foot,.srch-btn kbd{display:none}}
+@media (max-width:480px){.srch-btn span{display:none}.srch-btn{padding:6px 9px}}
+@media (max-width:600px){.srch-dlg{width:100vw;height:100dvh;max-height:none;margin:0;border:0;border-radius:0}.srch-in{max-height:none;height:100%}}
 .inst-steps span{color:var(--muted);font-size:14px}
 .inst-ico{width:46px;height:46px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);display:grid;place-items:center}
 .inst-ico svg{width:26px;height:26px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -538,13 +565,19 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 </style>
 
 <header class="masthead"><div class="wrap">
-  <div class="brand"><h1 id="sec-title">Électrotechnique</h1><span class="badge">Automaticien CFC</span><button type="button" class="btn inst" id="inst-btn" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="2"/><path d="M8 4.5v5M6 7.5l2 2 2-2"/></svg><span id="inst-lab">Installer l’application</span></button></div>
+  <div class="brand"><h1 id="sec-title">Électrotechnique</h1><span class="badge">Automaticien CFC</span><button type="button" class="btn srch-btn" id="srch-btn" aria-label="Rechercher" title="Rechercher (touche /)" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg><span>Rechercher</span><kbd>/</kbd></button><button type="button" class="btn inst" id="inst-btn" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="2"/><path d="M8 4.5v5M6 7.5l2 2 2-2"/></svg><span id="inst-lab">Installer l’application</span></button></div>
   <p class="sub" id="sec-sub">Des outils pour calculer, vérifier et comprendre les circuits de base. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.</p>
 </div></header>
 <dialog class="inst-dlg" id="inst-dlg" aria-labelledby="inst-title"><div class="inst-in">
   <form method="dialog" class="inst-x"><button class="btn" aria-label="Fermer">✕</button></form>
   <h2 id="inst-title">Installer l’application</h2>
   <div id="inst-body"></div>
+</div></dialog>
+<dialog class="srch-dlg" id="srch-dlg" aria-label="Rechercher un outil"><div class="srch-in">
+  <div class="srch-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg><input id="srch-q" type="search" role="combobox" aria-expanded="true" aria-controls="srch-list" aria-autocomplete="list" aria-label="Rechercher un outil" placeholder="Outil, notion, formule ou sigle…" autocomplete="off" spellcheck="false" enterkeyhint="go"><form method="dialog"><button class="btn" aria-label="Fermer">✕</button></form></div>
+  <ul class="srch-list" id="srch-list" role="listbox" aria-label="Résultats"></ul>
+  <div class="srch-empty" id="srch-empty"></div>
+  <p class="hint srch-foot">↑ ↓ pour choisir · Entrée pour ouvrir · Échap pour fermer</p>
 </div></dialog>
 
 <nav class="tabs" aria-label="Sections et outils">
@@ -4949,6 +4982,196 @@ function route(){
   });
 }
 window.addEventListener('hashchange',route);
+
+/* =====================================================================
+   RECHERCHE : index construit depuis la page (titres, intro, objectifs,
+   À retenir, rubriques) + mots-clés, sans accents ni majuscules
+   ===================================================================== */
+(function(){
+  const dlg=$('#srch-dlg'), q=$('#srch-q'), list=$('#srch-list'), empty=$('#srch-empty');
+  const KW={
+    ohm:'U = R · I, U=RI, P = U · I, P=UI, watt, volt, ampère, ohm, préfixes, kilo, milli',
+    serie:'en série, loi des mailles, diviseur de tension, résistance totale, Rtot',
+    parallele:'en parallèle, dérivation, loi des nœuds, résistance équivalente, Réq, branches',
+    mixte:'série-parallèle, circuit mixte, pont de mesure, pont de Wheatstone, potentiomètre, millivoltmètre',
+    ligne:'chute de tension, ΔU, câble, section, mm², cuivre, aluminium, longueur de ligne, pertes',
+    couleurs:'anneaux, code des couleurs, E12, tolérance, valeur normalisée',
+    'champ-magnetique':'aimant, pôle Nord, pôle Sud, lignes de champ, boussole, main droite, spire, électroaimant',
+    'grandeurs-magnetiques':'induction magnétique, B, tesla, flux, weber, H, ampères-tours, Θ, perméabilité, μr, saturation, fer',
+    relais:'relais, contacteur, bobine, A1-A2, contact NO, contact NF, enclenchement, retombée, roue libre, varistance, surtension',
+    periodique:'sinus, alternatif, période, fréquence, hertz, Hz, valeur de crête, Û, valeur efficace, Ueff, valeur moyenne, oscilloscope',
+    condensateur:'condensateur, capacité, farad, µF, constante de temps, τ, tau, charge, décharge, réactance capacitive, XC',
+    rl:'bobine, inductance, henry, mH, constante de temps, τ, tau, réactance inductive, XL, roue libre, enclenchement, coupure',
+    oscillants:'résonance, f0, impédance, Z, réactance, XL, XC, déphasage, φ, circuit oscillant, RLC série, RLC parallèle',
+    puissance:'cos φ, cos phi, facteur de puissance, puissance active, réactive, apparente, W, var, VA, compensation, wattmètre',
+    transformateur:'transfo, primaire, secondaire, rapport de transformation, ü, spires, noyau',
+    etoile:'étoile, triangle, Y, Δ, couplage, 230 / 400 V, tension composée, √3, neutre, étoile-triangle',
+    'puissance-tri':'√3, racine de 3, triphasé, cos φ, cos phi, courant de ligne, wattmètre, compensation',
+    diode:'jonction, Zener, redressement, tension de seuil, 0,7 V, anode, cathode, écrêtage, Thévenin, dépannage, voltmètre, tension carrée',
+    led:'LED, diode électroluminescente, résistance série, résistance de limitation, E12, couleur',
+    transistor:'bipolaire, NPN, PNP, base, collecteur, émetteur, saturation, gain, hFE, commutation, amplificateur',
+    thyristor:'SCR, gâchette, angle d’amorçage, α, courant de maintien, redressement commandé',
+    triac:'TRIAC, DIAC, gradateur, variateur, angle d’amorçage, α',
+    logique:'ET, OU, NON, AND, OR, NOT, XOR, ou exclusif, table de vérité, équation logique, va-et-vient',
+    reperage:'repère, désignation, -K1, -S1, -Q1, A1-A2, 13-14, 21-22, numérotation des contacts',
+    commande:'schéma développé, auto-maintien, marche, arrêt, contacteur, commande câblée, verrouillage, inversion du sens',
+    tempo:'relais temporisé, retard à l’enclenchement, retard au déclenchement, travail, repos, clignoteur, 55-56, 67-68, chronogramme',
+    bornes:'plaque à bornes, barrettes, U1 V1 W1, couplage, étoile, triangle, sens de rotation',
+    plaque:'plaque signalétique, moteur asynchrone, rendement, η, glissement, couple, vitesse, relais thermique, cos φ',
+    'puissance-moteur':'circuit de puissance, disjoncteur-moteur, contacteur, -Q1, -F2, relais thermique, fusible, étoile-triangle',
+    distributeurs:'distributeur, 3/2, 5/2, 5/3, monostable, bistable, vérin, orifices, pilotage, symbole pneumatique',
+    electrodistributeur:'électrovanne, électrodistributeur, électropneumatique, bobine -Y1, 24 V, vérin, auto-maintien',
+    'base-legale':'LIE, loi sur les installations électriques, ordonnances, NIBT 2025, installation intérieure, distributeur, période transitoire',
+    oibt:'OIBT, autorisation d’installer, autorisation, contrôles, périodicité, rapport de sécurité, ESTI, propriétaire',
+    'moyens-protection':'contact direct, contact indirect, classe I, classe II, classe III, protection principale, protection en cas de défaut, fusible, disjoncteur, courbe B, courbe C, courbe D, surcharge, court-circuit',
+    coupure:'coupure fonctionnelle, coupure pour entretien mécanique, coupure d’urgence, arrêt d’urgence, interrupteur, sectionnement',
+    materiel:'IP, IK, indice de protection, influences externes, accessibilité, repérage des conducteurs, couleurs des conducteurs, prises, dispositifs conjoncteurs',
+    'liaison-terre':'TN-S, TN-C, TN-C-S, schéma de liaison à la terre, PE, PEN, neutre, conducteur de protection',
+    ddr:'DDR, RCD, FI, disjoncteur différentiel, différentiel, 30 mA, 300 mA, IΔn, type A, type B, type F',
+    dimensionnement:'section, courant admissible, câble, conducteur, surcharge, mode de pose',
+    cycle:'API, automate, PLC, cycle automate, image des entrées, image des sorties, S7-1200, TIA Portal, temps de cycle',
+    adressage:'adresse, %I, %Q, %M, octet, bit, mot, I0.0, Q0.0, mémento',
+    capteurs:'capteur, PNP, NPN, 3 fils, inductif, détecteur de proximité, BN, BU, BK, NO, NC',
+    fronts:'front montant, front descendant, R_TRIG, F_TRIG, impulsion',
+    bascules:'bascule, SR, RS, set, reset, mémoire, priorité',
+    temporisations:'TON, TOF, TP, temporisation, timer, PT, ET, retard',
+    compteurs:'CTU, CTD, CTUD, compteur, PV, CV, comptage, décomptage',
+    'capteur-420':'4-20 mA, boucle de courant, analogique, 2 fils, signal normalisé',
+    'mise-echelle':'NORM_X, SCALE_X, 27648, mise à l’échelle, analogique, valeur brute',
+    niveau:'régulation, tout ou rien, hystérésis, comparateur, niveau, cuve, pompe, seuil'
+  };
+  const MAP={'φ':'phi','Φ':'phi','Ω':'ohm','τ':'tau','µ':'u','μ':'u','θ':'theta','Θ':'theta','η':'eta','β':'beta','α':'alpha','Δ':'delta','–':'-','—':'-','−':'-','’':"'",'‘':"'",'œ':'oe','Œ':'oe','æ':'ae','·':' ','²':'2','³':'3','⁻':'-','¹':'1','√':'racine '};
+  const STOP=new Set(['et','ou','de','la','le','les','des','du','a','en','un','une','d','l','au','aux','sur','pour','avec','dans','par','que','qui']);
+  const W={titre:10,mots:8,chemin:4,intro:4,objectifs:3,rubrique:3,retenir:2.5};
+  const SKIP=new Set(['objectifs','a retenir','teste-toi','ou le chercher dans ta nibt 2025','ou le trouver']);
+  function prep(raw){
+    let n=''; const p=[];
+    for(let i=0;i<raw.length;i++){ const c=raw[i]; let m=MAP[c]; if(m===undefined) m=c.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); for(const ch of m){n+=ch; p.push(i);} }
+    p.push(raw.length); return {raw,n,p};
+  }
+  const clean=t=>(t||'').replace(/\s+/g,' ').trim();
+  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  let IDX=null, VOC=null;
+  function build(){
+    IDX=[]; const voc=new Set();
+    const themeName=k=>clean($(`.theme[data-theme="${k}"]`)?.textContent);
+    TOOLS.forEach(id=>{
+      const sk=Object.keys(SECTIONS).find(k=>SECTIONS[k].tools.includes(id)), th=Object.keys(THEMES).find(k=>THEMES[k].includes(id));
+      const mod=MODS[id], sec=$(`section.tool[data-tool="${mod?mod[0]:id}"]`); if(!sec) return;
+      const tab=$(`nav.tabs a.tab[href="#${id}"]`);
+      const inMod=el=>{ if(!mod) return true; const m=el.closest('[data-m]'); return !m||m.dataset.m===mod[1]; };
+      const title=clean(mod?mod[2]:sec.querySelector('.tool-head h2')?.textContent), path=[SECTIONS[sk].title,th?themeName(th):''].filter(Boolean).join(' › ');
+      const F=[], add=(k,raw,el)=>{raw=clean(raw); if(!raw) return; const f=prep(raw); f.k=k; f.w=W[k]; f.el=el||null; F.push(f); f.n.split(/[^a-z0-9]+/).forEach(w=>{if(w.length>=3) voc.add(w);});};
+      add('titre',title); const tl=clean(tab?.textContent); if(tl&&tl!==title) add('titre',tl);
+      add('chemin',path);
+      add('mots',[KW[id]||'',...Object.keys(ALIAS).filter(a=>ALIAS[a]===id).map(a=>a.replace(/[_-]/g,' '))].filter(Boolean).join(', '));
+      add('intro',mod?mod[3]:sec.querySelector('.lead')?.textContent);
+      sec.querySelectorAll('.ls-box').forEach(b=>{ if(!inMod(b)) return; const h=prep(clean(b.querySelector('h3')?.textContent)).n;
+        const k=h==='objectifs'?'objectifs':h==='a retenir'?'retenir':null; if(!k) return; b.querySelectorAll('li').forEach(li=>add(k,li.textContent,li)); });
+      sec.querySelectorAll('h3,h4').forEach(h=>{ if(h.closest('.panel,.ls-box,.simbox')||!inMod(h)) return; const raw=clean(h.textContent).replace(/^\d+\s*/,''); if(raw.length<3||SKIP.has(prep(raw).n)) return; add('rubrique',raw,h); });
+      IDX.push({id,title,path,F});
+    });
+    VOC=[...voc];
+  }
+  function lev(a,b,max){
+    if(Math.abs(a.length-b.length)>max) return max+1;
+    let prev=Array.from({length:b.length+1},(_,j)=>j);
+    for(let i=1;i<=a.length;i++){ const cur=[i]; let lo=i;
+      for(let j=1;j<=b.length;j++){ cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); if(cur[j]<lo) lo=cur[j]; }
+      if(lo>max) return max+1; prev=cur; }
+    return prev[b.length];
+  }
+  const isW=c=>c!==undefined&&/[a-z0-9]/.test(c);
+  function hit(t,f){
+    let i=f.n.indexOf(t), best=0, at=-1;
+    while(i>=0){ const ws=!isW(f.n[i-1]), we=!isW(f.n[i+t.length]);
+      const sc=ws?(we?1:(t.length<=2?0.3:0.8)):(t.length>=3?0.45:0); if(sc>best){best=sc; at=i;} if(best===1) break; i=f.n.indexOf(t,i+1); }
+    return best?{s:best,i:at,len:t.length}:null;
+  }
+  function tokens(s){
+    const t=prep(s).n.split(/[\s,;'"()?!]+/).map(x=>x.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g,'')).filter(Boolean);
+    const u=t.filter(x=>!STOP.has(x)); return u.length?u:t;
+  }
+  function alts(t){ // le mot tapé, et des mots proches si rien ne correspond (faute de frappe)
+    const a=[[t,1]];
+    if(t.length>=4&&/^[a-z]+$/.test(t)&&!IDX.some(e=>e.F.some(f=>f.n.includes(t)))){
+      const k=t.length>=7?2:1;
+      const c=[]; VOC.forEach(w=>{ const full=lev(t,w,k), pre=w.length>t.length?lev(t,w.slice(0,t.length),k):k+1; if(full<=k) c.push([w,full<=1?0.7:0.5]); else if(pre<=k) c.push([w,0.5]); });
+      c.sort((x,y)=>y[1]-x[1]).slice(0,8).forEach(x=>a.push(x));
+    }
+    return a;
+  }
+  function mark(raw,f,toks,from,to){
+    const R=[]; toks.forEach(t=>{ let i=f.n.indexOf(t); while(i>=0){ if(!isW(f.n[i-1])) R.push([f.p[i],f.p[Math.min(i+t.length,f.p.length-1)]]); i=f.n.indexOf(t,i+1); } });
+    R.sort((a,b)=>a[0]-b[0]); let out='', c=from;
+    for(const [a,b] of R){ if(b<=c||a>=to) continue; const s=Math.max(a,c), e=Math.min(b,to); out+=esc(raw.slice(c,s))+'<mark>'+esc(raw.slice(s,e))+'</mark>'; c=e; }
+    return out+esc(raw.slice(c,to));
+  }
+  function excerpt(f,h,toks){
+    const raw=f.raw; if(raw.length<=150) return mark(raw,f,toks,0,raw.length);
+    const o=f.p[h?h.i:0]; let a=Math.max(0,o-50), b=Math.min(raw.length,a+150);
+    if(a>0){const s=raw.indexOf(' ',a); if(s>0&&s<o) a=s+1;} if(b<raw.length){const s=raw.lastIndexOf(' ',b); if(s>o) b=s;}
+    return (a>0?'… ':'')+mark(raw,f,toks,a,b)+(b<raw.length?' …':'');
+  }
+  function search(s){
+    const toks=tokens(s); if(!toks.length) return [];
+    const A=toks.map(alts), out=[], phrase=prep(clean(s)).n;
+    IDX.forEach(e=>{
+      let total=0, best=null, ok=true; const words=[];
+      A.forEach(al=>{ let m=null;
+        e.F.forEach(f=>al.forEach(([t,fac])=>{ const h=hit(t,f); if(!h) return; const sc=f.w*h.s*fac; if(!m||sc>m.sc) m={sc,f,h,t}; }));
+        if(!m){ok=false; return;} total+=m.sc; words.push(m.t);
+        if(m.f.k!=='titre'&&m.f.k!=='chemin'&&(!best||m.sc>best.sc)) best=m; });
+      if(!ok) return;
+      if(phrase.length>2&&e.F[0].n.includes(phrase)) total+=6;
+      out.push({e,total,best,words});
+    });
+    return out.sort((a,b)=>b.total-a.total).slice(0,10);
+  }
+  let res=[], act=0;
+  const EX=['loi d’Ohm','PNP','Thévenin','DDR','TON','4-20 mA','cos φ','étoile-triangle'];
+  function render(){
+    const s=q.value.trim();
+    if(!s){ list.innerHTML=''; res=[]; q.removeAttribute('aria-activedescendant');
+      empty.innerHTML=`Cherche un outil, une notion, une formule ou un sigle. Exemples :<div class="srch-ex">${EX.map(x=>`<button type="button" class="btn" data-ex="${x}">${x}</button>`).join('')}</div>`; empty.hidden=false; return; }
+    res=search(s); act=0;
+    if(!res.length){ list.innerHTML=''; empty.innerHTML=`Aucun outil ne correspond à « ${esc(s)} ». Essaie un autre mot, un sigle ou une formule.`; empty.hidden=false; q.removeAttribute('aria-activedescendant'); return; }
+    empty.hidden=true;
+    list.innerHTML=res.map((r,i)=>{
+      const e=r.e, f=r.best&&r.best.f.k!=='mots'?r.best.f:e.F.find(x=>x.k==='intro'), t=e.F[0];
+      return `<li role="option" id="srch-o${i}" aria-selected="${i===0}"><a href="#${e.id}" data-i="${i}" tabindex="-1"><span class="srch-t">${mark(t.raw,t,r.words,0,t.raw.length)}</span><span class="srch-p">${esc(e.path)}</span>${f?`<span class="srch-s">${excerpt(f,r.best&&r.best.f===f?r.best.h:null,r.words)}</span>`:''}</a></li>`;
+    }).join('');
+    q.setAttribute('aria-activedescendant','srch-o0');
+  }
+  function setAct(i){ if(!res.length) return; act=(i+res.length)%res.length;
+    $$('#srch-list [role="option"]').forEach((li,j)=>li.setAttribute('aria-selected',String(j===act)));
+    const li=$('#srch-o'+act); q.setAttribute('aria-activedescendant',li.id); li.scrollIntoView({block:'nearest'}); }
+  function go(i){
+    const r=res[i]; if(!r) return; const el=r.best&&['retenir','objectifs','rubrique'].includes(r.best.f.k)?r.best.f.el:null;
+    dlg.close();
+    const show=()=>{ if(el&&el.offsetParent){ el.scrollIntoView({block:'center'}); el.classList.add('srch-flash'); setTimeout(()=>el.classList.remove('srch-flash'),2000); } else window.scrollTo(0,0); };
+    if(location.hash==='#'+r.e.id) show(); else { location.hash=r.e.id; setTimeout(show,60); }
+  }
+  function openS(){ if(!IDX) build(); if(!dlg.open) dlg.showModal(); q.select(); render(); }
+  $('#srch-btn').addEventListener('click',openS);
+  q.addEventListener('input',render);
+  q.addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'){e.preventDefault(); setAct(act+1);}
+    else if(e.key==='ArrowUp'){e.preventDefault(); setAct(act-1);}
+    else if(e.key==='Enter'){e.preventDefault(); go(act);}
+    else if(e.key==='Escape'){e.preventDefault(); dlg.close();}
+  });
+  list.addEventListener('click',e=>{const a=e.target.closest('a[data-i]'); if(!a) return; e.preventDefault(); go(+a.dataset.i);});
+  list.addEventListener('mousemove',e=>{const a=e.target.closest('a[data-i]'); if(a&&+a.dataset.i!==act) setAct(+a.dataset.i);});
+  empty.addEventListener('click',e=>{const b=e.target.closest('[data-ex]'); if(!b) return; q.value=b.dataset.ex; render(); q.focus();});
+  dlg.addEventListener('click',e=>{if(e.target===dlg) dlg.close();});
+  document.addEventListener('keydown',e=>{
+    const tg=e.target, typing=tg.closest&&tg.closest('input,textarea,select,[contenteditable="true"]');
+    if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault(); openS();}
+    else if(e.key==='/'&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!document.querySelector('dialog[open]')){e.preventDefault(); openS();}
+  });
+  window.siteSearch=s=>{ if(!IDX) build(); return search(s).map(r=>({id:r.e.id,score:Math.round(r.total*10)/10,via:r.best?r.best.f.k:'titre'})); };
+})();
 
 /* =====================================================================
    LOI D'OHM
