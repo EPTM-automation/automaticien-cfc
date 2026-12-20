@@ -150,6 +150,8 @@ h2{font-size:clamp(21px,2.6vw,26px);font-weight:800;letter-spacing:-.01em}
 .tool-grid{display:grid;grid-template-columns:310px minmax(0,1fr);gap:18px;align-items:start}
 @media (max-width:840px){.tool-grid{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:14px;min-width:0}
+/* grand écran : les réglages restent visibles pendant qu'on descend vers le graphique et les étapes */
+.tool-grid>.panel.stick{position:sticky;top:var(--stick-top,12px)}
 .ph{font-size:13px;font-family:var(--f-body);font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
 .fields{display:grid;gap:10px}
 .panel>*{min-width:0}
@@ -184,6 +186,9 @@ select option:checked{background-color:var(--accent-soft);color:var(--ink)}
 .out{display:grid;gap:14px;min-width:0}
 .schema{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto}
 .schema svg{display:block;width:100%;height:auto}
+/* schéma plus large que l'écran : ombre sur le bord où il reste du dessin, et une ligne qui dit de le faire glisser */
+.schema.ov{background:linear-gradient(90deg,var(--surface) 30%,transparent) left/28px 100% no-repeat local,linear-gradient(270deg,var(--surface) 30%,transparent) right/28px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/12px 100% no-repeat scroll,var(--surface)}
+.schema.ov::before{content:"↔ Fais glisser pour voir tout le schéma";position:sticky;left:0;display:block;width:max-content;margin:0 0 6px;font:500 12px/1.3 var(--f-body);color:var(--muted)}
 svg text{font-family:var(--f-mono);font-size:12px;fill:var(--ink)}
 svg .tn{font-family:var(--f-body);font-weight:600;font-size:13px}
 svg .tv{fill:var(--volt)}
@@ -5047,7 +5052,8 @@ function route(){
   $$('[data-theme-tools]').forEach(r=>{r.hidden=r.dataset.themeTools!==theme||THEMES[theme].length<2;});
   $('#sec-title').textContent=info.title; $('#sec-sub').textContent=info.sub;
   $('#foot-electro').hidden=sec!=='electro';
-  document.title=mod?mod[2]+' · '+info.title:info.title;
+  const h2=$(`section.tool[data-tool="${target}"] .tool-head h2`), toolTitle=mod?mod[2]:(h2?h2.textContent.trim():'');
+  document.title=toolTitle?toolTitle+' · '+info.title:info.title;
   // sur petit écran, ramène l'onglet actif dans la partie visible de sa rangée
   $$('.sec[aria-current="page"],.theme[aria-current="page"],.toolrow:not([hidden]) .tab[aria-current="page"]').forEach(el=>{
     const row=el.parentElement; if(row.scrollWidth<=row.clientWidth) return;
@@ -5055,6 +5061,22 @@ function route(){
   });
 }
 window.addEventListener('hashchange',route);
+
+/* ---------- aides de mise en page ----------
+   .ov    : le schéma déborde (téléphone) → ombre et ligne « Fais glisser »
+   .stick : la colonne des réglages tient dans la fenêtre (grand écran) → elle suit le défilement */
+function layoutAids(){
+  $$('.tool:not([hidden]) .schema').forEach(f=>f.classList.toggle('ov',f.scrollWidth>f.clientWidth+2));
+  const t=$('.tabs'), top=(t&&getComputedStyle(t).position==='sticky'?t.getBoundingClientRect().height:0)+12;
+  document.documentElement.style.setProperty('--stick-top',top+'px');
+  $$('.tool:not([hidden]) .tool-grid>.panel').forEach(p=>{
+    const g=p.parentElement, twoCols=getComputedStyle(g).gridTemplateColumns.split(' ').length>1;
+    p.classList.toggle('stick',twoCols&&p.offsetHeight+top+12<=innerHeight);
+  });
+}
+let layoutAidsQueued=false;
+function queueLayoutAids(){ if(layoutAidsQueued) return; layoutAidsQueued=true; requestAnimationFrame(()=>{layoutAidsQueued=false; layoutAids();}); }
+['hashchange','resize','input','change','click'].forEach(e=>addEventListener(e,queueLayoutAids));
 
 /* =====================================================================
    RECHERCHE : index construit depuis la page (titres, intro, objectifs,
@@ -16127,6 +16149,7 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
 })();
 
 route();
+queueLayoutAids();
 // ---------- Installer l'application : bouton de l'en-tête ----------
 // Android : fenêtre d'installation du navigateur. iPhone/iPad : marche à suivre. Ordinateur : QR code pour le téléphone.
 (()=>{
