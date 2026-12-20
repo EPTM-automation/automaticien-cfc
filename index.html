@@ -641,6 +641,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <a class="tab" href="#champ-magnetique"><svg viewBox="0 0 26 14"><rect x="6" y="5" width="14" height="4"/><path d="M13 5V9M6 5C6 0.5 20 0.5 20 5M6 9C6 13.5 20 13.5 20 9"/></svg>Champ magnétique</a>
   <a class="tab" href="#grandeurs-magnetiques"><svg viewBox="0 0 26 14"><path d="M7 1H23V13H7ZM12 5H18V9H12Z"/><path d="M4 4H10M4 7H10M4 10H10"/></svg>Grandeurs magnétiques</a>
   <a class="tab" href="#relais"><svg viewBox="0 0 26 14"><rect x="2" y="3" width="8" height="8"/><path d="M10 7H13" stroke-dasharray="1.5 1.5"/><path d="M19 0.5V4M19 10V13.5M19 10L15 4.5"/></svg>Électroaimant et relais</a>
+  <a class="tab" href="#moteur-cc"><svg viewBox="0 0 26 14"><circle cx="13" cy="7" r="5.5"/><path d="M1 7H7.5M18.5 7H25M10.6 9.4V4.6L13 7.6L15.4 4.6V9.4"/></svg>Moteur CC</a>
 </div>
 <div class="wrap toolrow" data-theme-tools="ac">
   <a class="tab" href="#periodique"><svg viewBox="0 0 26 14"><path d="M1 7C4 -1 7 -1 9.5 7S15 15 17.5 7S23 -1 25 7"/></svg>Grandeurs périodiques</a>
@@ -1320,6 +1321,68 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <button class="btn primary" type="button" id="ry-go">Commencer le quiz</button>
   </div>
   <div id="ry-quiz"></div>
+</section>
+
+<!-- ============ MAGNÉTISME : MOTEUR À COURANT CONTINU ============ -->
+<section class="tool" data-tool="moteur-cc" hidden>
+  <div class="tool-head">
+    <h2>Moteur à courant continu</h2>
+    <p class="lead">Dans le champ des aimants, les conducteurs de l’induit parcourus par le courant subissent une force : le rotor tourne. Inverse la polarité ou les aimants pour changer le sens de rotation, puis charge le moteur : le courant monte, la vitesse baisse.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Décrire la structure d’un moteur à courant continu : aimants (stator), induit (rotor), collecteur et balais.</li>
+      <li>Expliquer pourquoi le rotor tourne et trouver son sens de rotation avec la règle de la main gauche.</li>
+      <li>Inverser le sens de rotation d’un moteur à courant continu.</li>
+      <li>Calculer le courant de démarrage, la f.é.m., la vitesse, les puissances et le rendement.</li>
+    </ul>
+  </div>
+  <div class="tool-grid">
+    <div class="panel">
+      <h3 class="ph">Sens de rotation</h3>
+      <div class="field"><span class="flabel">Polarité de l’induit (-S1)</span>
+        <div class="seg" id="mcc-pol" role="group" aria-label="Polarité de l’induit"><button class="btn" type="button" data-v="0" aria-pressed="true">normale</button><button class="btn" type="button" data-v="1" aria-pressed="false">inversée</button></div></div>
+      <div class="field"><span class="flabel">Aimants</span>
+        <div class="seg" id="mcc-mag" role="group" aria-label="Position des aimants"><button class="btn" type="button" data-v="0" aria-pressed="true">N à gauche</button><button class="btn" type="button" data-v="1" aria-pressed="false">N à droite</button></div></div>
+      <h3 class="ph">Données du moteur</h3>
+      <div class="fields" id="mcc-fields"></div>
+      <h3 class="ph">Charge</h3>
+      <div class="fields" id="mcc-load"></div>
+      <p class="hint">Modèle idéal : aimants permanents, f.é.m. proportionnelle à la vitesse (E = n / k), pertes mécaniques négligées.</p>
+      <div class="exo">
+        <label class="check"><input type="checkbox" id="mcc-exo"> Mode exercice</label>
+        <div class="row"><button class="btn" id="mcc-rand" type="button">Valeurs au hasard</button></div>
+      </div>
+    </div>
+    <div class="out">
+      <figure class="schema" id="mcc-svg"></figure>
+      <div class="reveal" id="mcc-reveal" hidden><p>À toi : trouve les valeurs demandées, puis affiche la solution.</p><button class="btn primary" id="mcc-show" type="button">Afficher la solution</button></div>
+      <div class="summary" id="mcc-sum"></div>
+      <div class="simbox">
+        <div class="top"><strong>Sens de rotation et charge</strong><span class="pill" id="mcc-state"></span></div>
+        <p id="mcc-txt"></p>
+      </div>
+      <details class="steps" open><summary>Étapes de calcul</summary><ol id="mcc-steps"></ol></details>
+    </div>
+  </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Un conducteur parcouru par un courant, placé dans un champ magnétique, subit une force (règle de la main gauche : champ, courant, force). Sur l’induit, ces forces créent un couple : le rotor tourne.</li>
+      <li>Le collecteur et les balais inversent le courant dans chaque spire à chaque demi-tour : sous un même pôle, le courant garde le même sens et le couple aussi.</li>
+      <li>Pour inverser le sens de rotation, on inverse la polarité de l’induit (A1 et A2) <strong>ou</strong> le champ. Inverser les deux ne change rien.</li>
+      <li>En tournant, l’induit produit une f.é.m. E opposée à U : E = U − R<sub>a</sub> · I. La vitesse suit E : n = k · E. À vide, E ≈ U et n<sub>0</sub> ≈ k · U.</li>
+      <li>Au démarrage, n = 0 donc E = 0 : I<sub>d</sub> = U / R<sub>a</sub>, souvent 5 à 10 fois le courant en charge. Un moteur bloqué chauffe vite.</li>
+      <li>P<sub>1</sub> = U · I (absorbée), P<sub>2</sub> = E · I (utile), pertes R<sub>a</sub> · I², η = P<sub>2</sub> / P<sub>1</sub>. On règle la vitesse avec la tension U.</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : la structure du moteur, le sens de rotation, le démarrage et des calculs avec des valeurs au hasard.</p></div>
+    <button class="btn primary" type="button" id="tt-moteur-cc-go">Commencer le quiz</button>
+  </div>
+  <div id="tt-moteur-cc-quiz"></div>
 </section>
 
 <!-- ============ RÉGIME ALTERNATIF ============ -->
@@ -5014,7 +5077,7 @@ const S={
 /* ---------- navigation ---------- */
 const THEMES={
   cc:['ohm','serie','parallele','mixte','source','ligne','couleurs'],
-  mag:['champ-magnetique','grandeurs-magnetiques','relais'],
+  mag:['champ-magnetique','grandeurs-magnetiques','relais','moteur-cc'],
   ac:['periodique','condensateur','rl','oscillants','puissance','transformateur'],
   tri:['etoile','puissance-tri'],
   semi:['diode','led','transistor','thyristor','triac'],
@@ -5046,7 +5109,7 @@ const MODS={
   'puissance-tri':['tri','T','Puissance triphasée','À partir des mesures de U (entre phases), I (courant de ligne) et P : puissances apparente, active et réactive, facteur de puissance et triangle des puissances, avec le facteur √3.'],
   transformateur:['ac','F','Transformateur','Rapport de transformation, tensions et courants, charge du transformateur et influence de la fréquence sur la taille du noyau.']
 };
-const ALIAS={'source-reelle':'source','droite-de-charge':'source',magnetisme:'champ-magnetique',aimant:'champ-magnetique',aimants:'champ-magnetique',electroaimant:'relais',relai:'relais',flux:'grandeurs-magnetiques','transistor-mesure':'transistor','transistor-ampli':'transistor',amplificateur:'transistor',amplification:'transistor','emetteur-commun':'transistor','collecteur-commun':'transistor','base-commune':'transistor',regulation:'niveau',hysteresis:'niveau',comparateurs:'niveau',comparateur:'niveau','4-20':'capteur-420','420':'capteur-420',boucle:'capteur-420',analogique:'mise-echelle',norm_x:'mise-echelle',scale_x:'mise-echelle',pnp:'capteurs',npn:'capteurs',ac:'periodique',ptri:'puissance-tri',rc:'condensateur',rlc:'oscillants',bobine:'rl',inductance:'rl',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts',sr:'bascules',rs:'bascules',ton:'temporisations',tof:'temporisations',tp:'temporisations',ctu:'compteurs',ctd:'compteurs',ctud:'compteurs'};
+const ALIAS={'source-reelle':'source','droite-de-charge':'source',magnetisme:'champ-magnetique',aimant:'champ-magnetique',aimants:'champ-magnetique',electroaimant:'relais','moteur-dc':'moteur-cc',mcc:'moteur-cc','moteur-continu':'moteur-cc',moteur:'moteur-cc',relai:'relais',flux:'grandeurs-magnetiques','transistor-mesure':'transistor','transistor-ampli':'transistor',amplificateur:'transistor',amplification:'transistor','emetteur-commun':'transistor','collecteur-commun':'transistor','base-commune':'transistor',regulation:'niveau',hysteresis:'niveau',comparateurs:'niveau',comparateur:'niveau','4-20':'capteur-420','420':'capteur-420',boucle:'capteur-420',analogique:'mise-echelle',norm_x:'mise-echelle',scale_x:'mise-echelle',pnp:'capteurs',npn:'capteurs',ac:'periodique',ptri:'puissance-tri',rc:'condensateur',rlc:'oscillants',bobine:'rl',inductance:'rl',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts',sr:'bascules',rs:'bascules',ton:'temporisations',tof:'temporisations',tp:'temporisations',ctu:'compteurs',ctd:'compteurs',ctud:'compteurs'};
 const SECTIONS={
   electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:themeTools('electro')},
   commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:themeTools('commande')},
@@ -5150,6 +5213,7 @@ function queueLayoutAids(){ if(layoutAidsQueued) return; layoutAidsQueued=true; 
     'champ-magnetique':'aimant, pôle Nord, pôle Sud, lignes de champ, boussole, main droite, spire, électroaimant',
     'grandeurs-magnetiques':'induction magnétique, B, tesla, flux, weber, H, ampères-tours, Θ, perméabilité, μr, saturation, fer',
     relais:'relais, contacteur, bobine, A1-A2, contact NO, contact NF, enclenchement, retombée, roue libre, varistance, surtension',
+    'moteur-cc':'moteur à courant continu, moteur CC, moteur DC, induit, rotor, stator, aimant permanent, collecteur, balais, f.é.m., force contre-électromotrice, résistance d’induit, courant de démarrage, main gauche, force de Laplace, sens de rotation, inversion, vitesse, min⁻¹, rendement, couple',
     periodique:'sinus, alternatif, période, fréquence, hertz, Hz, valeur de crête, Û, valeur efficace, Ueff, valeur moyenne, oscilloscope',
     condensateur:'condensateur, capacité, farad, µF, constante de temps, τ, tau, charge, décharge, réactance capacitive, XC',
     rl:'bobine, inductance, henry, mH, constante de temps, τ, tau, réactance inductive, XL, roue libre, enclenchement, coupure',
@@ -15074,6 +15138,220 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
 })();
 
 /* =====================================================================
+   MOTEUR À COURANT CONTINU : sens de rotation (polarité, aimants), démarrage,
+   f.é.m., vitesse, puissances et rendement (aimants permanents, modèle idéal)
+   ===================================================================== */
+(function(){
+  /* couleurs physiques fixes (mêmes que les outils de magnétisme) : pôles N et S, fer, cuivre */
+  const CN='#d9473f', CS='#3b78d8', FE='#a3abb2', FED='#6f7880', CU='#c27a36', CUD='#8f5422';
+  const n3=x=>String(Number(Number(x).toPrecision(3))).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f');
+  const fn=x=>n3(x)+' min⁻¹', fpct=x=>n3(x*100)+' %';
+  let pol=0, mag=0, masked=false, exo=null, kind=null, lastKind=null, last=null, ang=0, raf=0, tPrev=0;
+  const sens=()=>(pol^mag)?-1:1;   // +1 = horaire (vu côté arbre), −1 = antihoraire
+
+  $('#mcc-fields').innerHTML=fieldHTML('mcc-u','Tension d’induit U','V','24')+fieldHTML('mcc-ra','Résistance d’induit R<sub>a</sub>','Ω','1,2')+
+    fieldHTML('mcc-k','Constante de vitesse k','min⁻¹/V','125');
+  $('#mcc-load').innerHTML=fieldHTML('mcc-i','Courant d’induit I','A','3')+
+    `<input type="range" id="mcc-i-s" min="0" max="1000" step="1" value="150" aria-label="Courant d’induit I, de la marche à vide (à gauche) au rotor bloqué (à droite)">`+
+    `<div class="meter-scale"><span>à vide</span><span id="mcc-mid"></span><span>bloqué</span></div>`+
+    `<div class="row"><button class="btn" type="button" id="mcc-av">À vide</button><button class="btn" type="button" id="mcc-ch">En charge</button><button class="btn" type="button" id="mcc-bl">Rotor bloqué</button></div>`;
+  const setF=(id,v)=>{ $('#'+id).value=String(Number(Number(v).toPrecision(3))).replace('.',','); };
+
+  function read(){
+    const U=readField('mcc-u'), Ra=readField('mcc-ra'), k=readField('mcc-k');
+    const el=$('#mcc-i'), raw=el.value.trim(), I=raw===''?NaN:raw.replace(/\s+/g,'')==='0'?0:parseVal(raw);
+    const Id=U/Ra, ok=isFinite(I)&&I>=0&&!(I>Id*1.0005);
+    el.closest('.field').classList.toggle('bad',!ok&&isFinite(Id));
+    return {U,Ra,k,I:ok?Math.min(I,Id):NaN,Id};
+  }
+
+  /* ---------- dessin : coupe du moteur, collecteur et balais, schéma électrique ---------- */
+  function drawing(d,V,H){
+    const s0=sens(), cx=170, cy=175, rr=70, rc=58, inv=!!pol;
+    let s='';
+    /* culasse et pôles (aimants) */
+    s+=`<circle cx="${cx}" cy="${cy}" r="128" fill="var(--surface-2)" stroke="var(--wire)" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="112" fill="var(--surface)" stroke="var(--wire)" stroke-width="1.2"/>`;
+    const pole=(left,north)=>{ const a0=left?140:-40, a1=left?220:40, P=(r,a)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+      const [x1,y1]=P(112,a0),[x2,y2]=P(112,a1),[x3,y3]=P(80,a1),[x4,y4]=P(80,a0), sw=1;
+      const col=north?CN:CS, lx=cx+(left?-96:96);
+      return `<path d="M${x1},${y1} A112,112 0 0 ${sw} ${x2},${y2} L${x3},${y3} A80,80 0 0 ${1-sw} ${x4},${y4} Z" fill="${col}" stroke="var(--wire)" stroke-width="1.2"/>`+
+        `<text x="${lx}" y="${cy+6}" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:17px;font-family:var(--f-body)">${north?'N':'S'}</text>`; };
+    s+=pole(true,!mag)+pole(false,!!mag);
+    /* lignes de champ, du N vers le S */
+    const bx0=mag?cx+78:cx-78, bx1=mag?cx-78:cx+78, dir=mag?'l':'r';
+    for(const y of [cy-34,cy+34]) s+=`<line x1="${bx0}" y1="${y}" x2="${bx1}" y2="${y}" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="5 4"/>`+
+      `<polygon points="${dir==='r'?`${bx1},${y} ${bx1-8},${y-4} ${bx1-8},${y+4}`:`${bx1},${y} ${bx1+8},${y-4} ${bx1+8},${y+4}`}" fill="var(--muted)"/>`;
+    /* induit : tôles et encoches (le groupe tourne) */
+    let slots=''; for(let j=0;j<12;j++){ const a=j*30*Math.PI/180; slots+=`<circle cx="${cx+rc*Math.cos(a)}" cy="${cy+rc*Math.sin(a)}" r="6" fill="${CU}" stroke="${CUD}" stroke-width="1"/>`; }
+    s+=`<g id="mcc-rot" transform="rotate(${ang} ${cx} ${cy})"><circle cx="${cx}" cy="${cy}" r="${rr}" fill="${FE}" stroke="${FED}" stroke-width="1.5"/>${slots}<line x1="${cx}" y1="${cy-rr+4}" x2="${cx}" y2="${cy-24}" stroke="${FED}" stroke-width="2"/></g>`;
+    s+=`<circle cx="${cx}" cy="${cy}" r="10" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/>`;
+    /* conducteurs actifs sous les pôles : ⊙ sort, ⊗ entre (le collecteur garde ce sens sous chaque pôle) */
+    const cond=(x,out)=>`<circle cx="${x}" cy="${cy}" r="10" fill="${CU}" stroke="var(--wire)" stroke-width="1.8"/>`+(out
+      ?`<circle cx="${x}" cy="${cy}" r="2.8" fill="var(--wire)"/>`
+      :`<path d="M${x-5},${cy-5}L${x+5},${cy+5}M${x+5},${cy-5}L${x-5},${cy+5}" stroke="var(--wire)" stroke-width="2"/>`);
+    const xl=cx-rc, xr=cx+rc, outL=!inv;
+    s+=cond(xl,outL)+cond(xr,!outL);
+    /* forces sur les conducteurs */
+    if(!H.has('F')){ const up=s0>0, fa=(x,u)=>{ const y2=u?cy-46:cy+46, h=u?8:-8;
+        return `<line x1="${x}" y1="${cy+(u?-12:12)}" x2="${x}" y2="${y2+h}" stroke="var(--accent)" stroke-width="3"/><polygon points="${x},${y2} ${x-6},${y2+h} ${x+6},${y2+h}" fill="var(--accent)"/>`+`<text x="${x+(x<cx?-10:10)}" y="${y2+(u?4:4)}" class="tn" text-anchor="${x<cx?'end':'start'}" style="paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round">F</text>`; };
+      s+=fa(xl,up)+fa(xr,!up); }
+    s+=S.t(cx,cy+rr+26,'induit (rotor)','tm')+S.t(cx,cy+150,'stator : aimants permanents','tm')+`<text x="${cx+46}" y="${cy-40}" class="tn" text-anchor="middle" style="paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round">B</text>`;
+    /* sens de rotation, au-dessus de la culasse */
+    if(!H.has('rot')){ const R=146, a0=-125, a1=-55, P=a=>[cx+R*Math.cos(a*Math.PI/180),cy+R*Math.sin(a*Math.PI/180)];
+      const [x0,y0]=P(a0),[x1,y1]=P(a1), tip=s0>0?[x1,y1]:[x0,y0], tdir=s0>0?a1+90:a0-90, ca=Math.cos(tdir*Math.PI/180), sa=Math.sin(tdir*Math.PI/180);
+      s+=`<path d="M${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1}" fill="none" stroke="var(--accent)" stroke-width="3"/>`+
+        `<polygon points="${tip[0]+ca*9},${tip[1]+sa*9} ${tip[0]-sa*6},${tip[1]+ca*6} ${tip[0]+sa*6},${tip[1]-ca*6}" fill="var(--accent)"/>`+
+        S.t(cx,cy-R-10,s0>0?'sens horaire':'sens antihoraire','tn');
+    } else s+=S.t(cx,cy-156,'sens de rotation : ?','tn');
+
+    /* schéma électrique : source -G1, inverseur -S1, ampèremètre, moteur -M1 */
+    const xg=380, xs0=430, xs1=495, xa=580, xm=650, yt=86, yb=264, cm=175;
+    s+=S.battery(xg,cm)+S.t(xg-22,cm+4,'U = '+V('U',d.U,'V'),'tv','end')+S.t(xg-22,cm-16,'-G1','tn','end');
+    s+=S.wire([[xg,cm-6],[xg,yt],[xs0,yt]])+S.wire([[xg,cm+6],[xg,yb],[xs0,yb]]);
+    s+=`<rect x="${xs0}" y="${yt-26}" width="${xs1-xs0}" height="${yb-yt+52}" rx="6" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="5 4"/>`+S.t((xs0+xs1)/2,yt-34,'-S1','tn')+S.t((xs0+xs1)/2,yb+44,inv?'inversée':'normale','tm');
+    s+=inv?S.wire([[xs0,yt],[xs1,yb]])+S.wire([[xs0,yb],[xs1,yt]]):S.wire([[xs0,yt],[xs1,yt]])+S.wire([[xs0,yb],[xs1,yb]]);
+    s+=S.wire([[xs1,yt],[xa-14,yt]])+`<circle class="res" cx="${xa}" cy="${yt}" r="14"/>`+S.t(xa,yt+5,'A','tn')+S.wire([[xa+14,yt],[xm,yt],[xm,cm-24]]);
+    s+=S.wire([[xs1,yb],[xm,yb],[xm,cm+24]]);
+    s+=S.arrow(xm,yt+40,inv?'u':'d')+S.t(xm-12,yt+44,'I = '+V('I',d.I,'A'),'ti','end');
+    s+=`<circle class="res" cx="${xm}" cy="${cm}" r="24"/>`+S.t(xm,cm+3,'M','tn')+`<line x1="${xm-8}" y1="${cm+11}" x2="${xm+8}" y2="${cm+11}" stroke="var(--wire)" stroke-width="1.6"/>`;
+    s+=S.t(xm-30,cm-26,'-M1','tn','end')+S.t(xm+8,cm-30,'A1','tm','start')+S.t(xm+8,cm+40,'A2','tm','start');
+    s+=S.t(xm-30,cm+4,'E = '+V('E',d.E,'V'),'tv','end');
+    s+=S.t(xm-30,cm+22,'n = '+(H.has('n')?'?':d.blk?'0 min⁻¹':fn(d.n)),'tn','end');
+    /* collecteur et balais (vu de face, tourne avec l'induit) */
+    const kx=xg+12, ky=356, kr=16;
+    s+=S.t(kx-30,ky-30,'collecteur et balais','tm','start');
+    s+=`<g id="mcc-col" transform="rotate(${ang} ${kx} ${ky})"><path d="M${kx},${ky-kr} A${kr},${kr} 0 0 1 ${kx},${ky+kr}" fill="${CU}" stroke="${CUD}" stroke-width="1.2" transform="translate(2 0)"/><path d="M${kx},${ky+kr} A${kr},${kr} 0 0 1 ${kx},${ky-kr}" fill="${CU}" stroke="${CUD}" stroke-width="1.2" transform="translate(-2 0)"/></g>`;
+    const brush=(x,sg)=>`<rect x="${x-6}" y="${ky-7}" width="12" height="14" rx="2" fill="var(--wire)"/>`+S.t(x+(x<kx?-12:12),ky+5,sg,'tn',x<kx?'end':'start');
+    s+=brush(kx-kr-8,inv?'−':'+')+brush(kx+kr+8,inv?'+':'−');
+    s+=S.t(kx+60,ky-2,'à chaque demi-tour, le collecteur','tm','start')+S.t(kx+60,ky+14,'inverse le courant dans la spire','tm','start');
+    const desc=`Moteur à courant continu en coupe, ${mag?'pôle Nord à droite':'pôle Nord à gauche'}, polarité ${inv?'inversée':'normale'}, ${H.has('rot')?'sens de rotation à trouver':s0>0?'sens horaire':'sens antihoraire'} ; alimenté sous U = ${fmt(d.U,'V')}, courant I = ${H.has('I')?'à calculer':fmt(d.I,'A')}`;
+    return S.wrap(700,400,s,desc);
+  }
+
+  /* ---------- animation : l'induit et le collecteur tournent (vitesse d'affichage proportionnelle à n) ---------- */
+  const calm=matchMedia('(prefers-reduced-motion: reduce)');
+  function spin(t){
+    raf=0; const sec=document.querySelector('section[data-tool="moteur-cc"]');
+    if(!sec||sec.hidden||!last||masked||calm.matches||last.d.blk||last.d.n<=0){ tPrev=0; return; }
+    const dt=tPrev?Math.min(0.1,(t-tPrev)/1000):0; tPrev=t;
+    ang=(ang+sens()*dt*360*0.35*Math.min(1.6,last.d.n/3000))%360;   // 3 000 min⁻¹ → 0,35 tour par seconde à l'écran
+    const g=$('#mcc-rot'), c=$('#mcc-col');
+    if(g) g.setAttribute('transform',`rotate(${ang.toFixed(1)} 170 175)`);
+    if(c) c.setAttribute('transform',`rotate(${ang.toFixed(1)} 392 356)`);
+    raf=requestAnimationFrame(spin);
+  }
+  const startSpin=()=>{ if(!raf){ tPrev=0; raf=requestAnimationFrame(spin); } };
+  addEventListener('hashchange',()=>setTimeout(startSpin,50));
+
+  /* ---------- rendu ---------- */
+  const HID={sens:['F','rot'],dem:['Id','P1','PJ','P2','eta','M'],charge:['E','n','P1','PJ','P2','eta','M'],rend:['P1','PJ','P2','eta','M','E','n']};
+  function render(){
+    $$('#mcc-pol .btn').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===pol)));
+    $$('#mcc-mag .btn').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===mag)));
+    const r=read();
+    if(!(r.U>0&&r.Ra>0&&r.k>0)||isNaN(r.I)){ $('#mcc-steps').innerHTML='<li><span class="note">Une valeur est vide ou illisible, ou le courant dépasse le courant de démarrage I<sub>d</sub> = U / R<sub>a</sub>.</span></li>'; return; }
+    const {U,Ra,k,I,Id}=r, blk=I>=Id*0.9995, E=blk?0:U-Ra*I, n=k*E, P1=U*I, PJ=Ra*I*I, P2=E*I, eta=P1>0?P2/P1:NaN, M=n>0?9.55*P2/n:NaN, n0=k*U;
+    const d={U,Ra,k,I,Id,E,n,n0,P1,PJ,P2,eta,M,blk}; last={d};
+    if(document.activeElement!==$('#mcc-i-s')) $('#mcc-i-s').value=String(Math.round(Math.min(1,I/Id)*1000));
+    const Mk=masked, H=new Set(Mk&&kind?HID[kind]:[]);
+    $('#mcc-mid').innerHTML='I<sub>d</sub> = '+(H.has('Id')?'?':fmt(Id,'A'));
+    $('#mcc-reveal').hidden=!Mk||!!(exo&&exo.on);
+    const V=(key,x,u)=>H.has(key)?'?':fmt(x,u), Q=(key,txt)=>H.has(key)?'<span class="q">?</span>':txt;
+    $('#mcc-svg').innerHTML=drawing(d,V,H);
+    const st=(cls,k_,sym,key,txt)=>`<div class="stat${cls?' '+cls:''}"><div class="k">${k_}<em>${sym}</em></div><div class="v">${Q(key,txt)}</div></div>`;
+    $('#mcc-sum').innerHTML=
+      st('u given','Tension','U','U',fmt(U,'V'))+st('i given','Courant','I','I',fmt(I,'A'))+st('i','Démarrage','I<sub>d</sub>','Id',fmt(Id,'A'))+
+      st('ps-sm','Vitesse','n','n',blk?'0 min⁻¹':fn(n))+st('','Absorbée','P<sub>1</sub>','P1',fmt(P1,'W'))+
+      st('','Utile','P<sub>2</sub>','P2',fmt(P2,'W'))+st('','Rendement','η','eta',isFinite(eta)?fpct(eta):'—');
+    const pill=$('#mcc-state'), sTxt=sens()>0?'horaire':'antihoraire';
+    if(Mk){ pill.className='pill lin'; pill.textContent='À trouver'; }
+    else if(blk){ pill.className='pill bad'; pill.textContent='Rotor bloqué · démarrage'; }
+    else if(I===0){ pill.className='pill off'; pill.textContent='À vide : n = n₀'; }
+    else if(I>Id*0.3){ pill.className='pill lin'; pill.textContent='Forte charge : l’induit chauffe'; }
+    else { pill.className='pill sat'; pill.textContent='En charge · sens '+sTxt; }
+    const why=`Courant ${pol?'inversé':'normal'} dans l’induit, pôle Nord ${mag?'à droite':'à gauche'} : la règle de la main gauche donne des forces F ${sens()>0?'vers le haut à gauche et vers le bas à droite':'vers le bas à gauche et vers le haut à droite'}, le rotor tourne dans le sens ${sTxt}.`+
+      (pol&&mag?' Polarité et aimants sont inversés tous les deux : le sens est le même qu’au départ.':'');
+    $('#mcc-txt').innerHTML=Mk?'':why+' '+(blk
+      ?'Rotor bloqué (ou au démarrage) : n = 0, donc E = 0. Seule R<sub>a</sub> limite le courant : I<sub>d</sub> = U / R<sub>a</sub>. Toute la puissance chauffe l’induit.'
+      :I===0?`À vide, le moteur ne fournit rien : E = U et il tourne à n<sub>0</sub> = k · U = ${fn(n0)}.`
+      :`En charge, le courant monte et la chute R<sub>a</sub> · I = ${fmt(Ra*I,'V')} fait baisser E, donc la vitesse : ${fn(n)} au lieu de ${fn(n0)} à vide.`);
+    if(Mk){ $('#mcc-steps').innerHTML='<li><span class="note">Les étapes s’affichent avec la solution.</span></li>'; }
+    else {
+      const F=(x,u)=>tq(fmt(x,u)), R=(x,u)=>rq(fmt(x,u)), s=[];
+      s.push(step(`I_d=\\dfrac{U}{R_a}=\\dfrac{${F(U,'V')}}{${F(Ra,'Ω')}}=${R(Id,'A')}`,'Courant de démarrage : à l’arrêt, n = 0 et E = 0, seule la résistance d’induit limite le courant.'));
+      if(blk) s.push(step(`P_1=U\\cdot I_d=${F(U,'V')}\\cdot ${F(Id,'A')}=${R(P1,'W')}`,'Rotor bloqué : P<sub>2</sub> = 0, toute la puissance absorbée chauffe l’induit (R<sub>a</sub> · I² = P<sub>1</sub>).'));
+      else {
+        s.push(step(`E=U-R_a\\cdot I=${F(U,'V')}-${F(Ra,'Ω')}\\cdot ${F(I,'A')}=${R(E,'V')}`,'F.é.m. produite par l’induit en tournant : elle s’oppose à U. À vide (I = 0), E = U.'));
+        s.push(step(`n=k\\cdot E=${tq(n3(k))}\\,\\tfrac{\\text{min}^{-1}}{\\text{V}}\\cdot ${F(E,'V')}=${rq(n3(n))}\\,\\text{min}^{-1}`,`La vitesse suit E. À vide : n<sub>0</sub> = k · U = ${fn(n0)}.`));
+        s.push(step([`P_1=U\\cdot I=${F(U,'V')}\\cdot ${F(I,'A')}=${R(P1,'W')}`,`R_a\\cdot I^2=${F(Ra,'Ω')}\\cdot (${F(I,'A')})^2=${R(PJ,'W')}`,`P_2=E\\cdot I=${F(E,'V')}\\cdot ${F(I,'A')}=${R(P2,'W')}`],'Puissance absorbée, pertes dans l’induit (chaleur) et puissance utile : P<sub>1</sub> = P<sub>2</sub> + R<sub>a</sub> · I².'));
+        if(I>0){
+          s.push(step(`\\eta=\\dfrac{P_2}{P_1}=\\dfrac{${F(P2,'W')}}{${F(P1,'W')}}=${rq(n3(eta*100))}\\,\\%`,'Rendement : la part de la puissance absorbée qui devient mécanique. Ici η = E / U.'));
+          s.push(step(`M=\\dfrac{9{,}55\\cdot P_2}{n}=\\dfrac{9{,}55\\cdot ${F(P2,'W')}}{${tq(n3(n))}\\,\\text{min}^{-1}}=${rq(n3(M))}\\,\\text{N}\\cdot\\text{m}`,'Couple sur l’arbre (P<sub>2</sub> en W, n en min⁻¹).'));
+        }
+      }
+      $('#mcc-steps').innerHTML=s.join('');
+    }
+    startSpin();
+  }
+
+  /* ---------- événements ---------- */
+  const lock=()=>!!(exo&&exo.on);
+  $('#mcc-pol').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b||lock()) return; pol=+b.dataset.v; render();});
+  $('#mcc-mag').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(!b||lock()) return; mag=+b.dataset.v; render();});
+  $('#mcc-fields').addEventListener('input',()=>{kind=null; render();});
+  $('#mcc-i').addEventListener('input',()=>{kind=null; render();});
+  $('#mcc-i-s').addEventListener('input',()=>{ const r=read(); if(!(r.Id>0)) return; setF('mcc-i',r.Id*(+$('#mcc-i-s').value)/1000); kind=null; render(); });
+  const setI=f=>{ const r=read(); if(!(r.Id>0)) return; setF('mcc-i',f*r.Id); kind=null; render(); };
+  $('#mcc-av').addEventListener('click',()=>{ $('#mcc-i').value='0'; kind=null; render(); });
+  $('#mcc-ch').addEventListener('click',()=>setI(0.15));
+  $('#mcc-bl').addEventListener('click',()=>setI(1));
+  $('#mcc-show').addEventListener('click',()=>{masked=false; render();});
+  calm.addEventListener('change',render);
+
+  /* ---------- valeurs au hasard et exercices ---------- */
+  function setRand(){
+    const U=pick([12,12,24,24,36,48]), Ra=pick([0.5,0.8,1,1.2,1.5,2.2,3.3]), k=pick([50,80,100,125,150,200]);
+    const Id=U/Ra; let I; do{ I=Number((Id*pick([0.06,0.08,0.1,0.12,0.15,0.2,0.25])).toPrecision(2)); }while(!(I>0&&I<Id*0.3));
+    setF('mcc-u',U); setF('mcc-ra',Ra); setF('mcc-k',k); setF('mcc-i',I);
+  }
+  $('#mcc-rand').addEventListener('click',()=>{ kind=null; setRand(); if(Math.random()<0.5) pol^=1; if(Math.random()<0.5) mag^=1; render(); });
+  function randomize(){
+    let k_; do{ k_=pick(['sens','dem','charge','rend']); }while(k_===lastKind); kind=lastKind=k_;
+    setRand(); pol=pick([0,1]); mag=pick([0,1]); render();
+  }
+  const SENS=['horaire','antihoraire'];
+  function task(){
+    const d=last.d, sTxt=sens()>0?'horaire':'antihoraire';
+    if(kind==='sens') return {enonce:`Le pôle Nord est ${mag?'à droite':'à gauche'} et la polarité de l’induit est ${pol?'inversée':'normale'} : le conducteur sous le pôle de gauche porte un courant ${pol?'qui entre dans la page (⊗)':'qui sort de la page (⊙)'}. Dans quel sens tourne le rotor, vu côté arbre ?`,
+      hint:'Règle de la main gauche : le champ B (du N vers le S) entre dans la paume, les quatre doigts suivent le courant, le pouce donne la force F. Une force vers le haut à gauche et vers le bas à droite fait tourner dans le sens horaire.',
+      asks:[{type:'pick',short:'Sens de rotation',label:'Sens de rotation du rotor',options:SENS,v:sTxt,why:()=>'refais la règle de la main gauche sur le conducteur de gauche : B va du N vers le S.'}],
+      method:'Règle de la main gauche sur chaque conducteur, puis sens du couple.'};
+    if(kind==='dem') return {enonce:`Un moteur à courant continu (R<sub>a</sub> = ${fmt(d.Ra,'Ω')}) est branché sur U = ${fmt(d.U,'V')}. En charge, il absorbe I = ${fmt(d.I,'A')}. Calcule le courant de démarrage I<sub>d</sub>, puis combien de fois il dépasse le courant en charge.`,
+      hint:'Au démarrage, le rotor est encore immobile : n = 0, donc E = 0. Il ne reste que R<sub>a</sub> pour limiter le courant : I<sub>d</sub> = U / R<sub>a</sub>.',
+      asks:[{short:'I<sub>d</sub>',label:'le courant de démarrage I<sub>d</sub>',unit:'A',v:d.Id,errs:[[d.U*d.Ra,'tu as multiplié : I<sub>d</sub> = U / R<sub>a</sub>.'],[d.I,'c’est le courant en charge. Au démarrage, E = 0 et le courant est bien plus grand.']]},
+        {short:'I<sub>d</sub> / I',label:'le rapport I<sub>d</sub> / I (en fois)',unit:'',v:d.Id/d.I,tol:0.03,errs:[[d.I/d.Id,'tu as inversé le rapport : I<sub>d</sub> / I est plus grand que 1.']]}],
+      method:'I<sub>d</sub> = U / R<sub>a</sub>, puis I<sub>d</sub> / I.'};
+    if(kind==='charge') return {enonce:`Un moteur à courant continu est alimenté sous U = ${fmt(d.U,'V')}. Sa résistance d’induit vaut R<sub>a</sub> = ${fmt(d.Ra,'Ω')} et sa constante de vitesse k = ${n3(d.k)} min⁻¹/V. En charge, il absorbe I = ${fmt(d.I,'A')}. Calcule la f.é.m. E et la vitesse n.`,
+      hint:'E = U − R<sub>a</sub> · I : une partie de la tension se perd dans l’induit. Puis n = k · E.',
+      asks:[{short:'E',label:'la f.é.m. E',unit:'V',v:d.E,errs:[[d.U+d.Ra*d.I,'la chute dans R<sub>a</sub> se retranche : E = U − R<sub>a</sub> · I.'],[d.U,'c’est la tension à vide. En charge, il faut retrancher R<sub>a</sub> · I.'],[d.Ra*d.I,'c’est la chute dans l’induit, pas la f.é.m. : E = U − R<sub>a</sub> · I.']]},
+        {short:'n',label:'la vitesse n',unit:'min⁻¹',v:d.n,errs:[[d.k*d.U,'c’est la vitesse à vide k · U. En charge, n = k · E.'],[d.E/d.k,'n = k · E : multiplie par k.']]}],
+      method:'E = U − R<sub>a</sub> · I, n = k · E.'};
+    return {enonce:`Un moteur à courant continu alimenté sous U = ${fmt(d.U,'V')} absorbe I = ${fmt(d.I,'A')}. Sa résistance d’induit vaut R<sub>a</sub> = ${fmt(d.Ra,'Ω')}. Calcule la puissance absorbée P<sub>1</sub>, la puissance utile P<sub>2</sub> (pertes mécaniques négligées) et le rendement η.`,
+      hint:'P<sub>1</sub> = U · I. Les pertes dans l’induit valent R<sub>a</sub> · I², donc P<sub>2</sub> = P<sub>1</sub> − R<sub>a</sub> · I² (= E · I). η = P<sub>2</sub> / P<sub>1</sub>.',
+      asks:[{short:'P<sub>1</sub>',label:'la puissance absorbée P<sub>1</sub>',unit:'W',v:d.P1,errs:[[d.Ra*d.I*d.I,'R<sub>a</sub> · I² donne les pertes, pas la puissance absorbée : P<sub>1</sub> = U · I.']]},
+        {short:'P<sub>2</sub>',label:'la puissance utile P<sub>2</sub>',unit:'W',v:d.P2,errs:[[d.P1,'il faut retrancher les pertes dans l’induit : P<sub>2</sub> = P<sub>1</sub> − R<sub>a</sub> · I².'],[d.P1-d.Ra*d.I,'les pertes valent R<sub>a</sub> · I² (le courant au carré).'],[d.PJ,'R<sub>a</sub> · I² donne les pertes, pas la puissance utile.']]},
+        {short:'η',label:'le rendement η',unit:'%',v:d.eta*100,tol:0.01,errs:[[d.P1/d.P2*100,'tu as inversé le rapport : η = P<sub>2</sub> / P<sub>1</sub>, toujours plus petit que 100 %.']]}],
+      method:'P<sub>1</sub> = U · I, P<sub>2</sub> = P<sub>1</sub> − R<sub>a</sub> · I², η = P<sub>2</sub> / P<sub>1</sub>.'};
+  }
+  exo=makeExo({key:'mcc',host:$('#mcc-svg'),randomize,mask:m=>{masked=m; render();},task,
+    onToggle:on=>{ $('#mcc-rand').closest('.row').hidden=on; $$('#mcc-fields input,#mcc-load input').forEach(i=>{i.readOnly=on; i.disabled=on&&i.type==='range';});
+      $$('#mcc-pol .btn,#mcc-mag .btn,#mcc-load .btn').forEach(b=>{b.disabled=on;});
+      $('#mcc-i-s').hidden=on; $('#mcc-load .meter-scale').hidden=on; $('#mcc-load .row').hidden=on; if(!on){kind=null;} }});
+  $('#mcc-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
+  render();
+})();
+
+/* =====================================================================
    À RETENIR ET TESTE-TOI : séries de 10 questions des outils
    ===================================================================== */
 (function(){
@@ -16200,6 +16478,39 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
         hint:'La tension se partage entre R<sub>i</sub> et R<sub>c</sub> : U / U<sub>0</sub> = R<sub>c</sub> / (R<sub>i</sub> + R<sub>c</sub>). Pour 90 %, R<sub>c</sub> = 9 · R<sub>i</sub>.'}; }};
     QS.push(genPct,genNb,genPct,genNb);
     quiz('source',QS,HG);
+  }
+  /* ---------- Moteur CC ---------- */
+  {
+    const QS=[
+      QA('Dans un moteur à courant continu à aimants permanents, quelle partie tourne ?','L’induit (le rotor)',['Les aimants (le stator)','les aimants sont fixés à la carcasse : ils forment le stator.'],['Les balais','les balais sont fixes : ils frottent sur le collecteur qui, lui, tourne.']),
+      QA('À quoi sert le collecteur d’un moteur à courant continu ?','À inverser le courant dans chaque spire à chaque demi-tour',['À redresser la tension du réseau','le moteur est déjà alimenté en continu : le collecteur commute le courant dans l’induit.'],['À refroidir le moteur','c’est le rôle du ventilateur, pas du collecteur.']),
+      QA('Pourquoi le rotor d’un moteur à courant continu tourne-t-il ?','Les conducteurs parcourus par le courant subissent une force dans le champ des aimants',['Les aimants repoussent le fer du rotor','le fer seul serait attiré, pas mis en rotation : c’est le courant dans le champ qui crée la force.'],['La tension pousse directement le rotor','une tension ne crée pas de force : il faut un courant dans un champ magnétique.']),
+      QA('Avec la règle de la main gauche, que donne le pouce ?','La force sur le conducteur',['Le sens du champ magnétique','le champ entre dans la paume.'],['Le sens du courant','le courant suit les quatre doigts tendus.']),
+      QA('Comment inverse-t-on le sens de rotation d’un moteur à courant continu à aimants permanents ?','On inverse la polarité de l’induit (A1 et A2)',['On inverse la polarité et les aimants','les deux inversions s’annulent : le moteur tourne dans le même sens.'],['On inverse l’ordre des phases','il n’y a pas de phases en continu : c’est la règle du moteur triphasé.']),
+      QA('On inverse à la fois le courant dans l’induit et le sens du champ. Que fait le moteur ?','Il tourne dans le même sens qu’avant',['Il tourne dans l’autre sens','chaque inversion change le sens de la force : deux inversions se compensent.'],['Il s’arrête','le couple existe toujours, seul son sens pourrait changer.']),
+      QA('Pourquoi le courant de démarrage d’un moteur à courant continu est-il très élevé ?','À l’arrêt, la f.é.m. E est nulle : seule R<sub>a</sub> limite le courant',['Le collecteur fait un court-circuit au démarrage','le collecteur fonctionne de la même manière à l’arrêt et en marche.'],['Le moteur doit magnétiser ses aimants','des aimants permanents n’ont pas besoin de courant.']),
+      QA('Un moteur à courant continu est freiné par une charge plus lourde. Que se passe-t-il ?','Le courant augmente et la vitesse baisse un peu',['Le courant baisse et la vitesse augmente','une charge plus lourde demande plus de couple, donc plus de courant.'],['Rien ne change','le moteur doit fournir plus de couple : son courant monte.']),
+      QA('Comment règle-t-on simplement la vitesse d’un moteur à courant continu à aimants permanents ?','En changeant la tension d’induit U',['En changeant la fréquence','la fréquence règle la vitesse d’un moteur triphasé, pas d’un moteur à courant continu.'],['En inversant les balais','cela change le sens de rotation, pas la vitesse.']),
+      QA('Que vaut la f.é.m. E d’un moteur à courant continu en charge ?','E = U − R<sub>a</sub> · I',['E = U + R<sub>a</sub> · I','la chute dans l’induit se retranche de la tension appliquée.'],['E = R<sub>a</sub> · I','R<sub>a</sub> · I est la chute dans l’induit, pas la f.é.m.']),
+      QA('Où trouve-t-on un moteur à courant continu sur une voiture ?','Le moteur d’essuie-glace',['L’alternateur','l’alternateur produit le courant, c’est une génératrice.'],['La bougie d’allumage','une bougie produit une étincelle, rien ne tourne.']),
+      QA('Quel repère IEC 81346 donne-t-on à un moteur dans un schéma ?','-M1',['-K1','K désigne un contacteur ou un relais.'],['-G1','G désigne une source, par exemple une alimentation ou une génératrice.'])
+    ];
+    const HG='Au démarrage E = 0 : I<sub>d</sub> = U / R<sub>a</sub>. En charge : E = U − R<sub>a</sub> · I et n = k · E. P<sub>1</sub> = U · I, P<sub>2</sub> = E · I, η = P<sub>2</sub> / P<sub>1</sub>.';
+    const genId={gen:()=>{ const U=pick([12,24,24,48]), Ra=pick([0.5,0.8,1,1.2,1.5,2.2]);
+      return {q:`Un moteur à courant continu de résistance d’induit R<sub>a</sub> = ${fR(Ra)} est mis sous ${fU(U)}. Quel courant absorbe-t-il au démarrage ?`,
+        asks:[num('I<sub>d</sub>','courant de démarrage I<sub>d</sub>','A',U/Ra,[[U*Ra,'tu as multiplié : I<sub>d</sub> = U / R<sub>a</sub>.'],[Ra/U,'tu as inversé : I<sub>d</sub> = U / R<sub>a</sub>.']])],
+        hint:'À l’arrêt, n = 0 donc E = 0 : I<sub>d</sub> = U / R<sub>a</sub>.'}; }};
+    const genE={gen:()=>{ const U=pick([12,24,36,48]), Ra=pick([0.5,0.8,1,1.2,1.5]), I=pick([1,1.5,2,2.5,3,4]), k=pick([50,80,100,125,150]), E=U-Ra*I;
+      return {q:`Un moteur à courant continu (R<sub>a</sub> = ${fR(Ra)}, k = ${nf(k)} min⁻¹/V) absorbe ${fI(I)} sous ${fU(U)}. Calcule la f.é.m. E puis la vitesse n.`,
+        asks:[num('E','f.é.m. E','V',E,[[U+Ra*I,'la chute dans R<sub>a</sub> se retranche : E = U − R<sub>a</sub> · I.'],[U,'c’est la tension appliquée : en charge, E est plus petite.']]),
+          num('n','vitesse n','min⁻¹',k*E,[[k*U,'c’est la vitesse à vide : en charge, n = k · E.']])],
+        hint:'E = U − R<sub>a</sub> · I, puis n = k · E.'}; }};
+    const genEta={gen:()=>{ const U=pick([12,24,48]), Ra=pick([0.5,0.8,1,1.2]), I=pick([1,1.5,2,2.5,3]), P1=U*I, P2=P1-Ra*I*I;
+      return {q:`Un moteur à courant continu (R<sub>a</sub> = ${fR(Ra)}) absorbe ${fI(I)} sous ${fU(U)}. Pertes mécaniques négligées, calcule son rendement η.`,
+        asks:[num('η','rendement η','%',P2/P1*100,[[P1/P2*100,'tu as inversé : η = P<sub>2</sub> / P<sub>1</sub>, plus petit que 100 %.'],[(P1-Ra*I)/P1*100,'les pertes valent R<sub>a</sub> · I² : le courant est au carré.']])],
+        hint:'P<sub>1</sub> = U · I, pertes R<sub>a</sub> · I², P<sub>2</sub> = P<sub>1</sub> − R<sub>a</sub> · I², η = P<sub>2</sub> / P<sub>1</sub>.'}; }};
+    QS.push(genId,genE,genEta);
+    quiz('moteur-cc',QS,HG);
   }
 })();
 
