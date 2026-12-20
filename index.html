@@ -731,6 +731,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <a class="tab" href="#capteur-420"><svg viewBox="0 0 26 14"><path d="M3 2H23V12H3Z"/><path d="M15 9.5L12 12L15 14.5"/></svg>Capteur 4–20 mA</a>
   <a class="tab" href="#mise-echelle"><svg viewBox="0 0 26 14"><path d="M3 1V13H25"/><path d="M5 11L23 2"/></svg>Mise à l’échelle</a>
   <a class="tab" href="#niveau"><svg viewBox="0 0 26 14"><path d="M5 1V13H21V1"/><path d="M5 8H21"/></svg>Régulation de niveau</a>
+  <a class="tab" href="#pid"><svg viewBox="0 0 26 14"><path d="M1 12H5V4C9 4 9 1 13 2S19 6 25 6"/><path d="M5 6H25" stroke-dasharray="2 2"/></svg>Régulateur P, PI, PID</a>
 </div></nav>
 
 <main class="wrap main">
@@ -3939,6 +3940,94 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   <div id="rn-quiz"></div>
 </section>
 
+<!-- ============ AUTOMATISATION : RÉGULATEUR P, PI, PID ============ -->
+<section class="tool" data-tool="pid" hidden>
+  <div class="tool-head">
+    <h2>Régulateur P, PI, PID</h2>
+    <p class="lead">La même cuve que dans la régulation de niveau, mais la pompe tourne maintenant à vitesse variable (variateur de 0 à 100 %). Le régulateur compare le niveau à la consigne et dose la pompe en continu. Change le type de régulateur et ses réglages : la courbe montre tout de suite l’écart, le dépassement et le temps de réponse.</p>
+  </div>
+  <div class="ls-box">
+    <h3 class="ph">Objectifs</h3>
+    <ul class="ls-list">
+      <li>Nommer les grandeurs d’une boucle de régulation : consigne w, grandeur réglée x, écart de consigne e, grandeur de réglage y, grandeur perturbatrice z.</li>
+      <li>Expliquer avec un graphique la réponse d’un régulateur P, PI et PID à un saut de l’écart.</li>
+      <li>Calculer les composantes P, I et D d’un régulateur, et l’écart permanent d’un régulateur P.</li>
+      <li>Choisir et ajuster K<sub>p</sub>, T<sub>n</sub> et T<sub>v</sub> selon le comportement de la régulation.</li>
+    </ul>
+  </div>
+
+  <h3 class="ls-h"><span>1</span>La boucle de régulation</h3>
+  <figure class="schema" id="pid-loop"></figure>
+  <dl class="ls-voc">
+    <div><dt>Consigne w</dt><dd>La valeur que l’on veut obtenir, ici le niveau souhaité en %. On parle aussi de grandeur de référence.</dd></div>
+    <div><dt>Grandeur réglée x</dt><dd>La grandeur que l’on règle : le niveau de la cuve. Sa valeur mesurée à chaque instant est la valeur instantanée.</dd></div>
+    <div><dt>Écart de consigne e</dt><dd>e = w − x. Positif : le niveau est trop bas. Négatif : il est trop haut.</dd></div>
+    <div><dt>Grandeur de réglage y</dt><dd>La sortie du régulateur : la vitesse de la pompe, de 0 à 100 %.</dd></div>
+    <div><dt>Grandeur perturbatrice z</dt><dd>Ce qui dérange la régulation sans que le régulateur la commande : ici, la consommation qui vide la cuve.</dd></div>
+  </dl>
+
+  <h3 class="ls-h"><span>2</span>Le régulateur en action</h3>
+  <div class="tool-grid">
+    <div class="panel">
+      <h3 class="ph">Régulateur</h3>
+      <div class="field"><span class="flabel">Type</span>
+        <div class="seg" id="pid-type" role="group" aria-label="Type de régulateur"><button class="btn" type="button" data-v="TOR">TOR</button><button class="btn" type="button" data-v="P">P</button><button class="btn" type="button" data-v="PI" aria-pressed="true">PI</button><button class="btn" type="button" data-v="PID">PID</button></div></div>
+      <label class="field" for="pid-kp" id="pid-kpw"><span class="flabel">Coefficient proportionnel K<sub>p</sub> : <b id="pid-kpv">4</b></span><input type="range" id="pid-kp" min="0.5" max="20" step="0.5" value="4"></label>
+      <label class="field" for="pid-tn" id="pid-tnw"><span class="flabel">Temps d’intégration T<sub>n</sub> : <b id="pid-tnv">10 s</b></span><input type="range" id="pid-tn" min="1" max="60" step="1" value="10"></label>
+      <label class="field" for="pid-tv" id="pid-tvw"><span class="flabel">Temps de dérivée T<sub>v</sub> : <b id="pid-tvv">1 s</b></span><input type="range" id="pid-tv" min="0" max="5" step="0.1" value="1"></label>
+      <p class="hint" id="pid-tia">Dans TIA Portal, le bloc PID_Compact appelle ces réglages Gain (K<sub>p</sub>), Ti (T<sub>n</sub>) et Td (T<sub>v</sub>).</p>
+      <h3 class="ph">Essai</h3>
+      <label class="field" for="pid-w"><span class="flabel">Nouvelle consigne w à t = 5 s : <b id="pid-wv">50 %</b></span><input type="range" id="pid-w" min="20" max="80" step="5" value="50"></label>
+      <div class="field"><span class="flabel">Perturbation à t = 60 s : la consommation augmente de 10 %</span>
+        <div class="seg" id="pid-z" role="group" aria-label="Perturbation"><button class="btn" type="button" data-v="0" aria-pressed="true">non</button><button class="btn" type="button" data-v="1">oui</button></div></div>
+      <p class="hint">Modèle simplifié : cuve du 1er ordre (K<sub>s</sub> = 1, constante de temps 20 s) avec un retard de 2 s. Avant t = 5 s, la cuve est stable à w = 40 %.</p>
+      <div class="exo">
+        <label class="check"><input type="checkbox" id="pid-exo"> Mode exercice</label>
+        <div class="row"><button class="btn" id="pid-rand" type="button">Valeurs au hasard</button></div>
+      </div>
+    </div>
+    <div class="out">
+      <figure class="schema" id="pid-chr"></figure>
+      <div id="pid-leg"></div>
+      <div class="reveal" id="pid-reveal" hidden><p>À toi : trouve les valeurs demandées, puis affiche la solution.</p><button class="btn primary" id="pid-show" type="button">Afficher la solution</button></div>
+      <div class="summary" id="pid-sum"></div>
+      <div class="simbox">
+        <div class="top"><strong>Comportement de la régulation</strong><span class="pill" id="pid-state"></span></div>
+        <p id="pid-txt"></p>
+      </div>
+      <details class="steps" open><summary>Étapes de calcul</summary><ol id="pid-steps"></ol></details>
+    </div>
+  </div>
+
+  <h3 class="ls-h"><span>3</span>Le régulateur seul : réponse à un saut de l’écart</h3>
+  <p class="hint">On ouvre la boucle et on applique d’un coup un écart constant e = 5 % à t = 0. La courbe montre ce que le régulateur réglé à gauche envoie à la pompe.</p>
+  <figure class="schema" id="pid-step"></figure>
+  <div id="pid-stepleg"></div>
+  <div class="ls-cards">
+    <article class="ls-card"><h4>P : proportionnel</h4><ul><li>y<sub>P</sub> = K<sub>p</sub> · e : la sortie suit l’écart tout de suite.</li><li>Il faut un écart pour que la pompe tourne : il reste un écart permanent.</li><li>K<sub>p</sub> grand : écart plus petit, mais la régulation oscille.</li></ul></article>
+    <article class="ls-card"><h4>I : intégral</h4><ul><li>Tant qu’il reste un écart, la sortie continue de monter : y<sub>I</sub> = K<sub>p</sub> · e · t / T<sub>n</sub>.</li><li>À t = T<sub>n</sub>, la part I a rattrapé la part P.</li><li>Il annule l’écart permanent. T<sub>n</sub> petit : action forte, risque d’oscillation.</li></ul></article>
+    <article class="ls-card"><h4>D : dérivé</h4><ul><li>y<sub>D</sub> = K<sub>p</sub> · T<sub>v</sub> · Δe / Δt : il réagit à la vitesse de variation de l’écart.</li><li>Il freine avant la consigne : moins de dépassement.</li><li>Il amplifie le bruit du capteur : T<sub>v</sub> reste petit, et on ne l’utilise jamais seul.</li></ul></article>
+  </div>
+
+  <div class="ls-box ls-key">
+    <h3 class="ph">À retenir</h3>
+    <ul class="ls-list">
+      <li>Boucle de régulation : on mesure la grandeur réglée x, on la compare à la consigne w (e = w − x), et le régulateur agit sur la grandeur de réglage y. La perturbation z dérange la grandeur réglée.</li>
+      <li>TOR : la pompe est en marche ou arrêtée, le niveau oscille autour de la consigne. Un régulateur continu dose la pompe de 0 à 100 %.</li>
+      <li>P : y = K<sub>p</sub> · e. Il reste un écart permanent : e = w / (1 + K<sub>p</sub> · K<sub>s</sub>) sans perturbation. Plus K<sub>p</sub> est grand, plus l’écart est petit, mais trop grand, la régulation oscille.</li>
+      <li>PI : la part I monte tant qu’il reste un écart (y<sub>I</sub> = K<sub>p</sub> · e · t / T<sub>n</sub>) : plus d’écart permanent. T<sub>n</sub> trop petit : oscillation. T<sub>n</sub> trop grand : régulation lente.</li>
+      <li>PID : la part D (y<sub>D</sub> = K<sub>p</sub> · T<sub>v</sub> · Δe / Δt) freine la montée et réduit le dépassement. Elle est sensible au bruit : T<sub>v</sub> petit.</li>
+      <li>Pour régler : on commence avec un petit K<sub>p</sub> et un grand T<sub>n</sub>, puis on augmente K<sub>p</sub> et on diminue T<sub>n</sub> jusqu’à un léger dépassement. Dans TIA Portal, PID_Compact peut aussi le faire seul (optimisation).</li>
+    </ul>
+  </div>
+  <div class="ls-box ls-quiz">
+    <div><h3 class="ph">Teste-toi</h3><p class="hint">Une série de 10 questions : les grandeurs de la boucle, le rôle de P, I et D, les réglages et des calculs avec des valeurs au hasard.</p></div>
+    <button class="btn primary" type="button" id="tt-pid-go">Commencer le quiz</button>
+  </div>
+  <div id="tt-pid-quiz"></div>
+</section>
+
+
 
 <!-- ============ NIBT ============ -->
 <section class="tool" data-tool="base-legale" hidden>
@@ -5095,7 +5184,7 @@ const THEMES={
   // API
   abase:['cycle','adressage','capteurs'],
   afonc:['fronts','bascules','temporisations','compteurs'],
-  aana:['capteur-420','mise-echelle','niveau']
+  aana:['capteur-420','mise-echelle','niveau','pid']
 };
 const SEC_THEMES={electro:['cc','mag','ac','tri','semi'],commande:['bases','schemas','moteurs'],pneu:['pcomp','epneu'],nibt:['nleg','nprot','nddr'],api:['abase','afonc','aana']};
 const themeTools=sec=>SEC_THEMES[sec].flatMap(k=>THEMES[k]);
@@ -5109,7 +5198,7 @@ const MODS={
   'puissance-tri':['tri','T','Puissance triphasée','À partir des mesures de U (entre phases), I (courant de ligne) et P : puissances apparente, active et réactive, facteur de puissance et triangle des puissances, avec le facteur √3.'],
   transformateur:['ac','F','Transformateur','Rapport de transformation, tensions et courants, charge du transformateur et influence de la fréquence sur la taille du noyau.']
 };
-const ALIAS={'source-reelle':'source','droite-de-charge':'source',magnetisme:'champ-magnetique',aimant:'champ-magnetique',aimants:'champ-magnetique',electroaimant:'relais','moteur-dc':'moteur-cc',mcc:'moteur-cc','moteur-continu':'moteur-cc',moteur:'moteur-cc',relai:'relais',flux:'grandeurs-magnetiques','transistor-mesure':'transistor','transistor-ampli':'transistor',amplificateur:'transistor',amplification:'transistor','emetteur-commun':'transistor','collecteur-commun':'transistor','base-commune':'transistor',regulation:'niveau',hysteresis:'niveau',comparateurs:'niveau',comparateur:'niveau','4-20':'capteur-420','420':'capteur-420',boucle:'capteur-420',analogique:'mise-echelle',norm_x:'mise-echelle',scale_x:'mise-echelle',pnp:'capteurs',npn:'capteurs',ac:'periodique',ptri:'puissance-tri',rc:'condensateur',rlc:'oscillants',bobine:'rl',inductance:'rl',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts',sr:'bascules',rs:'bascules',ton:'temporisations',tof:'temporisations',tp:'temporisations',ctu:'compteurs',ctd:'compteurs',ctud:'compteurs'};
+const ALIAS={'source-reelle':'source','droite-de-charge':'source',magnetisme:'champ-magnetique',aimant:'champ-magnetique',aimants:'champ-magnetique',electroaimant:'relais','moteur-dc':'moteur-cc',mcc:'moteur-cc','moteur-continu':'moteur-cc',moteur:'moteur-cc',relai:'relais',flux:'grandeurs-magnetiques','transistor-mesure':'transistor','transistor-ampli':'transistor',amplificateur:'transistor',amplification:'transistor','emetteur-commun':'transistor','collecteur-commun':'transistor','base-commune':'transistor',regulation:'niveau',hysteresis:'niveau',pi:'pid',regulateur:'pid',pid_compact:'pid','p-pi-pid':'pid',comparateurs:'niveau',comparateur:'niveau','4-20':'capteur-420','420':'capteur-420',boucle:'capteur-420',analogique:'mise-echelle',norm_x:'mise-echelle',scale_x:'mise-echelle',pnp:'capteurs',npn:'capteurs',ac:'periodique',ptri:'puissance-tri',rc:'condensateur',rlc:'oscillants',bobine:'rl',inductance:'rl',tri:'etoile',pneumatique:'distributeurs',nibt:'base-legale',automate:'cycle',api:'cycle',fonctions:'fronts',r_trig:'fronts',f_trig:'fronts',sr:'bascules',rs:'bascules',ton:'temporisations',tof:'temporisations',tp:'temporisations',ctu:'compteurs',ctd:'compteurs',ctud:'compteurs'};
 const SECTIONS={
   electro:{title:'Électrotechnique',sub:'Des outils pour calculer, vérifier et comprendre les circuits. Change une valeur : le schéma, les résultats et les étapes de calcul se mettent à jour tout de suite.',tools:themeTools('electro')},
   commande:{title:'Commande électrique',sub:'Commandes câblées : schémas développés, logique à contacts, repérage, contacteurs et temporisations. Manipule les boutons et observe le circuit.',tools:themeTools('commande')},
@@ -5253,7 +5342,8 @@ function queueLayoutAids(){ if(layoutAidsQueued) return; layoutAidsQueued=true; 
     compteurs:'CTU, CTD, CTUD, compteur, PV, CV, comptage, décomptage',
     'capteur-420':'4-20 mA, boucle de courant, analogique, 2 fils, signal normalisé',
     'mise-echelle':'NORM_X, SCALE_X, 27648, mise à l’échelle, analogique, valeur brute',
-    niveau:'régulation, tout ou rien, hystérésis, comparateur, niveau, cuve, pompe, seuil'
+    niveau:'régulation, tout ou rien, hystérésis, comparateur, niveau, cuve, pompe, seuil',
+    pid:'régulateur, régulation continue, P, PI, PID, proportionnel, intégral, dérivé, Kp, Tn, Tv, gain, Ti, Td, PID_Compact, consigne, grandeur réglée, écart de consigne, grandeur de réglage, perturbation, écart permanent, dépassement, oscillation, réponse indicielle'
   };
   const MAP={'φ':'phi','Φ':'phi','Ω':'ohm','τ':'tau','µ':'u','μ':'u','θ':'theta','Θ':'theta','η':'eta','β':'beta','α':'alpha','Δ':'delta','–':'-','—':'-','−':'-','’':"'",'‘':"'",'œ':'oe','Œ':'oe','æ':'ae','·':' ','²':'2','³':'3','⁻':'-','¹':'1','√':'racine '};
   const STOP=new Set(['et','ou','de','la','le','les','des','du','a','en','un','une','d','l','au','aux','sur','pour','avec','dans','par','que','qui']);
@@ -15352,6 +15442,257 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
 })();
 
 /* =====================================================================
+   RÉGULATEUR P, PI, PID : boucle fermée sur la cuve (1er ordre + retard),
+   saut de consigne, perturbation, réponse indicielle du régulateur seul
+   ===================================================================== */
+(function(){
+  const W0=40, TS=5, TZ=60, TEND=120, KS=1, TAU=20, TT=2, DT=0.05, ZV=10, ES=5, HY=2;
+  const r1=x=>Math.round(x*10)/10;
+  const n3=x=>String(Number(Number(x).toPrecision(3))).replace('.',',');
+  const pc=x=>n3(x)+' %', sec=x=>n3(x)+' s', TP=x=>tq(n3(x))+'\\,\\%', RP=x=>`{\\color{${MRES}}${tq(n3(x))}\\,\\%}`, TSc=x=>tq(n3(x)+'\u202fs'), nf1=x=>String(Math.round(x*10)/10).replace('.',',');
+  const st={type:'PI',kp:4,tn:10,tv:1,w:50,z:0};
+  let masked=false, exo=null, kind=null, lastKind=null, xt=null, last=null;
+
+  /* ---------- modèle : cuve du 1er ordre avec retard, régulateur limité à 0…100 % ---------- */
+  function simulate(c){
+    const n=Math.round(TEND/DT), nd=Math.round(TT/DT), P=c.type==='P', TOR=c.type==='TOR';
+    const x0=P?KS*c.kp*W0/(1+KS*c.kp):W0, y0=x0/KS;
+    const buf=new Array(nd).fill(y0);
+    let x=x0, I=TOR||P?0:y0, D=0, ep=W0-x0, on=1, bi=0;
+    const T=[],X=[],Y=[],E=[];
+    for(let k=0;k<=n;k++){
+      const t=k*DT, w=t>=TS?c.w:W0, z=c.z&&t>=TZ?ZV:0, e=w-x;
+      let y;
+      if(TOR){ if(e>HY) on=1; else if(e<-HY) on=0; y=on?100:0; }
+      else {
+        const yp=c.kp*e;
+        if(c.type==='PID'&&c.tv>0){ const T1=Math.max(c.tv/5,0.1); D+=(c.kp*c.tv*(e-ep)/DT-D)*DT/(T1+DT); } else D=0;
+        if(P) y=Math.min(100,Math.max(0,yp));
+        else {
+          const In=I+c.kp*e*DT/c.tn, yu=yp+In+D; y=Math.min(100,Math.max(0,yu));
+          if(yu===y||(yu>100&&e<0)||(yu<0&&e>0)) I=In;   // anti-emballement : la part I ne monte plus quand la pompe est en butée
+        }
+      }
+      ep=e; buf.push(y); const yd=buf[bi]; bi++;
+      if(k%4===0){ T.push(t); X.push(x); Y.push(y); E.push(e); }
+      x+=DT*(KS*(yd-z)-x)/TAU;
+    }
+    return {T,X,Y,E,x0};
+  }
+  function metrics(r,c){
+    const at=t=>r.X[Math.min(r.X.length-1,Math.round(t/(DT*4)))];
+    const i0=Math.round(TS/(DT*4)), i1=Math.round((TZ-0.2)/(DT*4));
+    const seg=r.X.slice(i0,i1+1), xf=seg[seg.length-1], tail=r.X.slice(Math.round(45/(DT*4)),i1+1);
+    const pp=Math.max(...tail)-Math.min(...tail), mid=r.X.slice(Math.round(30/(DT*4)),Math.round(45/(DT*4))+1), pp1=Math.max(...mid)-Math.min(...mid), osc=c.type==='TOR'?pp>0.5:pp>1&&pp>0.6*pp1, slow=!osc&&pp>1;
+    const xmax=Math.max(...seg), dw=c.w-r.x0, ov=dw>0?Math.max(0,(xmax-xf)/dw*100):0;
+    let tr=null; const band=0.05*Math.abs(dw);
+    if(!osc&&Math.abs(dw)>1e-9){ for(let i=0;i<seg.length;i++){ let ok=true; for(let j=i;j<seg.length;j++) if(Math.abs(seg[j]-xf)>band){ok=false;break;} if(ok){ tr=i*DT*4; break; } } }
+    let vmax=0; for(let i=i0+1;i<=i1;i++) vmax=Math.max(vmax,(r.X[i]-r.X[i-1])/(DT*4));
+    const ez=c.z?c.w-r.X[r.X.length-1]:null, xmin=Math.min(...tail), xmx=Math.max(...tail);
+    return {xf,ef:c.w-xf,ov,tr,osc,slow,pp,vmax,ez,xmin,xmx,e0:c.w-r.x0,yend:at(55)};
+  }
+
+  /* ---------- schéma de la boucle ---------- */
+  function drawLoop(v){
+    const AR=(x,y,d)=>{ const s=6, P={r:[[x,y],[x-2*s,y-s],[x-2*s,y+s]],u:[[x,y],[x-s,y+2*s],[x+s,y+2*s]],d:[[x,y],[x-s,y-2*s],[x+s,y-2*s]]}[d]; return `<polygon points="${P.map(q=>q.join(',')).join(' ')}" fill="var(--wire)"/>`; };
+    const L=(pts)=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--wire)" stroke-width="2"/>`;
+    const box=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/>`;
+    const sx=118, cy=70; let s='';
+    s+=L([[20,cy],[sx-14,cy]])+AR(sx-14,cy,'r')+S.t(52,cy-12,'w','tn')+S.t(52,cy+20,v.w,'tm');
+    s+=`<circle cx="${sx}" cy="${cy}" r="14" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/><path d="M${sx-10} ${cy-10}L${sx+10} ${cy+10}M${sx+10} ${cy-10}L${sx-10} ${cy+10}" stroke="var(--wire)" stroke-width="1.4"/>`+S.t(sx-24,cy-14,'+','tn')+S.t(sx-14,cy+34,'−','tn');
+    s+=L([[sx+14,cy],[200,cy]])+AR(200,cy,'r')+S.t(162,cy-12,'e','tn')+S.t(162,cy+20,v.e,'tm');
+    s+=box(200,36,140,68)+S.t(270,63,'Régulateur','tn')+S.t(270,84,v.type,'tn');
+    s+=L([[340,cy],[430,cy]])+AR(430,cy,'r')+S.t(385,cy-12,'y','tn')+`<text x="385" y="${cy+20}" class="ti" text-anchor="middle">${v.y}</text>`;
+    s+=box(430,36,160,68)+S.t(510,63,'Pompe -M1','tn')+S.t(510,84,'et cuve','tn');
+    s+=L([[510,4],[510,36]])+AR(510,36,'d')+S.t(518,16,'z : consommation','tm','start');
+    s+=L([[590,cy],[740,cy]])+AR(740,cy,'r')+S.t(690,cy-12,'x : niveau','tn')+`<text x="690" y="${cy+20}" text-anchor="middle" style="fill:var(--accent)">${v.x}</text>`;
+    s+=L([[640,cy],[640,160],[470,160]])+L([[340,160],[sx,160],[sx,cy+14]])+AR(sx,cy+14,'u')+`<circle cx="640" cy="${cy}" r="3.5" fill="var(--wire)"/>`;
+    s+=box(340,140,130,40)+S.t(405,157,'Capteur -B1','tn')+S.t(405,173,'4–20 mA','tm');
+    return S.wrap(760,190,s,'Boucle de régulation : consigne, écart, régulateur, pompe et cuve, capteur');
+  }
+
+  /* ---------- courbe dans le temps ---------- */
+  function drawChr(r,c,m,hideX){
+    const Wd=780, x0=50, x1=766, yT=14, yB=214, X=t=>x0+t/TEND*(x1-x0), Y=v=>yB-(yB-yT)*Math.max(-2,Math.min(104,v))/100;
+    let s='';
+    for(let t=0;t<=TEND;t+=10){ const x=r1(X(t)); s+=`<line x1="${x}" y1="${yT}" x2="${x}" y2="${yB}" stroke="var(--line)" stroke-dasharray="2 4"/>`+S.t(x,yB+18,String(t),'tm'); }
+    s+=S.t(x1,yB+34,'t en s','tm','end');
+    [0,25,50,75,100].forEach(v=>{ s+=`<line x1="${x0}" y1="${r1(Y(v))}" x2="${x1}" y2="${r1(Y(v))}" stroke="var(--line)"/>`+S.t(x0-6,r1(Y(v))+4,v+' %','tm','end'); });
+    const PL=(xs,ys,col,wd,da)=>`<polyline points="${xs.map((t,i)=>r1(X(t))+','+r1(Y(ys[i]))).join(' ')}" fill="none" stroke="${col}" stroke-width="${wd}" stroke-linejoin="round"${da?` stroke-dasharray="${da}"`:''}/>`;
+    s+=`<polyline points="${r1(X(0))},${r1(Y(W0))} ${r1(X(TS))},${r1(Y(W0))} ${r1(X(TS))},${r1(Y(c.w))} ${r1(X(TEND))},${r1(Y(c.w))}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="7 5"/>`;
+    if(c.type==='TOR') s+=`<rect x="${r1(X(TS))}" y="${r1(Y(c.w+HY))}" width="${r1(X(TEND)-X(TS))}" height="${r1(Y(c.w-HY)-Y(c.w+HY))}" fill="color-mix(in srgb,var(--ink) 7%,transparent)"/>`;
+    if(c.z) s+=`<line x1="${r1(X(TZ))}" y1="${yT}" x2="${r1(X(TZ))}" y2="${yB}" stroke="var(--muted)" stroke-width="1.4"/>`+S.t(r1(X(TZ))+6,yT+12,'z : la consommation augmente','tm','start');
+    s+=PL(r.T,r.Y,'var(--amp)',1.6);
+    if(!hideX) s+=PL(r.T,r.X,'var(--accent)',2.6);
+    else s+=S.t((x0+x1)/2,(yT+yB)/2,'la courbe du niveau s’affiche avec la solution','tn');
+    return S.wrap(Wd,yB+40,s,'Consigne, niveau et vitesse de la pompe pendant deux minutes');
+  }
+
+  /* ---------- réponse du régulateur seul à un saut de l’écart ---------- */
+  function drawStep(c){
+    const Wd=1100, x0=56, x1=1086, yT=14, yB=184, tw=c.type==='PI'||c.type==='PID'?Math.min(60,Math.max(20,Math.ceil(c.tn*2.5/5)*5)):20, t0=-2;
+    const X=t=>x0+(t-t0)/(tw-t0)*(x1-x0), Y=v=>yB-(yB-yT)*Math.max(0,Math.min(105,v))/100;
+    const T1=Math.max(c.tv/5,0.1);
+    const f=t=>{ if(t<0) return 0; if(c.type==='TOR') return 100; let y=c.kp*ES; if(c.type!=='P') y+=c.kp*ES*t/c.tn; if(c.type==='PID') y+=c.kp*ES*c.tv/T1*Math.exp(-t/T1); return Math.min(100,y); };
+    let s='';
+    const step=tw<=20?2:tw<=40?5:10;
+    for(let t=0;t<=tw;t+=step){ const x=r1(X(t)); s+=`<line x1="${x}" y1="${yT}" x2="${x}" y2="${yB}" stroke="var(--line)" stroke-dasharray="2 4"/>`+S.t(x,yB+18,String(t),'tm'); }
+    s+=S.t(x1,yB+34,'t en s','tm','end');
+    [0,50,100].forEach(v=>{ s+=`<line x1="${x0}" y1="${r1(Y(v))}" x2="${x1}" y2="${r1(Y(v))}" stroke="var(--line)"/>`+S.t(x0-6,r1(Y(v))+4,v+' %','tm','end'); });
+    // l’écart appliqué
+    s+=`<polyline points="${r1(X(t0))},${r1(Y(0))} ${r1(X(0))},${r1(Y(0))} ${r1(X(0))},${r1(Y(ES))} ${r1(X(tw))},${r1(Y(ES))}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="7 5"/>`;
+    const pts=[]; for(let t=t0;t<=tw+1e-9;t+=Math.min(0.02,tw/2000)){ pts.push([X(t),Y(f(t))]); if(Math.abs(t)<1e-9) pts.push([X(0),Y(f(0))]); }
+    s+=`<polyline points="${r1(X(t0))},${r1(Y(0))} ${r1(X(0))},${r1(Y(0))} ${pts.filter(p=>p[0]>=X(0)).map(p=>r1(p[0])+','+r1(p[1])).join(' ')}" fill="none" stroke="var(--amp)" stroke-width="2.6" stroke-linejoin="round"/>`;
+    if(c.type!=='TOR'){
+      const yp=c.kp*ES;
+      if(yp<100){ s+=`<line x1="${r1(X(0))}" y1="${r1(Y(yp))}" x2="${r1(X(tw))}" y2="${r1(Y(yp))}" stroke="var(--amp)" stroke-width="1.2" stroke-dasharray="4 4"/>`+S.t(r1(X(tw))-4,r1(Y(yp))+(c.type==='P'?16:-6),'Kₚ · e = '+pc(yp),'ti','end'); }
+      if(c.type!=='P'&&c.tn<=tw&&2*yp<=100){ const xt=r1(X(c.tn)), yy=r1(Y(2*yp));
+        s+=`<line x1="${xt}" y1="${yB}" x2="${xt}" y2="${yy}" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="3 3"/><circle cx="${xt}" cy="${yy}" r="4" fill="var(--amp)"/>`+S.t(xt+8,yy+16,'à t = Tₙ : y = 2 · Kₚ · e','ti','start')+S.t(xt,yB+34,'Tₙ','tn'); }
+    } else s+=S.t(r1(X(0))+8,r1(Y(100))+16,'TOR : tout de suite 100 %','ti','start');
+    s+=S.t(r1(X(tw))-4,r1(Y(ES))+16,'e = '+pc(ES),'tm','end');
+    return S.wrap(Wd,yB+40,s,'Réponse du régulateur à un saut de l’écart');
+  }
+
+  /* ---------- rendu ---------- */
+  const HID={p:['steps'],pi:['steps','step'],ecart:['ef','x','steps','state'],choix:['state','steps']};
+  const verdict=(c,m)=>{
+    if(c.type==='TOR') return ['lin','TOR : le niveau oscille autour de la consigne'];
+    if(m.osc) return ['bad','Instable : la régulation oscille'];
+    if(c.type==='P'&&Math.abs(m.ef)>0.5) return ['lin','Écart permanent de '+pc(Math.abs(m.ef))];
+    if(m.slow) return ['lin','Oscille longtemps avant de se calmer'];
+    if(m.ov>25) return ['lin','Dépassement important'];
+    if(m.tr===null||m.tr>35) return ['lin','Régulation lente'];
+    return ['sat','Bien réglée'];
+  };
+  function explain(c,m){
+    if(c.type==='TOR') return `La pompe tourne à 100 % quand le niveau est plus de ${HY} % sous la consigne, et s’arrête quand il est ${HY} % au-dessus. À cause du retard de la cuve, le niveau dépasse les deux limites : il oscille entre ${pc(m.xmin)} et ${pc(m.xmx)}. Un régulateur continu dose la pompe et supprime cette oscillation.`;
+    let t='';
+    if(m.osc) t=c.type==='P'||c.tn>=8?`K<sub>p</sub> = ${n3(c.kp)} est trop grand pour cette cuve : le régulateur réagit trop fort, le niveau dépasse la consigne, puis le régulateur corrige trop dans l’autre sens. Diminue K<sub>p</sub>.`
+      :`T<sub>n</sub> = ${sec(c.tn)} est trop petit : la part I monte trop vite et pousse le niveau au-delà de la consigne. Augmente T<sub>n</sub> ou diminue K<sub>p</sub>.`;
+    else if(c.type==='P') t=`Un régulateur P donne y = K<sub>p</sub> · e : pour que la pompe tourne, il faut un écart. Le niveau s’arrête à ${pc(m.xf)}, il reste un écart permanent de ${pc(m.ef)}. Plus K<sub>p</sub> est grand, plus l’écart est petit, mais la régulation devient nerveuse. Pour supprimer l’écart, ajoute la part I (PI).`;
+    else {
+      t=`La part I continue d’agir tant qu’il reste un écart : le niveau arrive exactement à la consigne (${pc(c.w)}). `;
+      t+=m.slow?`Le niveau oscille longtemps autour de la consigne avant de se calmer : ${c.tn<8?`T<sub>n</sub> = ${sec(c.tn)} est trop petit, augmente-le`:'diminue K<sub>p</sub> ou augmente T<sub>n</sub>'}.`
+        :m.ov>25?`Le dépassement de ${pc(m.ov)} est grand : diminue K<sub>p</sub>, augmente T<sub>n</sub>${c.type==='PID'?'':', ou ajoute un peu de D (PID)'}.`
+        :m.tr===null||m.tr>35?`La régulation est lente : augmente K<sub>p</sub> ou diminue T<sub>n</sub>, en surveillant le dépassement.`
+        :`Dépassement de ${pc(m.ov)}, niveau stable à ± 5 % après ${sec(m.tr)} : c’est un bon réglage.`;
+      if(c.type==='PID') t+=` La part D freine la montée : elle réagit à la vitesse du niveau. Trop grande (T<sub>v</sub>), elle rend la régulation nerveuse et amplifie le bruit du capteur.`;
+    }
+    if(c.z&&!m.osc) t+=c.type==='P'?` Après la perturbation, la consommation augmente : l’écart permanent passe à ${pc(m.ez)}.`:` Après la perturbation, le niveau baisse un moment, puis la part I le ramène à la consigne.`;
+    return t;
+  }
+  function steps(c,m){
+    const s=[], F=TP, R=RP;
+    if(c.type==='TOR'){
+      s.push(step(`y=100\\,\\%\\ \\text{si}\\ e>${HY}\\,\\%\\qquad y=0\\,\\%\\ \\text{si}\\ e<-${HY}\\,\\%`,'Régulateur tout-ou-rien avec une hystérésis de ± 2 % : entre les deux, la pompe garde son état.'));
+      s.push(step(`x_{\\min}=${R(m.xmin)}\\qquad x_{\\max}=${R(m.xmx)}`,'Le niveau oscille sans fin autour de la consigne.'));
+      return s.join('');
+    }
+    s.push(step(`e=w-x=${F(c.w)}-${F(last.r.x0)}=${R(m.e0)}`,'Écart juste après le saut de consigne (t = 5 s).'));
+    const yp=c.kp*m.e0;
+    s.push(step(`y_P=K_p\\cdot e=${tq(n3(c.kp))}\\cdot ${F(m.e0)}=${R(yp)}`,yp>100?'Plus que 100 % : la pompe est en butée, elle tourne à 100 %.':'Part proportionnelle : elle agit tout de suite.'));
+    if(c.type!=='P') s.push(step([`y_I=K_p\\cdot e\\cdot\\dfrac{t}{T_n}`,`t=T_n=${TSc(c.tn)}:\\quad y_I=${R(yp)}`],'Part intégrale : si l’écart restait constant, elle aurait ajouté autant que la part P après T<sub>n</sub>. Elle ne s’arrête que quand e = 0.'));
+    if(c.type==='PID'){ const yd=-c.kp*c.tv*m.vmax;
+      s.push(step(`y_D=K_p\\cdot T_v\\cdot\\dfrac{\\Delta e}{\\Delta t}=${tq(n3(c.kp))}\\cdot ${TSc(c.tv)}\\cdot\\left(-${tq(n3(m.vmax))+'\\,\\%/\\text{s}'}\\right)=${R(yd)}`,`Pendant la montée, le niveau monte au plus vite de ${n3(m.vmax)} %/s : l’écart diminue d’autant. La part D est négative, elle freine la pompe avant la consigne.`)); }
+    if(c.type==='P'){
+      s.push(step(`e_{\\infty}=\\dfrac{w}{1+K_p\\cdot K_s}=\\dfrac{${F(c.w)}}{1+${tq(n3(c.kp))}\\cdot 1}=${R(c.w/(1+c.kp*KS))}`,'Écart permanent du régulateur P (cuve : K<sub>s</sub> = 1). Le niveau final vaut x = w − e.'));
+      if(c.z) s.push(step(`e_{\\infty}=\\dfrac{w+K_s\\cdot z}{1+K_p\\cdot K_s}=\\dfrac{${F(c.w)}+${F(ZV)}}{1+${tq(n3(c.kp))}}=${R((c.w+KS*ZV)/(1+c.kp*KS))}`,'Après la perturbation : la consommation augmente, l’écart permanent aussi.'));
+    }
+    if(!m.osc&&m.e0>0.5) s.push(step(`\\text{dépassement}=\\dfrac{x_{\\max}-x_{\\infty}}{w-x_0}\\cdot 100=${R(m.ov)}`,'Mesuré sur la courbe : le niveau maximal moins le niveau final, rapporté au saut.'));
+    return s.join('');
+  }
+  function stepsExo(){
+    const d=xt;
+    if(kind==='p') return step(`e=w-x=${TP(d.w)}-${TP(d.x)}=${RP(d.e)}`,'Écart de consigne.')+step(`y=K_p\\cdot e=${tq(n3(d.kp))}\\cdot ${TP(d.e)}=${RP(d.y)}`,'Sortie du régulateur P.');
+    if(kind==='pi') return step(`y_P=K_p\\cdot e=${tq(n3(d.kp))}\\cdot ${TP(d.e)}=${RP(d.yp)}`,'Part P : constante tant que l’écart ne change pas.')+step(`y_I=K_p\\cdot e\\cdot\\dfrac{t}{T_n}=${TP(d.yp)}\\cdot\\dfrac{${TSc(d.t)}}{${TSc(d.tn)}}=${RP(d.yi)}`,'Part I : elle monte en rampe.')+step(`y=y_P+y_I=${RP(d.yp+d.yi)}`,'Sortie du régulateur PI.');
+    if(kind==='ecart') return step(`e_{\\infty}=\\dfrac{w}{1+K_p\\cdot K_s}=\\dfrac{${TP(d.w)}}{1+${tq(n3(d.kp))}\\cdot 1}=${RP(d.e)}`,'Écart permanent du régulateur P.')+step(`x=w-e=${TP(d.w)}-${TP(d.e)}=${RP(d.x)}`,'Niveau final.');
+    return '';
+  }
+  function render(){
+    $$('#pid-type .btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===st.type)));
+    $$('#pid-z .btn').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===st.z)));
+    $('#pid-kpw').hidden=st.type==='TOR'; $('#pid-tnw').hidden=!(st.type==='PI'||st.type==='PID'); $('#pid-tvw').hidden=st.type!=='PID'; $('#pid-tia').hidden=st.type==='TOR';
+    $('#pid-kp').value=st.kp; $('#pid-tn').value=st.tn; $('#pid-tv').value=st.tv; $('#pid-w').value=st.w;
+    $('#pid-kpv').textContent=nf1(st.kp); $('#pid-tnv').textContent=sec(st.tn); $('#pid-tvv').textContent=nf1(st.tv)+' s'; $('#pid-wv').textContent=st.w+' %';
+    const r=simulate(st), m=metrics(r,st); last={r,m};
+    const H=new Set(masked&&kind?HID[kind]:[]);
+    const yE=r.Y[Math.round(55/(DT*4))];
+    $('#pid-loop').innerHTML=drawLoop({w:pc(st.w),e:H.has('ef')?'?':pc(Math.abs(st.w-m.yend)<0.05?0:st.w-m.yend),y:pc(yE),x:H.has('x')?'?':pc(m.yend),type:st.type});
+    $('#pid-chr').innerHTML=drawChr(r,st,m,H.has('x'));
+    $('#pid-step').innerHTML=H.has('step')?'<p class="hint" style="margin:8px">La réponse du régulateur s’affiche avec la solution.</p>':drawStep(st);
+    const leg=(c,t,da)=>`<li><i style="height:${da?0:3}px;${da?`border-top:2px dashed ${c};border-radius:0`:`background:${c}`}"></i><span>${t}</span></li>`;
+    $('#pid-leg').innerHTML='<ul class="me-leg">'+leg('var(--ink)','consigne w',1)+leg('var(--accent)','grandeur réglée x : le niveau')+leg('var(--amp)','grandeur de réglage y : la pompe')+(st.type==='TOR'?'<li><i style="background:color-mix(in srgb,var(--ink) 12%,transparent)"></i><span>hystérésis ± 2 %</span></li>':'')+'</ul>';
+    $('#pid-stepleg').innerHTML='<ul class="me-leg">'+leg('var(--ink)','écart e appliqué',1)+leg('var(--amp)','sortie y du régulateur '+st.type+(st.type==='PID'?' (le pic au départ est la part D : l’écart a sauté d’un coup)':''))+'</ul>';
+    $('#pid-reveal').hidden=!masked||!!(exo&&exo.on);
+    const Q=(k,t)=>H.has(k)?'<span class="q">?</span>':t, S_=(k,sym,key,txt)=>`<div class="stat"><div class="k">${k}<em>${sym}</em></div><div class="v">${Q(key,txt)}</div></div>`;
+    const tor=st.type==='TOR';
+    $('#pid-sum').innerHTML=S_(st.type==='P'?'Écart permanent':'Écart à t = 60 s',st.type==='P'?'e<sub>∞</sub>':'e','ef',tor||m.osc?'oscille':pc(Math.abs(m.ef)<0.05?0:m.ef))+S_('Dépassement','','ov',tor||m.osc?'—':pc(m.ov))+S_('Temps de réponse','± 5 %','tr',tor||m.osc||m.tr===null?'—':sec(m.tr))
+      +(st.z?S_('Écart après z','','ez',tor||m.osc?'—':pc(Math.abs(m.ez)<0.05?0:m.ez)):'');
+    const pill=$('#pid-state'), [cl,tx]=verdict(st,m);
+    if(H.has('state')){ pill.className='pill lin'; pill.textContent='À trouver'; $('#pid-txt').innerHTML=''; }
+    else { pill.className='pill '+cl; pill.textContent=tx; $('#pid-txt').innerHTML=explain(st,m); }
+    $('#pid-steps').innerHTML=H.has('steps')?'<li><span class="note">Les étapes s’affichent avec la solution.</span></li>':(kind&&xt&&kind!=='choix'?stepsExo():steps(st,m));
+  }
+
+  /* ---------- événements ---------- */
+  const lock=()=>!!(exo&&exo.on);
+  const edit=()=>{ kind=null; xt=null; render(); };
+  $('#pid-type').addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(!b||lock()) return; st.type=b.dataset.v; edit(); });
+  $('#pid-z').addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(!b||lock()) return; st.z=+b.dataset.v; edit(); });
+  [['pid-kp','kp'],['pid-tn','tn'],['pid-tv','tv'],['pid-w','w']].forEach(([id,k])=>$('#'+id).addEventListener('input',e=>{ st[k]=+e.target.value; edit(); }));
+  $('#pid-show').addEventListener('click',()=>{ masked=false; render(); });
+
+  /* ---------- valeurs au hasard et exercices ---------- */
+  function setRand(){
+    st.type=pick(['P','PI','PI','PID']); st.kp=pick([1,2,3,4,5,6,8]); st.tn=pick([5,8,10,15,20,30]); st.tv=pick([0.5,1,1.5]); st.w=pick([30,35,45,50,55,60,65]); st.z=pick([0,1]);
+  }
+  $('#pid-rand').addEventListener('click',()=>{ setRand(); edit(); });
+  const CH=[
+    {set:{type:'P',kp:2,tn:10,tv:1,z:0},en:'Le niveau se stabilise sans osciller, mais il reste nettement sous la consigne.',v:'Passer à un régulateur PI',why:'un écart qui reste se corrige avec la part I : elle monte tant que e ≠ 0.'},
+    {set:{type:'P',kp:18,tn:10,tv:1,z:0},en:'Le niveau oscille sans se calmer autour d’une valeur proche de la consigne.',v:'Diminuer K<sub>p</sub>',why:'les oscillations viennent d’un régulateur trop fort : on baisse K<sub>p</sub>.'},
+    {set:{type:'PI',kp:2,tn:2,tv:1,z:0},en:'Le régulateur PI fait osciller le niveau longtemps autour de la consigne, avec un grand dépassement.',v:'Augmenter T<sub>n</sub>',why:'T<sub>n</sub> très petit : la part I monte trop vite. On augmente T<sub>n</sub>.'},
+    {set:{type:'PI',kp:1,tn:40,tv:1,z:0},en:'Avec ce PI, le niveau n’oscille pas, mais il met très longtemps à atteindre la consigne.',v:'Augmenter K<sub>p</sub> ou diminuer T<sub>n</sub>',why:'la régulation est trop molle : on renforce l’action (K<sub>p</sub> plus grand, T<sub>n</sub> plus petit).'},
+    {set:{type:'PI',kp:10,tn:10,tv:1,z:0},en:'Le PI amène le niveau à la consigne sans écart, mais avec un dépassement d’environ 20 %. On veut moins de dépassement sans ralentir.',v:'Ajouter une part D (PID)',why:'la part D réagit à la vitesse du niveau et freine la montée avant la consigne.'}];
+  const CHOPT=['Passer à un régulateur PI','Diminuer K<sub>p</sub>','Augmenter T<sub>n</sub>','Augmenter K<sub>p</sub> ou diminuer T<sub>n</sub>','Ajouter une part D (PID)'];
+  const strip=h=>h.replace(/<\/?sub>/g,'');
+  function randomize(){
+    let k_; do{ k_=pick(['p','pi','ecart','choix']); }while(k_===lastKind); kind=lastKind=k_;
+    if(k_==='p'){ const kp=pick([2,3,4,5,8]), w=pick([50,55,60,70]), x=w-pick([3,4,5,6,8,10]); xt={kp,w,x,e:w-x,y:kp*(w-x)}; Object.assign(st,{type:'P',kp,w,z:0}); if(xt.y>100) return randomize(); }
+    else if(k_==='pi'){ const kp=pick([1,2,3,4]), tn=pick([4,5,8,10,20]), e=pick([2,3,4,5]), t=pick([2,4,5,6,10,12,15]); xt={kp,tn,e,t,yp:kp*e,yi:kp*e*t/tn}; Object.assign(st,{type:'PI',kp,tn,z:0}); if(xt.yp+xt.yi>100) return randomize(); }
+    else if(k_==='ecart'){ const kp=pick([1,2,3,4,5,9]), w=pick([40,50,60,70,80]); xt={kp,w,e:w/(1+kp),x:w-w/(1+kp)}; Object.assign(st,{type:'P',kp,w,z:0}); }
+    else { const c=pick(CH); xt={c}; Object.assign(st,c.set,{w:50}); }
+    render();
+  }
+  function task(){
+    const d=xt;
+    if(kind==='p') return {enonce:`Un régulateur P (K<sub>p</sub> = ${n3(d.kp)}) règle le niveau d’une cuve. La consigne vaut w = ${pc(d.w)}, le niveau mesuré x = ${pc(d.x)}. Calcule l’écart de consigne e et la vitesse de la pompe y.`,
+      hint:'e = w − x, puis y = K<sub>p</sub> · e.',
+      asks:[{short:'e',label:'l’écart e',unit:'%',v:d.e,errs:[[-d.e,'e = w − x : le niveau est sous la consigne, l’écart est positif.']]},
+        {short:'y',label:'la grandeur de réglage y',unit:'%',v:d.y,errs:[[d.e/d.kp,'y = K<sub>p</sub> · e : on multiplie.'],[d.kp*d.w,'on multiplie l’écart, pas la consigne : y = K<sub>p</sub> · e.']]}],
+      method:'e = w − x, y = K<sub>p</sub> · e.'};
+    if(kind==='pi') return {enonce:`Un régulateur PI (K<sub>p</sub> = ${n3(d.kp)}, T<sub>n</sub> = ${sec(d.tn)}) reçoit à t = 0 un écart constant e = ${pc(d.e)}. Calcule la part P, puis la sortie y du régulateur après t = ${sec(d.t)}.`,
+      hint:'y<sub>P</sub> = K<sub>p</sub> · e reste constante. La part I monte : y<sub>I</sub> = K<sub>p</sub> · e · t / T<sub>n</sub>. Puis y = y<sub>P</sub> + y<sub>I</sub>.',
+      asks:[{short:'y<sub>P</sub>',label:'la part P',unit:'%',v:d.yp},
+        {short:'y',label:'la sortie y à t = '+sec(d.t),unit:'%',v:d.yp+d.yi,errs:[[d.yi,'c’est seulement la part I : ajoute la part P.'],[d.yp*(1+d.tn/d.t),'tu as inversé t et T<sub>n</sub> : y<sub>I</sub> = K<sub>p</sub> · e · t / T<sub>n</sub>.'],[d.yp,'la part I monte tant que l’écart reste : y = y<sub>P</sub> + y<sub>I</sub>.']]}],
+      method:'y<sub>P</sub> = K<sub>p</sub> · e, y<sub>I</sub> = K<sub>p</sub> · e · t / T<sub>n</sub>, y = y<sub>P</sub> + y<sub>I</sub>.'};
+    if(kind==='ecart') return {enonce:`La cuve de l’outil (K<sub>s</sub> = 1) est réglée par un régulateur P avec K<sub>p</sub> = ${n3(d.kp)}. La nouvelle consigne vaut w = ${pc(d.w)}, sans perturbation. Calcule l’écart permanent e et le niveau final x.`,
+      hint:'Pour un régulateur P sans perturbation : e = w / (1 + K<sub>p</sub> · K<sub>s</sub>). Puis x = w − e.',
+      asks:[{short:'e',label:'l’écart permanent e',unit:'%',v:d.e,errs:[[d.w/d.kp,'il faut diviser par 1 + K<sub>p</sub> · K<sub>s</sub>, pas par K<sub>p</sub>.'],[0,'un régulateur P garde toujours un écart : c’est le PI qui l’annule.']]},
+        {short:'x',label:'le niveau final x',unit:'%',v:d.x,errs:[[d.w,'le niveau n’atteint pas la consigne avec un P : x = w − e.']]}],
+      method:'e = w / (1 + K<sub>p</sub> · K<sub>s</sub>), x = w − e.'};
+    const c=d.c;
+    return {enonce:`${c.en} Regarde la courbe : quel réglage corrige ce défaut ?`,
+      hint:'Écart qui reste : part I. Oscillation avec un P : K<sub>p</sub> trop grand. Oscillation avec un PI et T<sub>n</sub> petit : T<sub>n</sub>. Trop lent : renforcer. Dépassement : part D.',
+      asks:[{type:'select',short:'Réglage',label:'le réglage à faire',options:CHOPT.map(strip),v:strip(c.v),why:()=>c.why}],
+      method:c.why};
+  }
+  exo=makeExo({key:'pid',host:$('#pid-chr'),randomize,mask:m=>{masked=m; render();},task,
+    onToggle:on=>{ $('#pid-rand').closest('.row').hidden=on; $$('#pid-kp,#pid-tn,#pid-tv,#pid-w').forEach(i=>{i.disabled=on;}); $$('#pid-type .btn,#pid-z .btn').forEach(b=>{b.disabled=on;}); if(!on){kind=null; xt=null; render();} }});
+  $('#pid-exo').addEventListener('change',e=>{e.target.checked?exo.start():exo.stop();});
+  render();
+})();
+
+/* =====================================================================
    À RETENIR ET TESTE-TOI : séries de 10 questions des outils
    ===================================================================== */
 (function(){
@@ -16511,6 +16852,40 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
         hint:'P<sub>1</sub> = U · I, pertes R<sub>a</sub> · I², P<sub>2</sub> = P<sub>1</sub> − R<sub>a</sub> · I², η = P<sub>2</sub> / P<sub>1</sub>.'}; }};
     QS.push(genId,genE,genEta);
     quiz('moteur-cc',QS,HG);
+  }
+  /* ---------- Régulateur P, PI, PID ---------- */
+  {
+    const QS=[
+      QA('Dans la régulation de niveau d’une cuve, quelle est la grandeur réglée x ?','Le niveau de la cuve',['La vitesse de la pompe','c’est la grandeur de réglage y : la sortie du régulateur.'],['La consommation','c’est la grandeur perturbatrice z : le régulateur ne la commande pas.']),
+      QA('Comment calcule-t-on l’écart de consigne e ?','e = w − x',['e = x − w','avec e = w − x, un niveau trop bas donne un écart positif : la pompe doit accélérer.'],['e = w / x','l’écart est une différence, pas un rapport.']),
+      QA('Quelle est la grandeur de réglage y dans la régulation de niveau ?','La vitesse de la pompe, de 0 à 100 %',['Le niveau mesuré par le capteur','c’est la grandeur réglée x.'],['La consigne de niveau','c’est w, la valeur souhaitée.']),
+      QA('Qu’est-ce qu’une grandeur perturbatrice ?','Une grandeur qui modifie la grandeur réglée sans être commandée par le régulateur',['La sortie du régulateur','c’est la grandeur de réglage y.'],['La valeur que l’on veut atteindre','c’est la consigne w.']),
+      QA('Un régulateur P est bien réglé et stable. Que remarque-t-on après un saut de consigne ?','Il reste un écart permanent entre le niveau et la consigne',['Le niveau atteint exactement la consigne','pour que la pompe tourne, un P a besoin d’un écart : y = K<sub>p</sub> · e.'],['Le niveau oscille sans fin','c’est le cas d’un K<sub>p</sub> trop grand, pas d’un P bien réglé.']),
+      QA('Quelle part du régulateur supprime l’écart permanent ?','La part I (intégrale)',['La part P','la part P a besoin d’un écart pour agir : elle ne peut pas l’annuler.'],['La part D','la part D réagit à la variation de l’écart : un écart constant ne lui fait rien.']),
+      QA('On augmente beaucoup K<sub>p</sub> d’un régulateur P. Que se passe-t-il ?','L’écart diminue, mais la régulation se met à osciller',['L’écart augmente','e = w / (1 + K<sub>p</sub> · K<sub>s</sub>) : plus K<sub>p</sub> est grand, plus l’écart est petit.'],['Rien ne change','K<sub>p</sub> règle la force de la réaction : tout change.']),
+      QA('Dans un PI, que se passe-t-il si T<sub>n</sub> est très petit ?','La part I agit trop vite : grand dépassement et oscillations',['La régulation devient très lente','c’est un T<sub>n</sub> très grand qui rend la régulation lente.'],['L’écart permanent revient','la part I l’annule quelle que soit T<sub>n</sub>, seule la vitesse change.']),
+      QA('À quoi sert la part D d’un PID ?','À réagir à la vitesse de variation de l’écart, pour freiner avant la consigne',['À supprimer l’écart permanent','c’est le rôle de la part I.'],['À filtrer le bruit du capteur','au contraire, la part D amplifie le bruit du capteur.']),
+      QA('Pourquoi n’utilise-t-on jamais un régulateur D seul ?','Il ne réagit pas à un écart constant',['Il est trop lent','la part D est la plus rapide : elle réagit à chaque variation.'],['Il donne un écart permanent trop grand','un D seul ne corrige pas du tout un écart constant : il ne régule pas.']),
+      QA('Réponse indicielle d’un PI à un saut de l’écart : à quel instant la part I a-t-elle rattrapé la part P ?','À t = T<sub>n</sub>',['À t = T<sub>v</sub>','T<sub>v</sub> est le temps de dérivée, il concerne la part D.'],['Jamais','la part I monte en rampe : à t = T<sub>n</sub>, y<sub>I</sub> = K<sub>p</sub> · e = y<sub>P</sub>.']),
+      QA('Dans TIA Portal, comment le bloc PID_Compact appelle-t-il T<sub>n</sub> ?','Ti (temps d’intégration)',['Td','Td est le temps de dérivée, notre T<sub>v</sub>.'],['Gain','Gain est le coefficient proportionnel K<sub>p</sub>.'])
+    ];
+    const HG='e = w − x. P : y = K<sub>p</sub> · e. I : y<sub>I</sub> = K<sub>p</sub> · e · t / T<sub>n</sub>. Écart permanent d’un P : e = w / (1 + K<sub>p</sub> · K<sub>s</sub>).';
+    const genP={gen:()=>{ const kp=pick([2,3,4,5,6]), w=pick([50,60,70]), x=w-pick([4,5,6,8,10]), e=w-x, y=kp*e;
+      if(y>100) return genP.gen();
+      return {q:`Un régulateur P (K<sub>p</sub> = ${kp}) règle un niveau. Consigne w = ${w} %, niveau mesuré x = ${x} %. Quelle vitesse y donne-t-il à la pompe ?`,
+        asks:[num('y','grandeur de réglage y','%',y,[[kp*w,'on multiplie l’écart e = w − x, pas la consigne.'],[e/kp,'y = K<sub>p</sub> · e : on multiplie.'],[e,'tu as oublié K<sub>p</sub> : y = K<sub>p</sub> · e.']])],
+        hint:'e = w − x, puis y = K<sub>p</sub> · e.'}; }};
+    const genE={gen:()=>{ const kp=pick([1,2,3,4,5,9]), w=pick([40,50,60,80]), e=w/(1+kp);
+      return {q:`Une cuve (K<sub>s</sub> = 1) est réglée par un régulateur P avec K<sub>p</sub> = ${kp}. La consigne vaut w = ${w} %, sans perturbation. Quel est l’écart permanent ?`,
+        asks:[num('e','écart permanent e','%',e,[[w/kp,'il faut diviser par 1 + K<sub>p</sub> · K<sub>s</sub>, pas par K<sub>p</sub>.'],[w-e,'c’est le niveau final x. L’écart vaut e = w − x.']])],
+        hint:'Pour un régulateur P : e = w / (1 + K<sub>p</sub> · K<sub>s</sub>).'}; }};
+    const genPI={gen:()=>{ const kp=pick([1,2,3,4]), tn=pick([4,5,8,10,20]), e=pick([2,3,4,5]), t=pick([2,4,5,6,10,12]), y=kp*e*(1+t/tn);
+      if(y>100) return genPI.gen();
+      return {q:`Un régulateur PI (K<sub>p</sub> = ${kp}, T<sub>n</sub> = ${tn} s) reçoit à t = 0 un écart constant de ${e} %. Quelle est sa sortie y après ${t} s ?`,
+        asks:[num('y','sortie y','%',y,[[kp*e,'c’est seulement la part P : la part I monte tant que l’écart reste.'],[kp*e*t/tn,'c’est seulement la part I : ajoute la part P.'],[kp*e*(1+tn/t),'tu as inversé t et T<sub>n</sub>.']])],
+        hint:'y = K<sub>p</sub> · e + K<sub>p</sub> · e · t / T<sub>n</sub>.'}; }};
+    QS.push(genP,genE,genPI);
+    quiz('pid',QS,HG);
   }
 })();
 
