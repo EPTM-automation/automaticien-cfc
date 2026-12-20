@@ -401,7 +401,7 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 #tra-zone{font-size:13px}
 #tra-fields .field[hidden]{display:none}
 #mx-pos-wrap[hidden]{display:none}
-#sr-fields .fields[hidden],#sr-data[hidden]{display:none}
+#sr-fields .field[hidden],#sr-data[hidden]{display:none}
 .sr-chart{margin:0;overflow-x:auto}.sr-chart svg{display:block;width:100%;height:auto}
 #sr-rc-wrap .row{margin-top:2px}
 /* montages du transistor : entrée, sortie et borne commune surlignées */
@@ -938,15 +938,16 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <li>Expliquer pourquoi la tension d’une source réelle baisse quand elle débite.</li>
       <li>Tracer la droite de charge d’une source à partir de U<sub>0</sub> et de I<sub>cc</sub>, et y lire le point de fonctionnement.</li>
       <li>Calculer U<sub>0</sub>, I<sub>cc</sub> et R<sub>i</sub> à partir de deux mesures ou de la droite de charge.</li>
-      <li>Calculer la source équivalente (U<sub>0</sub>, R<sub>i</sub>) d’un diviseur de tension.</li>
+      <li>Calculer U<sub>0</sub>, R<sub>i</sub> et I<sub>cc</sub> de piles identiques couplées en série ou en parallèle.</li>
     </ul>
   </div>
   <div class="tool-grid">
     <div class="panel">
-      <h3 class="ph">Source</h3>
-      <div class="seg" id="sr-type" role="group" aria-label="Type de source">
-        <button class="btn" type="button" data-type="gen" aria-pressed="true">Générateur</button>
-        <button class="btn" type="button" data-type="div" aria-pressed="false">Diviseur de tension</button>
+      <h3 class="ph">Couplage</h3>
+      <div class="seg" id="sr-type" role="group" aria-label="Couplage des piles">
+        <button class="btn" type="button" data-type="gen" aria-pressed="true">Une pile</button>
+        <button class="btn" type="button" data-type="ser" aria-pressed="false">En série</button>
+        <button class="btn" type="button" data-type="par" aria-pressed="false">En parallèle</button>
       </div>
       <p class="hint" id="sr-type-hint"></p>
       <div id="sr-data">
@@ -967,7 +968,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="simbox">
         <div class="top"><strong>Droite de charge et point de fonctionnement</strong><span class="pill" id="sr-state"></span></div>
         <figure class="sr-chart" id="sr-chart"></figure>
-        <p>Trait plein : droite de charge de la source, U = U<sub>0</sub> − R<sub>i</sub> · I. Traits tirés : droite de R<sub>c</sub>, U = R<sub>c</sub> · I. Trait rouge : chute interne R<sub>i</sub> · I.</p>
+        <p>Trait plein : droite de charge de la source, U = U<sub>0</sub> − R<sub>i</sub> · I. Traits tirés : droite de R<sub>c</sub>, U = R<sub>c</sub> · I. Trait rouge : chute interne R<sub>i</sub> · I. En série ou en parallèle, le pointillé fin montre la droite d’une pile seule.</p>
         <p id="sr-txt"></p>
       </div>
       <details class="steps" open><summary>Étapes de calcul</summary><ol id="sr-steps"></ol></details>
@@ -981,7 +982,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <li>En charge : I = U<sub>0</sub> / (R<sub>i</sub> + R<sub>c</sub>) et U = U<sub>0</sub> − R<sub>i</sub> · I. Plus la source débite, plus sa tension baisse.</li>
       <li>À vide (I = 0) : U = U<sub>0</sub>. En court-circuit (U = 0) : I<sub>cc</sub> = U<sub>0</sub> / R<sub>i</sub>. Donc R<sub>i</sub> = U<sub>0</sub> / I<sub>cc</sub>.</li>
       <li>La droite de charge U = U<sub>0</sub> − R<sub>i</sub> · I relie U<sub>0</sub> à I<sub>cc</sub> ; sa pente est R<sub>i</sub>. La droite de R<sub>c</sub> (U = R<sub>c</sub> · I) la coupe au point de fonctionnement.</li>
-      <li>Deux mesures suffisent : R<sub>i</sub> = (U<sub>0</sub> − U) / I. Un diviseur vu de sa sortie : U<sub>0</sub> = U · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>) et R<sub>i</sub> = R<sub>1</sub> // R<sub>2</sub>.</li>
+      <li>Deux mesures suffisent : R<sub>i</sub> = (U<sub>0</sub> − U) / I.</li>
+      <li>n piles identiques en série : U<sub>0</sub> = n · U<sub>0 pile</sub> et R<sub>i</sub> = n · R<sub>i pile</sub> ; I<sub>cc</sub> ne change pas. En parallèle : U<sub>0</sub> = U<sub>0 pile</sub>, R<sub>i</sub> = R<sub>i pile</sub> / n, I<sub>cc</sub> est n fois plus grand et chaque pile débite I / n. Jamais de piles de tensions différentes en parallèle.</li>
     </ul>
   </div>
   <div class="ls-box ls-quiz">
@@ -5063,7 +5065,7 @@ window.addEventListener('hashchange',route);
     serie:'en série, loi des mailles, diviseur de tension, résistance totale, Rtot',
     parallele:'en parallèle, dérivation, loi des nœuds, résistance équivalente, Réq, branches',
     mixte:'série-parallèle, circuit mixte, pont de mesure, pont de Wheatstone, potentiomètre, millivoltmètre',
-    source:'source réelle, résistance interne, Ri, tension à vide, U0, courant de court-circuit, Icc, droite de charge, caractéristique de charge, point de fonctionnement, pile, batterie, générateur, piles en série, piles en parallèle, source équivalente',
+    source:'source réelle, résistance interne, Ri, tension à vide, U0, courant de court-circuit, Icc, droite de charge, caractéristique de charge, point de fonctionnement, pile, batterie, générateur, piles en série, piles en parallèle, couplage de piles, couplage série, couplage parallèle, association de piles, accumulateur',
     ligne:'chute de tension, ΔU, câble, section, mm², cuivre, aluminium, longueur de ligne, pertes',
     couleurs:'anneaux, code des couleurs, E12, tolérance, valeur normalisée',
     'champ-magnetique':'aimant, pôle Nord, pôle Sud, lignes de champ, boussole, main droite, spire, électroaimant',
@@ -5849,25 +5851,27 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
 })();
 
 /* =====================================================================
-   SOURCE RÉELLE : résistance interne, droite de charge, point de fonctionnement
+   SOURCE RÉELLE : résistance interne, droite de charge, point de fonctionnement,
+   couplage de piles en série et en parallèle
    ===================================================================== */
 (function(){
   const num=x=>String(Number(Number(x).toPrecision(3))).replace('.',',');
   const fu=(x,u)=>x===Infinity?'∞':fmt(x,u);
-  const par=(a,b)=>a*b/(a+b);
-  const NAME={u0:'U<sub>0</sub>',ri:'R<sub>i</sub>',rc:'R<sub>c</sub>',icc:'I<sub>cc</sub>'};
+  const NAME={u0:'U<sub>0</sub>',ri:'R<sub>i</sub>',rc:'R<sub>c</sub>',icc:'I<sub>cc</sub>',ip:'I<sub>pile</sub>'};
   const E12=[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2], E12ALL=[];
   for(const d of [0.1,1,10,100,1e3,1e4,1e5]) for(const m of E12) E12ALL.push(Math.round(m*d*1000)/1000);
   const rE=(lo,hi)=>pick(E12ALL.filter(v=>v>=lo*0.999&&v<=hi*1.001));
+  /* type : 'gen' (une pile), 'ser' (n piles en série), 'par' (n piles en parallèle) */
   let type='gen', rc=10, kind=null, lastKind=null, masked=false, exo=null, M1=null, M2=null, last=null;
+  const co=()=>type!=='gen';
 
-  $('#sr-fields').innerHTML=
-    `<div class="fields" data-t="gen">`+fieldHTML('sr-u0','Tension à vide U<sub>0</sub>','V','12')+fieldHTML('sr-ri','Résistance interne R<sub>i</sub>','Ω','2')+`</div>`+
-    `<div class="fields" data-t="div" hidden>`+fieldHTML('sr-u','Tension d’alimentation U','V','12')+fieldHTML('sr-r1','R<sub>1</sub> (en haut)','Ω','1k')+fieldHTML('sr-r2','R<sub>2</sub> (en bas, sortie)','Ω','2k')+`</div>`;
+  $('#sr-fields').innerHTML='<div class="fields">'+fieldHTML('sr-u0','Tension à vide U<sub>0</sub>','V','12')+fieldHTML('sr-ri','Résistance interne R<sub>i</sub>','Ω','2')+
+    fieldHTML('sr-n','Nombre de piles n','','4','inputmode="numeric"')+'</div>';
   $('#sr-rc-wrap').innerHTML=fieldHTML('sr-rc','Résistance de charge R<sub>c</sub>','Ω','10')+
     `<input type="range" id="sr-rc-s" min="0" max="1000" step="1" value="700" aria-label="Résistance de charge Rc, du court-circuit (à gauche) à vide (à droite)">`+
     `<div class="meter-scale"><span>0 Ω</span><span id="sr-mid">R<sub>c</sub> = R<sub>i</sub></span><span>∞</span></div>`+
     `<div class="row"><button class="btn" type="button" id="sr-cc">Court-circuit</button><button class="btn" type="button" id="sr-av">À vide</button></div>`;
+  const flabel=id=>$('#'+id).closest('.field').querySelector('.flabel');
 
   /* curseur logarithmique : de Ri / 50 à 50 · Ri, Rc = Ri au milieu ; 0 = court-circuit, 1000 = à vide */
   const SPAN=Math.log10(50);
@@ -5879,34 +5883,49 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     if(raw==='0') x=0;
     const ok=x===Infinity||(isFinite(x)&&x>=0); f.classList.toggle('bad',!ok); return ok?x:NaN;
   }
+  function readN(){
+    const el=$('#sr-n'), x=Number(el.value.trim()), ok=Number.isInteger(x)&&x>=2&&x<=12;
+    el.closest('.field').classList.toggle('bad',!ok); return ok?x:NaN;
+  }
   const showRc=r=>{ $('#sr-rc').value=r===Infinity?'∞':String(fmt(r,'')).trim().replace(/\s+/g,''); };
 
   function source(){
-    if(type==='gen'){ const U0=readField('sr-u0'), Ri=readField('sr-ri'); return {U0,Ri}; }
-    const U=readField('sr-u'), R1=readField('sr-r1'), R2=readField('sr-r2');
-    return {U,R1,R2,U0:U*R2/(R1+R2),Ri:par(R1,R2)};
+    const a=readField('sr-u0'), b=readField('sr-ri');
+    if(!co()) return {U0:a,Ri:b};
+    const n=readN();
+    return type==='ser'?{U0p:a,Rip:b,n,U0:n*a,Ri:n*b}:{U0p:a,Rip:b,n,U0:a,Ri:b/n};
   }
 
   /* ---------- schéma ---------- */
+  /* pile seule (trait long = +) ; plus = afficher le signe + */
+  const cell=(x,c,plus)=>`<line class="plate" x1="${x-14}" y1="${c-5}" x2="${x+14}" y2="${c-5}"/><line class="plate thick" x1="${x-7}" y1="${c+5}" x2="${x+7}" y2="${c+5}"/>`+(plus?`<text class="tm" x="${x+18}" y="${c-8}">+</text>`:'');
   function schema(src,st,V){
-    let s=''; const T=70, B=190, xa=250, xm=330, xv=430, xr=540, cy=(T+B)/2;
+    let s=''; const C=co(), T=C?66:70, B=C?206:190, xa=250, xm=330, xv=430, xr=540, cy=(T+B)/2;
     const term=(x,y,l,dy)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="var(--surface)" stroke="var(--wire)" stroke-width="2"/>`+S.t(x,y+dy,l,'tn');
-    if(type==='gen'){
-      s+=`<rect x="22" y="26" width="${xa-22}" height="196" rx="8" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="6 4"/>`+S.t(32,44,'Source réelle','tm','start');
+    const frame=(x0,title)=>`<rect x="${x0}" y="26" width="${xa-x0}" height="${B+32-26}" rx="8" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="6 4"/>`+S.t(x0+10,44,title,'tm','start');
+    if(!C){
+      s+=frame(22,'Source réelle');
       s+=S.wire([[80,cy-6],[80,T],[150-24,T]])+S.resH(150,T)+S.wire([[150+24,T],[xa-4.5,T]]);
       s+=S.wire([[80,cy+6],[80,B],[xa-4.5,B]])+S.battery(80,cy);
       s+=S.t(98,cy+5,S.lab('U','0',' = '+V('U0',src.U0,'V')),'tv','start');
       s+=S.t(150,T-16,S.lab('R','i',' = '+V('Ri',src.Ri,'Ω')),'tn');
       s+=S.t(150,T+30,S.lab('R','i',' · I = '+V('dU',st.dU,'V')),'tv');
     } else {
-      s+=`<rect x="14" y="26" width="${xa-14}" height="196" rx="8" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="6 4"/>`+S.t(24,44,'Source équivalente','tm','start');
-      s+=S.wire([[56,cy-6],[56,T],[120-24,T]])+S.resH(120,T)+S.wire([[120+24,T],[xa-4.5,T]]);
-      s+=S.wire([[56,cy+6],[56,B],[xa-4.5,B]])+S.battery(56,cy);
-      s+=S.wire([[196,T],[196,cy-24]])+S.resV(196,cy)+S.wire([[196,cy+24],[196,B]])+S.dot(196,T)+S.dot(196,B);
-      s+=S.t(74,cy+5,'U = '+fmt(src.U,'V'),'tv','start');
-      s+=S.t(120,T-16,S.lab('R','1',' = '+fmt(src.R1,'Ω')),'tn');
-      s+=S.t(186,cy+4,S.lab('R','2',''),'tn','end')+S.t(186,cy+20,fmt(src.R2,'Ω'),'tm','end');
-      s+=S.t((14+xa)/2,242,S.lab('U','0',' = '+V('U0',src.U0,'V'))+' · '+S.lab('R','i',' = '+V('Ri',src.Ri,'Ω')),'tm');
+      const n=src.n;
+      s+=frame(14,type==='ser'?`${n} piles en série`:`${n} piles en parallèle`);
+      if(type==='ser'){
+        const x0=78, sp=(B-T)/n; let y=T;
+        for(let k=0;k<n;k++){ const c=T+(k+0.5)*sp; s+=S.wire([[x0,y],[x0,c-5]])+cell(x0,c,k===0); y=c+5; }
+        s+=S.wire([[x0,y],[x0,B]])+S.wire([[x0,T],[xa-4.5,T]])+S.wire([[x0,B],[xa-4.5,B]]);
+        s+=S.t(112,cy-4,`${n} × ${fu(src.U0p,'V')}`,'tv','start')+S.t(112,cy+16,`${n} × ${fu(src.Rip,'Ω')}`,'tm','start');
+      } else {
+        const x0=44, x1=n>4?214:196, xs=[...Array(n)].map((_,k)=>x0+k*(x1-x0)/(n-1));
+        xs.forEach((x,k)=>{ s+=S.wire([[x,T],[x,cy-5]])+cell(x,cy,k===0)+S.wire([[x,cy+5],[x,B]]); if(k>0) s+=S.dot(x,T)+S.dot(x,B); });
+        s+=S.wire([[x0,T],[xa-4.5,T]])+S.wire([[x0,B],[xa-4.5,B]]);
+      }
+      s+=S.t(14,B+52,'chaque pile : '+S.lab('U','0 pile',' = '+fu(src.U0p,'V'))+' · '+S.lab('R','i pile',' = '+fu(src.Rip,'Ω')),'tm','start');
+      s+=S.t(14,B+72,'ensemble : '+S.lab('U','0',' = '+V('U0',src.U0,'V'))+' · '+S.lab('R','i',' = '+V('Ri',src.Ri,'Ω'))+
+        (type==='par'?' · chaque pile débite '+S.lab('I','pile',' = I / n = '+V('Ip',st.I/src.n,'A')):''),'tn','start');
     }
     s+=term(xa,T,'A',-12)+term(xa,B,'B',24)+S.t(xa+14,T+18,'+','tm','start')+S.t(xa+14,B-8,'−','tm','start');
     s+=S.wire([[xa+4.5,T],[xm-14,T]])+`<circle class="res" cx="${xm}" cy="${T}" r="14"/>`+S.t(xm,T+5,'A','tn')+S.wire([[xm+14,T],[xr,T],[xr,cy-24]]);
@@ -5919,24 +5938,27 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     } else if(st.rc===0){
       s+=S.wire([[xr,cy-24],[xr,cy+24]])+S.t(xr+14,cy+4,'court-circuit','tv','start')+S.t(xr+14,cy+20,S.lab('R','c',' = 0 Ω'),'tm','start');
     } else s+=S.resV(xr,cy)+S.t(xr+16,cy+4,S.lab('R','c',' = '+V('Rc',st.rc,'Ω')),'tn','start');
-    return S.wrap(660,type==='div'?252:236,s,type==='gen'?'Source réelle U0 en série avec Ri, chargée par Rc, avec un ampèremètre et un voltmètre':'Diviseur de tension R1-R2 vu comme une source équivalente, chargé par Rc');
+    const desc=!C?'Source réelle U0 en série avec Ri, chargée par Rc, avec un ampèremètre et un voltmètre'
+      :`${src.n} piles identiques en ${type==='ser'?'série':'parallèle'}, chargées par Rc, avec un ampèremètre et un voltmètre`;
+    return S.wrap(660,C?B+84:236,s,desc);
   }
 
   /* ---------- droite de charge ---------- */
   function niceStep(x){ const p=10**Math.floor(Math.log10(x)), m=x/p; return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p; }
   function chart(src,st,show){
     const W=640, H=300, ml=58, mr=22, mt=22, mb=44, pw=W-ml-mr, ph=H-mt-mb, Icc=src.U0/src.Ri;
-    const ref=kind==='lire'?Math.max(Icc,M2?M2.I:0):Icc;
-    const sx=niceStep(ref/6), xmax=sx*Math.ceil(ref*1.04/sx), sy=niceStep(src.U0/5), ymax=sy*Math.ceil(src.U0*1.12/sy);
-    const [ui,kI]=Icc>=1?['A',1]:Icc>=1e-3?['mA',1e3]:['µA',1e6];
+    const C=co(), Iccp=C?src.U0p/src.Rip:0, U0p=C?src.U0p:0;
+    const ref=Math.max(Icc,Iccp,kind==='lire'&&M2?M2.I:0), uref=Math.max(src.U0,U0p);
+    const sx=niceStep(ref/6), xmax=sx*Math.ceil(ref*1.04/sx), sy=niceStep(uref/5), ymax=sy*Math.ceil(uref*1.12/sy);
+    const [ui,kI]=ref>=1?['A',1]:ref>=1e-3?['mA',1e3]:['µA',1e6];
     const X=i=>ml+i/xmax*pw, Y=u=>mt+ph-u/ymax*ph, n=x=>num(x);
     let s='';
     /* masqué (sauf « lire ») : ni graduations ni unités, pour ne pas trahir U0 et Icc */
     const ticks=show||kind==='lire';
     if(ticks){
-    for(let t=sx;t<=xmax+1e-9;t+=sx) s+=`<line class="grid" x1="${X(t)}" y1="${mt}" x2="${X(t)}" y2="${mt+ph}"/>`+S.t(X(t),mt+ph+17,n(t*kI),'tm');
-    for(let t=sy;t<=ymax+1e-9;t+=sy) s+=`<line class="grid" x1="${ml}" y1="${Y(t)}" x2="${ml+pw}" y2="${Y(t)}"/>`+S.t(ml-8,Y(t)+4,n(t),'tm','end');
-    s+=S.t(ml-8,mt+ph+17,'0','tm','end');
+      for(let t=sx;t<=xmax+1e-9;t+=sx) s+=`<line class="grid" x1="${X(t)}" y1="${mt}" x2="${X(t)}" y2="${mt+ph}"/>`+S.t(X(t),mt+ph+17,n(t*kI),'tm');
+      for(let t=sy;t<=ymax+1e-9;t+=sy) s+=`<line class="grid" x1="${ml}" y1="${Y(t)}" x2="${ml+pw}" y2="${Y(t)}"/>`+S.t(ml-8,Y(t)+4,n(t),'tm','end');
+      s+=S.t(ml-8,mt+ph+17,'0','tm','end');
     }
     s+=`<line class="axis" x1="${ml}" y1="${mt+ph}" x2="${ml+pw}" y2="${mt+ph}"/><line class="axis" x1="${ml}" y1="${mt+ph}" x2="${ml}" y2="${mt-4}"/>`;
     s+=S.t(ml+pw,mt+ph+36,ticks?'I en '+ui:'I','tm','end')+S.t(ml+6,mt+8,ticks?'U en V':'U','tm','start');
@@ -5954,7 +5976,14 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     let ie, ue;
     if(st.rc===Infinity){ie=0; ue=ymax;} else if(st.rc===0){ie=xmax; ue=0;} else {ie=Math.min(xmax,ymax/st.rc); ue=st.rc*ie;}
     s+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(ie)}" y2="${Y(ue)}" stroke="var(--wire)" stroke-width="2" stroke-dasharray="8 5"/>`;
-    if(st.rc!==Infinity&&st.rc!==0) s+=lab(X(ie)+(ie>=xmax*0.999?-6:4),Y(ue)+(ie>=xmax*0.999?-8:14),'droite de R<tspan class="ssub" dy="4">c</tspan>','tm',ie>=xmax*0.999?'end':'start');
+    if(st.rc!==Infinity&&st.rc!==0){ const sideR=ie>=xmax*0.999, nearY=!sideR&&X(ie)-ml<70;
+      s+=lab(X(ie)+(sideR?-6:nearY?8:4),nearY?mt+40:Y(ue)+(sideR?-8:14),'droite de R<tspan class="ssub" dy="4">c</tspan>','tm',sideR?'end':'start'); }
+    /* droite d'une pile seule (couplage), en pointillé fin */
+    if(C){
+      s+=`<line x1="${X(0)}" y1="${Y(U0p)}" x2="${X(Iccp)}" y2="${Y(0)}" stroke="var(--muted)" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/>`;
+      if(type==='ser'){ const h=Y(0)-Y(U0p*0.75); s+=lab(X(Iccp*0.25),h>30?Y(U0p*0.75)+18:Y(U0p*0.75)-8,'une pile seule','tm','start'); }
+      else s+=`<circle cx="${X(Iccp)}" cy="${Y(0)}" r="3.5" fill="var(--muted)"/>`+lab(Math.max(X(Iccp),ml+50),mt+ph+31,'une pile seule','tm','middle');
+    }
     /* droite de charge de la source */
     s+=`<line class="curve" x1="${X(0)}" y1="${Y(src.U0)}" x2="${X(Icc)}" y2="${Y(0)}"/>`;
     s+=pt(0,src.U0,4)+pt(Icc,0,4);
@@ -5962,7 +5991,10 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     const fin=st.rc>0&&st.rc!==Infinity, xAt=u=>fin?X(Math.min(xmax,u/st.rc)):X(0);
     const cU0=fin?src.U0*1.04/st.rc:Infinity;
     s+=lab(cU0<xmax*0.5?X(cU0)+8:X(0)+10,Y(src.U0)-9,S.lab('U','0',' = '+fu(src.U0,'V')+' · à vide'),'tv');
-    s+=lab(X(Icc)+(Icc>xmax*0.7?-6:6),Y(0)-10,S.lab('I','cc',' = '+fu(Icc,'A')+' · court-circuit'),'ti',Icc>xmax*0.7?'end':'start');
+    /* en série, la droite d'une pile seule finit au même I_cc : on monte l'étiquette au-dessus d'elle */
+    let yIcc=Y(0)-10;
+    if(C&&type==='ser'){ const is=Math.max(0,(X(Icc)-200-ml)/pw*xmax); yIcc=Math.min(yIcc,Y(Math.max(0,U0p*(1-is/Iccp)))-6); }
+    s+=lab(X(Icc)+(Icc>xmax*0.7?-6:6),yIcc,S.lab('I','cc',' = '+fu(Icc,'A')+' · court-circuit'),'ti',Icc>xmax*0.7?'end':'start');
     /* point de fonctionnement */
     const I=st.I, U=st.U;
     if(I>0&&U>0){
@@ -5979,19 +6011,23 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     const right=I/xmax<0.55, pl=`P : I = ${fu(I,'A')} ; U = ${fu(U,'V')}`;
     s+=`<circle cx="${X(I)}" cy="${Y(U)}" r="7" fill="var(--accent)" stroke="var(--surface)" stroke-width="2.5"/>`+
       (right?lab(X(I)+12,Y(U)+22,pl,'tn'):lab(X(I)-12,Math.min(Y(U)-12,Y(0)-34),pl,'tn','end'));
-    return S.wrap(W,H,s,`Droite de charge U = U0 − Ri·I et droite de Rc, point de fonctionnement I = ${fu(I,'A')}, U = ${fu(U,'V')}`);
+    return S.wrap(W,H,s,`Droite de charge U = U0 − Ri·I${C?', droite d’une pile seule':''} et droite de Rc, point de fonctionnement I = ${fu(I,'A')}, U = ${fu(U,'V')}`);
   }
 
   /* ---------- rendu ---------- */
-  const HID={calc:['I','U','dU','P','Icc'],mes:['Ri','I','Icc','dU','P'],lire:['U0','Ri','Icc','I','U','dU','P','Rc'],div:['U0','Ri','Icc','I','U','dU','P']};
+  const HID={calc:['I','U','dU','P','Icc'],mes:['Ri','I','Icc','dU','P'],lire:['U0','Ri','Icc','I','U','dU','P','Rc'],coupl:['U0','Ri','Icc','I','U','dU','P','Ip']};
+  const HINT={gen:'Une pile, une batterie ou une alimentation : une source idéale U<sub>0</sub> en série avec sa résistance interne R<sub>i</sub>.',
+    ser:'Piles identiques en série : les tensions s’additionnent, les résistances internes aussi. U<sub>0</sub> = n · U<sub>0 pile</sub> et R<sub>i</sub> = n · R<sub>i pile</sub>.',
+    par:'Piles identiques en parallèle : même tension, résistance interne divisée par n. U<sub>0</sub> = U<sub>0 pile</sub> et R<sub>i</sub> = R<sub>i pile</sub> / n. Ne mets jamais en parallèle des piles de tensions différentes.'};
   function render(){
+    const C=co();
     $$('#sr-type .btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.type===type)));
-    $$('#sr-fields [data-t]').forEach(d=>{d.hidden=d.dataset.t!==type;});
-    $('#sr-type-hint').innerHTML=type==='gen'
-      ?'Une pile, une batterie ou une alimentation : une source idéale U<sub>0</sub> en série avec sa résistance interne R<sub>i</sub>.'
-      :'Vu depuis sa sortie A-B, un diviseur de tension se comporte comme une source réelle : U<sub>0</sub> = U · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>) et R<sub>i</sub> = R<sub>1</sub> // R<sub>2</sub>.';
+    $('#sr-type-hint').innerHTML=HINT[type];
+    flabel('sr-u0').innerHTML=C?'Tension à vide d’une pile U<sub>0 pile</sub>':'Tension à vide U<sub>0</sub>';
+    flabel('sr-ri').innerHTML=C?'Résistance interne d’une pile R<sub>i pile</sub>':'Résistance interne R<sub>i</sub>';
+    $('#sr-n').closest('.field').hidden=!C;
     const src=source(), r=readRc();
-    if(![src.U0,src.Ri].every(x=>isFinite(x)&&x>0)||isNaN(r)){ $('#sr-steps').innerHTML='<li><span class="note">Une valeur est vide ou illisible. R<sub>c</sub> peut valoir 0 (court-circuit) ou ∞ (à vide).</span></li>'; return; }
+    if(![src.U0,src.Ri].every(x=>isFinite(x)&&x>0)||isNaN(r)){ $('#sr-steps').innerHTML='<li><span class="note">Une valeur est vide ou illisible. R<sub>c</sub> peut valoir 0 (court-circuit) ou ∞ (à vide), et n est un nombre entier de 2 à 12.</span></li>'; return; }
     rc=r; if(document.activeElement!==$('#sr-rc-s')) $('#sr-rc-s').value=String(toS(rc,src.Ri));
     $('#sr-mid').innerHTML='R<sub>c</sub> = R<sub>i</sub> = '+fmt(src.Ri,'Ω');
     const Icc=src.U0/src.Ri, I=rc===Infinity?0:src.U0/(src.Ri+rc), U=src.U0-src.Ri*I, dU=src.Ri*I, P=U*I;
@@ -6006,16 +6042,20 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     else if(rc===Infinity){ pill.className='pill off'; pill.textContent='À vide : I = 0'; }
     else if(rc===0){ pill.className='pill bad'; pill.textContent='Court-circuit : U = 0'; }
     else { pill.className='pill sat'; pill.textContent='En charge : U = '+num(pct)+' % de U₀'; }
-    $('#sr-txt').innerHTML=M?'':rc===Infinity
+    const cpl=!C?'':type==='ser'
+      ?` En série, U<sub>0</sub> et R<sub>i</sub> sont multipliées par ${src.n} : la droite part ${src.n} fois plus haut que celle d’une pile seule, mais elle coupe l’axe du courant au même I<sub>cc</sub>.`
+      :` En parallèle, U<sub>0</sub> ne change pas et R<sub>i</sub> est divisée par ${src.n} : la droite est ${src.n} fois moins raide que celle d’une pile seule et I<sub>cc</sub> est ${src.n} fois plus grand. Chaque pile ne débite que I / ${src.n}.`;
+    $('#sr-txt').innerHTML=M?'':(rc===Infinity
       ?'Aucun courant ne circule : rien ne se perd dans R<sub>i</sub> et la tension aux bornes vaut la tension à vide U<sub>0</sub>.'
       :rc===0
       ?'La source débite son courant maximal I<sub>cc</sub> = U<sub>0</sub> / R<sub>i</sub> et toute sa tension se perd dans R<sub>i</sub>. Sur une vraie batterie, ce courant chauffe et peut détruire la source.'
-      :`Le point de fonctionnement P est au croisement de la droite de charge de la source et de la droite de R<sub>c</sub>. ${rc<src.Ri?'R<sub>c</sub> est plus petite que R<sub>i</sub> : plus de la moitié de la tension se perd dans la source.':rc>src.Ri*9?'R<sub>c</sub> est grande devant R<sub>i</sub> : la tension reste proche de U<sub>0</sub>.':'Diminue R<sub>c</sub> : le courant augmente, le point descend vers I<sub>cc</sub> et la tension baisse.'}`;
+      :`Le point de fonctionnement P est au croisement de la droite de charge de la source et de la droite de R<sub>c</sub>. ${rc<src.Ri?'R<sub>c</sub> est plus petite que R<sub>i</sub> : plus de la moitié de la tension se perd dans la source.':rc>src.Ri*9?'R<sub>c</sub> est grande devant R<sub>i</sub> : la tension reste proche de U<sub>0</sub>.':'Diminue R<sub>c</sub> : le courant augmente, le point descend vers I<sub>cc</sub> et la tension baisse.'}`)+cpl;
     $('#sr-sum').innerHTML=
       `<div class="stat u${hid.has('U0')?'':' given'}"><div class="k">Tension à vide U<sub>0</sub></div><div class="v">${Q('U0',src.U0,'V')}</div></div>`+
       `<div class="stat${hid.has('Ri')?'':' given'}"><div class="k">Résistance interne R<sub>i</sub></div><div class="v">${Q('Ri',src.Ri,'Ω')}</div></div>`+
       `<div class="stat i"><div class="k">Court-circuit I<sub>cc</sub></div><div class="v">${Q('Icc',Icc,'A')}</div></div>`+
       `<div class="stat i"><div class="k">Courant I</div><div class="v">${Q('I',I,'A')}</div></div>`+
+      (type==='par'?`<div class="stat i"><div class="k">Courant par pile I / n</div><div class="v">${Q('Ip',I/src.n,'A')}</div></div>`:'')+
       `<div class="stat u"><div class="k">Tension aux bornes U</div><div class="v">${Q('U',U,'V')}</div></div>`+
       `<div class="stat u"><div class="k">Chute interne R<sub>i</sub> · I</div><div class="v">${Q('dU',dU,'V')}</div></div>`+
       `<div class="stat"><div class="k">Puissance dans R<sub>c</sub></div><div class="v">${Q('P',P,'W')}</div></div>`;
@@ -6033,11 +6073,19 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       s.push(step(`I_{cc}=\\dfrac{U_0}{R_i}=\\dfrac{${F(U0,'V')}}{${F(Ri,'Ω')}}=${R(Icc,'A')}`,'Courant si on court-circuitait les bornes : à calculer, pas à mesurer.'));
       $('#sr-steps').innerHTML=s.join(''); return;
     }
-    if(type==='div'){
-      s.push(step(`U_0=U\\cdot\\dfrac{R_2}{R_1+R_2}=${F(src.U,'V')}\\cdot\\dfrac{${F(src.R2,'Ω')}}{${F(src.R1,'Ω')}+${F(src.R2,'Ω')}}=${R(U0,'V')}`,'Tension à vide : sans charge, c’est un simple diviseur de tension.'));
-      s.push(step(`R_i=R_1\\,/\\!/\\,R_2=\\dfrac{R_1\\cdot R_2}{R_1+R_2}=\\dfrac{${F(src.R1,'Ω')}\\cdot ${F(src.R2,'Ω')}}{${F(src.R1,'Ω')}+${F(src.R2,'Ω')}}=${R(Ri,'Ω')}`,'Résistance interne : on remplace la source U par un fil. Vues depuis A et B, R<sub>1</sub> et R<sub>2</sub> sont alors en parallèle.'));
+    const P0='U_{0\\,\\text{pile}}', PR='R_{i\\,\\text{pile}}', n=src.n;
+    if(type==='ser'){
+      s.push(step(`U_0=n\\cdot ${P0}=${n}\\cdot ${F(src.U0p,'V')}=${R(U0,'V')}`,'En série, les tensions des piles s’additionnent.'));
+      s.push(step(`R_i=n\\cdot ${PR}=${n}\\cdot ${F(src.Rip,'Ω')}=${R(Ri,'Ω')}`,'Le courant traverse toutes les piles : leurs résistances internes s’additionnent aussi.'));
     }
-    s.push(step(`I_{cc}=\\dfrac{U_0}{R_i}=\\dfrac{${F(U0,'V')}}{${F(Ri,'Ω')}}=${R(Icc,'A')}`,'Courant de court-circuit : la droite de charge coupe l’axe du courant en I<sub>cc</sub>.'));
+    if(type==='par'){
+      s.push(step(`U_0=${P0}=${R(U0,'V')}`,'En parallèle, toutes les piles ont la même tension : celle d’une pile (elles doivent être identiques).'));
+      s.push(step(`R_i=\\dfrac{${PR}}{n}=\\dfrac{${F(src.Rip,'Ω')}}{${n}}=${R(Ri,'Ω')}`,`Les ${n} résistances internes sont en parallèle.`));
+    }
+    s.push(step(`I_{cc}=\\dfrac{U_0}{R_i}=\\dfrac{${F(U0,'V')}}{${F(Ri,'Ω')}}=${R(Icc,'A')}`,
+      type==='ser'?'Le même courant de court-circuit qu’une pile seule : U<sub>0</sub> et R<sub>i</sub> ont été multipliées par n.'
+      :type==='par'?`${n} fois le courant de court-circuit d’une pile seule (${fu(src.U0p/src.Rip,'A')}).`
+      :'Courant de court-circuit : la droite de charge coupe l’axe du courant en I<sub>cc</sub>.'));
     if(rc===Infinity){
       s.push(step(`I=0\\qquad U=U_0=${R(U0,'V')}`,'À vide : aucun courant, aucune chute dans R<sub>i</sub>.'));
     } else if(rc===0){
@@ -6047,12 +6095,19 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       s.push(step([`R_i\\cdot I=${F(Ri,'Ω')}\\cdot ${F(I,'A')}=${R(dU,'V')}`,`U=U_0-R_i\\cdot I=${F(U0,'V')}-${F(dU,'V')}=${R(U,'V')}`],'Équation de la droite de charge. Contrôle : U = R<sub>c</sub> · I = '+fu(rc*I,'V')+'.'));
       s.push(step(`P=U\\cdot I=${F(U,'V')}\\cdot ${F(I,'A')}=${R(P,'W')}`,'Puissance reçue par la charge.'));
     }
+    if(type==='par'&&rc!==Infinity) s.push(step(`I_{\\text{pile}}=\\dfrac{I}{n}=\\dfrac{${F(I,'A')}}{${n}}=${R(I/n,'A')}`,'Le courant de la charge se partage entre les piles : chacune s’use moins vite.'));
     $('#sr-steps').innerHTML=s.join('');
   }
 
   /* ---------- événements ---------- */
-  const setType=t=>{ if(t===type) return; type=t; kind=null; M1=M2=null;
-    if(!(exo&&exo.on)) showRc(type==='gen'?10:4700);
+  const setF=(id,v)=>{ $('#'+id).value=String(fmt(v,'')).trim().replace(/\s+/g,''); };
+  const setType=t=>{ if(t===type) return; const was=type; type=t; kind=null; M1=M2=null;
+    if(!(exo&&exo.on)){
+      if(t==='gen'){ setF('sr-u0',12); setF('sr-ri',2); showRc(10); }
+      else { if(was==='gen'){ setF('sr-u0',1.5); setF('sr-ri',0.2); $('#sr-n').value='4'; }
+        /* charge adaptée au couplage : 5 · Ri en série, 2 · Ri en parallèle (4 Ω et 0,1 Ω avec 4 piles de 1,5 V / 0,2 Ω) */
+        const src=source(); if(src.Ri>0) showRc(Number(((t==='ser'?5:2)*src.Ri).toPrecision(2))); }
+    }
     if(exo&&exo.on) exo.next(); else render(); };
   $('#sr-type').addEventListener('click',e=>{const b=e.target.closest('[data-type]'); if(b) setType(b.dataset.type);});
   $('#sr-fields').addEventListener('input',()=>{kind=null; M1=M2=null; render();});
@@ -6061,22 +6116,24 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   $('#sr-cc').addEventListener('click',()=>{showRc(0); render();});
   $('#sr-av').addEventListener('click',()=>{showRc(Infinity); render();});
   $('#sr-show').addEventListener('click',()=>{masked=false; render();});
-  $('#sr-rand').addEventListener('click',()=>{ kind=null; M1=M2=null; if(type==='gen') setGen(); else setDiv(); render(); });
+  $('#sr-rand').addEventListener('click',()=>{ kind=null; M1=M2=null; if(co()) setCoupl(); else setGen(); render(); });
 
   /* ---------- valeurs au hasard et exercices ---------- */
-  const setF=(id,v)=>{ $('#'+id).value=String(fmt(v,'')).trim().replace(/\s+/g,''); };
   function setGen(){
     const U0=pick([4.5,6,9,12,12,24]), Ri=pick([0.5,1,1.2,1.5,2,2.2,3.3,4.7]);
     let r; do{ r=rE(Ri*0.5,Ri*20); }while(r===Ri);
     setF('sr-u0',U0); setF('sr-ri',Ri); showRc(r);
   }
-  function setDiv(){
-    const U=pick([10,12,15,24,30]), R1=rE(1e3,10e3), R2=rE(1e3,10e3), Rc=rE(1e3,47e3);
-    setF('sr-u',U); setF('sr-r1',R1); setF('sr-r2',R2); showRc(Rc);
+  /* couplage : R_c reste du même ordre que R_i de l'ensemble, pour que R_i compte dans le calcul */
+  function setCoupl(){
+    const n=pick(type==='ser'?[2,3,4,5,6]:[2,3,4]), U0p=pick([1.2,1.5,1.5,2,3.7]);
+    const Rip=pick(type==='ser'?[0.1,0.15,0.2,0.25,0.3,0.5]:[0.3,0.4,0.5,0.6,0.8,1]);
+    const Ri=type==='ser'?n*Rip:Rip/n;
+    setF('sr-u0',U0p); setF('sr-ri',Rip); $('#sr-n').value=String(n); showRc(rE(Ri*1.5,Ri*(type==='ser'?10:12)));
   }
   function randomize(){
     M1=M2=null;
-    if(type==='div'){ kind='div'; setDiv(); render(); return; }
+    if(co()){ kind='coupl'; setCoupl(); render(); return; }
     let k; do{ k=pick(['calc','mes','lire']); }while(k===lastKind); kind=lastKind=k;
     if(k==='calc'){ setGen(); }
     else if(k==='mes'){
@@ -6084,8 +6141,10 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
       /* l'élève ne voit que U0, Rc et U arrondie : on recalcule Ri depuis ces valeurs */
       const I=U/r, Rim=(U0-U)/I; setF('sr-u0',U0); $('#sr-ri').value=String(Number(Rim.toPrecision(6))).replace('.',','); showRc(r);
     } else {
-      const U0=pick([6,9,12,15,18,24,30]), Ri=pick([0.5,1,1.5,2,2.5,3,4,5]), Icc=U0/Ri, st=niceStep(Icc/10);
-      const k1=pick([1,2,3]), k2=pick([5,6,7]);
+      /* M2 reste nettement avant I_cc (au plus 80 %) : sinon U2 serait nulle ou négative */
+      let U0,Ri,Icc,st,ks;
+      do{ U0=pick([6,9,12,15,18,24,30]); Ri=pick([0.5,1,1.5,2,2.5,3,4,5]); Icc=U0/Ri; st=niceStep(Icc/10); ks=[5,6,7].filter(k=>st*k<=Icc*0.8+1e-9); }while(!ks.length);
+      const k1=pick([1,2,3]), k2=pick(ks);
       M1={I:st*k1}; M2={I:st*k2}; M1.U=U0-Ri*M1.I; M2.U=U0-Ri*M2.I;
       setF('sr-u0',U0); setF('sr-ri',Ri); showRc(Number((M1.U/M1.I).toPrecision(6)));
     }
@@ -6094,14 +6153,20 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   function task(){
     const {src,st}=last, U0=src.U0, Ri=src.Ri, I=st.I, U=st.U, rc=st.rc, Icc=U0/Ri;
     const qui=U0<=9?'Une pile':U0<=12?'Une batterie':'Une alimentation';
-    if(kind==='div'){
-      const R1=src.R1, R2=src.R2;
-      return {enonce:`Un diviseur de tension R<sub>1</sub> = ${fmt(R1,'Ω')} (en haut) et R<sub>2</sub> = ${fmt(R2,'Ω')} (en bas) est alimenté sous U = ${fmt(src.U,'V')}. Vu depuis sa sortie A-B, c’est une source réelle. Calcule sa tension à vide U<sub>0</sub> et sa résistance interne R<sub>i</sub>, puis la tension U aux bornes quand on branche R<sub>c</sub> = ${fmt(rc,'Ω')}.`,
-        hint:'U<sub>0</sub> = U · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>). Pour R<sub>i</sub>, remplace la source U par un fil : R<sub>i</sub> = R<sub>1</sub> // R<sub>2</sub>. Puis I = U<sub>0</sub> / (R<sub>i</sub> + R<sub>c</sub>) et U = R<sub>c</sub> · I.',
-        asks:[{short:NAME.u0,label:'la tension à vide U<sub>0</sub>',unit:'V',v:U0,errs:[[src.U*R1/(R1+R2),'c’est la tension aux bornes de R<sub>1</sub>. La sortie A-B est prise sur R<sub>2</sub>.'],[src.U,'c’est la tension d’alimentation. À vide, la sortie ne reçoit que la part de R<sub>2</sub>.']]},
-          {short:NAME.ri,label:'la résistance interne R<sub>i</sub>',unit:'Ω',v:Ri,errs:[[R1+R2,'vues depuis A et B, R<sub>1</sub> et R<sub>2</sub> sont en parallèle (la source U est remplacée par un fil) : R<sub>i</sub> = R<sub>1</sub> · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>).'],[R1,'R<sub>2</sub> compte aussi : elle est en parallèle avec R<sub>1</sub> vue depuis la sortie.'],[R2,'R<sub>1</sub> compte aussi : elle est en parallèle avec R<sub>2</sub> vue depuis la sortie.']]},
-          {short:'U',label:'la tension U avec R<sub>c</sub>',unit:'V',v:U,errs:[[U0,'c’est la tension à vide. La charge fait baisser la tension : U = U<sub>0</sub> − R<sub>i</sub> · I.'],[src.U*rc/(R1+rc),'R<sub>2</sub> reste branchée : utilise la source équivalente U<sub>0</sub>, R<sub>i</sub>.']]}],
-        method:'U<sub>0</sub> = U · R<sub>2</sub> / (R<sub>1</sub> + R<sub>2</sub>), R<sub>i</sub> = R<sub>1</sub> // R<sub>2</sub>, I = U<sub>0</sub> / (R<sub>i</sub> + R<sub>c</sub>), U = R<sub>c</sub> · I.'};
+    if(kind==='coupl'){
+      const n=src.n, up=src.U0p, rp=src.Rip, pile=`(U<sub>0 pile</sub> = ${fmt(up,'V')} et R<sub>i pile</sub> = ${fmt(rp,'Ω')} chacune)`;
+      if(type==='ser') return {enonce:`On branche ${n} piles identiques en série ${pile} sur une charge R<sub>c</sub> = ${fmt(rc,'Ω')}. Calcule la tension à vide U<sub>0</sub> et la résistance interne R<sub>i</sub> de l’ensemble, puis le courant I dans la charge.`,
+        hint:'En série, tout s’additionne : U<sub>0</sub> = n · U<sub>0 pile</sub> et R<sub>i</sub> = n · R<sub>i pile</sub>. Puis I = U<sub>0</sub> / (R<sub>i</sub> + R<sub>c</sub>).',
+        asks:[{short:NAME.u0,label:'la tension à vide U<sub>0</sub> de l’ensemble',unit:'V',v:U0,errs:[[up,'c’est la tension d’une seule pile. En série, les tensions s’additionnent : U<sub>0</sub> = n · U<sub>0 pile</sub>.']]},
+          {short:NAME.ri,label:'la résistance interne R<sub>i</sub> de l’ensemble',unit:'Ω',v:Ri,errs:[[rp/n,'c’est la règle du parallèle. En série, le courant traverse toutes les piles : R<sub>i</sub> = n · R<sub>i pile</sub>.'],[rp,'chaque pile ajoute sa résistance interne : R<sub>i</sub> = n · R<sub>i pile</sub>.']]},
+          {short:'I',label:'le courant I dans la charge',unit:'A',v:I,errs:[[U0/rc,'tu as oublié R<sub>i</sub> : I = U<sub>0</sub> / (R<sub>i</sub> + R<sub>c</sub>).'],[U0/(rp+rc),'R<sub>i</sub> de l’ensemble vaut n · R<sub>i pile</sub>, pas la résistance d’une seule pile.'],[up/(rp+rc),'c’est le courant avec une seule pile. Utilise U<sub>0</sub> et R<sub>i</sub> de l’ensemble.']]}],
+        method:'U<sub>0</sub> = n · U<sub>0 pile</sub>, R<sub>i</sub> = n · R<sub>i pile</sub>, I = U<sub>0</sub> / (R<sub>i</sub> + R<sub>c</sub>).'};
+      return {enonce:`On branche ${n} piles identiques en parallèle ${pile} sur une charge R<sub>c</sub> = ${fmt(rc,'Ω')}. Calcule la résistance interne R<sub>i</sub> de l’ensemble, le courant I dans la charge et le courant débité par chaque pile.`,
+        hint:'En parallèle, la tension reste celle d’une pile et les résistances internes sont en parallèle : R<sub>i</sub> = R<sub>i pile</sub> / n. Puis I = U<sub>0</sub> / (R<sub>i</sub> + R<sub>c</sub>), et chaque pile débite I / n.',
+        asks:[{short:NAME.ri,label:'la résistance interne R<sub>i</sub> de l’ensemble',unit:'Ω',v:Ri,errs:[[n*rp,'c’est la règle de la série. En parallèle, les résistances internes sont en parallèle : R<sub>i</sub> = R<sub>i pile</sub> / n.'],[rp,'les n résistances internes sont en parallèle : R<sub>i</sub> = R<sub>i pile</sub> / n.']]},
+          {short:'I',label:'le courant I dans la charge',unit:'A',v:I,errs:[[up/rc,'tu as oublié R<sub>i</sub> : I = U<sub>0</sub> / (R<sub>i</sub> + R<sub>c</sub>).'],[up/(rp+rc),'c’est le courant avec une seule pile. En parallèle, R<sub>i</sub> = R<sub>i pile</sub> / n.'],[n*up/(Ri+rc),'en parallèle, la tension ne s’additionne pas : U<sub>0</sub> = U<sub>0 pile</sub>.']]},
+          {short:NAME.ip,label:'le courant débité par chaque pile',unit:'A',v:I/n,errs:[[I,'c’est le courant total de la charge. Il se partage entre les n piles : I<sub>pile</sub> = I / n.'],[I*n,'le courant se partage entre les piles, il ne se multiplie pas : I<sub>pile</sub> = I / n.']]}],
+        method:'U<sub>0</sub> = U<sub>0 pile</sub>, R<sub>i</sub> = R<sub>i pile</sub> / n, I = U<sub>0</sub> / (R<sub>i</sub> + R<sub>c</sub>), I<sub>pile</sub> = I / n.'};
     }
     if(kind==='mes'){
       return {enonce:`${qui} indique U<sub>0</sub> = ${fmt(U0,'V')} à vide. Avec une charge R<sub>c</sub> = ${fmt(rc,'Ω')}, le voltmètre n’indique plus que U = ${fmt(U,'V')}. Calcule le courant I, la résistance interne R<sub>i</sub> et le courant de court-circuit I<sub>cc</sub>.`,
@@ -16038,24 +16103,25 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
       QA('Un capteur a une grande résistance interne. On le branche sur une entrée de faible résistance. Que mesure l’entrée ?','Une tension plus petite que la tension à vide du capteur',['Exactement la tension à vide','l’entrée tire du courant : une partie de la tension se perd dans la résistance interne du capteur.'],['Une tension plus grande','une charge ne peut que faire baisser la tension d’une source.']),
       QA('Pourquoi branche-t-on plusieurs piles en série dans une lampe de poche ?','Pour additionner leurs tensions',['Pour qu’elles durent plus longtemps','en série, les tensions s’additionnent ; c’est en parallèle qu’on gagne en courant et en durée.'],['Pour diminuer la résistance interne','en série, les résistances internes s’additionnent aussi.']),
       QA('On branche deux piles identiques en parallèle. Qu’obtient-on ?','La même tension à vide, avec une résistance interne divisée par deux',['Une tension double','en parallèle, la tension reste celle d’une pile ; seules les résistances internes sont en parallèle.'],['La même tension et la même résistance interne','les deux R<sub>i</sub> sont en parallèle : R<sub>i</sub> / 2. Elles peuvent fournir plus de courant.']),
+      QA('On branche 4 piles identiques en série. Comment change le courant de court-circuit, comparé à celui d’une pile seule ?','Il ne change pas',['Il est 4 fois plus grand','U<sub>0</sub> est multipliée par 4, mais R<sub>i</sub> aussi : I<sub>cc</sub> = 4 · U<sub>0 pile</sub> / (4 · R<sub>i pile</sub>) = I<sub>cc pile</sub>.'],['Il est 4 fois plus petit','la tension et la résistance interne sont toutes deux multipliées par 4 : le rapport ne change pas.']),
+      QA('On branche 4 piles identiques en parallèle. Comment change le courant de court-circuit, comparé à celui d’une pile seule ?','Il est 4 fois plus grand',['Il ne change pas','U<sub>0</sub> ne change pas, mais R<sub>i</sub> est divisée par 4 : I<sub>cc</sub> = U<sub>0</sub> / (R<sub>i pile</sub> / 4) = 4 · I<sub>cc pile</sub>.'],['Il est 4 fois plus petit','la résistance interne diminue en parallèle : le courant de court-circuit augmente.']),
+      QA('Pourquoi ne met-on jamais en parallèle une pile neuve et une pile usée ?','Un courant circule de la neuve vers l’usée, même sans charge',['Parce que la tension double','en parallèle, la tension ne s’additionne pas.'],['Il n’y a aucun problème','leurs tensions à vide sont différentes : la différence fait circuler un courant entre les deux piles, limité seulement par leurs résistances internes. Elles chauffent et se déchargent.']),
+      QA('Dans une lampe de poche à 3 piles de 1,5 V en série, une pile est montée à l’envers. Quelle tension à vide obtient-on ?','1,5 V',['4,5 V','la pile retournée ne s’ajoute pas, elle se retranche : 1,5 + 1,5 − 1,5 = 1,5 V.'],['3 V','la pile retournée ne fait pas que manquer : elle se retranche. 1,5 + 1,5 − 1,5 = 1,5 V.']),
+      QA('Quatre piles identiques sont en parallèle sur une charge. Quel courant débite chaque pile ?','Le quart du courant de la charge',['Le courant de la charge','le courant de la charge se partage entre les piles : chacune débite I / 4.'],['Quatre fois le courant de la charge','le courant se partage, il ne se multiplie pas : I<sub>pile</sub> = I / 4.']),
+      QA('Des piles en série alimentent une lampe. Quel courant traverse chaque pile ?','Le même courant que la lampe',['Le courant de la lampe divisé par le nombre de piles','en série, il n’y a qu’un chemin : le même courant traverse toutes les piles et la lampe.'],['Aucun courant, seule la dernière pile débite','toutes les piles sont sur le même chemin : le même courant les traverse.']),
       QA(`Quand la charge vaut ${Rcs} = ${Ris}, quelle part de la tension à vide reste aux bornes ?`,'La moitié',['Toute la tension','la tension se partage entre R<sub>i</sub> et R<sub>c</sub>, qui sont égales.'],['Rien','0 V, c’est en court-circuit (R<sub>c</sub> = 0).'])
     ];
     const HG='U = U<sub>0</sub> − R<sub>i</sub> · I. À vide : I = 0 et U = U<sub>0</sub>. En court-circuit : U = 0 et I<sub>cc</sub> = U<sub>0</sub> / R<sub>i</sub>. En série, les tensions et les résistances internes s’additionnent.';
-    const genSerie={gen:()=>{ const n=pick([2,3,4,6]), u=pick([1.2,1.5,2]), r=pick([0.1,0.15,0.2,0.25,0.3]);
-      return {q:`On branche ${n} piles identiques en série (U<sub>0</sub> = ${fU(u)}, R<sub>i</sub> = ${fR(r)} chacune). Que valent la tension à vide et la résistance interne de l’ensemble ?`,
-        asks:[num('U<sub>0</sub>','tension à vide de l’ensemble U<sub>0</sub>','V',n*u,[[u,'en série, les tensions s’additionnent : U<sub>0</sub> = n · U<sub>0 pile</sub>.']]),
-              num('R<sub>i</sub>','résistance interne de l’ensemble R<sub>i</sub>','Ω',n*r,[[r/n,'c’est le montage en parallèle. En série, les résistances internes s’additionnent : R<sub>i</sub> = n · R<sub>i pile</sub>.'],[r,'chaque pile ajoute sa résistance interne : R<sub>i</sub> = n · R<sub>i pile</sub>.']])],
-        hint:'En série : U<sub>0</sub> = n · U<sub>0 pile</sub> et R<sub>i</sub> = n · R<sub>i pile</sub>.'}; }};
-    const genPar={gen:()=>{ const n=pick([2,3,4]), u=pick([1.2,1.5,3.7,12]), r=pick([0.06,0.1,0.15,0.2,0.3]);
-      return {q:`On branche ${n} éléments identiques en parallèle (U<sub>0</sub> = ${fU(u)}, R<sub>i</sub> = ${fR(r)} chacun). Que valent la tension à vide et la résistance interne de l’ensemble ?`,
-        asks:[num('U<sub>0</sub>','tension à vide de l’ensemble U<sub>0</sub>','V',u,[[n*u,'en parallèle, la tension ne s’additionne pas : U<sub>0</sub> reste celle d’un élément.']]),
-              num('R<sub>i</sub>','résistance interne de l’ensemble R<sub>i</sub>','Ω',r/n,[[n*r,'c’est le montage en série. En parallèle : R<sub>i</sub> = R<sub>i élément</sub> / n.'],[r,'les résistances internes sont en parallèle : R<sub>i</sub> = R<sub>i élément</sub> / n.']])],
-        hint:'En parallèle : même U<sub>0</sub>, et R<sub>i</sub> = R<sub>i élément</sub> / n (n résistances égales en parallèle).'}; }};
+    const genNb={gen:()=>{ const ip=pick([0.2,0.25,0.3,0.4,0.5]); let I; do{ I=pick([0.6,0.8,0.9,1,1.2,1.5,1.8,2]); }while(Math.abs(I/ip-Math.round(I/ip))<0.05);
+      const n=Math.ceil(I/ip);
+      return {q:`Une charge demande I = ${fmt(I,'A')}. Chaque pile ne doit pas débiter plus de ${fmt(ip,'A')}. Combien de piles identiques faut-il au minimum en parallèle ?`,
+        asks:[num('n','nombre de piles n','',n,[[I/ip,'il faut un nombre entier de piles : arrondis vers le haut.'],[Math.floor(I/ip),'avec ce nombre, chaque pile débiterait plus que '+fmt(ip,'A')+' : arrondis vers le haut.']])],
+        hint:'En parallèle, chaque pile débite I / n. Il faut I / n ≤ I<sub>pile max</sub>, donc n ≥ I / I<sub>pile max</sub>, arrondi vers le haut.'}; }};
     const genPct={gen:()=>{ const Ri=pick([0.5,1,1.5,2,2.5,4]), p=pick([80,90,95]), Rc=Ri*p/(100-p);
       return {q:`Une source a une résistance interne R<sub>i</sub> = ${fR(Ri)}. Quelle résistance de charge R<sub>c</sub> faut-il au minimum pour que la tension aux bornes reste à ${p} % de la tension à vide ?`,
         asks:[num('R<sub>c</sub>','résistance de charge minimale R<sub>c</sub>','Ω',Rc,[[Ri*(100-p)/p,'inversé : U / U<sub>0</sub> = R<sub>c</sub> / (R<sub>i</sub> + R<sub>c</sub>), donc R<sub>c</sub> = R<sub>i</sub> · p / (100 − p).'],[Ri*p/100,'U / U<sub>0</sub> = R<sub>c</sub> / (R<sub>i</sub> + R<sub>c</sub>) : la tension se partage entre R<sub>i</sub> et R<sub>c</sub>.']])],
         hint:'La tension se partage entre R<sub>i</sub> et R<sub>c</sub> : U / U<sub>0</sub> = R<sub>c</sub> / (R<sub>i</sub> + R<sub>c</sub>). Pour 90 %, R<sub>c</sub> = 9 · R<sub>i</sub>.'}; }};
-    QS.push(genSerie,genPar,genPct,genSerie);
+    QS.push(genPct,genNb,genPct,genNb);
     quiz('source',QS,HG);
   }
 })();
