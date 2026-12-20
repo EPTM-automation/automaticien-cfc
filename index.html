@@ -403,6 +403,8 @@ math .ovl{border-top:max(1.6px,.08em) solid currentColor;padding-top:.1em}
 #mx-pos-wrap[hidden]{display:none}
 #sr-fields .field[hidden],#sr-data[hidden]{display:none}
 .sr-chart{margin:0;overflow-x:auto}.sr-chart svg{display:block;width:100%;height:auto}
+#sr-leg .me-leg{flex-direction:column;gap:7px;margin-top:10px}#sr-leg .me-leg i{width:18px}
+@media (max-width:600px){#sr-chart svg{min-width:0!important}#sr-chart svg text{font-size:19px}#sr-chart svg text.tn{font-size:21px}}
 #sr-rc-wrap .row{margin-top:2px}
 /* montages du transistor : entrée, sortie et borne commune surlignées */
 svg .hl{fill:none;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;opacity:.32}
@@ -968,7 +970,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="simbox">
         <div class="top"><strong>Droite de charge et point de fonctionnement</strong><span class="pill" id="sr-state"></span></div>
         <figure class="sr-chart" id="sr-chart"></figure>
-        <p>Trait plein : droite de charge de la source, U = U<sub>0</sub> − R<sub>i</sub> · I. Traits tirés : droite de R<sub>c</sub>, U = R<sub>c</sub> · I. Trait rouge : chute interne R<sub>i</sub> · I. En série ou en parallèle, le pointillé fin montre la droite d’une pile seule.</p>
+        <div id="sr-leg"></div>
         <p id="sr-txt"></p>
       </div>
       <details class="steps" open><summary>Étapes de calcul</summary><ol id="sr-steps"></ol></details>
@@ -5946,7 +5948,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
   /* ---------- droite de charge ---------- */
   function niceStep(x){ const p=10**Math.floor(Math.log10(x)), m=x/p; return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p; }
   function chart(src,st,show){
-    const W=640, H=300, ml=58, mr=22, mt=22, mb=44, pw=W-ml-mr, ph=H-mt-mb, Icc=src.U0/src.Ri;
+    const W=560, H=360, ml=58, mr=22, mt=22, mb=44, pw=W-ml-mr, ph=H-mt-mb, Icc=src.U0/src.Ri;
     const C=co(), Iccp=C?src.U0p/src.Rip:0, U0p=C?src.U0p:0;
     const ref=Math.max(Icc,Iccp,kind==='lire'&&M2?M2.I:0), uref=Math.max(src.U0,U0p);
     const sx=niceStep(ref/6), xmax=sx*Math.ceil(ref*1.04/sx), sy=niceStep(uref/5), ymax=sy*Math.ceil(uref*1.12/sy);
@@ -5962,56 +5964,54 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     }
     s+=`<line class="axis" x1="${ml}" y1="${mt+ph}" x2="${ml+pw}" y2="${mt+ph}"/><line class="axis" x1="${ml}" y1="${mt+ph}" x2="${ml}" y2="${mt-4}"/>`;
     s+=S.t(ml+pw,mt+ph+36,ticks?'I en '+ui:'I','tm','end')+S.t(ml+6,mt+8,ticks?'U en V':'U','tm','start');
-    const lab=(x,y,t,c,a='start')=>`<text x="${x}" y="${y}" class="${c} halo" text-anchor="${a}">${t}</text>`;
     const pt=(i,u,r=5.5)=>`<circle cx="${X(i)}" cy="${Y(u)}" r="${r}" fill="var(--ink)" stroke="var(--surface)" stroke-width="2"/>`;
+    /* légende sous le graphique : aucun texte posé sur les droites, les valeurs sont ici */
+    const SWL=`<i style="height:3px;background:var(--accent)"></i>`,
+      SWR=`<i style="height:0;border-radius:0;border-top:2px dashed var(--wire)"></i>`,
+      SWP=`<i style="height:0;border-radius:0;border-top:3px dotted var(--muted)"></i>`,
+      SWD=`<i style="width:4px;height:14px;border-radius:1px;background:var(--volt)"></i>`,
+      SWO=`<i style="width:12px;height:12px;border-radius:50%;background:var(--accent)"></i>`,
+      SWM=`<i style="width:10px;height:10px;border-radius:50%;background:var(--ink)"></i>`;
+    const li=(sw,t)=>`<li>${sw}<span>${t}</span></li>`, ul=a=>'<ul class="me-leg">'+a.join('')+'</ul>', B=(x,u)=>`<b>${fu(x,u)}</b>`;
+    const letter=(x,y,t,a='start')=>`<text x="${x}" y="${y}" class="tn halo" text-anchor="${a}">${t}</text>`;
     if(!show){
       if(kind==='lire'&&M1&&M2){
         s+=`<line class="curve" x1="${X(M1.I)}" y1="${Y(M1.U)}" x2="${X(M2.I)}" y2="${Y(M2.U)}"/>`;
-        for(const [k,M] of [['1',M1],['2',M2]]) s+=`<line class="axis" stroke-dasharray="3 4" x1="${X(M.I)}" y1="${Y(M.U)}" x2="${X(M.I)}" y2="${mt+ph}"/><line class="axis" stroke-dasharray="3 4" x1="${ml}" y1="${Y(M.U)}" x2="${X(M.I)}" y2="${Y(M.U)}"/>`+pt(M.I,M.U)+lab(X(M.I)+9,Y(M.U)-9,`M${k} (${fu(M.I,'A')} ; ${fu(M.U,'V')})`,'tn');
-        s+=lab(ml+pw/2,mt+ph-12,'Prolonge la droite jusqu’aux deux axes.','tm','middle');
-      } else s+=lab(ml+pw/2,mt+ph/2,'Le graphique s’affiche avec la solution.','tm','middle');
-      return S.wrap(W,H,s,'Graphique U en fonction de I');
+        for(const [k,M] of [['1',M1],['2',M2]]) s+=`<line class="axis" stroke-dasharray="3 4" x1="${X(M.I)}" y1="${Y(M.U)}" x2="${X(M.I)}" y2="${mt+ph}"/><line class="axis" stroke-dasharray="3 4" x1="${ml}" y1="${Y(M.U)}" x2="${X(M.I)}" y2="${Y(M.U)}"/>`+pt(M.I,M.U)+letter(X(M.I)+10,Y(M.U)+20,'M'+k);
+        return [S.wrap(W,H,s,'Graphique U en fonction de I : deux points mesurés'),
+          ul([li(SWL,'droite de charge tracée entre les deux mesures : prolonge-la jusqu’aux deux axes'),
+            li(SWM,`M<sub>1</sub> : I = ${B(M1.I,'A')} ; U = ${B(M1.U,'V')}`),li(SWM,`M<sub>2</sub> : I = ${B(M2.I,'A')} ; U = ${B(M2.U,'V')}`)])];
+      }
+      s+=`<text x="${ml+pw/2}" y="${mt+ph/2}" class="tm" text-anchor="middle">Le graphique s’affiche avec la solution.</text>`;
+      return [S.wrap(W,H,s,'Graphique U en fonction de I'),''];
     }
     /* droite de R_c */
     let ie, ue;
     if(st.rc===Infinity){ie=0; ue=ymax;} else if(st.rc===0){ie=xmax; ue=0;} else {ie=Math.min(xmax,ymax/st.rc); ue=st.rc*ie;}
     s+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(ie)}" y2="${Y(ue)}" stroke="var(--wire)" stroke-width="2" stroke-dasharray="8 5"/>`;
-    if(st.rc!==Infinity&&st.rc!==0){ const sideR=ie>=xmax*0.999, nearY=!sideR&&X(ie)-ml<70;
-      s+=lab(X(ie)+(sideR?-6:nearY?8:4),nearY?mt+40:Y(ue)+(sideR?-8:14),'droite de R<tspan class="ssub" dy="4">c</tspan>','tm',sideR?'end':'start'); }
-    /* droite d'une pile seule (couplage), en pointillé fin */
-    if(C){
-      s+=`<line x1="${X(0)}" y1="${Y(U0p)}" x2="${X(Iccp)}" y2="${Y(0)}" stroke="var(--muted)" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/>`;
-      if(type==='ser'){ const h=Y(0)-Y(U0p*0.75); s+=lab(X(Iccp*0.25),h>30?Y(U0p*0.75)+18:Y(U0p*0.75)-8,'une pile seule','tm','start'); }
-      else s+=`<circle cx="${X(Iccp)}" cy="${Y(0)}" r="3.5" fill="var(--muted)"/>`+lab(Math.max(X(Iccp),ml+50),mt+ph+31,'une pile seule','tm','middle');
-    }
+    /* droite d'une pile seule (couplage), en pointillé */
+    if(C) s+=`<line x1="${X(0)}" y1="${Y(U0p)}" x2="${X(Iccp)}" y2="${Y(0)}" stroke="var(--muted)" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round"/>`+pt(0,U0p,3)+pt(Iccp,0,3);
     /* droite de charge de la source */
-    s+=`<line class="curve" x1="${X(0)}" y1="${Y(src.U0)}" x2="${X(Icc)}" y2="${Y(0)}"/>`;
-    s+=pt(0,src.U0,4)+pt(Icc,0,4);
-    /* abscisse de la droite de R_c à la hauteur u (pour écarter les étiquettes des traits tirés) */
-    const fin=st.rc>0&&st.rc!==Infinity, xAt=u=>fin?X(Math.min(xmax,u/st.rc)):X(0);
-    const cU0=fin?src.U0*1.04/st.rc:Infinity;
-    s+=lab(cU0<xmax*0.5?X(cU0)+8:X(0)+10,Y(src.U0)-9,S.lab('U','0',' = '+fu(src.U0,'V')+' · à vide'),'tv');
-    /* en série, la droite d'une pile seule finit au même I_cc : on monte l'étiquette au-dessus d'elle */
-    let yIcc=Y(0)-10;
-    if(C&&type==='ser'){ const is=Math.max(0,(X(Icc)-200-ml)/pw*xmax); yIcc=Math.min(yIcc,Y(Math.max(0,U0p*(1-is/Iccp)))-6); }
-    s+=lab(X(Icc)+(Icc>xmax*0.7?-6:6),yIcc,S.lab('I','cc',' = '+fu(Icc,'A')+' · court-circuit'),'ti',Icc>xmax*0.7?'end':'start');
-    /* point de fonctionnement */
-    const I=st.I, U=st.U;
-    if(I>0&&U>0){
-      s+=`<line class="axis" stroke-dasharray="3 4" x1="${X(I)}" y1="${Y(U)}" x2="${X(I)}" y2="${mt+ph}"/><line class="axis" stroke-dasharray="3 4" x1="${ml}" y1="${Y(U)}" x2="${X(I)}" y2="${Y(U)}"/>`;
-      if(st.dU>src.U0*0.04){
-        const hm=(src.U0+U)/2, xd=xAt(hm);
-        let lx=xd-X(I)<120?xd+8:X(I)+8, an='start';
-        if(lx+120>ml+pw){ lx=X(I)-8; an='end'; }
-        s+=`<line class="axis" stroke-dasharray="2 4" x1="${ml}" y1="${Y(src.U0)}" x2="${X(I)}" y2="${Y(src.U0)}"/><line x1="${X(I)}" y1="${Y(src.U0)}" x2="${X(I)}" y2="${Y(U)}" stroke="var(--volt)" stroke-width="3.5"/>`+lab(lx,Y(hm)+4,S.lab('R','i',' · I = '+fu(st.dU,'V')),'tv',an);
-      }
-    }
-    if(kind==='lire'&&M1&&M2) for(const [k,M] of [['1',M1],['2',M2]]) s+=pt(M.I,M.U,4.5)+lab(X(M.I)-8,Y(M.U)+18,'M'+k,'tm','end');
-    /* étiquette du point : en dessous à droite tant que P est à gauche, sinon au-dessus à gauche */
-    const right=I/xmax<0.55, pl=`P : I = ${fu(I,'A')} ; U = ${fu(U,'V')}`;
-    s+=`<circle cx="${X(I)}" cy="${Y(U)}" r="7" fill="var(--accent)" stroke="var(--surface)" stroke-width="2.5"/>`+
-      (right?lab(X(I)+12,Y(U)+22,pl,'tn'):lab(X(I)-12,Math.min(Y(U)-12,Y(0)-34),pl,'tn','end'));
-    return S.wrap(W,H,s,`Droite de charge U = U0 − Ri·I${C?', droite d’une pile seule':''} et droite de Rc, point de fonctionnement I = ${fu(I,'A')}, U = ${fu(U,'V')}`);
+    s+=`<line class="curve" stroke-width="3" x1="${X(0)}" y1="${Y(src.U0)}" x2="${X(Icc)}" y2="${Y(0)}"/>`+pt(0,src.U0,4.5)+pt(Icc,0,4.5);
+    /* point de fonctionnement, ses projections et la chute interne */
+    const I=st.I, U=st.U, drop=I>0&&U>0&&st.dU>src.U0*0.04;
+    if(I>0&&U>0) s+=`<line class="axis" stroke-dasharray="3 4" x1="${X(I)}" y1="${Y(U)}" x2="${X(I)}" y2="${mt+ph}"/><line class="axis" stroke-dasharray="3 4" x1="${ml}" y1="${Y(U)}" x2="${X(I)}" y2="${Y(U)}"/>`;
+    if(drop) s+=`<line class="axis" stroke-dasharray="2 4" x1="${ml}" y1="${Y(src.U0)}" x2="${X(I)}" y2="${Y(src.U0)}"/><line x1="${X(I)}" y1="${Y(src.U0)}" x2="${X(I)}" y2="${Y(U)}" stroke="var(--volt)" stroke-width="4"/>`;
+    if(kind==='lire'&&M1&&M2) for(const [k,M] of [['1',M1],['2',M2]]) s+=pt(M.I,M.U,4.5)+(M===M1?'':letter(X(M.I)+10,Y(M.U)+20,'M'+k));
+    /* seule la lettre P est écrite, sous la droite de charge, à droite du point (zone libre) */
+    s+=`<circle cx="${X(I)}" cy="${Y(U)}" r="7" fill="var(--accent)" stroke="var(--surface)" stroke-width="2.5"/>`;
+    const px=X(I)+12>ml+pw-20?X(I)-12:X(I)+12, py=Math.min(Y(U)+22,mt+ph-6);
+    s+=letter(px,py,kind==='lire'?'P = M1':'P',px<X(I)?'end':'start');
+    const rcTxt=st.rc===Infinity?'à vide : R<sub>c</sub> = ∞, la droite se confond avec l’axe de U'
+      :st.rc===0?'court-circuit : R<sub>c</sub> = 0, la droite se confond avec l’axe de I'
+      :`droite de R<sub>c</sub> = ${B(st.rc,'Ω')} : U = R<sub>c</sub> · I`;
+    const L=[li(SWL,`droite de charge de la source, U = U<sub>0</sub> − R<sub>i</sub> · I : de U<sub>0</sub> = ${B(src.U0,'V')} (à vide) à I<sub>cc</sub> = ${B(Icc,'A')} (court-circuit)`),
+      li(SWR,rcTxt)];
+    if(C) L.push(li(SWP,`une pile seule : U<sub>0 pile</sub> = ${B(U0p,'V')} et I<sub>cc pile</sub> = ${B(Iccp,'A')}`));
+    if(drop) L.push(li(SWD,`chute interne R<sub>i</sub> · I = ${B(st.dU,'V')}`));
+    L.push(li(SWO,`P, point de fonctionnement : I = ${B(I,'A')} ; U = ${B(U,'V')}`));
+    if(kind==='lire'&&M1&&M2) L.push(li(SWM,`M<sub>1</sub> = P et M<sub>2</sub> : I = ${B(M2.I,'A')} ; U = ${B(M2.U,'V')}`));
+    return [S.wrap(W,H,s,`Droite de charge U = U0 − Ri·I${C?', droite d’une pile seule':''} et droite de Rc, point de fonctionnement I = ${fu(I,'A')}, U = ${fu(U,'V')}`),ul(L)];
   }
 
   /* ---------- rendu ---------- */
@@ -6036,7 +6036,7 @@ netTool({p:'pa',kind:'parallele',max:5,U:'12',vals:['220','470','1k'],
     $('#sr-reveal').hidden=!M||!!(exo&&exo.on);
     const V=(k,x,u)=>hid.has(k)?'?':fu(x,u), Q=(k,x,u)=>hid.has(k)?'<span class="q">?</span>':fu(x,u);
     $('#sr-svg').innerHTML=schema(src,st,V);
-    $('#sr-chart').innerHTML=chart(src,st,!M);
+    { const [sv,lg]=chart(src,st,!M); $('#sr-chart').innerHTML=sv; $('#sr-leg').innerHTML=lg; }
     const pill=$('#sr-state'), pct=U/src.U0*100;
     if(M){ pill.className='pill lin'; pill.textContent='À calculer'; }
     else if(rc===Infinity){ pill.className='pill off'; pill.textContent='À vide : I = 0'; }
