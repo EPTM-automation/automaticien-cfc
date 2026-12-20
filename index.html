@@ -519,6 +519,21 @@ svg .hl-com{stroke:#8e5cc4}
 .dc-code{font-family:var(--f-mono);font-weight:700;font-size:16px;color:var(--accent)}
 .dc-txt{font-size:13px;line-height:1.35}
 #rc-rec,#rc-up,#rc-down select{width:100%;min-width:0;text-overflow:ellipsis}
+/* objectifs : repliables sur téléphone (bouton ajouté par le script) */
+.obj-tg{all:unset;display:inline-flex;align-items:center;gap:6px;cursor:default}
+.obj-tg .chev{display:none;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+@media (max-width:600px){
+  .masthead{padding-block:14px 10px}
+  .masthead .badge,.masthead .sub{display:none}
+  .inst{padding:6px 9px}
+  .inst #inst-lab{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .obj-tg{cursor:pointer}
+  .obj-tg:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+  .obj-tg .chev{display:inline-block}
+  .ls-box.obj.open .obj-tg .chev{transform:rotate(45deg)}
+  .ls-box.obj:not(.open)>:not(h3){display:none}
+  .ls-box.obj:not(.open){padding-block:10px}
+}
 .ls-box{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 16px;display:grid;gap:8px}
 .ls-key{background:var(--accent-soft)}
 .tt-end{display:grid;gap:16px}
@@ -5074,6 +5089,15 @@ function layoutAids(){
     p.classList.toggle('stick',twoCols&&p.offsetHeight+top+12<=innerHeight);
   });
 }
+/* objectifs repliés sur téléphone : le titre « Objectifs » devient un bouton qui les déplie */
+const objMQ=matchMedia('(max-width:600px)');
+$$('.ls-box>h3.ph').filter(h=>h.textContent.trim()==='Objectifs').forEach(h=>{
+  const box=h.parentElement; box.classList.add('obj');
+  h.innerHTML='<button type="button" class="obj-tg"><span class="chev" aria-hidden="true"></span>Objectifs</button>';
+  h.firstChild.addEventListener('click',()=>{ if(!objMQ.matches) return; box.classList.toggle('open'); syncObj(); });
+});
+function syncObj(){ $$('.ls-box.obj .obj-tg').forEach(b=>{ if(objMQ.matches) b.setAttribute('aria-expanded',String(b.closest('.ls-box').classList.contains('open'))); else b.removeAttribute('aria-expanded'); }); }
+objMQ.addEventListener('change',syncObj); syncObj();
 let layoutAidsQueued=false;
 function queueLayoutAids(){ if(layoutAidsQueued) return; layoutAidsQueued=true; requestAnimationFrame(()=>{layoutAidsQueued=false; layoutAids();}); }
 ['hashchange','resize','input','change','click'].forEach(e=>addEventListener(e,queueLayoutAids));
