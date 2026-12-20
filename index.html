@@ -15324,7 +15324,7 @@ const ck=(k,x,y,svg)=>`<g class="api-ct" data-in="${k}"><rect class="api-hit" x=
     const d=last.d, sTxt=sens()>0?'horaire':'antihoraire';
     if(kind==='sens') return {enonce:`Le pôle Nord est ${mag?'à droite':'à gauche'} et la polarité de l’induit est ${pol?'inversée':'normale'} : le conducteur sous le pôle de gauche porte un courant ${pol?'qui entre dans la page (⊗)':'qui sort de la page (⊙)'}. Dans quel sens tourne le rotor, vu côté arbre ?`,
       hint:'Règle de la main gauche : le champ B (du N vers le S) entre dans la paume, les quatre doigts suivent le courant, le pouce donne la force F. Une force vers le haut à gauche et vers le bas à droite fait tourner dans le sens horaire.',
-      asks:[{type:'pick',short:'Sens de rotation',label:'Sens de rotation du rotor',options:SENS,v:sTxt,why:()=>'refais la règle de la main gauche sur le conducteur de gauche : B va du N vers le S.'}],
+      asks:[{type:'select',short:'Sens de rotation',label:'Sens de rotation du rotor',options:SENS,v:sTxt,why:()=>'refais la règle de la main gauche sur le conducteur de gauche : B va du N vers le S.'}],
       method:'Règle de la main gauche sur chaque conducteur, puis sens du couple.'};
     if(kind==='dem') return {enonce:`Un moteur à courant continu (R<sub>a</sub> = ${fmt(d.Ra,'Ω')}) est branché sur U = ${fmt(d.U,'V')}. En charge, il absorbe I = ${fmt(d.I,'A')}. Calcule le courant de démarrage I<sub>d</sub>, puis combien de fois il dépasse le courant en charge.`,
       hint:'Au démarrage, le rotor est encore immobile : n = 0, donc E = 0. Il ne reste que R<sub>a</sub> pour limiter le courant : I<sub>d</sub> = U / R<sub>a</sub>.',
